@@ -28,13 +28,14 @@ class DashboardController extends Controller
         $pesananSelesai = Pemesanan::where('status_pemesanan', 'Selesai')->count();
         $pesananBatal = Pemesanan::where('status_pemesanan', 'Dibatalkan')->count();
 
-        $totalPcsProduksi = (int) Pemesanan::where('status_pemesanan', '!=', 'Dibatalkan')
+        $totalPcsProduksi = (int) Pemesanan::whereNotIn('status_pemesanan', [Pemesanan::PENDING, 'Dibatalkan'])
             ->sum('total_pcs');
 
         $totalPelanggan = User::where('role', 'pelanggan')->count();
 
         // Status breakdown
         $statuses = [
+            Pemesanan::PENDING => 0,
             'Pesanan Diterima'          => 0,
             'Antrean Produksi'          => 0,
             'Sedang Dipotong & Dijahit' => 0,

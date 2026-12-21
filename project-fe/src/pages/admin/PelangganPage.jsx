@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '../../components/templates/AdminLayout';
 import Spinner from '../../components/atoms/Spinner';
-import Button from '../../components/atoms/Button';
+import AdminButton from '../../components/atoms/AdminButton';
 import Input from '../../components/atoms/Input';
 import StatusBadge from '../../components/molecules/StatusBadge';
 import { pesananService } from '../../services/pesananService';
@@ -149,15 +149,8 @@ export default function PelangganPage() {
       {/* Header Bar */}
       <div className="flex flex-col md:flex-row md:items-end justify-between pb-6 mb-6 gap-4" data-ui="page-header">
         <div>
-          <div className="text-2xs font-bold text-amber-700 font-display">
-            DATABASE KEMITRAAN &amp; INSTANSI
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight font-display mt-0.5">
-            Data Pelanggan &amp; Mitra
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Daftar seluruh kontak pelanggan, riwayat akumulasi pemesanan, dan total volume pcs yang diproduksi.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">Data pelanggan</h1>
+          <p className="mt-1 text-sm text-slate-600">Lihat kontak, jumlah pesanan, dan total pakaian tiap pelanggan.</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-3">
@@ -169,15 +162,13 @@ export default function PelangganPage() {
               className="text-xs"
             />
           </div>
-          <Button
-            variant="accent"
-            size="sm"
+          <AdminButton
+            variant="primary"
             onClick={() => setModalCreateOpen(true)}
-            className="w-full sm:w-auto font-bold shrink-0"
           >
-            <PersonAddOutlinedIcon sx={{ fontSize: 16, mr: 1 }} />
-            Tambah Pelanggan
-          </Button>
+            <PersonAddOutlinedIcon />
+            Tambah pelanggan
+          </AdminButton>
         </div>
       </div>
 
@@ -237,33 +228,30 @@ export default function PelangganPage() {
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <Button
-                          variant="outline"
-                          size="xs"
+                        <AdminButton
+                          variant="secondary"
+                          compact
                           onClick={() => handleOpenDetail(cust)}
-                          className="gap-1 font-semibold text-slate-700"
                         >
-                          <VisibilityOutlinedIcon sx={{ fontSize: 13 }} />
+                          <VisibilityOutlinedIcon />
                           <span>Riwayat</span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="xs"
+                        </AdminButton>
+                        <AdminButton
+                          variant="secondary"
+                          compact
                           onClick={() => openEditModal(cust)}
-                          className="gap-1 font-semibold text-slate-700"
                         >
-                          <EditOutlinedIcon sx={{ fontSize: 13 }} />
+                          <EditOutlinedIcon />
                           <span>Edit</span>
-                        </Button>
-                        <Button
+                        </AdminButton>
+                        <AdminButton
                           variant="danger"
-                          size="xs"
+                          compact
                           onClick={() => handleDeleteCustomer(cust)}
-                          className="gap-1 font-semibold"
                         >
-                          <DeleteOutlineOutlinedIcon sx={{ fontSize: 13 }} />
+                          <DeleteOutlineOutlinedIcon />
                           <span>Hapus</span>
-                        </Button>
+                        </AdminButton>
                       </div>
                     </td>
                   </tr>
@@ -275,7 +263,7 @@ export default function PelangganPage() {
       )}
 
       {/* Modal Tambah Pelanggan */}
-      <Dialog
+      <Dialog className="admin-dialog"
         open={modalCreateOpen}
         onClose={() => setModalCreateOpen(false)}
         maxWidth="sm"
@@ -320,18 +308,18 @@ export default function PelangganPage() {
             </div>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>
-            <Button variant="outline" size="sm" onClick={() => setModalCreateOpen(false)} disabled={isSubmitting}>
+            <AdminButton variant="secondary" onClick={() => setModalCreateOpen(false)} disabled={isSubmitting}>
               Batal
-            </Button>
-            <Button type="submit" variant="accent" size="sm" loading={isSubmitting} className="font-bold">
-              Daftarkan Pelanggan
-            </Button>
+            </AdminButton>
+            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
+              Daftarkan pelanggan
+            </AdminButton>
           </DialogActions>
         </form>
       </Dialog>
 
       {/* Modal Edit Pelanggan */}
-      <Dialog
+      <Dialog className="admin-dialog"
         open={modalEditOpen}
         onClose={() => setModalEditOpen(false)}
         maxWidth="sm"
@@ -376,18 +364,18 @@ export default function PelangganPage() {
             </div>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>
-            <Button variant="outline" size="sm" onClick={() => setModalEditOpen(false)} disabled={isSubmitting}>
+            <AdminButton variant="secondary" onClick={() => setModalEditOpen(false)} disabled={isSubmitting}>
               Batal
-            </Button>
-            <Button type="submit" variant="accent" size="sm" loading={isSubmitting} className="font-bold">
-              Simpan Perubahan
-            </Button>
+            </AdminButton>
+            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
+              Simpan perubahan
+            </AdminButton>
           </DialogActions>
         </form>
       </Dialog>
 
       {/* Detail Riwayat Dialog */}
-      <Dialog
+      <Dialog className="admin-dialog"
         open={Boolean(selectedCustomer)}
         onClose={() => setSelectedCustomer(null)}
         maxWidth="md"
@@ -442,9 +430,9 @@ export default function PelangganPage() {
               )}
             </DialogContent>
             <div className="px-2 pt-2 flex justify-end">
-              <Button variant="outline" size="sm" onClick={() => setSelectedCustomer(null)}>
+              <AdminButton variant="secondary" onClick={() => setSelectedCustomer(null)}>
                 Tutup
-              </Button>
+              </AdminButton>
             </div>
           </div>
         )}

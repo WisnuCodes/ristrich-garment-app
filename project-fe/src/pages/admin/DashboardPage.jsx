@@ -1,18 +1,12 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import AdminButton from '../../components/atoms/AdminButton';
 import AdminLayout from '../../components/templates/AdminLayout';
-import MetricCard from '../../components/molecules/MetricCard';
 import StatusBadge from '../../components/molecules/StatusBadge';
 import Spinner from '../../components/atoms/Spinner';
-import Button from '../../components/atoms/Button';
 import { pesananService } from '../../services/pesananService';
-import { formatDateIndo } from '../../utils/formatters';
-import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
-import PrecisionManufacturingOutlinedIcon from '@mui/icons-material/PrecisionManufacturingOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
+import { formatDateIndo, getStatusTheme } from '../../utils/formatters';
 import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 
 export default function DashboardPage() {
   const [data, setData] = useState(null);
@@ -41,151 +35,99 @@ export default function DashboardPage() {
     return () => { isMounted = false; };
   }, []);
 
+  const orders = data?.pesanan_terbaru || [];
+  const statuses = Object.entries(data?.status_breakdown || {});
+
   return (
-    <AdminLayout activeTab="dashboard" title="Ringkasan Operasional Workshop">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-slate-200 gap-4">
+    <AdminLayout title="Dashboard">
+      <header className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <span className="text-3xs uppercase tracking-widest text-amber-700 font-bold">
-            Live Production Overview
-          </span>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight font-display">
-            Dashboard Kontrol Produksi
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Monitoring data pesanan masuk, antrean jahit, kapasitas pcs, dan status pengerjaan garmen.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">Ringkasan produksi</h1>
+          <p className="mt-1 text-sm text-slate-600">Seluruh pesanan dan progres pengerjaan di workshop.</p>
         </div>
-
-        <div className="flex items-center gap-2.5">
-          <Link to="/admin/pesanan">
-            <Button variant="accent" size="sm" className="font-bold">
-              <ReceiptLongOutlinedIcon sx={{ fontSize: 16, mr: 1 }} />
-              Kelola Pesanan Masuk
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {loading ? (
-        <div className="py-24 flex justify-center">
-          <Spinner size={36} label="Mengambil metrik statistik workshop..." />
-        </div>
-      ) : error ? (
-        <div className="bg-rose-50 border border-rose-200 text-rose-800 p-6 rounded-2xl text-xs text-center">
-          {error}
-        </div>
-      ) : data ? (
-        <div className="space-y-8">
-          {/* Metrik Utama */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <MetricCard
-              title="Total Pesanan"
-              value={data.metrics?.total_pesanan || 0}
-              subtext="Akumulasi seluruh PO terdaftar"
-              icon={<ReceiptLongOutlinedIcon sx={{ fontSize: 20 }} />}
-            />
-            <MetricCard
-              title="Pcs Diproduksi"
-              value={`${(data.metrics?.total_pcs_produksi || 0).toLocaleString('id-ID')} pcs`}
-              subtext="Total busana bukan batal"
-              icon={<PrecisionManufacturingOutlinedIcon sx={{ fontSize: 20 }} />}
-            />
-            <MetricCard
-              title="Pesanan Aktif"
-              value={data.metrics?.pesanan_aktif || 0}
-              subtext="Sedang berjalan di workshop"
-              icon={<Inventory2OutlinedIcon sx={{ fontSize: 20 }} />}
-            />
-            <MetricCard
-              title="Pelanggan Terdaftar"
-              value={data.metrics?.total_pelanggan || 0}
-              subtext="Mitra & instansi terverifikasi"
-              icon={<PeopleAltOutlinedIcon sx={{ fontSize: 20 }} />}
-            />
-          </div>
-
-          {/* Status Breakdown Section */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 font-display">
-              Sebaran Status Produksi Pesanan
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {Object.entries(data.status_breakdown || {}).map(([st, count]) => (
-                <div key={st} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <span className="text-3xs uppercase tracking-wider text-slate-400 block font-bold mb-1 truncate">
-                    {st}
-                  </span>
-                  <div className="text-xl font-black text-slate-900 font-mono">
-                    {count}
-                  </div>
-                  <div className="mt-2">
-                    <StatusBadge status={st} className="text-3xs" />
-                  </div>
-                </div>
+        <AdminButton as={Link} to="/admin/pesanan" variant="primary">
+          Kelola pesanan <ArrowForwardOutlinedIcon />
+        </AdminButton>
+      </header>
+      {loading ? <Spinner label="Memuat ringkasan produksi..." /> : error ? (
+        <p role="alert" className="text-rose-800">{error}</p>
+      ) : data && (
+        <div className="space-y-6">
+          <dl className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            {[
+              ['Total pesanan', data.total_pesanan],
+              ['Pesanan aktif', data.pesanan_aktif],
+              ['Produksi (pcs)', data.total_pcs_produksi],
+              ['Pelanggan', data.total_pelanggan],
+            ].map(([name, value], index) => (
+              <div key={name} className={`p-3 sm:p-5 rounded-xl ${index === 0 ? 'bg-slate-900 text-white' : 'bg-slate-50 border border-slate-200'}`}>
+                <dt className="text-sm font-medium">{name}</dt>
+                <dd className="mt-2 font-mono text-xl sm:text-3xl font-semibold break-words">{value?.toLocaleString('id-ID') ?? '–'}</dd>
+              </div>
+            ))}
+          </dl>
+          <section className="border border-slate-200 rounded-xl p-4 sm:p-5">
+            <h2 className="text-lg font-semibold">Status pesanan</h2>
+            <div aria-hidden="true" className="flex h-3 my-5 rounded overflow-hidden bg-slate-100">
+              {statuses.map(([status, count]) => (
+                <div key={status} style={{ flex: Number(count) }} className={getStatusTheme(status).dot} />
               ))}
             </div>
-          </div>
-
-          {/* Recent Orders Table */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-display">
-                  Pesanan Masuk Terbaru
-                </h2>
-                <p className="text-2xs text-slate-500">6 pesanan konveksi terakhir yang masuk ke sistem.</p>
-              </div>
-              <Link to="/admin/pesanan" className="text-xs font-bold text-amber-800 hover:underline flex items-center gap-1">
-                <span>Lihat Semua Pesanan</span>
-                <ArrowForwardOutlinedIcon sx={{ fontSize: 14 }} />
-              </Link>
+            <ul className="grid gap-4 grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7">
+              {statuses.map(([status, count]) => {
+                const theme = getStatusTheme(status);
+                return (
+                  <li key={status} className="flex flex-col">
+                    <span className="flex items-center gap-2 text-sm text-slate-700 mb-1">
+                      <span className={`shrink-0 h-2 w-2 rounded-sm ${theme.dot}`} />
+                      {status === 'Selesai' ? status : theme.label}
+                    </span>
+                    <strong className="mt-auto pl-4 text-lg font-mono font-semibold">{count}</strong>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          <section>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h2 className="text-lg font-semibold">Pesanan terbaru</h2>
+              <AdminButton as={Link} to="/admin/pesanan" variant="link">
+                Lihat semua <ArrowForwardOutlinedIcon />
+              </AdminButton>
             </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-3xs font-bold">
-                  <tr>
-                    <th className="py-3 px-4">Kode Resi</th>
-                    <th className="py-3 px-4">Nama Pelanggan</th>
-                    <th className="py-3 px-4">Kategori & Bahan</th>
-                    <th className="py-3 px-4 text-center">Qty (Pcs)</th>
-                    <th className="py-3 px-4">Status Pengerjaan</th>
-                    <th className="py-3 px-4 text-right">Tanggal Masuk</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {(data.recent_orders || []).map((order) => (
-                    <tr key={order.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-mono font-bold text-slate-900">
-                        {order.kode_resi}
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-900">{order.user?.name || order.pelanggan_nama || 'Pelanggan'}</div>
-                        <div className="text-3xs text-slate-400">{order.user?.phone_number || '-'}</div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="font-medium text-slate-900">{order.kategori_busana}</div>
-                        <div className="text-3xs text-slate-500">{order.jenis_bahan}</div>
-                      </td>
-                      <td className="py-3 px-4 text-center font-mono font-bold text-slate-900">
-                        {order.total_pcs}
-                      </td>
-                      <td className="py-3 px-4">
-                        <StatusBadge status={order.status_pemesanan} />
-                      </td>
-                      <td className="py-3 px-4 text-right text-slate-500 text-2xs font-mono">
-                        {formatDateIndo(order.created_at)}
-                      </td>
+            {!orders.length ? <p className="py-8 text-center text-slate-600">Belum ada pesanan masuk.</p> : (
+              <div className="border border-slate-200 rounded-xl overflow-hidden">
+                <table aria-label="Pesanan terbaru" className="block xl:table w-full text-left text-sm">
+                  <thead className="hidden xl:table-header-group bg-slate-50 text-slate-600">
+                    <tr>
+                      {['Nomor resi', 'Pelanggan', 'Kategori dan bahan', 'Jumlah', 'Status', 'Tanggal masuk'].map(label => (
+                        <th key={label} className="p-3 font-medium">{label}</th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                  </thead>
+                  <tbody className="block xl:table-row-group divide-y divide-slate-200">
+                    {orders.map(order => (
+                      <tr key={order.id} className="flex flex-wrap items-center justify-between gap-2 p-4 xl:table-row hover:bg-slate-50 [&>td]:break-words xl:[&>td]:p-3">
+                        <td className="font-mono text-xs font-semibold">{order.kode_resi}</td>
+                        <td className="w-full xl:w-auto font-semibold">
+                          {order.pelanggan?.name || 'Pelanggan'}
+                          <div className="font-mono text-xs font-normal text-slate-600">{order.pelanggan?.phone_number}</div>
+                        </td>
+                        <td className="w-full xl:w-auto">{order.kategori_pakaian}
+                          <div className="text-xs text-slate-600">{order.jenis_bahan}</div>
+                        </td>
+                        <td className="font-mono text-xs whitespace-nowrap">{order.total_pcs} pcs</td>
+                        <td><StatusBadge status={order.status_pemesanan} /></td>
+                        <td className="text-xs font-mono text-slate-600">{formatDateIndo(order.created_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </div>
-      ) : null}
+      )}
     </AdminLayout>
   );
 }
-

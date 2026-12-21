@@ -1,0 +1,53 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+.admin-frame {
+  --font-poppins: 'IBM Plex Sans', -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  font-family: var(--font-poppins);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-frame .font-display {
+  font-family: inherit;
+}
+
+.admin-frame .font-mono {
+  font-family: var(--font-mono);
+}
+
+.admin-frame :focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.admin-action {
+  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+}
+
+.admin-action .MuiSvgIcon-root,
+.admin-frame nav .MuiSvgIcon-root {
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.admin-dialog .MuiDialogActions-root {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.admin-dialog .MuiDialogActions-root > .admin-action {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .admin-dialog .MuiDialog-paper {
+    margin: 12px;
+    width: calc(100% - 24px);
+  }
+
+  .admin-dialog .MuiDialogActions-root .admin-action {
+    flex: 1 1 auto;
+  }
+}

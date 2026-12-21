@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '../../components/templates/AdminLayout';
-import Button from '../../components/atoms/Button';
+import AdminButton from '../../components/atoms/AdminButton';
 import Input from '../../components/atoms/Input';
 import Textarea from '../../components/atoms/Textarea';
 import Select from '../../components/atoms/Select';
@@ -8,7 +8,7 @@ import Spinner from '../../components/atoms/Spinner';
 import { catalogService } from '../../services/trackingService';
 import PermMediaOutlinedIcon from '@mui/icons-material/PermMediaOutlined';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
-import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
+import AddIcon from '@mui/icons-material/Add';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import Dialog from '@mui/material/Dialog';
@@ -306,67 +306,58 @@ export default function KontenPage() {
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 mb-6 gap-4" data-ui="page-header">
         <div>
-          <div className="text-2xs font-bold text-amber-700 font-display">
-            SISTEM MANAJEMEN KATALOG &amp; DETAIL SPESIFIKASI
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight font-display mt-0.5">
-            Kelola Galeri &amp; Katalog Layanan
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Publikasikan dan sesuaikan rincian spesifikasi mesin, toleransi mutu, lead time, dan foto hasil pengerjaan.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">Katalog dan portofolio</h1>
+          <p className="mt-1 text-sm text-slate-600">Atur layanan, spesifikasi produksi, dan foto proyek yang tampil di situs.</p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {activeTab === 'portofolio' ? (
-            <Button
-              variant="accent"
-              size="sm"
+            <AdminButton
+              variant="primary"
               onClick={() => setModalPortoOpen(true)}
-              className="font-bold"
             >
-              <AddCircleOutlineOutlinedIcon sx={{ fontSize: 16, mr: 1 }} />
-              Tambah Portofolio
-            </Button>
+              <AddIcon />
+              Tambah portofolio
+            </AdminButton>
           ) : (
-            <Button
-              variant="accent"
-              size="sm"
+            <AdminButton
+              variant="primary"
               onClick={() => setModalLayananOpen(true)}
-              className="font-bold"
             >
-              <AddCircleOutlineOutlinedIcon sx={{ fontSize: 16, mr: 1 }} />
-              Tambah Layanan Baru
-            </Button>
+              <AddIcon />
+              Tambah layanan
+            </AdminButton>
           )}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 mb-6 pb-2" data-ui="tab-group">
+      <div className="flex flex-wrap items-center gap-2 mb-6 pb-2" data-ui="tab-group">
         <button
           type="button"
+          aria-pressed={activeTab === 'portofolio'}
           onClick={() => setActiveTab('portofolio')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
+          className={`inline-flex items-center justify-center gap-2 px-4 min-h-11 rounded-lg text-sm font-semibold transition-colors ${
             activeTab === 'portofolio'
               ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-200/90 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
-          <PermMediaOutlinedIcon sx={{ fontSize: 16 }} />
+          <PermMediaOutlinedIcon sx={{ fontSize: 19 }} />
           <span>Galeri Portofolio ({portofolios.length})</span>
         </button>
 
         <button
           type="button"
+          aria-pressed={activeTab === 'layanan'}
           onClick={() => setActiveTab('layanan')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
+          className={`inline-flex items-center justify-center gap-2 px-4 min-h-11 rounded-lg text-sm font-semibold transition-colors ${
             activeTab === 'layanan'
               ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-200/90 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
-          <LayersOutlinedIcon sx={{ fontSize: 16 }} />
+          <LayersOutlinedIcon sx={{ fontSize: 19 }} />
           <span>Katalog Layanan ({layanans.length})</span>
         </button>
       </div>
@@ -389,7 +380,7 @@ export default function KontenPage() {
             <p className="text-2xs text-slate-400 mt-1">Tambahkan dokumentasi hasil jahitan pertama Anda.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {portofolios.map((item) => (
               <div
                 key={item.id}
@@ -431,25 +422,23 @@ export default function KontenPage() {
                   </div>
                 </div>
 
-                <div className="p-4 pt-0 flex items-center justify-end gap-2">
-                  <Button
-                    variant="outline"
-                    size="xs"
+                <div className="p-4 pt-0 flex flex-wrap items-center justify-end gap-2">
+                  <AdminButton
+                    variant="secondary"
+                    compact
                     onClick={() => openEditPorto(item)}
-                    className="gap-1 font-semibold text-slate-700"
                   >
-                    <EditOutlinedIcon sx={{ fontSize: 13 }} />
-                    <span>Edit Rincian</span>
-                  </Button>
-                  <Button
+                    <EditOutlinedIcon />
+                    <span>Edit</span>
+                  </AdminButton>
+                  <AdminButton
                     variant="danger"
-                    size="xs"
+                    compact
                     onClick={() => handleDeletePorto(item.id)}
-                    className="gap-1 font-semibold"
                   >
-                    <DeleteOutlineOutlinedIcon sx={{ fontSize: 13 }} />
+                    <DeleteOutlineOutlinedIcon />
                     <span>Hapus</span>
-                  </Button>
+                  </AdminButton>
                 </div>
               </div>
             ))}
@@ -464,7 +453,7 @@ export default function KontenPage() {
             <p className="text-2xs text-slate-400 mt-1">Tambahkan paket konveksi baru untuk klien Anda.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {layanans.map((item) => (
               <div
                 key={item.id}
@@ -509,25 +498,23 @@ export default function KontenPage() {
                   </div>
                 </div>
 
-                <div className="p-4 pt-0 flex items-center justify-end gap-2">
-                  <Button
-                    variant="outline"
-                    size="xs"
+                <div className="p-4 pt-0 flex flex-wrap items-center justify-end gap-2">
+                  <AdminButton
+                    variant="secondary"
+                    compact
                     onClick={() => openEditLayanan(item)}
-                    className="gap-1 font-semibold text-slate-700"
                   >
-                    <EditOutlinedIcon sx={{ fontSize: 13 }} />
-                    <span>Edit Spesifikasi</span>
-                  </Button>
-                  <Button
+                    <EditOutlinedIcon />
+                    <span>Edit</span>
+                  </AdminButton>
+                  <AdminButton
                     variant="danger"
-                    size="xs"
+                    compact
                     onClick={() => handleDeleteLayanan(item.id)}
-                    className="gap-1 font-semibold"
                   >
-                    <DeleteOutlineOutlinedIcon sx={{ fontSize: 13 }} />
+                    <DeleteOutlineOutlinedIcon />
                     <span>Hapus</span>
-                  </Button>
+                  </AdminButton>
                 </div>
               </div>
             ))}
@@ -536,7 +523,7 @@ export default function KontenPage() {
       )}
 
       {/* Modal Tambah Portofolio */}
-      <Dialog
+      <Dialog className="admin-dialog"
         open={modalPortoOpen}
         onClose={() => setModalPortoOpen(false)}
         maxWidth="sm"
@@ -566,7 +553,7 @@ export default function KontenPage() {
                 />
                 <Input
                   label="Nama Klien / Instansi (Opsional)"
-                  placeholder="Contoh: Dinas Perhubungan Surakarta"
+                  placeholder="Contoh: Dinas Perhubungan Cimahi"
                   value={portoForm.klien}
                   onChange={(e) => setPortoForm({ ...portoForm, klien: e.target.value })}
                 />
@@ -613,25 +600,25 @@ export default function KontenPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setPortoForm({ ...portoForm, gambar: e.target.files[0] })}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                  className="w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
                   required
                 />
               </div>
             </div>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>
-            <Button variant="outline" size="sm" onClick={() => setModalPortoOpen(false)} disabled={isSubmitting}>
+            <AdminButton variant="secondary" onClick={() => setModalPortoOpen(false)} disabled={isSubmitting}>
               Batal
-            </Button>
-            <Button type="submit" variant="accent" size="sm" loading={isSubmitting} className="font-bold">
-              Simpan Portofolio
-            </Button>
+            </AdminButton>
+            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
+              Simpan portofolio
+            </AdminButton>
           </DialogActions>
         </form>
       </Dialog>
 
       {/* Modal Edit Portofolio */}
-      <Dialog
+      <Dialog className="admin-dialog"
         open={modalEditPortoOpen}
         onClose={() => setModalEditPortoOpen(false)}
         maxWidth="sm"
@@ -661,7 +648,7 @@ export default function KontenPage() {
                 />
                 <Input
                   label="Nama Klien / Instansi"
-                  placeholder="Contoh: Dinas Perhubungan Surakarta"
+                  placeholder="Contoh: Dinas Perhubungan Cimahi"
                   value={editPortoForm.klien}
                   onChange={(e) => setEditPortoForm({ ...editPortoForm, klien: e.target.value })}
                 />
@@ -718,24 +705,24 @@ export default function KontenPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setEditPortoForm({ ...editPortoForm, gambar: e.target.files[0] })}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                  className="w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
                 />
               </div>
             </div>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>
-            <Button variant="outline" size="sm" onClick={() => setModalEditPortoOpen(false)} disabled={isSubmitting}>
+            <AdminButton variant="secondary" onClick={() => setModalEditPortoOpen(false)} disabled={isSubmitting}>
               Batal
-            </Button>
-            <Button type="submit" variant="accent" size="sm" loading={isSubmitting} className="font-bold">
-              Simpan Perubahan
-            </Button>
+            </AdminButton>
+            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
+              Simpan perubahan
+            </AdminButton>
           </DialogActions>
         </form>
       </Dialog>
 
       {/* Modal Tambah Layanan */}
-      <Dialog
+      <Dialog className="admin-dialog"
         open={modalLayananOpen}
         onClose={() => setModalLayananOpen(false)}
         maxWidth="md"
@@ -815,25 +802,25 @@ export default function KontenPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setLayananForm({ ...layananForm, gambar: e.target.files[0] })}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                  className="w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
                   required
                 />
               </div>
             </div>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>
-            <Button variant="outline" size="sm" onClick={() => setModalLayananOpen(false)} disabled={isSubmitting}>
+            <AdminButton variant="secondary" onClick={() => setModalLayananOpen(false)} disabled={isSubmitting}>
               Batal
-            </Button>
-            <Button type="submit" variant="accent" size="sm" loading={isSubmitting} className="font-bold">
-              Simpan Layanan
-            </Button>
+            </AdminButton>
+            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
+              Simpan layanan
+            </AdminButton>
           </DialogActions>
         </form>
       </Dialog>
 
-      {/* Modal Edit Layanan */}
-      <Dialog
+      {/* Modal Edit layanan */}
+      <Dialog className="admin-dialog"
         open={modalEditLayananOpen}
         onClose={() => setModalEditLayananOpen(false)}
         maxWidth="md"
@@ -923,18 +910,18 @@ export default function KontenPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setEditLayananForm({ ...editLayananForm, gambar: e.target.files[0] })}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                  className="w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
                 />
               </div>
             </div>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>
-            <Button variant="outline" size="sm" onClick={() => setModalEditLayananOpen(false)} disabled={isSubmitting}>
+            <AdminButton variant="secondary" onClick={() => setModalEditLayananOpen(false)} disabled={isSubmitting}>
               Batal
-            </Button>
-            <Button type="submit" variant="accent" size="sm" loading={isSubmitting} className="font-bold">
-              Simpan Perubahan
-            </Button>
+            </AdminButton>
+            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
+              Simpan perubahan
+            </AdminButton>
           </DialogActions>
         </form>
       </Dialog>

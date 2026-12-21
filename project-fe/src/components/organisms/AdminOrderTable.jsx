@@ -1,33 +1,30 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import DownloadIcon from '@mui/icons-material/Download';
 import EditNoteIcon from '@mui/icons-material/EditNote';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import Check from '@mui/icons-material/Check';
 import SearchIcon from '@mui/icons-material/Search';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
-import Button from '../atoms/Button';
+import AdminButton from '../atoms/AdminButton';
 import StatusBadge from '../molecules/StatusBadge';
-import { formatDateIndo } from '../../utils/formatters';
+import { formatDateIndo, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
 
-const STATUS_LIST = [
-  'Semua',
-  'Pesanan Diterima',
+const PRODUCTION_STAGES = [
   'Antrean Produksi',
   'Sedang Dipotong & Dijahit',
   'QC & Finishing',
   'Selesai',
-  'Dibatalkan',
 ];
+const STATUS_LIST = ['Semua', PENDING_ORDER, 'Pesanan Diterima', ...PRODUCTION_STAGES, 'Dibatalkan'];
 
-export function AdminOrderTable({ orders = [], onOrderUpdated }) {
-  const [activeStatus, setActiveStatus] = useState('Semua');
-  const [search, setSearch] = useState('');
+export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters, onFilter }) {
+  const { status: activeStatus, search } = filters;
 
-  // Modal Update Status
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [newStatus, setNewStatus] = useState('');
   const [alasanBatal, setAlasanBatal] = useState('');
@@ -37,22 +34,11 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
   // Modal Detail
   const [detailOrder, setDetailOrder] = useState(null);
 
-  const filteredOrders = orders.filter((order) => {
-    const matchStatus = activeStatus === 'Semua' || order.status_pemesanan === activeStatus;
-    const s = search.toLowerCase();
-    const matchSearch =
-      !s ||
-      order.kode_resi?.toLowerCase().includes(s) ||
-      order.pelanggan?.name?.toLowerCase().includes(s) ||
-      order.kategori_pakaian?.toLowerCase().includes(s) ||
-      order.jenis_bahan?.toLowerCase().includes(s);
-
-    return matchStatus && matchSearch;
-  });
+  const pending = selectedOrder?.status_pemesanan === PENDING_ORDER;
 
   const openStatusModal = (order) => {
     setSelectedOrder(order);
-    setNewStatus(order.status_pemesanan);
+    setNewStatus(order.status_pemesanan === PENDING_ORDER ? '' : order.status_pemesanan);
     setAlasanBatal(order.alasan_batal || '');
     setModalOpen(true);
   };
@@ -60,7 +46,7 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
   const handleUpdateStatus = async () => {
     if (!selectedOrder) return;
 
-    if (newStatus === 'Dibatalkan' && !alasanBatal.trim()) {
+    if (newStatus === 'Dibatalkan' && alasanBatal.trim().length < 5) {
       alert('Alasan pembatalan wajib diisi minimal 5 karakter jika status diubah menjadi Dibatalkan.');
       return;
     }
@@ -76,7 +62,7 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
       setSelectedOrder(null);
       if (onOrderUpdated) onOrderUpdated();
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal memperbarui status pesanan.');
+      alert(err.response?.data?.errors?.jenis_bahan?.[0] || err.response?.data?.message || 'Gagal memperbarui status pesanan.');
     } finally {
       setIsUpdating(false);
     }
@@ -95,34 +81,33 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
   return (
     <div className="space-y-4" data-ui="admin-order-table">
       {/* Search & Status Filters */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200/90 flex flex-col md:flex-row items-center justify-between gap-4" data-ui="search-filter-card">
-        {/* Status Pills */}
+      <div className="bg-white p-4 rounded-xl border border-slate-200/90 flex flex-col xl:flex-row items-center justify-between gap-4" data-ui="search-filter-card">
         <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
           {STATUS_LIST.map((st) => (
             <button
-              key={st}
+              key={st} aria-pressed={activeStatus === st}
               type="button"
-              onClick={() => setActiveStatus(st)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors ${
+              onClick={() => onFilter({ status: st })}
+              className={`text-[13px] min-h-11 font-medium px-2.5 rounded-lg transition-colors ${
                 activeStatus === st
-                  ? 'bg-slate-900 text-white shadow-2xs'
+                  ? 'bg-slate-900 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              {st}
+              {st === PENDING_ORDER ? 'Menunggu konfirmasi' : st === 'Sedang Dipotong & Dijahit' ? 'Potong & jahit' : st}
             </button>
           ))}
         </div>
 
         {/* Search Bar */}
-        <div className="relative w-full md:w-72">
-          <SearchIcon className="absolute left-3 top-2.5 text-slate-400 text-sm" />
+        <div className="relative w-full xl:w-64 shrink-0">
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" />
           <input
             type="text"
-            placeholder="Cari resi, nama, bahan..."
+            aria-label="Cari pesanan" placeholder="Cari resi, nama, bahan..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-slate-50 rounded-lg text-xs text-slate-900 focus:outline-none focus:bg-white"
+            onChange={(e) => onFilter({ search: e.target.value })}
+            className="w-full pl-11 pr-3 min-h-11 bg-white border border-slate-500 rounded-lg text-sm text-slate-900 focus:bg-white"
             data-ui="search-field"
           />
         </div>
@@ -143,14 +128,14 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
-              {filteredOrders.length === 0 ? (
+              {orders.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Tidak ada pesanan masuk yang cocok dengan kriteria filter.
+                    {loading ? 'Memuat pesanan...' : 'Tidak ada pesanan yang sesuai.'}
                   </td>
                 </tr>
               ) : (
-                filteredOrders.map((order) => (
+                orders.map((order) => (
                   <tr key={order.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3.5 px-4">
                       <span className="font-extrabold text-slate-900 tracking-tight block tabular-nums">
@@ -191,49 +176,40 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
 
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        {/* Download Mockup */}
                         {order.file_desain_url && (
-                          <a
+                          <AdminButton as="a"
                             href={pesananService.getDownloadMockupUrl(order.id)}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-                            title="Unduh Berkas Mockup"
+                            compact variant="subtle"
+                            title="Unduh desain" aria-label={"Unduh desain " + order.kode_resi}
                           >
-                            <DownloadIcon sx={{ fontSize: 16 }} />
-                          </a>
+                            <DownloadIcon />
+                          </AdminButton>
                         )}
-
-                        {/* View Detail */}
-                        <button
+                        <AdminButton
                           type="button"
                           onClick={() => setDetailOrder(order)}
-                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-                          title="Lihat Detail Rincian"
+                          compact variant="subtle"
+                          title="Lihat detail" aria-label={"Lihat detail " + order.kode_resi}
                         >
-                          <VisibilityOutlinedIcon sx={{ fontSize: 16 }} />
-                        </button>
-
-                        {/* Update Status Button */}
-                        <Button
-                          variant="secondary"
-                          size="sm"
+                          <VisibilityOutlinedIcon />
+                        </AdminButton>
+                        <AdminButton
+                          variant={order.status_pemesanan === PENDING_ORDER ? "primary" : "secondary"}
                           onClick={() => openStatusModal(order)}
-                          startIcon={<EditNoteIcon sx={{ fontSize: 16 }} />}
-                          className="py-1 px-2.5 text-xs"
+                          compact
                         >
-                          Ubah Status
-                        </Button>
-
-                        {/* Delete Order Button */}
-                        <button
+                          {order.status_pemesanan === PENDING_ORDER ? <><Check /> Konfirmasi</> : <><EditNoteIcon /> Ubah status</>}
+                        </AdminButton>
+                        <AdminButton
                           type="button"
                           onClick={() => handleDeleteOrder(order)}
-                          className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors"
-                          title="Hapus Pesanan"
+                          compact variant="danger"
+                          title="Hapus pesanan" aria-label={"Hapus pesanan " + order.kode_resi}
                         >
-                          <DeleteOutlineOutlinedIcon sx={{ fontSize: 16 }} />
-                        </button>
+                          <DeleteOutlineOutlinedIcon />
+                        </AdminButton>
                       </div>
                     </td>
                   </tr>
@@ -245,13 +221,13 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
       </div>
 
       {/* Modal Ubah Status Produksi */}
-      <Dialog
+      <Dialog className="admin-dialog"
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         PaperProps={{ sx: { borderRadius: '16px', maxWidth: '440px', width: '100%' } }}
       >
         <DialogTitle sx={{ fontWeight: 800, fontSize: '1.125rem' }}>
-          Perbarui Tahap Produksi
+          {pending ? 'Konfirmasi pesanan' : 'Perbarui tahap produksi'}
         </DialogTitle>
         <DialogContent>
           {selectedOrder && (
@@ -263,27 +239,27 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Pilih Status Baru
+                  {pending ? 'Keputusan admin' : 'Pilih status baru'}
                 </label>
                 <select
+                  aria-label={pending ? 'Keputusan admin' : 'Status baru'}
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
                   className="w-full rounded-lg p-2.5 text-sm font-semibold bg-slate-50 focus:outline-none focus:bg-white"
                   data-ui="status-select"
                 >
-                  <option value="Pesanan Diterima">1. Pesanan Diterima</option>
-                  <option value="Antrean Produksi">2. Antrean Produksi</option>
-                  <option value="Sedang Dipotong & Dijahit">3. Sedang Dipotong & Dijahit</option>
-                  <option value="QC & Finishing">4. QC & Finishing</option>
-                  <option value="Selesai">5. Selesai (100% Siap Kirim)</option>
-                  <option value="Dibatalkan">Dibatalkan (Reject / Batal)</option>
+                  {pending && <option value="" disabled>Pilih keputusan</option>}
+                  <option value="Pesanan Diterima">{pending ? 'Terima pesanan' : 'Pesanan Diterima'}</option>
+                  {!pending && selectedOrder.status_pemesanan !== 'Dibatalkan' &&
+                    PRODUCTION_STAGES.map(status => <option key={status}>{status}</option>)}
+                  <option value="Dibatalkan">{pending ? 'Tolak pesanan' : 'Dibatalkan'}</option>
                 </select>
               </div>
 
               {newStatus === 'Dibatalkan' && (
                 <div>
                   <label className="block text-xs font-bold text-rose-700 mb-1.5">
-                    Alasan Pembatalan <span className="text-rose-600">*</span>
+                    {pending ? 'Alasan penolakan' : 'Alasan pembatalan'} <span className="text-rose-600">*</span>
                   </label>
                   <textarea
                     rows={3}
@@ -299,17 +275,17 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
           )}
         </DialogContent>
         <DialogActions sx={{ padding: '16px 24px' }}>
-          <Button variant="secondary" size="md" onClick={() => setModalOpen(false)}>
+          <AdminButton variant="secondary" onClick={() => setModalOpen(false)}>
             Batal
-          </Button>
-          <Button variant="primary" size="md" onClick={handleUpdateStatus} loading={isUpdating}>
-            Simpan Perubahan
-          </Button>
+          </AdminButton>
+          <AdminButton variant={newStatus === 'Dibatalkan' ? 'danger' : 'primary'} disabled={!newStatus} onClick={handleUpdateStatus} loading={isUpdating}>
+            <Check /> {pending ? (newStatus === 'Dibatalkan' ? 'Tolak pesanan' : 'Konfirmasi') : 'Simpan perubahan'}
+          </AdminButton>
         </DialogActions>
       </Dialog>
 
       {/* Modal Detail Pesanan */}
-      <Dialog
+      <Dialog className="admin-dialog"
         open={!!detailOrder}
         onClose={() => setDetailOrder(null)}
         PaperProps={{ sx: { borderRadius: '16px', maxWidth: '520px', width: '100%' } }}
@@ -353,6 +329,51 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
                 </div>
               </div>
 
+              {detailOrder.detail_produksi && (
+                <div>
+                  <span className="text-slate-400 font-medium block mb-1.5">Detail Produksi:</span>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                    {[detailOrder.detail_produksi.warna_utama, detailOrder.detail_produksi.warna_kombinasi]
+                      .filter(Boolean)
+                      .map((w, i) => (
+                        <React.Fragment key={i}>
+                          <dt className="text-slate-500">{i === 0 ? 'Warna utama' : 'Kombinasi'}</dt>
+                          <dd className="flex items-center gap-1.5 font-semibold text-slate-900">
+                            <span aria-hidden="true" className="w-3 h-3 rounded-sm border border-slate-300" style={{ backgroundColor: w.hex }} />
+                            {w.name} <span className="font-normal text-slate-500 tabular-nums">{w.hex}</span>
+                          </dd>
+                        </React.Fragment>
+                      ))}
+                    <dt className="text-slate-500">Bordir</dt>
+                    <dd className="font-semibold text-slate-900">{detailOrder.detail_produksi.bordir?.join(', ') || '-'}</dd>
+                    <dt className="text-slate-500">Emblem</dt>
+                    <dd className="font-semibold text-slate-900 tabular-nums">{detailOrder.detail_produksi.jumlah_emblem || 0} per pcs</dd>
+                    <dt className="text-slate-500">Sablon</dt>
+                    <dd className="font-semibold text-slate-900">
+                      {detailOrder.detail_produksi.sablon
+                        ? `${detailOrder.detail_produksi.sablon.jenis} (${detailOrder.detail_produksi.sablon.posisi?.join(', ') || '-'})`
+                        : '-'}
+                    </dd>
+                    <dt className="text-slate-500">Tambahan</dt>
+                    <dd className="font-semibold text-slate-900">{detailOrder.detail_produksi.tambahan?.join(', ') || '-'}</dd>
+                  </dl>
+                </div>
+              )}
+
+              {detailOrder.estimasi_harga_satuan != null && (
+                <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <span className="text-slate-500">Perkiraan dari form</span>
+                  <span className="text-right">
+                    <span className="block font-black text-sm text-slate-900 tabular-nums">
+                      Rp {Number(detailOrder.estimasi_total || 0).toLocaleString('id-ID')}
+                    </span>
+                    <span className="block text-2xs text-slate-500 tabular-nums">
+                      Rp {Number(detailOrder.estimasi_harga_satuan).toLocaleString('id-ID')} / pcs
+                    </span>
+                  </span>
+                </div>
+              )}
+
               {detailOrder.catatan_pesanan && (
                 <div>
                   <span className="text-slate-400 font-medium block">Catatan Pesanan:</span>
@@ -365,9 +386,9 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
           )}
         </DialogContent>
         <DialogActions sx={{ padding: '16px 24px' }}>
-          <Button variant="secondary" size="md" onClick={() => setDetailOrder(null)}>
+          <AdminButton variant="secondary" onClick={() => setDetailOrder(null)}>
             Tutup
-          </Button>
+          </AdminButton>
         </DialogActions>
       </Dialog>
     </div>
@@ -375,4 +396,3 @@ export function AdminOrderTable({ orders = [], onOrderUpdated }) {
 }
 
 export default AdminOrderTable;
-
