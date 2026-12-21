@@ -1,16 +1,12 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
-import Button from '../components/atoms/Button';
+import { ProjectPhoto, ProjectCards, quantity } from '../components/organisms/PortfolioGrid';
 import Spinner from '../components/atoms/Spinner';
 import { catalogService } from '../services/trackingService';
-import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import PrecisionManufacturingOutlinedIcon from '@mui/icons-material/PrecisionManufacturingOutlined';
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 
 export default function PortofolioDetailPage() {
   const { id } = useParams();
@@ -20,6 +16,7 @@ export default function PortofolioDetailPage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     let isMounted = true;
     async function loadData() {
       setLoading(true);
@@ -27,7 +24,7 @@ export default function PortofolioDetailPage() {
       try {
         const [detailRes, allRes] = await Promise.all([
           catalogService.getPortofolioDetail(id),
-          catalogService.getPortofolio(),
+          catalogService.getPortofolio().catch(() => ({ data: [] })),
         ]);
         if (isMounted) {
           setPortofolio(detailRes.data);
@@ -68,10 +65,10 @@ export default function PortofolioDetailPage() {
           </p>
           <div className="pt-2">
             <Link to="/portofolio">
-              <Button variant="outline" size="sm">
+              <span className="inline-flex items-center p-3 text-sm font-semibold">
                 <ArrowBackOutlinedIcon sx={{ fontSize: 14, mr: 1 }} />
                 Kembali ke Galeri Portofolio
-              </Button>
+              </span>
             </Link>
           </div>
         </div>
@@ -81,221 +78,50 @@ export default function PortofolioDetailPage() {
 
   return (
     <MainLayout activePage="/portofolio">
-      {/* 1. BREADCRUMBS NAVIGATION */}
-      <nav className="flex items-center gap-2 text-2xs text-slate-500 mb-8" data-ui="breadcrumbs">
-        <Link to="/" className="hover:text-slate-900 transition-colors">Beranda</Link>
-        <span>/</span>
-        <Link to="/portofolio" className="hover:text-slate-900 transition-colors">Galeri Portofolio</Link>
-        <span>/</span>
-        <span className="font-semibold text-slate-900">{portofolio.judul}</span>
-      </nav>
-
-      {/* 2. PRIMARY PORTOFOLIO SHOWCASE */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-16 items-start" data-ui="porto-showcase">
-        {/* Visual Frame */}
-        <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 overflow-hidden" data-ui="media-frame">
-          <div className="h-96 sm:h-[460px] bg-slate-100 overflow-hidden relative">
-            <img
-              src={portofolio.gambar_url || portofolio.foto_url || 'https://images.unsplash.com/photo-1523381294911-8d3cead13475?w=1200&auto=format&fit=crop&q=80'}
-              alt={portofolio.judul}
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = 'https://images.unsplash.com/photo-1523381294911-8d3cead13475?w=1200&auto=format&fit=crop&q=80';
-              }}
-            />
-            <div className="absolute top-4 left-4 bg-slate-900/90 text-white text-3xs font-semibold px-3 py-1.5 rounded-lg">
-              Kategori: {portofolio.kategori}
-            </div>
-            <div className="absolute top-4 right-4 bg-slate-900/90 text-amber-400 text-3xs font-bold px-3 py-1.5 rounded-lg tabular-nums">
-              Volume: {portofolio.jumlah_produksi || 100} Pcs
-            </div>
-          </div>
-          <div className="p-5 bg-slate-50 flex items-center justify-between text-2xs text-slate-600">
-            <span className="font-medium">Dokumentasi Nyata Pengerjaan Workshop Surakarta</span>
-            <span className="font-bold text-emerald-700 flex items-center gap-1">
-              <CheckCircleOutlinedIcon sx={{ fontSize: 14 }} />
-              100% Produksi Selesai &amp; Diserahkan
-            </span>
-          </div>
-        </div>
-
-        {/* Project Metadata & Detail Sheet */}
-        <div className="lg:col-span-5 space-y-6">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-600 font-display">
-              <VerifiedUserOutlinedIcon sx={{ fontSize: 16 }} />
-              <span>DOKUMENTASI PRODUKSI GARMEN ASLI</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight mt-1 font-display">
-              {portofolio.judul}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
-              {portofolio.deskripsi_singkat || 'Pengerjaan busana kerja instansi dengan ketelitian jahitan garmen, kerapatan bordir komputer Tajima, dan kesesuaian fitting pola standar SNI.'}
-            </p>
-          </div>
-
-          {/* Manufacturing Project Attributes Panel */}
-          <div className="bg-slate-50 rounded-2xl p-5 space-y-3.5 text-xs" data-ui="specs-panel">
-            {portofolio.klien && (
-              <div className="flex items-center justify-between text-slate-600">
-                <span>Klien / Instansi:</span>
-                <strong className="text-slate-900 font-semibold">{portofolio.klien}</strong>
+      <Link to="/portofolio" className="inline-flex items-center gap-2 min-h-11 mb-4 text-sm font-medium text-slate-600 hover:text-slate-950">
+        <ArrowBackOutlinedIcon fontSize="small" /> Kembali ke portofolio
+      </Link>
+      <section className="grid lg:grid-cols-[1.15fr_1fr] items-start gap-6 lg:gap-10 mb-12" data-ui="porto-showcase">
+        <ProjectPhoto key={id} item={portofolio} detail />
+        <div className="min-w-0 break-words">
+          <span className="text-sm font-semibold text-amber-800">{portofolio.kategori}</span>
+          <h1 className="mt-2 text-2xl sm:text-3xl font-display font-bold tracking-tight">{portofolio.judul}</h1>
+          <p className="mt-3 text-sm text-slate-600 leading-relaxed">{portofolio.deskripsi_singkat}</p>
+          <dl className="my-6 divide-y divide-slate-200 border-y border-slate-200 text-sm">
+            {[
+              ['Klien', portofolio.klien],
+              ['Bahan', portofolio.bahan_terpakai],
+              ['Teknik', portofolio.teknik_identitas],
+              ['Jumlah produksi', quantity(portofolio)],
+            ].map(([label, value]) => value && (
+              <div key={label} className="grid grid-cols-[38%_1fr] gap-3 py-3">
+                <dt className="text-slate-600">{label}</dt>
+                <dd className="font-semibold tabular-nums">{value}</dd>
               </div>
-            )}
-
-            <div className="flex items-center justify-between text-slate-600">
-              <span>Kategori Busana:</span>
-              <strong className="text-slate-900 font-semibold">{portofolio.kategori}</strong>
-            </div>
-
-            <div className="flex items-center justify-between text-slate-600">
-              <span>Jumlah Pengerjaan:</span>
-              <strong className="text-slate-900 font-bold tabular-nums">
-                {(portofolio.jumlah_produksi || 100).toLocaleString('id-ID')} Pcs
-              </strong>
-            </div>
-
-            {portofolio.bahan_terpakai && (
-              <div className="flex items-center justify-between text-slate-600">
-                <span>Material Bahan:</span>
-                <strong className="text-slate-900 font-medium">{portofolio.bahan_terpakai}</strong>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between text-slate-600">
-              <span>Aplikasi Identitas:</span>
-              <strong className="text-slate-900 font-medium">{portofolio.teknik_identitas || 'Bordir Komputer Tajima / Sablon Presisi'}</strong>
-            </div>
-
-            <div className="flex items-center justify-between text-slate-600">
-              <span>Jaminan Kualitas:</span>
-              <span className="text-emerald-700 font-bold flex items-center gap-1">
-                <CheckCircleOutlinedIcon sx={{ fontSize: 13 }} />
-                QC Lolos Toleransi ±0.5cm
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between text-slate-600">
-              <span>Faktur &amp; Pajak:</span>
-              <span className="text-slate-900 font-medium">Tersedia Faktur Pajak Resmi Instansi</span>
-            </div>
-          </div>
-
-          {/* Action CTAs */}
-          <div className="space-y-3 pt-2">
-            <Link
-              to={`/pesan?kategori=${encodeURIComponent(portofolio.kategori || 'Kemeja')}`}
-              className="block w-full"
-            >
-              <Button variant="accent" size="lg" className="w-full font-bold justify-center">
-                Pesan Model Serupa Seperti Ini
-                <ArrowForwardOutlinedIcon sx={{ fontSize: 16, ml: 1 }} />
-              </Button>
+            ))}
+          </dl>
+          <div className="flex flex-col sm:flex-row gap-3 text-sm font-semibold">
+            <Link to={`/pesan?kategori=${encodeURIComponent(portofolio.kategori || '')}`}
+              className="flex flex-1 min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950">
+              Pesan model serupa <ArrowForwardOutlinedIcon fontSize="small" />
             </Link>
-
-            <a
-              href={`https://wa.me/6281234567890?text=Halo%20CV%20Ristrich%20Garment,%20saya%20ingin%20konsultasi%20pemesanan%20model%20serupa%20portofolio:%20${encodeURIComponent(portofolio.judul)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
-            >
-              <WhatsAppIcon sx={{ fontSize: 16 }} />
-              <span>Konsultasi Model via WhatsApp</span>
+            <a href={`https://wa.me/6281234567890?text=${encodeURIComponent('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + portofolio.judul)}`}
+              target="_blank" rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-slate-500 bg-white hover:bg-slate-100 px-5">
+              <WhatsAppIcon fontSize="small" /> WhatsApp
             </a>
           </div>
         </div>
       </section>
-
-      {/* 3. WORKSHOP TRUST MARKERS */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/90 space-y-2" data-ui="feature-card">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
-            <PrecisionManufacturingOutlinedIcon sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 font-display">Pola Potong CAD Presisi</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Setiap pakaian dipotong mengikuti pola digital terkalibrasi untuk menjamin keseragaman fitting dari ukuran S sampai ukuran jumbo 5XL.
-          </p>
-        </div>
-
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/90 space-y-2" data-ui="feature-card">
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
-            <CheckCircleOutlinedIcon sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 font-display">Approval Sampel Fisik</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Untuk pemesanan partai besar (100 pcs ke atas), kami membuatkan 1 pcs sampel fisik lengkap dengan bordir untuk diuji dan disetujui sebelum produksi massal.
-          </p>
-        </div>
-
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/90 space-y-2" data-ui="feature-card">
-          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold">
-            <LocalShippingOutlinedIcon sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 font-display">Ekspedisi Logistik Terpercaya</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Didukung kemasan karung goni berlapis plastik kedap air dan pengiriman via kargo darat, laut, atau udara dengan pelacakan resi transparan.
-          </p>
-        </div>
-      </section>
-
-      {/* 4. RELATED PORTFOLIO SHOWCASE */}
       {relatedItems.length > 0 && (
-        <section className="mb-16">
-          <div className="flex items-center justify-between pb-6 mb-4">
-            <div>
-              <div className="text-2xs font-bold text-amber-600 font-display">HASIL KARYA LAINNYA</div>
-              <h2 className="text-xl font-bold text-slate-950 font-display mt-0.5">
-                Portofolio Produksi Terkait
-              </h2>
-            </div>
-            <Link to="/portofolio" className="text-xs font-bold text-amber-600 hover:text-amber-700 transition-colors">
-              Lihat Seluruh Galeri →
-            </Link>
+        <section className="border-t border-slate-200 pt-8 mb-10">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="font-display text-xl font-bold">Proyek lainnya</h2>
+            <Link to="/portofolio" className="py-3 text-sm font-semibold hover:underline">Lihat semua</Link>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {relatedItems.map((item) => (
-              <div
-                key={item.id}
-                data-ui="portfolio-card"
-                className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between hover:border-slate-300 transition-colors group"
-              >
-                <div>
-                  <div className="h-44 bg-slate-100 overflow-hidden relative">
-                    <img
-                      src={item.gambar_url || item.foto_url || 'https://images.unsplash.com/photo-1523381294911-8d3cead13475?w=600&auto=format&fit=crop&q=80'}
-                      alt={item.judul}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute top-2.5 left-2.5 bg-slate-900/90 text-white text-3xs font-semibold px-2 py-0.5 rounded">
-                      {item.kategori}
-                    </div>
-                  </div>
-                  <div className="p-4">
-                    <span className="text-3xs text-amber-700 font-bold block tabular-nums">
-                      {item.jumlah_produksi ? `${item.jumlah_produksi} pcs` : 'Partai Massal'}
-                    </span>
-                    <h3 className="text-sm font-bold text-slate-950 font-display group-hover:text-amber-600 transition-colors mt-0.5">
-                      {item.judul}
-                    </h3>
-                  </div>
-                </div>
-
-                <div className="p-4 pt-0">
-                  <Link to={`/portofolio/${item.id}`} className="block w-full">
-                    <Button variant="outline" size="xs" className="w-full justify-center font-bold">
-                      Lihat Detail Pengerjaan
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
+          <ProjectCards items={relatedItems} />
         </section>
       )}
     </MainLayout>
   );
 }
-
