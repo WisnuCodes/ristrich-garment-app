@@ -36,6 +36,10 @@ export default {
         display: ['Poppins', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
+      fontSize: {
+        '2xs': ['0.71875rem', { lineHeight: '1.1rem' }],
+        '3xs': ['0.6875rem', { lineHeight: '1rem' }],
+      },
       borderRadius: {
         'button': '6px',
       }
