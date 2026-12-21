@@ -30,7 +30,10 @@ return [
             'http://127.0.0.1:8000',
         ],
 
-    'allowed_origins_patterns' => [],
+    // Vite pindah port (5174, 4173 preview, dst.) saat port default terpakai.
+    'allowed_origins_patterns' => env('APP_ENV') === 'local'
+        ? ['#^http://(localhost|127\.0\.0\.1)(:\d+)?$#']
+        : [],
 
     'allowed_headers' => ['Content-Type', 'X-Requested-With', 'Authorization', 'Accept', 'Origin', 'X-CSRF-TOKEN'],
 

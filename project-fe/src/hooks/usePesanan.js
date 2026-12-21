@@ -23,7 +23,7 @@ export function usePesanan() {
         setFieldErrors(err.response.data.errors);
         setError(err.response.data.message || 'Harap periksa kembali input formulir Anda.');
       } else {
-        setError(err.response?.data?.message || 'Gagal mengirim pesanan. Silakan coba lagi.');
+        setError('Pengiriman belum bisa dikonfirmasi. Periksa Pesanan Saya sebelum mengirim ulang.');
       }
       throw err;
     }

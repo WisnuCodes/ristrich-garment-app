@@ -32,7 +32,7 @@ export function useTracking() {
     } catch (err) {
       setLoading(false);
       if (err.response?.status === 404) {
-        setError(`Nomor resi '${cleanResi}' tidak terdaftar dalam sistem CV Ristrich Garment. Silakan periksa kembali format kode resi Anda.`);
+        setError(`Nomor resi ${cleanResi} tidak terdaftar. Periksa lagi huruf, angka tahun, dan tanda stripnya.`);
       } else {
         setError(err.response?.data?.message || 'Gagal menghubungi server pelacakan.');
       }
