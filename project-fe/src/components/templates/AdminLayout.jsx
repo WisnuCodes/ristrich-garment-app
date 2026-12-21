@@ -1,25 +1,30 @@
-import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+﻿import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import PermMediaOutlinedIcon from '@mui/icons-material/PermMediaOutlined';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
-import ContentCutIcon from '@mui/icons-material/ContentCut';
+import Inventory from '@mui/icons-material/Inventory2Outlined';
+import Menu from '@mui/icons-material/Menu';
+import Close from '@mui/icons-material/Close';
+import Drawer from '@mui/material/Drawer';
+import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
 import Spinner from '../atoms/Spinner';
 
 export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashboard Administrator' }) {
   const { user, isLoading, logout } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
+  const [open, setOpen] = React.useState(false);
 
   const menuItems = [
-    { key: 'dashboard', label: 'Ringkasan Dashboard', path: '/admin/dashboard', icon: <DashboardOutlinedIcon sx={{ fontSize: 18 }} /> },
-    { key: 'pesanan', label: 'Pesanan Masuk', path: '/admin/pesanan', icon: <ReceiptLongOutlinedIcon sx={{ fontSize: 18 }} /> },
-    { key: 'pelanggan', label: 'Data Pelanggan', path: '/admin/pelanggan', icon: <PeopleAltOutlinedIcon sx={{ fontSize: 18 }} /> },
-    { key: 'konten', label: 'Kelola Konten', path: '/admin/konten', icon: <PermMediaOutlinedIcon sx={{ fontSize: 18 }} /> },
+    { key: 'dashboard', label: 'Dashboard', path: '/admin/dashboard', icon: <DashboardOutlinedIcon fontSize="small" /> },
+    { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
+    { key: 'stok', label: 'Stok bahan', path: '/admin/stok', icon: <Inventory fontSize="small" /> },
+    { key: 'pelanggan', label: 'Pelanggan', path: '/admin/pelanggan', icon: <PeopleAltOutlinedIcon fontSize="small" /> },
+    { key: 'konten', label: 'Konten situs', path: '/admin/konten', icon: <PermMediaOutlinedIcon fontSize="small" /> },
   ];
 
   const handleLogout = async () => {
@@ -35,87 +40,54 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
     );
   }
 
-  return (
-    <div className="min-h-[100dvh] flex flex-col md:flex-row bg-slate-100 text-slate-900 font-sans">
-      {/* Sidebar Rail */}
-      <aside className="w-full md:w-64 bg-slate-950 text-slate-300 flex flex-col shrink-0 border-r border-slate-900">
-        {/* Brand */}
-        <div className="p-5 border-b border-slate-800 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-md bg-amber-500 text-slate-950 flex items-center justify-center font-mono font-black text-xs">
-            RG
-          </div>
-          <div>
-            <div className="text-xs font-black tracking-tight text-white uppercase font-display leading-none">
-              Ristrich Admin
-            </div>
-            <div className="text-3xs text-amber-400 uppercase tracking-widest mt-1 font-mono">
-              Production Control
-            </div>
-          </div>
-        </div>
-
-        {/* User Card */}
-        <div className="p-4 border-b border-slate-900 bg-slate-900/50">
-          <p className="text-xs font-bold text-white truncate">{user?.name || 'Administrator'}</p>
-          <p className="text-2xs text-slate-400 truncate">{user?.email}</p>
-          <span className="inline-block mt-1 text-3xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/40">
-            Role: Admin
-          </span>
-        </div>
-
-        {/* Navigation */}
-        <nav className="p-3 space-y-1 flex-1">
-          {menuItems.map((item) => {
-            const isActive = location.pathname === item.path || activeTab === item.key;
-            return (
-              <Link
-                key={item.key}
-                to={item.path}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                  isActive
-                    ? 'bg-amber-500 text-slate-950 font-bold shadow-2xs'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Bottom Actions */}
-        <div className="p-3 border-t border-slate-900 space-y-1">
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-colors"
-          >
-            <ArrowBackOutlinedIcon sx={{ fontSize: 16 }} />
-            <span>Lihat Website Publik</span>
+  const navigation = (
+    <div className="flex flex-col h-full overflow-y-auto px-3 pb-3">
+      <nav aria-label="Menu admin" className="space-y-1 pt-5">
+        {menuItems.map(item => (
+          <Link key={item.key} to={item.path} onClick={() => setOpen(false)}
+            aria-current={activeTab === item.key ? 'page' : undefined}
+            className="flex items-center gap-3 min-h-11 px-3 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-100 aria-[current=page]:bg-slate-900 aria-[current=page]:text-white aria-[current=page]:[&>svg]:text-amber-400">
+            {item.icon}{item.label}
           </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-medium text-rose-400 hover:bg-rose-950/40 transition-colors"
-          >
-            <LogoutOutlinedIcon sx={{ fontSize: 16 }} />
-            <span>Keluar (Logout)</span>
-          </button>
+        ))}
+      </nav>
+      <div className="mt-auto pt-8 text-sm">
+        <Link to="/" className="flex gap-3 items-center min-h-11 px-3 rounded-lg font-medium hover:bg-slate-100">
+          <ArrowBackOutlinedIcon fontSize="small" /> Lihat situs
+        </Link>
+        <div className="border-t border-slate-200 pt-4 mt-2 px-3">
+          <div className="truncate font-semibold">{user?.name || 'Administrator'}</div>
+          <div className="text-xs text-slate-600 break-all">{user?.email}</div>
         </div>
-      </aside>
+        <button onClick={handleLogout} className="flex gap-3 items-center w-full min-h-11 mt-2 px-3 rounded-lg text-rose-800 hover:bg-rose-50 font-medium">
+          <LogoutOutlinedIcon fontSize="small" /> Keluar
+        </button>
+      </div>
+    </div>
+  );
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-          <h1 className="text-base sm:text-lg font-bold text-slate-900 font-display">
-            {title}
-          </h1>
-          <div className="text-2xs text-slate-500">
-            CV Ristrich Garment Management Console
+  return (
+    <div className="admin-frame h-[100dvh] overflow-hidden bg-[#f9fbfc] text-slate-900 flex flex-col">
+      <header className="h-[48px] shrink-0 flex items-center pr-4 lg:pl-5">
+        <button aria-label="Buka menu admin" aria-expanded={open} onClick={() => setOpen(true)} className="lg:hidden ml-1 w-11 h-11 rounded-lg hover:bg-slate-100"><Menu /></button>
+        <div className="flex gap-2 items-center lg:w-[208px]">
+          <span className="grid place-items-center w-7 h-7 rounded-md bg-slate-950 text-amber-400 text-xs font-bold">RG</span>
+          <span className="font-bold tracking-tight">Ristrich Garment</span>
+        </div>
+        <span className="hidden sm:block text-sm text-slate-600 sm:ml-5 lg:ml-0">{title}</span>
+        <span className="ml-auto text-sm text-slate-600">Admin</span>
+      </header>
+      <div className="flex flex-1 min-h-0 pb-[8px] pr-[8px] pl-[8px] lg:pl-0">
+        <aside className="hidden lg:block w-[228px] shrink-0">{navigation}</aside>
+        <Drawer open={open} onClose={() => setOpen(false)}>
+          <div className="admin-frame w-[260px] max-w-[90vw] h-full flex flex-col bg-[#f9fbfc]">
+            <div className="flex items-center justify-between pl-6 font-semibold">Menu admin
+              <button aria-label="Tutup menu" onClick={() => setOpen(false)} className="w-11 h-11 rounded-lg hover:bg-slate-100"><Close /></button>
+            </div>
+            {navigation}
           </div>
-        </header>
-
-        <main className="p-6 md:p-8 flex-1">
+        </Drawer>
+        <main className="min-w-0 flex-1 bg-white border border-[#e8eaec] rounded-[16px] overflow-y-auto p-4 sm:p-6 xl:p-8">
           {children}
         </main>
       </div>

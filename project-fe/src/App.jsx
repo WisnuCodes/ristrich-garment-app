@@ -22,6 +22,7 @@ import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/admin/DashboardPage';
 import PesananPage from './pages/admin/PesananPage';
 import PelangganPage from './pages/admin/PelangganPage';
+import StokPage from './pages/admin/StokPage';
 import KontenPage from './pages/admin/KontenPage';
 
 export default function App() {
@@ -96,6 +97,14 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['admin']}>
             <KontenPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/stok"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <StokPage />
           </ProtectedRoute>
         }
       />

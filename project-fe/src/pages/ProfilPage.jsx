@@ -211,7 +211,7 @@ export default function ProfilPage() {
             <div className="mt-6 space-y-3 text-xs text-slate-700">
               <div className="flex items-start gap-3">
                 <LocationOnOutlinedIcon sx={{ fontSize: 18, color: '#f59e0b', mt: 0.2 }} />
-                <span>Kawasan Industri Garmen & Tekstil, Jl. Konveksi Mandiri No. 18, Surakarta, Jawa Tengah 57126</span>
+                <span>Kawasan Industri Garmen & Tekstil, Jl. Konveksi Mandiri No. 18, Cimahi, Jawa Tengah 57126</span>
               </div>
               <div className="flex items-center gap-3">
                 <PhoneOutlinedIcon sx={{ fontSize: 18, color: '#f59e0b' }} />

@@ -1,0 +1,99 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Pemesanan;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class StokBahanTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_stock_is_checked_deducted_and_restored_by_size(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $customer = User::factory()->create(['role' => 'pelanggan']);
+        $item = DB::table('stok_bahan')->first();
+        $url = "/api/admin/stok-bahan/{$item->id}";
+        $sizes = ['S' => 2, 'M' => 10, 'L' => 0, 'XL' => 8, 'XXL' => 1, '3XL' => 5];
+
+        $this->actingAs($admin, 'sanctum');
+        $this->patchJson($url, ['ukuran' => ['S' => 5], 'versi' => 0])->assertUnprocessable();
+        $this->patchJson($url, ['ukuran' => $sizes, 'versi' => 0])
+            ->assertOk()->assertJsonPath('data.tersedia', 26);
+        $this->patchJson($url, ['tersedia' => 500, 'versi' => 1])->assertConflict();
+
+        $this->actingAs($customer, 'sanctum');
+        $order = [
+            'kategori_pakaian' => 'Kemeja PDH & PDL Instansi',
+            'jenis_bahan' => $item->nama,
+            'warna_kain' => 'Navy',
+            'rincian_ukuran' => ['S' => 3],
+            'file_desain' => UploadedFile::fake()->create('desain.pdf', 100, 'application/pdf'),
+        ];
+        $this->postJson('/api/pemesanan', $order)->assertUnprocessable()->assertJsonValidationErrors('jenis_bahan');
+        $order['rincian_ukuran'] = ['S' => 2, '3XL' => 4];
+        $this->postJson('/api/pemesanan', $order)->assertCreated()->assertJsonPath('data.total_pcs', 6);
+        $this->postJson('/api/pemesanan', $order)->assertCreated();
+        [$first, $second] = Pemesanan::orderBy('id')->pluck('id')->all();
+        $this->actingAs($admin, 'sanctum');
+        $approve = ['status_pemesanan' => 'Pesanan Diterima'];
+        $status = "/api/admin/pesanan/{$first}/status";
+        $this->patchJson($status, $approve)->assertOk();
+        $this->getJson('/api/stok-bahan')->assertJsonPath('data.0.ukuran.S', 0)
+            ->assertJsonPath('data.0.ukuran.M', 10)->assertJsonPath('data.0.ukuran.3XL', 1)
+            ->assertJsonPath('data.0.tersedia', 20);
+        $this->patchJson("/api/admin/pesanan/{$second}/status", $approve)->assertUnprocessable();
+        $this->patchJson($status, ['status_pemesanan' => 'Dibatalkan', 'alasan_batal' => 'Ganti bahan'])->assertOk();
+        $this->getJson('/api/stok-bahan')->assertJsonPath('data.0.ukuran', $sizes)->assertJsonPath('data.0.tersedia', 26);
+    }
+
+    public function test_admin_edits_stock_and_customer_cannot_exceed_it(): void
+    {
+        Storage::fake('public');
+        $customer = User::factory()->create(['role' => 'pelanggan']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $item = DB::table('stok_bahan')->first();
+        $url = "/api/admin/stok-bahan/{$item->id}";
+        $input = ['tersedia' => 24, 'versi' => 0];
+        $this->actingAs($customer, 'sanctum')->patchJson($url, $input)->assertForbidden();
+        $this->actingAs($admin, 'sanctum')->patchJson($url, ['tersedia' => -1, 'versi' => 0])->assertUnprocessable();
+        $this->patchJson($url, $input)->assertOk();
+        $this->patchJson($url, $input)->assertConflict();
+        $this->actingAs($customer, 'sanctum')->getJson('/api/stok-bahan')->assertOk()
+            ->assertJsonCount(21, 'data')->assertJsonPath('data.0.tersedia', 24);
+
+        $order = [
+            'kategori_pakaian' => 'Kemeja PDH & PDL Instansi',
+            'jenis_bahan' => $item->nama,
+            'warna_kain' => 'Navy',
+            'rincian_ukuran' => ['S' => 25],
+            'file_desain' => UploadedFile::fake()->create('desain.pdf', 100, 'application/pdf'),
+        ];
+        $this->postJson('/api/pemesanan', $order)->assertUnprocessable()->assertJsonValidationErrors('jenis_bahan');
+        $order['rincian_ukuran'] = ['S' => 20, 'M' => 4];
+        $this->postJson('/api/pemesanan', $order)->assertCreated();
+        $this->postJson('/api/pemesanan', $order)->assertCreated();
+        $this->assertDatabaseHas('stok_bahan', ['id' => $item->id, 'tersedia' => 24]);
+
+        $this->actingAs($admin, 'sanctum');
+        [$first, $second] = Pemesanan::orderBy('id')->pluck('id')->all();
+        $status = "/api/admin/pesanan/{$first}/status";
+        $approve = ['status_pemesanan' => 'Pesanan Diterima'];
+        $this->patchJson($status, $approve)->assertOk();
+        $this->patchJson($status, $approve)->assertOk();
+        $this->assertDatabaseHas('stok_bahan', ['id' => $item->id, 'tersedia' => 0]);
+        $this->patchJson("/api/admin/pesanan/{$second}/status", $approve)->assertUnprocessable();
+        $this->assertDatabaseHas('pemesanan', ['id' => $second, 'status_pemesanan' => Pemesanan::PENDING]);
+        $cancel = ['status_pemesanan' => 'Dibatalkan', 'alasan_batal' => 'Perubahan desain'];
+        $this->patchJson($status, $cancel)->assertOk();
+        $this->patchJson($status, $cancel)->assertOk();
+        $this->assertDatabaseHas('stok_bahan', ['id' => $item->id, 'tersedia' => 24, 'versi' => 3]);
+    }
+}
