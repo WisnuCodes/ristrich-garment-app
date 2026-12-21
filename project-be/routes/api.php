@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\KontenController;
 use App\Http\Controllers\Api\Admin\PelangganController;
 use App\Http\Controllers\Api\Admin\PesananMasukController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\StokBahanController;
 use App\Http\Controllers\Api\LayananController;
 use App\Http\Controllers\Api\PemesananController;
 use App\Http\Controllers\Api\PortofolioController;
@@ -43,6 +44,7 @@ Route::middleware('throttle:120,1')->group(function () {
 // 2. RUTE TEROTENTIKASI (SEMUA ROLE)
 // ========================================================
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/stok-bahan', [StokBahanController::class, 'index']);
     Route::prefix('auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
@@ -62,6 +64,8 @@ Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1'])->prefix('
 // 4. RUTE ADMINISTRATOR (ROLE: ADMIN)
 // ========================================================
 Route::middleware(['auth:sanctum', 'role:admin', 'throttle:120,1'])->prefix('admin')->group(function () {
+    Route::patch('/stok-bahan/{id}', [StokBahanController::class, 'update']);
+
     // Ringkasan Statistik
     Route::get('/dashboard', [DashboardController::class, 'index']);
 

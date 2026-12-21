@@ -7,6 +7,7 @@ const initialSizes = {
   L: 0,
   XL: 0,
   XXL: 0,
+  '3XL': 0,
 };
 
 export const usePesananStore = create((set, get) => ({

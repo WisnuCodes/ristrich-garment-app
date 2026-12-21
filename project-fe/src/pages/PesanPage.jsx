@@ -1,98 +1,96 @@
 import React from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import OrderForm from '../components/organisms/OrderForm';
-import Button from '../components/atoms/Button';
 import { useAuthStore } from '../stores/authStore';
-import ContentCutIcon from '@mui/icons-material/ContentCut';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
-import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+
+const PERSIAPAN = [
+  { judul: 'Jenis pakaian dan bahan', isi: 'Kemeja PDH, kaos, polo, jaket, rompi, atau jersey. Bahan bisa dipilih dari daftar atau ditulis sendiri.' },
+  { judul: 'Jumlah per ukuran', isi: 'Siapkan jumlah pesanan untuk setiap ukuran dari S sampai 3XL.' },
+  { judul: 'Berkas desain', isi: 'JPG, PNG, PDF, atau ZIP sampai 10 MB. Foto sketsa di kertas juga diterima.' },
+];
 
 export default function PesanPage() {
   const [searchParams] = useSearchParams();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const initialKategori = searchParams.get('kategori') || '';
   const { isAuthenticated, user } = useAuthStore();
+  const redirect = encodeURIComponent(pathname + search);
 
   const handleSuccess = (pesananData) => {
-    // Navigate to success page with resi parameter
-    const resi = pesananData?.kode_resi || '';
-    navigate(`/sukses?resi=${encodeURIComponent(resi)}`);
+    navigate(`/sukses?resi=${encodeURIComponent(pesananData?.kode_resi || '')}`);
   };
 
   return (
     <MainLayout activePage="/pesan">
-      {/* Header */}
-      <section className="mb-8">
-        <div className="max-w-3xl">
-          <span className="text-2xs font-extrabold uppercase tracking-widest text-amber-700">
-            Formulir Pemesanan Resmi
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1 font-display">
-            Formulir Order Konveksi Busana
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-            Lengkapi spesifikasi busana yang Anda butuhkan. Sistem otomatis menghitung total pcs per ukuran dan langsung menerbitkan kode resi resmi workshop setelah formulir dikirim.
-          </p>
-        </div>
-      </section>
-
-      {/* Main Content */}
-      <section className="mb-16">
-        {!isAuthenticated ? (
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-8 sm:p-12 text-center max-w-xl mx-auto shadow-xs">
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mx-auto mb-4 border border-amber-200/80">
-              <LockOutlinedIcon sx={{ fontSize: 28 }} />
-            </div>
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight font-display">
-              Silakan Masuk Terlebih Dahulu
-            </h2>
-            <p className="text-xs text-slate-600 mt-2 leading-relaxed max-w-md mx-auto">
-              Untuk menjamin keamanan pemesanan, penerbitan invoice resmi, dan riwayat pesanan yang terintegrasi, harap masuk atau daftarkan akun Anda terlebih dahulu.
+      <div className="pt-6 pb-20">
+        <header className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-12">
+          <div className="max-w-2xl">
+            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-display">
+              Pesan seragam
+            </h1>
+            <p className="mt-3 text-base text-slate-600 leading-relaxed">
+              Isi pakaian, jumlah per ukuran, dan unggah desainnya. Perkiraan harga di ringkasan ikut berubah
+              setiap kali Anda mengganti pilihan.
             </p>
-
-            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link to="/login?redirect=/pesan" className="w-full sm:w-auto">
-                <Button variant="accent" size="md" className="w-full sm:w-auto font-bold">
-                  <LoginOutlinedIcon sx={{ fontSize: 16, mr: 1 }} />
-                  Masuk ke Akun Saya
-                </Button>
-              </Link>
-              <Link to="/register?redirect=/pesan" className="w-full sm:w-auto">
-                <Button variant="outline" size="md" className="w-full sm:w-auto">
-                  <PersonAddOutlinedIcon sx={{ fontSize: 16, mr: 1 }} />
-                  Daftar Akun Baru
-                </Button>
-              </Link>
-            </div>
-
-            <div className="mt-6 pt-6 border-t border-slate-100 flex items-center justify-center gap-2 text-2xs text-slate-400">
-              <InfoOutlinedIcon sx={{ fontSize: 14 }} />
-              <span>Pendaftaran hanya membutuhkan nama, email, dan nomor WhatsApp.</span>
-            </div>
           </div>
-        ) : (
-          <div className="space-y-6">
-            {/* User notification banner */}
-            <div className="bg-slate-50 border border-slate-200/90 rounded-xl px-4 py-3 flex items-center justify-between text-xs text-slate-700">
-              <div>
-                Memesan sebagai: <strong className="text-slate-900">{user?.name}</strong> ({user?.email} - {user?.phone_number || 'No. Telp belum terdaftar'})
-              </div>
-              <span className="text-3xs uppercase tracking-wider font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">
-                Role: {user?.role}
+
+          {isAuthenticated && (
+            <p className="text-sm text-slate-600 lg:text-right">
+              Memesan sebagai <strong className="font-semibold text-slate-900">{user?.name}</strong>
+              <span className="block tabular-nums">
+                {user?.email}
+                {user?.phone_number ? `, ${user.phone_number}` : ''}
               </span>
+              {!user?.phone_number && (
+                <span className="block text-amber-900">Nomor WhatsApp belum tercatat di akun ini.</span>
+              )}
+            </p>
+          )}
+        </header>
+
+        {isAuthenticated ? (
+          <OrderForm onSuccess={handleSuccess} initialKategori={searchParams.get('kategori') || ''} />
+        ) : (
+          <section aria-labelledby="masuk-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-10 lg:gap-16">
+            <div className="max-w-md">
+              <h2 id="masuk-judul" className="text-xl font-bold text-slate-900 tracking-tight">
+                Masuk dulu sebelum mengisi formulir
+              </h2>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                Nomor resi dan berkas desain disimpan di akun Anda, jadi semua pesanan bisa dilihat lagi di
+                halaman Pesanan Saya. Daftar cukup dengan nama, email, dan nomor WhatsApp.
+              </p>
+              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                <Link
+                  to={`/login?redirect=${redirect}`}
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md bg-amber-500 text-sm font-bold text-slate-900 hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  to={`/register?redirect=${redirect}`}
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md bg-slate-900 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                >
+                  Buat akun
+                </Link>
+              </div>
             </div>
 
-            <OrderForm
-              onSuccess={handleSuccess}
-              initialKategori={initialKategori}
-            />
-          </div>
+            <div className="rounded-lg bg-white p-6 sm:p-8">
+              <h3 className="text-base font-bold text-slate-900">Yang perlu disiapkan</h3>
+              <dl className="mt-5 space-y-5">
+                {PERSIAPAN.map((p) => (
+                  <div key={p.judul}>
+                    <dt className="text-sm font-semibold text-slate-900">{p.judul}</dt>
+                    <dd className="mt-1 text-sm text-slate-600 leading-relaxed">{p.isi}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
         )}
-      </section>
+      </div>
     </MainLayout>
   );
 }
-

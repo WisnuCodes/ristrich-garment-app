@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Pesanan\StorePesananRequest;
 use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
+use App\Models\StokBahan;
 use App\Traits\ApiResponseTrait;
 use App\Traits\FileUploadTrait;
 use App\Traits\ResiGeneratorTrait;
@@ -43,38 +44,29 @@ class PemesananController extends Controller
     {
         $user = $request->user();
 
-        // 1. Generate kode resi unik
         $kodeResi = $this->generateKodeResi();
 
-        // 2. Upload file desain mockup
+        $sizes = $request->quantities();
+        $totalPcs = array_sum($sizes);
+        StokBahan::check($request->jenis_bahan, $sizes);
         $filePath = $this->uploadFile($request->file('file_desain'), 'mockups');
 
-        // 3. Hitung total pcs
-        $sizes = $request->input('rincian_ukuran', []);
-        $totalPcs = (int)($sizes['S'] ?? 0)
-            + (int)($sizes['M'] ?? 0)
-            + (int)($sizes['L'] ?? 0)
-            + (int)($sizes['XL'] ?? 0)
-            + (int)($sizes['XXL'] ?? 0);
-
-        // 4. Simpan pesanan
         $pesanan = Pemesanan::create([
             'kode_resi'        => $kodeResi,
             'user_id'          => $user->id,
             'kategori_pakaian' => $request->kategori_pakaian,
             'jenis_bahan'      => $request->jenis_bahan,
             'warna_kain'       => $request->warna_kain,
-            'rincian_ukuran'   => [
-                'S'   => (int)($sizes['S'] ?? 0),
-                'M'   => (int)($sizes['M'] ?? 0),
-                'L'   => (int)($sizes['L'] ?? 0),
-                'XL'  => (int)($sizes['XL'] ?? 0),
-                'XXL' => (int)($sizes['XXL'] ?? 0),
-            ],
+            'rincian_ukuran'   => $sizes,
+            'detail_produksi'  => $request->input('detail_produksi'),
             'total_pcs'        => $totalPcs,
+            'estimasi_harga_satuan' => $request->input('estimasi_harga_satuan'),
+            'estimasi_total'   => $request->filled('estimasi_harga_satuan')
+                ? (int) $request->input('estimasi_harga_satuan') * $totalPcs
+                : null,
             'file_desain'      => $filePath,
             'catatan_pesanan'  => $request->catatan_pesanan,
-            'status_pemesanan' => 'Pesanan Diterima',
+            'status_pemesanan' => Pemesanan::PENDING,
             'alasan_batal'     => null,
         ]);
 
@@ -83,7 +75,7 @@ class PemesananController extends Controller
 
         return $this->successResponse(
             new PesananResource($pesanan),
-            'Pesanan Anda berhasil dikirim ke antrean produksi CV Ristrich Garment!',
+            'Pesanan tersimpan dan menunggu konfirmasi admin.',
             201
         );
     }

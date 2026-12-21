@@ -44,7 +44,8 @@ class PemesananApiTest extends TestCase
                 'data' => [
                     'kategori_pakaian' => 'Kaos Polos Distro',
                     'total_pcs'        => 70,
-                    'status_pemesanan' => 'Pesanan Diterima',
+                    'status_pemesanan' => Pemesanan::PENDING,
+                    'status_step' => 0,
                 ]
             ]);
 
@@ -57,6 +58,28 @@ class PemesananApiTest extends TestCase
         $order = Pemesanan::first();
         $this->assertMatchesRegularExpression('/^RG-\d{4}-\d{4}$/', $order->kode_resi);
         Storage::disk('public')->assertExists($order->file_desain);
+    }
+
+    public function test_order_returns_receipt_when_broadcast_fails(): void
+    {
+        Storage::fake('public');
+        $customer = User::factory()->create(['role' => 'pelanggan']);
+        $broadcaster = $this->mock(\Illuminate\Contracts\Broadcasting\Broadcaster::class);
+        $broadcaster->shouldReceive('broadcast')->once()->andThrow(
+            new \Illuminate\Broadcasting\BroadcastException('Reverb unavailable')
+        );
+        app(\Illuminate\Broadcasting\BroadcastManager::class)->extend('offline', fn () => $broadcaster);
+        config(['broadcasting.default' => 'offline', 'broadcasting.connections.offline.driver' => 'offline']);
+
+        $response = $this->actingAs($customer, 'sanctum')->postJson('/api/pemesanan', [
+            'kategori_pakaian' => 'Kaos Polos Distro',
+            'jenis_bahan' => 'Cotton Combed 30s',
+            'warna_kain' => 'Hitam',
+            'rincian_ukuran' => ['S' => 100, 'M' => 0, 'L' => 12, 'XL' => 0, 'XXL' => 0],
+            'file_desain' => UploadedFile::fake()->create('desain.pdf', 100, 'application/pdf'),
+        ]);
+
+        $response->assertCreated()->assertJsonPath('data.kode_resi', Pemesanan::sole()->kode_resi);
     }
 
     public function test_create_order_fails_if_total_pcs_is_zero(): void

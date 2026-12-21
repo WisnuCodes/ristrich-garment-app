@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Pesanan;
 
+use App\Models\StokBahan;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePesananRequest extends FormRequest
@@ -20,6 +21,11 @@ class StorePesananRequest extends FormRequest
                 $this->merge(['rincian_ukuran' => $decoded]);
             }
         }
+
+        if (is_string($this->detail_produksi)) {
+            $decoded = json_decode($this->detail_produksi, true);
+            $this->merge(['detail_produksi' => is_array($decoded) ? $decoded : null]);
+        }
     }
 
     public function rules(): array
@@ -27,32 +33,44 @@ class StorePesananRequest extends FormRequest
         return [
             'kategori_pakaian' => ['required', 'string', 'max:100'],
             'jenis_bahan'      => ['required', 'string', 'max:100'],
-            'warna_kain'       => ['required', 'string', 'max:100'],
-            'rincian_ukuran'   => ['required', 'array'],
-            'rincian_ukuran.S'   => ['nullable', 'integer', 'min:0'],
-            'rincian_ukuran.M'   => ['nullable', 'integer', 'min:0'],
-            'rincian_ukuran.L'   => ['nullable', 'integer', 'min:0'],
-            'rincian_ukuran.XL'  => ['nullable', 'integer', 'min:0'],
-            'rincian_ukuran.XXL' => ['nullable', 'integer', 'min:0'],
+            'warna_kain'       => ['required', 'string', 'max:150'],
+            'rincian_ukuran' => ['required', 'array:' . implode(',', StokBahan::SIZES)],
+            'rincian_ukuran.*' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'file_desain'      => ['required', 'file', 'max:10240', 'mimes:jpg,jpeg,png,pdf,zip'],
             'catatan_pesanan'  => ['nullable', 'string', 'max:2000'],
+            'detail_produksi'  => ['nullable', 'array'],
+            'detail_produksi.warna_utama.name'     => ['nullable', 'string', 'max:40'],
+            'detail_produksi.warna_utama.hex'      => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'detail_produksi.warna_kombinasi.name' => ['nullable', 'string', 'max:40'],
+            'detail_produksi.warna_kombinasi.hex'  => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'detail_produksi.bordir'        => ['nullable', 'array', 'max:10'],
+            'detail_produksi.bordir.*'      => ['string', 'max:50'],
+            'detail_produksi.jumlah_emblem' => ['nullable', 'integer', 'min:0', 'max:6'],
+            'detail_produksi.sablon'        => ['nullable', 'array'],
+            'detail_produksi.sablon.jenis'  => ['nullable', 'string', 'max:50'],
+            'detail_produksi.sablon.posisi'   => ['nullable', 'array', 'max:5'],
+            'detail_produksi.sablon.posisi.*' => ['string', 'max:30'],
+            'detail_produksi.tambahan'      => ['nullable', 'array', 'max:10'],
+            'detail_produksi.tambahan.*'    => ['string', 'max:50'],
+            'estimasi_harga_satuan' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'estimasi_total'        => ['nullable', 'integer', 'min:0'],
         ];
+    }
+
+    public function quantities(): array
+    {
+        $sizes = [];
+        foreach (StokBahan::SIZES as $size) {
+            $sizes[$size] = (int) $this->input("rincian_ukuran.$size", 0);
+        }
+        return $sizes;
     }
 
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            $sizes = $this->input('rincian_ukuran');
-            if (is_array($sizes)) {
-                $total = (int)($sizes['S'] ?? 0)
-                    + (int)($sizes['M'] ?? 0)
-                    + (int)($sizes['L'] ?? 0)
-                    + (int)($sizes['XL'] ?? 0)
-                    + (int)($sizes['XXL'] ?? 0);
-
-                if ($total < 1) {
-                    $validator->errors()->add('rincian_ukuran', 'Total kuantitas pesanan minimal adalah 1 pcs pada salah satu ukuran.');
-                }
+            if (!$validator->errors()->any() && array_sum($this->quantities()) < 1) {
+                $validator->errors()->add('rincian_ukuran', 'Isi jumlah minimal pada satu ukuran.');
             }
         });
     }

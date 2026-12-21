@@ -28,7 +28,10 @@ class PesananResource extends JsonResource
             'jenis_bahan'      => $this->jenis_bahan,
             'warna_kain'       => $this->warna_kain,
             'rincian_ukuran'   => $this->rincian_ukuran,
+            'detail_produksi'  => $this->detail_produksi,
             'total_pcs'        => $this->total_pcs,
+            'estimasi_harga_satuan' => $this->estimasi_harga_satuan,
+            'estimasi_total'   => $this->estimasi_total,
             'file_desain'      => $this->file_desain,
             'file_desain_url'  => $this->file_desain_url,
             'catatan_pesanan'  => $this->catatan_pesanan,
@@ -36,8 +39,8 @@ class PesananResource extends JsonResource
             'status_step'      => $this->status_step,
             'timeline'         => $this->timeline,
             'alasan_batal'     => $this->alasan_batal,
-            'created_at'       => $this->created_at?->format('Y-m-d H:i:s'),
-            'updated_at'       => $this->updated_at?->format('Y-m-d H:i:s'),
+            'created_at'       => $this->created_at?->toIso8601String(),
+            'updated_at'       => $this->updated_at?->toIso8601String(),
         ];
     }
 }

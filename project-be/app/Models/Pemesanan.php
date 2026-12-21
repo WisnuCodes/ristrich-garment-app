@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pemesanan extends Model
 {
+    public const PENDING = 'Menunggu Konfirmasi Admin';
+
     use HasFactory;
 
     protected $table = 'pemesanan';
@@ -19,7 +21,10 @@ class Pemesanan extends Model
         'jenis_bahan',
         'warna_kain',
         'rincian_ukuran',
+        'detail_produksi',
         'total_pcs',
+        'estimasi_harga_satuan',
+        'estimasi_total',
         'file_desain',
         'catatan_pesanan',
         'status_pemesanan',
@@ -28,6 +33,7 @@ class Pemesanan extends Model
 
     protected $casts = [
         'rincian_ukuran' => 'array',
+        'detail_produksi' => 'array',
         'total_pcs' => 'integer',
     ];
 
@@ -56,12 +62,13 @@ class Pemesanan extends Model
     }
 
     /**
-     * Mengembalikan step numerik (1 - 5) untuk progress bar.
+     * Mengembalikan step numerik (0 menunggu konfirmasi, 1 - 5 produksi) untuk progress bar.
      * Jika status 'Dibatalkan', return -1.
      */
     public function getStatusStepAttribute(): int
     {
         return match ($this->status_pemesanan) {
+            self::PENDING                => 0,
             'Pesanan Diterima'           => 1,
             'Antrean Produksi'           => 2,
             'Sedang Dipotong & Dijahit'  => 3,
@@ -84,7 +91,7 @@ class Pemesanan extends Model
             [
                 'step' => 1,
                 'label' => 'Pesanan Diterima',
-                'description' => 'Pesanan baru masuk & spesifikasi diverifikasi tim admin',
+                'description' => 'Admin menyetujui desain dan rincian pesanan.',
                 'completed' => !$isCancelled && $currentStep >= 1,
                 'active' => !$isCancelled && $currentStep === 1,
             ],

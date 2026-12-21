@@ -1,26 +1,51 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
-import Button from '../components/atoms/Button';
-import Spinner from '../components/atoms/Spinner';
 import { catalogService } from '../services/trackingService';
-import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
-import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
-import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
+import {
+  SIZE_CHART,
+  KATEGORI_HARGA,
+  BORDIR_POSISI,
+  HARGA_EMBLEM,
+  SABLON_JENIS,
+  TAMBAHAN,
+  POTONGAN_KUANTITAS,
+  formatRupiah,
+} from '../constants/orderOptions';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import PrecisionManufacturingOutlinedIcon from '@mui/icons-material/PrecisionManufacturingOutlined';
-import StraightenOutlinedIcon from '@mui/icons-material/StraightenOutlined';
 
-const SIZE_CHART = [
-  { size: 'S', dada: 48, badan: 68, lengan: 58 },
-  { size: 'M', dada: 51, badan: 70, lengan: 59 },
-  { size: 'L', dada: 54, badan: 72, lengan: 60 },
-  { size: 'XL', dada: 57, badan: 74, lengan: 61 },
-  { size: 'XXL', dada: 60, badan: 76, lengan: 62 },
-  { size: '3XL', dada: 63, badan: 78, lengan: 63 },
-];
+const FALLBACK_IMG = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1200&auto=format&fit=crop&q=80';
+
+const btnPrimary =
+  'inline-flex items-center justify-center min-h-[44px] px-5 rounded-md bg-amber-500 text-sm font-bold text-slate-900 hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900';
+const btnSecondary =
+  'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md bg-white text-sm font-semibold text-slate-900 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900';
+
+function PriceRow({ label, value, sub }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 px-4 py-2.5 odd:bg-slate-50">
+      <dt className="text-sm text-slate-700">
+        {label}
+        {sub && <span className="block text-xs text-slate-600">{sub}</span>}
+      </dt>
+      <dd className="text-sm font-semibold text-slate-900 tabular-nums shrink-0">{value}</dd>
+    </div>
+  );
+}
+
+function DetailSkeleton() {
+  return (
+    <div className="pt-6 grid grid-cols-1 lg:grid-cols-2 gap-10 animate-pulse motion-reduce:animate-none" aria-busy="true" aria-label="Memuat detail layanan">
+      <div className="aspect-[4/3] bg-slate-200 rounded-lg" />
+      <div className="space-y-4">
+        <div className="h-4 w-48 bg-slate-200 rounded" />
+        <div className="h-10 w-3/4 bg-slate-200 rounded" />
+        <div className="h-4 w-full bg-slate-100 rounded" />
+        <div className="h-24 w-full bg-slate-100 rounded mt-6" />
+      </div>
+    </div>
+  );
+}
 
 export default function LayananDetailPage() {
   const { id } = useParams();
@@ -29,56 +54,61 @@ export default function LayananDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    let isMounted = true;
-    async function loadData() {
-      setLoading(true);
-      setError(null);
-      try {
-        const [detailRes, listRes] = await Promise.all([
-          catalogService.getLayananDetail(id),
-          catalogService.getLayanan(),
-        ]);
-        if (isMounted) {
-          setLayanan(detailRes.data);
-          setAllLayanan(listRes.data || []);
-          setLoading(false);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err.response?.data?.message || 'Data layanan konveksi tidak ditemukan.');
-          setLoading(false);
-        }
-      }
+  const loadData = useCallback(async (signal) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [detailRes, listRes] = await Promise.all([
+        catalogService.getLayananDetail(id),
+        catalogService.getLayanan(),
+      ]);
+      if (signal?.cancelled) return;
+      setLayanan(detailRes.data);
+      setAllLayanan(listRes.data || []);
+    } catch (err) {
+      if (signal?.cancelled) return;
+      setError(err.response?.status === 404 ? 'notfound' : 'network');
+    } finally {
+      if (!signal?.cancelled) setLoading(false);
     }
-    loadData();
-    return () => { isMounted = false; };
   }, [id]);
+
+  useEffect(() => {
+    const signal = { cancelled: false };
+    loadData(signal);
+    window.scrollTo(0, 0);
+    return () => { signal.cancelled = true; };
+  }, [loadData]);
 
   if (loading) {
     return (
       <MainLayout activePage="/layanan">
-        <div className="py-32 flex justify-center bg-white rounded-3xl border border-slate-200" data-ui="loading-state">
-          <Spinner size={36} label="Memuat spesifikasi teknis busana..." />
-        </div>
+        <DetailSkeleton />
       </MainLayout>
     );
   }
 
   if (error || !layanan) {
+    const notFound = error !== 'network';
     return (
       <MainLayout activePage="/layanan">
-        <div data-ui="error-state" className="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-xl mx-auto my-12 space-y-4">
-          <div className="text-sm font-bold text-slate-900 font-display">Layanan Tidak Ditemukan</div>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            {error || 'Informasi paket layanan busana yang Anda cari tidak tersedia di database katalog.'}
+        <div className="pt-6 pb-4 max-w-xl">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            {notFound ? 'Layanan ini tidak ada di katalog' : 'Detail layanan belum bisa dimuat'}
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            {notFound
+              ? 'Mungkin sudah dihapus atau tautannya salah ketik. Daftar lengkapnya ada di katalog.'
+              : 'Koneksi ke server terputus. Coba muat ulang beberapa saat lagi.'}
           </p>
-          <div className="pt-2">
-            <Link to="/layanan">
-              <Button variant="outline" size="sm">
-                <ArrowBackOutlinedIcon sx={{ fontSize: 14, mr: 1 }} />
-                Kembali ke Katalog
-              </Button>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {!notFound && (
+              <button type="button" onClick={() => loadData()} className={btnPrimary}>
+                Muat ulang
+              </button>
+            )}
+            <Link to="/layanan" className={notFound ? btnPrimary : btnSecondary}>
+              Buka katalog
             </Link>
           </div>
         </div>
@@ -86,259 +116,239 @@ export default function LayananDetailPage() {
     );
   }
 
+  const nama = layanan.nama_layanan;
+  const harga = KATEGORI_HARGA[nama];
+  const tambahan = TAMBAHAN.filter((t) => t.kategori.includes(nama));
+  const pesanHref = `/pesan?kategori=${encodeURIComponent(nama)}`;
+  const namaPendek = nama.split(' ')[0].toLowerCase();
   const relatedItems = allLayanan.filter((item) => String(item.id) !== String(id)).slice(0, 3);
+  const waHref = `https://wa.me/6281234567890?text=${encodeURIComponent(`Halo CV Ristrich Garment, saya mau tanya soal ${nama}.`)}`;
 
   return (
     <MainLayout activePage="/layanan">
-      {/* 1. BREADCRUMBS NAVIGATION */}
-      <nav className="flex items-center gap-2 text-2xs text-slate-500 mb-8" data-ui="breadcrumbs">
-        <Link to="/" className="hover:text-slate-900 transition-colors">Beranda</Link>
-        <span>/</span>
-        <Link to="/layanan" className="hover:text-slate-900 transition-colors">Katalog Layanan</Link>
-        <span>/</span>
-        <span className="font-semibold text-slate-900">{layanan.nama_layanan}</span>
-      </nav>
+      <div className="pt-2 pb-4 space-y-20">
+        <div>
+          <nav aria-label="Lokasi halaman" className="mb-8">
+            <ol className="flex flex-wrap items-center gap-x-2 text-sm text-slate-600">
+              <li><Link to="/" className="inline-flex min-h-[44px] items-center hover:text-slate-950 hover:underline underline-offset-4">Beranda</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link to="/layanan" className="inline-flex min-h-[44px] items-center hover:text-slate-950 hover:underline underline-offset-4">Katalog</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="font-semibold text-slate-900">{nama}</li>
+            </ol>
+          </nav>
 
-      {/* 2. PRIMARY SPECIFICATION HERO */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-16 items-start" data-ui="spec-hero">
-        {/* Visual Frame */}
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 overflow-hidden" data-ui="media-frame">
-          <div className="h-80 sm:h-96 bg-slate-100 overflow-hidden relative">
+          <section aria-labelledby="layanan-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-10 lg:gap-14 items-start">
             <img
-              src={layanan.gambar_url || layanan.foto_url || 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1200&auto=format&fit=crop&q=80'}
-              alt={layanan.nama_layanan}
-              className="w-full h-full object-cover"
+              src={layanan.gambar_url || FALLBACK_IMG}
+              alt={`Contoh ${nama}`}
+              width="1200"
+              height="900"
+              className="w-full aspect-[4/3] object-cover rounded-lg bg-slate-200"
               onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1200&auto=format&fit=crop&q=80';
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = FALLBACK_IMG;
               }}
             />
-            <div className="absolute top-4 left-4 bg-slate-900/90 text-white text-3xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-              <AccessTimeOutlinedIcon sx={{ fontSize: 13, color: '#f59e0b' }} />
-              <span>{layanan.estimasi_hari ? `${layanan.estimasi_hari} Hari Kerja` : '10–14 Hari Kerja Standar'}</span>
+
+            <div>
+              <h1 id="layanan-judul" className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-display leading-tight">
+                {nama}
+              </h1>
+              {layanan.deskripsi && (
+                <p className="mt-3 text-base text-slate-600 leading-relaxed">{layanan.deskripsi}</p>
+              )}
+
+              {harga && (
+                <p className="mt-6">
+                  <span className="block text-sm text-slate-600">Harga dasar</span>
+                  <span className="text-3xl font-black text-slate-950 tabular-nums tracking-tight">
+                    {formatRupiah(harga.basePrice)}
+                  </span>
+                  <span className="text-base text-slate-600"> /pcs</span>
+                </p>
+              )}
+
+              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                <div>
+                  <dt className="text-slate-600">Minimal order</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900 tabular-nums">{layanan.minimal_order || 24} pcs</dd>
+                </div>
+                {layanan.estimasi_hari && (
+                  <div>
+                    <dt className="text-slate-600">Pengerjaan</dt>
+                    <dd className="mt-0.5 font-semibold text-slate-900 tabular-nums">sekitar {layanan.estimasi_hari} hari kerja</dd>
+                  </div>
+                )}
+                {layanan.standar_mesin && (
+                  <div>
+                    <dt className="text-slate-600">Mesin</dt>
+                    <dd className="mt-0.5 font-semibold text-slate-900">{layanan.standar_mesin}</dd>
+                  </div>
+                )}
+                {layanan.toleransi_qc && (
+                  <div>
+                    <dt className="text-slate-600">Toleransi ukuran</dt>
+                    <dd className="mt-0.5 font-semibold text-slate-900 tabular-nums">{layanan.toleransi_qc}</dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                <Link to={pesanHref} className={btnPrimary}>Pesan {namaPendek}</Link>
+                <a href={waHref} target="_blank" rel="noopener noreferrer" className={btnSecondary}>
+                  <WhatsAppIcon sx={{ fontSize: 18 }} aria-hidden="true" />
+                  Tanya via WhatsApp
+                </a>
+              </div>
+              <p className="mt-3 text-xs text-slate-600">
+                Jenis pakaian di formulir pemesanan langsung terisi {nama}.
+              </p>
             </div>
-            <div className="absolute top-4 right-4 bg-slate-900/90 text-amber-400 text-3xs font-bold px-3 py-1.5 rounded-lg tabular-nums">
-              MOQ {layanan.minimal_order || 24} Pcs
-            </div>
-          </div>
-          <div className="p-5 bg-slate-50 flex items-center justify-between text-2xs text-slate-600">
-            <span className="font-medium">Standar Pabrikasi: Garmen Industri Surakarta</span>
-            <span className="font-bold text-emerald-700 flex items-center gap-1">
-              <CheckCircleOutlinedIcon sx={{ fontSize: 14 }} />
-              QC Grade A Lolos Toleransi
-            </span>
-          </div>
+          </section>
         </div>
 
-        {/* Narrative & Technical Header */}
-        <div className="lg:col-span-6 space-y-6">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-600 font-display">
-              <VerifiedUserOutlinedIcon sx={{ fontSize: 16 }} />
-              <span>SPESIFIKASI PRODUKSI GARMEN RESMI</span>
+        {harga && (
+          <section aria-labelledby="harga-judul">
+            <div className="max-w-2xl">
+              <h2 id="harga-judul" className="text-2xl font-bold text-slate-900 tracking-tight">Rincian harga per pcs</h2>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                Harga per bahan sudah termasuk harga dasar. Bordir, sablon, dan tambahan ditambahkan di atasnya.
+                Angka ini perkiraan; harga final dikirim admin setelah desain dicek.
+              </p>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mt-1 font-display">
-              {layanan.nama_layanan}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
-              {layanan.deskripsi}
+
+            <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+              <div className="bg-white rounded-lg overflow-hidden">
+                <h3 className="px-4 pt-4 pb-3 text-base font-bold text-slate-900">Pilihan bahan</h3>
+                <dl>
+                  {Object.entries(harga.bahan).map(([bahan, selisih]) => (
+                    <PriceRow
+                      key={bahan}
+                      label={bahan}
+                      sub={selisih ? `+${formatRupiah(selisih)} dari harga dasar` : 'harga dasar'}
+                      value={formatRupiah(harga.basePrice + selisih)}
+                    />
+                  ))}
+                </dl>
+                <p className="px-4 py-3 text-xs text-slate-600">Bahan lain bisa ditulis di formulir, selisihnya dikonfirmasi admin.</p>
+              </div>
+
+              <div className="bg-white rounded-lg overflow-hidden">
+                <h3 className="px-4 pt-4 pb-3 text-base font-bold text-slate-900">Bordir dan sablon</h3>
+                <dl>
+                  {BORDIR_POSISI.map((p) => (
+                    <PriceRow key={p.id} label={`Bordir ${p.label.toLowerCase()}`} value={`+${formatRupiah(p.harga)}`} />
+                  ))}
+                  <PriceRow label="Emblem tempel" value={`+${formatRupiah(HARGA_EMBLEM)}`} sub="per emblem" />
+                  {SABLON_JENIS.filter((s) => s.harga > 0).map((s) => (
+                    <PriceRow key={s.id} label={`Sablon ${s.label}`} value={`+${formatRupiah(s.harga)}`} sub="per titik" />
+                  ))}
+                </dl>
+              </div>
+
+              <div className="space-y-6">
+                {tambahan.length > 0 && (
+                  <div className="bg-white rounded-lg overflow-hidden">
+                    <h3 className="px-4 pt-4 pb-3 text-base font-bold text-slate-900">Tambahan untuk {namaPendek}</h3>
+                    <dl>
+                      {tambahan.map((t) => (
+                        <PriceRow key={t.id} label={t.label} value={`+${formatRupiah(t.harga)}`} />
+                      ))}
+                    </dl>
+                  </div>
+                )}
+
+                <div className="bg-slate-900 text-white rounded-lg p-5">
+                  <h3 className="text-base font-bold">Potongan kuantitas</h3>
+                  <p className="mt-1 text-xs text-slate-300">Berlaku untuk harga dasar dan bahan, tidak untuk bordir dan tambahan.</p>
+                  <dl className="mt-4 space-y-2 text-sm">
+                    {[...POTONGAN_KUANTITAS].reverse().map((t) => (
+                      <div key={t.minPcs} className="flex justify-between gap-4">
+                        <dt className="text-slate-300 tabular-nums">mulai {t.minPcs} pcs</dt>
+                        <dd className="font-bold text-amber-400 tabular-nums">{Math.round((1 - t.faktor) * 100)}%</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="ukuran-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-14">
+          <div>
+            <h2 id="ukuran-judul" className="text-2xl font-bold text-slate-900 tracking-tight">Tabel ukuran</h2>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-sm">
+              Lebar dada diukur dari ketiak ke ketiak saat pakaian diletakkan rata, panjang badan dari bahu
+              tertinggi sampai ujung bawah. Toleransi jahit ±0,5 cm. Ukuran di luar tabel bisa ditulis di catatan pesanan.
             </p>
           </div>
 
-          {/* Quick Technical Specs Panel */}
-          <div className="bg-slate-50 rounded-2xl p-5 space-y-3.5 text-xs" data-ui="specs-panel">
-            <div>
-              <span className="text-slate-400 font-medium block text-2xs">Rekomendasi Bahan Kain:</span>
-              <strong className="text-slate-900 text-sm block mt-0.5 font-display">
-                {layanan.bahan_rekomendasi || 'Nagata Drill Japan / American 1919'}
-              </strong>
-            </div>
-
-            <div className="flex items-center justify-between text-slate-600 pt-1">
-              <span>Standar Mesin Perakitan:</span>
-              <strong className="text-slate-900 font-medium">{layanan.standar_mesin || 'Bordir Komputer Tajima & Juki Jarum 2'}</strong>
-            </div>
-
-            <div className="flex items-center justify-between text-slate-600">
-              <span>Batas Toleransi Ukuran:</span>
-              <strong className="text-slate-900 font-medium tabular-nums">{layanan.toleransi_qc || '±0.5 cm (Pola CAD Optitex)'}</strong>
-            </div>
-
-            <div className="flex items-center justify-between text-slate-600">
-              <span>Ketentuan Sampel Fisik:</span>
-              <strong className="text-slate-900 font-medium">Gratis 1 Pcs Approval (Order 100+ Pcs)</strong>
-            </div>
-
-            <div className="flex items-center justify-between text-slate-600">
-              <span>Legalitas Transaksi:</span>
-              <span className="text-slate-900 font-medium">Mendukung Faktur Pajak PPN / PPh Resmi</span>
-            </div>
-          </div>
-
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-            <Link
-              to={`/pesan?kategori=${encodeURIComponent(layanan.nama_layanan)}`}
-              className="w-full sm:w-auto"
-            >
-              <Button variant="accent" size="lg" className="w-full sm:w-auto font-bold px-8 justify-center">
-                Pesan {layanan.nama_layanan}
-                <ArrowForwardOutlinedIcon sx={{ fontSize: 16, ml: 1 }} />
-              </Button>
-            </Link>
-
-            <a
-              href={`https://wa.me/6281234567890?text=Halo%20CV%20Ristrich%20Garment,%20saya%20ingin%20konsultasi%20spesifikasi%20layanan:%20${encodeURIComponent(layanan.nama_layanan)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
-            >
-              <WhatsAppIcon sx={{ fontSize: 16 }} />
-              <span>Konsultasi Teknis WhatsApp</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. SIZE CHART SPECIFICATION TABLE */}
-      <section className="mb-16 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8" data-ui="size-table-card">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-600 font-display">
-              <StraightenOutlinedIcon sx={{ fontSize: 16 }} />
-              <span>PANDUAN UKURAN WORKSHOP (SIZE CHART SNI)</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-950 font-display mt-0.5">
-              Standarisasi Dimensi Pola Potong Digital
-            </h2>
-          </div>
-          <span className="text-2xs text-slate-500">
-            Toleransi jahit ±0.5 cm • Tersedia ukuran jumbo hingga 5XL
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs" data-ui="table-specs">
-            <thead data-ui="table-head" className="bg-slate-50 border-b border-slate-200 text-slate-600 text-2xs font-bold">
-              <tr>
-                <th className="py-3 px-4">Ukuran Standar</th>
-                <th className="py-3 px-4 text-center">Lebar Dada (cm)</th>
-                <th className="py-3 px-4 text-center">Panjang Badan (cm)</th>
-                <th className="py-3 px-4 text-center">Panjang Lengan (cm)</th>
-                <th className="py-3 px-4 text-right">Rekomendasi Berat Badan</th>
-              </tr>
-            </thead>
-            <tbody data-ui="table-body" className="divide-y divide-slate-100">
-              {SIZE_CHART.map((row) => (
-                <tr key={row.size} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3 px-4 font-bold text-slate-900 font-display">
-                    Size {row.size}
-                  </td>
-                  <td className="py-3 px-4 text-center font-semibold text-slate-800 tabular-nums">
-                    {row.dada} cm
-                  </td>
-                  <td className="py-3 px-4 text-center font-semibold text-slate-800 tabular-nums">
-                    {row.badan} cm
-                  </td>
-                  <td className="py-3 px-4 text-center font-semibold text-slate-800 tabular-nums">
-                    {row.lengan} cm
-                  </td>
-                  <td className="py-3 px-4 text-right text-slate-500 text-2xs">
-                    Tersedia fitting sampel
-                  </td>
+          <div className="bg-white rounded-lg overflow-x-auto">
+            <table className="w-full min-w-[420px] text-sm">
+              <caption className="sr-only">Ukuran {nama} dalam sentimeter</caption>
+              <thead className="text-xs text-slate-600">
+                <tr>
+                  <th scope="col" className="px-4 pt-4 pb-2 text-left font-semibold">Ukuran</th>
+                  <th scope="col" className="px-4 pt-4 pb-2 text-right font-semibold">Lebar dada</th>
+                  <th scope="col" className="px-4 pt-4 pb-2 text-right font-semibold">Panjang badan</th>
+                  <th scope="col" className="px-4 pt-4 pb-2 text-right font-semibold">Panjang lengan</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* 4. WORKSHOP MANUFACTURING STANDARDS */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/90 space-y-2" data-ui="feature-card">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
-            <PrecisionManufacturingOutlinedIcon sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 font-display">Mesin Bordir Tajima Jepang</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Kerapatan benang bordir tinggi hingga 1000 RPM, memastikan detail logo instansi tajam, tidak mengkerut pada kain, dan awet dicuci berkali-kali.
-          </p>
-        </div>
-
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/90 space-y-2" data-ui="feature-card">
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
-            <CheckCircleOutlinedIcon sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 font-display">QC 5 Tahap Ketat</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Pemeriksaan menyeluruh dari inspeksi gulungan kain, ketepatan pola potong, kestabilan jahitan stik jarum dua, hingga steam press dan pembuangan sisa benang.
-          </p>
-        </div>
-
-        <div className="p-6 rounded-2xl bg-white border border-slate-200/90 space-y-2" data-ui="feature-card">
-          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold">
-            <VerifiedUserOutlinedIcon sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 font-display">Garansi Pengerjaan 30 Hari</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Komitmen perbaikan atau penggantian 100% tanpa biaya tambahan apabila terdapat cacat jahit atau ketidaksesuaian ukuran di luar toleransi pesanan SPK.
-          </p>
-        </div>
-      </section>
-
-      {/* 5. RELATED SERVICES CARDS */}
-      {relatedItems.length > 0 && (
-        <section className="mb-16">
-          <div className="flex items-center justify-between pb-6 mb-4">
-            <div>
-              <div className="text-2xs font-bold text-amber-600 font-display">OPSI PRODUKSI LAINNYA</div>
-              <h2 className="text-xl font-bold text-slate-950 font-display mt-0.5">
-                Katalog Layanan Terkait
-              </h2>
-            </div>
-            <Link to="/layanan" className="text-xs font-bold text-amber-600 hover:text-amber-700 transition-colors">
-              Lihat Seluruh Katalog →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {relatedItems.map((item) => (
-              <div
-                key={item.id}
-                data-ui="garment-card"
-                className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between hover:border-slate-300 transition-colors group"
-              >
-                <div>
-                  <div className="h-44 bg-slate-100 overflow-hidden relative">
-                    <img
-                      src={item.gambar_url || item.foto_url || 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=600&auto=format&fit=crop&q=80'}
-                      alt={item.nama_layanan}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                  <div className="p-4">
-                    <h3 className="text-sm font-bold text-slate-950 font-display group-hover:text-amber-600 transition-colors">
-                      {item.nama_layanan}
-                    </h3>
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
-                      {item.deskripsi}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 pt-0">
-                  <Link to={`/layanan/${item.id}`} className="block w-full">
-                    <Button variant="outline" size="xs" className="w-full justify-center font-bold">
-                      Lihat Rincian Spesifikasi
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            ))}
+              </thead>
+              <tbody>
+                {SIZE_CHART.map((row) => (
+                  <tr key={row.size} className="odd:bg-slate-50">
+                    <th scope="row" className="px-4 py-2.5 text-left font-bold text-slate-900">{row.size}</th>
+                    <td className="px-4 py-2.5 text-right text-slate-800 tabular-nums">{row.dada} cm</td>
+                    <td className="px-4 py-2.5 text-right text-slate-800 tabular-nums">{row.badan} cm</td>
+                    <td className="px-4 py-2.5 text-right text-slate-800 tabular-nums">{row.lengan} cm</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
-      )}
+
+        {relatedItems.length > 0 && (
+          <section aria-labelledby="lain-judul">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="lain-judul" className="text-2xl font-bold text-slate-900 tracking-tight">Layanan lain</h2>
+              <Link to="/layanan" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-950">
+                Semua layanan
+              </Link>
+            </div>
+            <ul className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+              {relatedItems.map((item) => {
+                const h = KATEGORI_HARGA[item.nama_layanan]?.basePrice;
+                return (
+                  <li key={item.id}>
+                    <Link
+                      to={`/layanan/${item.id}`}
+                      className="group flex gap-4 items-center bg-white rounded-lg p-3 hover:bg-slate-200/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
+                    >
+                      <img
+                        src={item.gambar_url || FALLBACK_IMG}
+                        alt=""
+                        width="96"
+                        height="96"
+                        loading="lazy"
+                        className="w-20 h-20 rounded object-cover bg-slate-200 shrink-0"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold text-slate-900 leading-snug group-hover:underline underline-offset-4">
+                          {item.nama_layanan}
+                        </span>
+                        {h && <span className="block mt-1 text-xs text-slate-600 tabular-nums">mulai {formatRupiah(h)}/pcs</span>}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </div>
     </MainLayout>
   );
 }
-

@@ -78,8 +78,14 @@ class AdminApiTest extends TestCase
             'rincian_ukuran'   => ['S' => 25, 'M' => 0, 'L' => 0, 'XL' => 0, 'XXL' => 0],
             'total_pcs'        => 25,
             'file_desain'      => 'mockups/2.png',
-            'status_pemesanan' => 'Pesanan Diterima',
+            'status_pemesanan' => Pemesanan::PENDING,
         ]);
+
+        $url = "/api/admin/pesanan/{$pesanan->id}/status";
+        $this->withToken($token)->patchJson($url, ['status_pemesanan' => 'Antrean Produksi'])->assertStatus(422);
+        $this->assertSame(Pemesanan::PENDING, $pesanan->fresh()->status_pemesanan);
+        $this->withToken($token)->patchJson($url, ['status_pemesanan' => 'Pesanan Diterima'])
+            ->assertOk()->assertJsonPath('data.status_step', 1);
 
         $response = $this->withHeader('Authorization', "Bearer {$token}")
             ->patchJson("/api/admin/pesanan/{$pesanan->id}/status", [

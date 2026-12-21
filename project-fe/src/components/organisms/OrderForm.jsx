@@ -1,361 +1,733 @@
-import React, { useState, useRef } from 'react';
-import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
-import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import ContentCutIcon from '@mui/icons-material/ContentCut';
-import Input from '../atoms/Input';
-import Select from '../atoms/Select';
-import Textarea from '../atoms/Textarea';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
+import StockDirectory from '../molecules/StockDirectory';
+import { useStokBahan } from '../../hooks/useStokBahan';
 import Button from '../atoms/Button';
 import SizeCounter from '../molecules/SizeCounter';
+import ColorPicker from '../molecules/ColorPicker';
+import {
+  KATEGORI_OPTIONS,
+  KATEGORI_HARGA,
+  BORDIR_POSISI,
+  HARGA_EMBLEM,
+  SABLON_JENIS,
+  SABLON_POSISI,
+  TAMBAHAN,
+  hitungEstimasi,
+  formatRupiah,
+} from '../../constants/orderOptions';
 import { usePesananStore } from '../../stores/pesananStore';
 import { usePesanan } from '../../hooks/usePesanan';
 
-const KATEGORI_OPTIONS = [
-  'Kemeja PDH & PDL Instansi',
-  'Kaos Oblong & Sablon Distro',
-  'Polo Shirt Bordir Komputer',
-  'Jaket Bomber, Parka & Hoodie',
-  'Rompi Safety Lapangan & Wearpack',
-  'Jersey Printing Sublimasi Custom',
-];
+// Harus sama dengan aturan mimes file_desain di StorePesananRequest.
+const EKSTENSI_DESAIN = ['jpg', 'jpeg', 'png', 'pdf', 'zip'];
+const MAKS_DESAIN_MB = 10;
 
-const REKOMENDASI_BAHAN = {
-  'Kemeja PDH & PDL Instansi': ['American Drill 1919', 'Nagata Drill Japan', 'Taipan Tropical', 'Castillo Drill'],
-  'Kaos Oblong & Sablon Distro': ['Cotton Combed 30s Reaktif', 'Cotton Combed 24s', 'Cotton Bamboo 30s', 'Supima Cotton'],
-  'Polo Shirt Bordir Komputer': ['Lacoste Pique CVC 24s', 'Lacoste Katun 100%', 'Katun Honeycomb Pique'],
-  'Jaket Bomber, Parka & Hoodie': ['Cotton Fleece Tebal 300gsm', 'Taslan Waterproof Balon', 'Baby Terry Premium'],
-  'Rompi Safety Lapangan & Wearpack': ['Ribstop Tornado', 'Drill Heavy Weight', 'Parasut Ripstop Furing Mesh'],
-  'Jersey Printing Sublimasi Custom': ['Dryfit Milano', 'Dryfit Brazil', 'Serena Premium', 'Waffle Hexagon'],
+const LABEL_SALAH = {
+  kategori: 'Jenis pakaian',
+  bahan: 'Bahan kain',
+  warna: 'Warna utama',
+  ukuran: 'Jumlah per ukuran',
+  file: 'Berkas desain',
 };
+
+const SECTION_OF = {
+  kategori: 'bagian-pakaian',
+  bahan: 'bagian-pakaian',
+  warna: 'bagian-warna',
+  ukuran: 'bagian-ukuran',
+  file: 'bagian-desain',
+};
+
+function formatWarna(c) {
+  return c ? `${c.name} (${c.hex})` : '';
+}
+
+function toggleIn(list, id) {
+  return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+}
+
+function formatUkuranFile(bytes) {
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+}
+
+const tileBase =
+  'cursor-pointer rounded-md bg-white px-3.5 py-3 text-left transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-slate-900';
+const tileOn = 'ring-2 ring-slate-900';
+const tileOff = 'ring-1 ring-slate-200 hover:ring-slate-400';
+
+function OptionTile({ type = 'checkbox', name, checked, onChange, label, hint }) {
+  return (
+    <label className={`${tileBase} flex items-center gap-3 min-h-[48px] ${checked ? tileOn : tileOff}`}>
+      <input type={type} name={name} checked={checked} onChange={onChange} className="w-4 h-4 accent-slate-900 shrink-0" />
+      <span className="flex-1 text-sm font-medium text-slate-900">{label}</span>
+      {hint && <span className="text-xs text-slate-600 tabular-nums shrink-0">{hint}</span>}
+    </label>
+  );
+}
+
+function Section({ id, title, desc, children }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-judul`} className="scroll-mt-24">
+      <h2 id={`${id}-judul`} className="text-xl font-bold text-slate-900 tracking-tight">
+        {title}
+      </h2>
+      {desc && <p className="mt-1 text-sm text-slate-600 max-w-prose">{desc}</p>}
+      <div className="mt-6 space-y-8">{children}</div>
+    </section>
+  );
+}
+
+function FieldError({ children }) {
+  if (!children) return null;
+  return <p className="mt-2 text-sm font-medium text-rose-700">{children}</p>;
+}
 
 export function OrderForm({ onSuccess, initialKategori = '' }) {
   const fileInputRef = useRef(null);
   const { draftSizes, totalPcs, resetDraft } = usePesananStore();
   const { submitOrder, loading, error, fieldErrors } = usePesanan();
 
-  const [kategori, setKategori] = useState(initialKategori);
-  const [jenisBahan, setJenisBahan] = useState(() => {
-    const saran = REKOMENDASI_BAHAN[initialKategori];
-    return (saran && saran.length > 0) ? saran[0] : '';
-  });
-  const [warnaKain, setWarnaKain] = useState('');
+  const kategoriAwal = KATEGORI_HARGA[initialKategori] ? initialKategori : '';
+  const [kategori, setKategori] = useState(kategoriAwal);
+  const [jenisBahan, setJenisBahan] = useState(
+    kategoriAwal ? Object.keys(KATEGORI_HARGA[kategoriAwal].bahan)[0] : ''
+  );
+  const [bahanLain, setBahanLain] = useState(false);
+  const [warnaUtama, setWarnaUtama] = useState(null);
+  const [warnaKombinasi, setWarnaKombinasi] = useState(null);
+  const [bordir, setBordir] = useState([]);
+  const [jumlahEmblem, setJumlahEmblem] = useState(0);
+  const [sablonJenis, setSablonJenis] = useState('tidak');
+  const [sablonPosisi, setSablonPosisi] = useState([]);
+  const [tambahan, setTambahan] = useState([]);
   const [catatan, setCatatan] = useState('');
   const [fileDesain, setFileDesain] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [errors, setErrors] = useState({});
 
-  // Update saran bahan saat kategori berubah
+  useEffect(() => () => filePreview && URL.revokeObjectURL(filePreview), [filePreview]);
+
+  const { items: stock, failed: stockFailed, refresh: refreshStock } = useStokBahan();
+  const findStock = name => stock?.find(item => item.nama.toLowerCase() === name.trim().toLowerCase());
+  const selectedStock = findStock(jenisBahan);
+  const remaining = selectedStock?.tersedia;
+  const insufficient = remaining === 0 || (selectedStock?.ukuran
+    ? Object.entries(draftSizes).some(([size, qty]) => qty > selectedStock.ukuran[size])
+    : remaining != null && totalPcs > remaining);
+  const stockMessage = stockFailed ? 'Stok gagal dimuat' : !stock ? 'Memuat stok...' : null;
+
+  const daftarBahan = kategori ? Object.entries(KATEGORI_HARGA[kategori].bahan) : [];
+  const tambahanTersedia = TAMBAHAN.filter((t) => t.kategori.includes(kategori));
+  const warnaKain = warnaKombinasi
+    ? `${formatWarna(warnaUtama)} kombinasi ${formatWarna(warnaKombinasi)}`
+    : formatWarna(warnaUtama);
+
+  const estimasi = useMemo(
+    () => hitungEstimasi({ kategori, jenisBahan, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, totalPcs }),
+    [kategori, jenisBahan, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, totalPcs]
+  );
+
+  const ukuranTerisi = Object.entries(draftSizes).filter(([, n]) => n > 0);
+
+  const kekurangan = [
+    !kategori && 'kategori',
+    !jenisBahan.trim() && 'bahan',
+    !warnaUtama && 'warna',
+    totalPcs < 1 && 'ukuran',
+    !fileDesain && 'file',
+  ].filter(Boolean);
+
+  const clearError = (key) => setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+
   const handleKategoriChange = (val) => {
     setKategori(val);
-    const saran = REKOMENDASI_BAHAN[val];
-    if (saran && saran.length > 0) {
-      setJenisBahan(saran[0]);
-    }
+    setBahanLain(false);
+    const fabrics = Object.keys(KATEGORI_HARGA[val].bahan);
+    setJenisBahan(fabrics.find(name => findStock(name)?.tersedia !== 0) || '');
+    setTambahan((prev) => prev.filter((id) => TAMBAHAN.find((t) => t.id === id)?.kategori.includes(val)));
+    clearError('kategori');
+    clearError('bahan');
   };
 
   const handleFileChange = (file) => {
     if (!file) return;
-
-    // Check extension
-    const allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'zip', 'cdr', 'ai'];
     const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!ext || !allowedExts.includes(ext)) {
-      alert('Format berkas tidak diizinkan. Harap unggah berkas dengan format JPG, PNG, WEBP, PDF, ZIP, CDR, atau AI.');
+    if (!ext || !EKSTENSI_DESAIN.includes(ext)) {
+      setErrors((prev) => ({ ...prev, file: `Format .${ext || '?'} belum bisa diterima. Kirim dalam JPG, PNG, PDF, atau ZIP.` }));
       return;
     }
-
-    // Check size max 10MB
-    if (file.size > 10 * 1024 * 1024) {
-      alert('Ukuran berkas melebihi batas maksimal 10 MB.');
+    if (file.size > MAKS_DESAIN_MB * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, file: `Berkas ${formatUkuranFile(file.size)}, batasnya ${MAKS_DESAIN_MB} MB. Kompres dulu atau kirim versi JPG.` }));
       return;
     }
-
     setFileDesain(file);
-
-    if (file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onload = (e) => setFilePreview(e.target.result);
-      reader.readAsDataURL(file);
-    } else {
-      setFilePreview(null);
-    }
+    setFilePreview(file.type.startsWith('image/') ? URL.createObjectURL(file) : null);
+    clearError('file');
   };
 
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileChange(e.dataTransfer.files[0]);
-    }
+  const hapusFile = () => {
+    setFileDesain(null);
+    setFilePreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (totalPcs < 1) {
-      alert('Silakan masukkan kuantitas pakaian minimal 1 pcs pada bagian rincian ukuran.');
-      return;
-    }
-
-    if (!fileDesain) {
-      alert('Silakan unggah sketsa/mockup desain pakaian Anda (JPG, PNG, PDF, atau ZIP).');
+    if (insufficient) return;
+    if (kekurangan.length > 0) {
+      const next = {
+        kategori: !kategori && 'Pilih salah satu jenis pakaian.',
+        bahan: kategori && !jenisBahan.trim() && 'Tulis nama bahan yang Anda mau.',
+        warna: !warnaUtama && 'Pilih warna utama kain.',
+        ukuran: totalPcs < 1 && 'Isi jumlah minimal pada satu ukuran.',
+        file: !fileDesain && 'Unggah desain atau sketsa, foto dari HP juga boleh.',
+      };
+      setErrors(next);
+      document.getElementById(SECTION_OF[kekurangan[0]])?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
 
     const formData = new FormData();
     formData.append('kategori_pakaian', kategori);
-    formData.append('jenis_bahan', jenisBahan);
+    formData.append('jenis_bahan', jenisBahan.trim());
     formData.append('warna_kain', warnaKain);
     formData.append('rincian_ukuran', JSON.stringify(draftSizes));
     formData.append('file_desain', fileDesain);
-    if (catatan.trim()) {
-      formData.append('catatan_pesanan', catatan.trim());
+    formData.append(
+      'detail_produksi',
+      JSON.stringify({
+        warna_utama: warnaUtama,
+        warna_kombinasi: warnaKombinasi,
+        bordir: BORDIR_POSISI.filter((p) => bordir.includes(p.id)).map((p) => p.label),
+        jumlah_emblem: jumlahEmblem,
+        sablon: sablonJenis === 'tidak' ? null : {
+          jenis: SABLON_JENIS.find((x) => x.id === sablonJenis)?.label,
+          posisi: SABLON_POSISI.filter((p) => sablonPosisi.includes(p.id)).map((p) => p.label),
+        },
+        tambahan: tambahanTersedia.filter((t) => tambahan.includes(t.id)).map((t) => t.label),
+      })
+    );
+    if (estimasi) {
+      formData.append('estimasi_harga_satuan', String(estimasi.hargaSatuan));
+      formData.append('estimasi_total', String(estimasi.total));
     }
+    if (catatan.trim()) formData.append('catatan_pesanan', catatan.trim());
 
     try {
       const createdOrder = await submitOrder(formData);
       resetDraft();
-      if (onSuccess) {
-        onSuccess(createdOrder);
-      } else {
-        // Redirect ke halaman sukses membawa resi
-        window.location.href = `/pages/sukses.html?resi=${createdOrder.kode_resi}`;
-      }
+      onSuccess?.(createdOrder);
     } catch {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshStock();
+      document.getElementById('ringkasan')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      {error && (
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium">
-          {error}
-        </div>
-      )}
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-x-12 gap-y-14 items-start"
+    >
+      <div className="space-y-16 min-w-0">
+        <Section
+          id="bagian-pakaian"
+          title="Pakaian dan bahan"
+          desc="Harga di kotak adalah harga dasar per pcs sebelum bahan, bordir, dan potongan kuantitas."
+        >
+          <fieldset>
+            <legend className="text-sm font-semibold text-slate-900 mb-3">
+              Jenis pakaian <span className="text-rose-600" aria-hidden="true">*</span>
+            </legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+              {KATEGORI_OPTIONS.map((k) => {
+                const on = kategori === k;
+                return (
+                  <label key={k} className={`${tileBase} block ${on ? tileOn : tileOff}`}>
+                    <input
+                      type="radio"
+                      name="kategori"
+                      value={k}
+                      checked={on}
+                      onChange={() => handleKategoriChange(k)}
+                      className="sr-only"
+                    />
+                    <span className="block text-sm font-semibold text-slate-900 leading-snug">{k}</span>
+                    <span className="mt-1 block text-xs text-slate-600 tabular-nums">
+                      mulai {formatRupiah(KATEGORI_HARGA[k].basePrice)}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            <FieldError>{errors.kategori || fieldErrors.kategori_pakaian?.[0]}</FieldError>
+          </fieldset>
 
-      {/* Bagian 1: Kategori & Bahan */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs space-y-6">
-        <div className="border-b border-slate-100 pb-4">
-          <h3 className="text-base font-bold text-slate-900 tracking-tight font-display">
-            1. Pilihan Busana & Material Kain
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Tentukan jenis produk konveksi dan spesifikasi kain yang diinginkan.
-          </p>
-        </div>
+          <fieldset>
+            <legend className="sr-only">Bahan kain</legend>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 mb-2">
+              <span className="text-sm font-semibold">Bahan kain <span aria-hidden="true" className="text-rose-700">*</span></span>
+              <StockDirectory items={stock} failed={stockFailed} refresh={refreshStock} />
+            </div>
+            {!kategori ? (
+              <p className="text-sm text-slate-600">Daftar bahan muncul setelah jenis pakaian dipilih.</p>
+            ) : (
+              <>
+                <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                  <div className="hidden sm:grid grid-cols-[1fr_9rem] px-4 py-3 bg-slate-100 text-xs font-semibold text-slate-600">
+                    <span>Jenis bahan</span><span className="text-right">Tambahan per pcs</span>
+                  </div>
+                  {[...daftarBahan, [null, null]].map(([nama, selisih]) => {
+                    const selected = nama ? !bahanLain && jenisBahan === nama : bahanLain;
+                    const empty = nama && findStock(nama)?.tersedia === 0;
+                    return (
+                      <label key={nama || 'lain'} className={`grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_9rem] items-center gap-y-2 border-t border-slate-200 px-3 sm:px-4 py-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-slate-800 ${selected ? 'bg-amber-50' : 'hover:bg-slate-50'} ${empty ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                        <span className="flex items-center gap-3 text-sm font-medium pr-2">
+                          <input type="radio" name="bahan" disabled={Boolean(empty)} checked={selected}
+                            onChange={() => {
+                              setBahanLain(!nama);
+                              setJenisBahan(nama || '');
+                              clearError('bahan');
+                            }} className="shrink-0 w-4 h-4 accent-slate-900" />
+                          {nama || 'Bahan lain'}
+                        </span>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Select
-            label="Kategori Pakaian"
-            required
-            options={KATEGORI_OPTIONS}
-            value={kategori}
-            onChange={(e) => handleKategoriChange(e.target.value)}
-            error={fieldErrors.kategori_pakaian?.[0]}
-            placeholder="-- Pilih Jenis Pakaian --"
-          />
+                        <span className="text-right text-xs tabular-nums text-slate-700">
+                          {empty ? 'Habis' : !nama ? 'Sesuai bahan' : selisih ? '+' + formatRupiah(selisih) : 'Harga dasar'}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {bahanLain && (
+                  <div className="mt-3 max-w-md">
+                    <label htmlFor="bahan-lain" className="block text-sm text-slate-700 mb-1.5">
+                      Nama bahan
+                    </label>
+                    <input
+                      id="bahan-lain"
+                      type="text"
+                      value={jenisBahan}
+                      maxLength={100}
+                      autoFocus
+                      onChange={(e) => {
+                        setJenisBahan(e.target.value);
+                        clearError('bahan');
+                      }}
+                      placeholder="Misal Japan Drill atau bahan dari Anda sendiri"
+                      className="w-full h-11 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                    />
+                  </div>
+                )}
+              </>
+            )}
+
+            <FieldError>{errors.bahan || fieldErrors.jenis_bahan?.[0]}</FieldError>
+          </fieldset>
+
+          <div id="bagian-warna" className="scroll-mt-24 space-y-8">
+            <ColorPicker
+              label="Warna utama kain"
+              required
+              value={warnaUtama}
+              onChange={(c) => {
+                setWarnaUtama(c);
+                clearError('warna');
+              }}
+              error={errors.warna || fieldErrors.warna_kain?.[0]}
+            />
+            <ColorPicker
+              label="Warna kombinasi"
+              optional
+              value={warnaKombinasi}
+              onChange={setWarnaKombinasi}
+              onClear={() => setWarnaKombinasi(null)}
+            />
+            <p className="text-sm text-slate-600 max-w-prose">
+              Warna di layar bisa sedikit berbeda dari kain asli. Admin mengirim foto contoh kain sebelum dipotong.
+            </p>
+          </div>
+        </Section>
+
+        <Section
+          id="bagian-ukuran"
+          title="Jumlah per ukuran"
+          desc="Isi jumlah yang Anda perlukan. Kosongkan ukuran yang tidak dipesan."
+        >
+          <SizeCounter fabric={jenisBahan} stock={selectedStock} stockMessage={stockMessage} error={!totalPcs && (errors.ukuran || fieldErrors.rincian_ukuran?.[0])} />
+        </Section>
+
+        <Section
+          id="bagian-logo"
+          title="Bordir, sablon, dan tambahan"
+          desc="Semua opsi di sini boleh dikosongkan. Biaya dihitung per pcs dan tidak kena potongan kuantitas."
+        >
+          <fieldset>
+            <legend className="text-sm font-semibold text-slate-900 mb-3">Titik bordir logo</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {BORDIR_POSISI.map((p) => (
+                <OptionTile
+                  key={p.id}
+                  label={p.label}
+                  hint={`+${formatRupiah(p.harga)}`}
+                  checked={bordir.includes(p.id)}
+                  onChange={() => setBordir((prev) => toggleIn(prev, p.id))}
+                />
+              ))}
+            </div>
+          </fieldset>
 
           <div>
-            <Input
-              label="Jenis Bahan Kain"
-              required
-              placeholder="Contoh: American Drill 1919"
-              value={jenisBahan}
-              onChange={(e) => setJenisBahan(e.target.value)}
-              error={fieldErrors.jenis_bahan?.[0]}
-            />
-            {kategori && REKOMENDASI_BAHAN[kategori] && (
-              <div className="mt-2 flex flex-wrap gap-1.5 items-center">
-                <span className="text-2xs text-slate-400 font-semibold uppercase">Rekomendasi:</span>
-                {REKOMENDASI_BAHAN[kategori].map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    onClick={() => setJenisBahan(b)}
-                    className={`text-2xs px-2 py-0.5 rounded border transition-colors ${
-                      jenisBahan === b
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
-                    }`}
-                  >
-                    {b}
-                  </button>
+            <label htmlFor="jumlah-emblem" className="block text-sm font-semibold text-slate-900">
+              Emblem tempel per pcs
+            </label>
+            <p className="mt-1 mb-3 text-sm text-slate-600 max-w-prose">
+              Emblem bordir terpisah yang dijahit ke pakaian, misalnya logo instansi atau bendera.{' '}
+              <span className="tabular-nums">{formatRupiah(HARGA_EMBLEM)}</span> per emblem, maksimal 6.
+            </p>
+            <div className="inline-flex items-center">
+              <button
+                type="button"
+                aria-label="Kurangi emblem"
+                onClick={() => setJumlahEmblem((n) => Math.max(0, n - 1))}
+                disabled={jumlahEmblem <= 0}
+                className="w-11 h-11 rounded-l-md bg-slate-200/80 text-lg font-bold text-slate-800 hover:bg-slate-300 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
+              >
+                −
+              </button>
+              <input
+                id="jumlah-emblem"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max="6"
+                value={jumlahEmblem}
+                onChange={(e) => setJumlahEmblem(Math.min(6, Math.max(0, parseInt(e.target.value, 10) || 0)))}
+                className="w-14 h-11 text-center bg-white border-y border-slate-200 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-inset focus:ring-slate-900 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              />
+              <button
+                type="button"
+                aria-label="Tambah emblem"
+                onClick={() => setJumlahEmblem((n) => Math.min(6, n + 1))}
+                disabled={jumlahEmblem >= 6}
+                className="w-11 h-11 rounded-r-md bg-slate-900 text-white text-lg font-bold hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend className="text-sm font-semibold text-slate-900 mb-3">Sablon</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {SABLON_JENIS.map((sj) => {
+                const on = sablonJenis === sj.id;
+                return (
+                  <label key={sj.id} className={`${tileBase} block ${on ? tileOn : tileOff}`}>
+                    <input
+                      type="radio"
+                      name="sablon-jenis"
+                      value={sj.id}
+                      checked={on}
+                      onChange={() => {
+                        setSablonJenis(sj.id);
+                        if (sj.id === 'tidak') setSablonPosisi([]);
+                        else if (sablonPosisi.length === 0) setSablonPosisi(['depan']);
+                      }}
+                      className="sr-only"
+                    />
+                    <span className="block text-sm font-semibold text-slate-900">{sj.label}</span>
+                    <span className="mt-0.5 block text-xs text-slate-600 tabular-nums">
+                      {sj.harga ? `+${formatRupiah(sj.harga)} per titik` : 'tanpa biaya'}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {sablonJenis !== 'tidak' && (
+              <fieldset className="mt-4">
+                <legend className="text-sm text-slate-700 mb-2">Titik sablon</legend>
+                <div className="grid grid-cols-3 gap-2.5 max-w-md">
+                  {SABLON_POSISI.map((p) => (
+                    <OptionTile
+                      key={p.id}
+                      label={p.label}
+                      checked={sablonPosisi.includes(p.id)}
+                      onChange={() => setSablonPosisi((prev) => toggleIn(prev, p.id))}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+            )}
+          </fieldset>
+
+          <fieldset>
+            <legend className="text-sm font-semibold text-slate-900 mb-3">Tambahan</legend>
+            {!kategori ? (
+              <p className="text-sm text-slate-600">Opsi tambahan menyesuaikan jenis pakaian yang dipilih.</p>
+            ) : tambahanTersedia.length === 0 ? (
+              <p className="text-sm text-slate-600">Belum ada opsi tambahan untuk {kategori}.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {tambahanTersedia.map((t) => (
+                  <OptionTile
+                    key={t.id}
+                    label={t.label}
+                    hint={`+${formatRupiah(t.harga)}`}
+                    checked={tambahan.includes(t.id)}
+                    onChange={() => setTambahan((prev) => toggleIn(prev, t.id))}
+                  />
                 ))}
               </div>
             )}
-          </div>
-        </div>
+          </fieldset>
+        </Section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Input
-            label="Warna Kain"
-            required
-            placeholder="Contoh: Navy Blue kombinasi Abu Muda"
-            value={warnaKain}
-            onChange={(e) => setWarnaKain(e.target.value)}
-            error={fieldErrors.warna_kain?.[0]}
-            helperText="Sebutkan kode warna spesifik bila ada (contoh: Hitam Reaktif, Putih Tulang)."
-          />
-
+        <Section
+          id="bagian-desain"
+          title="Desain dan catatan"
+          desc="Mockup, file vektor, atau foto sketsa di kertas. Tim pola mencocokkan ukuran logo dari berkas ini."
+        >
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-              Standar Jahitan & Kerapian
-            </label>
-            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
-              <CheckCircleOutlineIcon className="text-emerald-600 text-sm" />
-              <span>Jahitan stik balik 3 jarum, obras padat, dan steam uap finishing standar ekspor.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bagian 2: Kuantitas & Rincian Ukuran S-XXL */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs space-y-6">
-        <div className="border-b border-slate-100 pb-4">
-          <h3 className="text-base font-bold text-slate-900 tracking-tight font-display">
-            2. Distribusi Kuantitas per Ukuran
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Gunakan tombol plus/minus atau ketik langsung jumlah pesanan per ukuran tubuh.
-          </p>
-        </div>
-
-        <SizeCounter error={fieldErrors.rincian_ukuran?.[0]} />
-      </div>
-
-      {/* Bagian 3: Unggah Mockup Desain & Catatan */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs space-y-6">
-        <div className="border-b border-slate-100 pb-4">
-          <h3 className="text-base font-bold text-slate-900 tracking-tight font-display">
-            3. Berkas Sketsa / Desain & Instruksi Tambahan
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Unggah file mockup, visual vektor, atau sketsa pakaian untuk dikonfirmasi pola produksinya.
-          </p>
-        </div>
-
-        {/* Drag and drop upload zone */}
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-            File Desain / Mockup <span className="text-rose-500">*</span>
-          </label>
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
-              isDragging
-                ? 'border-slate-900 bg-slate-50'
-                : fileDesain
-                ? 'border-emerald-400 bg-emerald-50/20'
-                : 'border-slate-300 hover:border-slate-400 bg-slate-50/50'
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".jpg,.jpeg,.png,.pdf,.zip"
-              className="hidden"
-              onChange={(e) => handleFileChange(e.target.files?.[0])}
-            />
+            <p id="desain-label" className="text-sm font-semibold text-slate-900 mb-3">
+              Berkas desain <span className="text-rose-600" aria-hidden="true">*</span>
+            </p>
 
             {fileDesain ? (
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <div className="flex items-center gap-4 rounded-md bg-white p-3 ring-1 ring-slate-200">
                 {filePreview ? (
                   <img
                     src={filePreview}
-                    alt="Preview Mockup"
-                    className="w-16 h-16 object-cover rounded-lg border border-slate-300 shadow-2xs"
+                    alt={`Pratinjau ${fileDesain.name}`}
+                    className="w-16 h-16 rounded object-cover bg-slate-100 shrink-0"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
-                    <InsertDriveFileOutlinedIcon />
-                  </div>
+                  <span className="w-16 h-16 rounded bg-slate-100 shrink-0 flex items-center justify-center text-xs font-bold uppercase text-slate-600">
+                    {fileDesain.name.split('.').pop()}
+                  </span>
                 )}
-                <div className="text-left">
-                  <p className="text-sm font-bold text-slate-900">{fileDesain.name}</p>
-                  <p className="text-xs text-slate-500">
-                    {(fileDesain.size / 1024 / 1024).toFixed(2)} MB • Berkas Siap Diunggah
-                  </p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 truncate">{fileDesain.name}</p>
+                  <p className="text-xs text-slate-600 tabular-nums">{formatUkuranFile(fileDesain.size)}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setFileDesain(null);
-                    setFilePreview(null);
-                  }}
-                  className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-white"
-                >
-                  <DeleteOutlineOutlinedIcon />
-                </button>
+                <div className="flex shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="min-h-[44px] px-3 text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-950"
+                  >
+                    Ganti
+                  </button>
+                  <button
+                    type="button"
+                    onClick={hapusFile}
+                    className="min-h-[44px] px-3 text-sm font-semibold text-rose-700 underline underline-offset-2 hover:text-rose-900"
+                  >
+                    Hapus
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="space-y-2">
-                <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
-                  <CloudUploadOutlinedIcon />
-                </div>
-                <div className="text-sm text-slate-700">
-                  <span className="font-bold text-slate-900 hover:underline">Klik untuk pilih file</span>{' '}
-                  atau seret berkas ke area ini
-                </div>
-                <p className="text-2xs text-slate-500">
-                  Format yang didukung: JPG, PNG, PDF, ZIP (Maksimal 10 MB per berkas)
-                </p>
+              <label
+                htmlFor="file-desain"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  handleFileChange(e.dataTransfer.files?.[0]);
+                }}
+                className={`flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 rounded-md border-2 border-dashed px-5 py-6 cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-slate-900 ${
+                  isDragging
+                    ? 'border-slate-900 bg-amber-50'
+                    : errors.file
+                    ? 'border-rose-400 bg-white'
+                    : 'border-slate-300 bg-white hover:border-slate-500'
+                }`}
+              >
+                <span className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-md bg-slate-900 text-sm font-semibold text-white self-start sm:self-auto">
+                  Pilih berkas
+                </span>
+                <span className="text-sm text-slate-600">
+                  atau seret ke sini. JPG, PNG, PDF, atau ZIP, maksimal {MAKS_DESAIN_MB} MB.
+                  <span className="block text-xs mt-0.5">File CorelDRAW atau Illustrator? Masukkan ke ZIP dulu.</span>
+                </span>
+              </label>
+            )}
+            <input
+              ref={fileInputRef}
+              id="file-desain"
+              type="file"
+              accept=".jpg,.jpeg,.png,.pdf,.zip"
+              aria-labelledby="desain-label"
+              className="sr-only"
+              onChange={(e) => handleFileChange(e.target.files?.[0])}
+            />
+            <FieldError>{errors.file || fieldErrors.file_desain?.[0]}</FieldError>
+          </div>
+
+          <div>
+            <label htmlFor="catatan-pesanan" className="block text-sm font-semibold text-slate-900 mb-3">
+              Catatan untuk tim produksi <span className="font-normal text-slate-600">(opsional)</span>
+            </label>
+            <textarea
+              id="catatan-pesanan"
+              rows={4}
+              maxLength={2000}
+              value={catatan}
+              onChange={(e) => setCatatan(e.target.value)}
+              placeholder="Misal: logo dada kiri 7 x 7 cm, bendera di lengan kanan, kancing warna senada."
+              className="block w-full rounded-md border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+            />
+            <FieldError>{fieldErrors.catatan_pesanan?.[0]}</FieldError>
+          </div>
+        </Section>
+      </div>
+
+      <aside id="ringkasan" aria-labelledby="ringkasan-judul" className="lg:sticky lg:top-24 scroll-mt-24">
+        <div className="rounded-lg bg-white">
+          <div className="p-5">
+            <h2 id="ringkasan-judul" className="text-base font-bold text-slate-900">Ringkasan pesanan</h2>
+
+            <dl className="mt-4 space-y-2.5 text-sm">
+              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+                <dt className="text-slate-600">Pakaian</dt>
+                <dd className="text-slate-900 font-medium">{kategori || '–'}</dd>
               </div>
+              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+                <dt className="text-slate-600">Bahan</dt>
+                <dd className="text-slate-900 font-medium break-words">{jenisBahan || '–'}</dd>
+              </div>
+              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+                <dt className="text-slate-600">Warna</dt>
+                <dd className="text-slate-900 font-medium">
+                  {warnaUtama ? (
+                    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                      {[warnaUtama, warnaKombinasi].filter(Boolean).map((w, i) => (
+                        <span key={w.hex} className="inline-flex items-center gap-1.5">
+                          {i > 0 && <span className="text-slate-500">+</span>}
+                          <span aria-hidden="true" className="w-3.5 h-3.5 rounded-sm ring-1 ring-slate-300" style={{ backgroundColor: w.hex }} />
+                          {w.name}
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
+                    '–'
+                  )}
+                </dd>
+              </div>
+              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+                <dt className="text-slate-600">Jumlah</dt>
+                <dd className="text-slate-900 font-medium tabular-nums">
+                  {totalPcs > 0 ? (
+                    <>
+                      {totalPcs} pcs
+                      <span className="block text-xs font-normal text-slate-600">
+                        {ukuranTerisi.map(([s, n]) => `${s} ${n}`).join(', ')}
+                      </span>
+                    </>
+                  ) : (
+                    '–'
+                  )}
+                </dd>
+              </div>
+
+              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+                <dt className="text-slate-600">Desain</dt>
+                <dd className="text-slate-900 font-medium truncate">{fileDesain ? fileDesain.name : '–'}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="bg-slate-100 p-5 rounded-b-lg" aria-live="polite">
+            {!estimasi ? (
+              <p className="text-sm text-slate-600">Perkiraan harga muncul setelah jenis pakaian dipilih.</p>
+            ) : (
+              <>
+                <dl className="space-y-1.5 text-sm">
+                  {estimasi.rincian.map((r) => (
+                    <div key={r.label} className="flex justify-between gap-3">
+                      <dt className="text-slate-600">{r.label}</dt>
+                      <dd className={`tabular-nums shrink-0 ${r.nilai < 0 ? 'text-emerald-800' : 'text-slate-900'}`}>
+                        {formatRupiah(r.nilai)}
+                      </dd>
+                    </div>
+                  ))}
+                  <div className="flex justify-between gap-3 pt-2 font-semibold">
+                    <dt className="text-slate-900">Per pcs</dt>
+                    <dd className="text-slate-900 tabular-nums">{formatRupiah(estimasi.hargaSatuan)}</dd>
+                  </div>
+                </dl>
+                <div className="mt-4 flex items-end justify-between gap-3">
+                  <span className="text-sm text-slate-700">
+                    Perkiraan total
+                    {totalPcs > 0 && <span className="block text-xs text-slate-600 tabular-nums">{totalPcs} pcs</span>}
+                  </span>
+                  <span className="text-2xl font-black text-slate-950 tabular-nums tracking-tight">
+                    {totalPcs > 0 ? formatRupiah(estimasi.total) : '–'}
+                  </span>
+                </div>
+                {totalPcs === 0 && (
+                  <p className="mt-2 text-xs text-slate-600">Total dihitung setelah jumlah per ukuran diisi.</p>
+                )}
+                {!estimasi.bahanKnown && jenisBahan && (
+                  <p className="mt-2 text-xs text-amber-900">Selisih harga untuk bahan "{jenisBahan}" dikonfirmasi admin.</p>
+                )}
+              </>
             )}
           </div>
-          {fieldErrors.file_desain && (
-            <p className="mt-1.5 text-xs text-rose-600 font-medium">{fieldErrors.file_desain[0]}</p>
-          )}
         </div>
 
-        <Textarea
-          label="Catatan Khusus / Detail Bordir & Sablon"
-          placeholder="Contoh: Bordir logo instansi di dada kiri ukuran 7x7 cm, bendera merah putih di lengan kanan. Kancing baju warna senada kain..."
-          rows={3}
-          value={catatan}
-          onChange={(e) => setCatatan(e.target.value)}
-          error={fieldErrors.catatan_pesanan?.[0]}
-        />
-      </div>
+        <div className="mt-4 space-y-3">
+          {error && (
+            <p role="alert" className="rounded-md bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
+              {error}
+            </p>
+          )}
 
-      {/* Ringkasan & Tombol Submit */}
-      <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
-        <div>
-          <span className="text-2xs font-extrabold uppercase tracking-widest text-amber-400">
-            Ringkasan Konfirmasi Pesanan
-          </span>
-          <div className="text-xl sm:text-2xl font-black mt-1 font-display tracking-tight">
-            {totalPcs} Pcs Busana {kategori ? `(${kategori})` : ''}
-          </div>
-          <p className="text-xs text-slate-300 mt-1">
-            Bahan: <strong className="text-white">{jenisBahan || '-'}</strong> | Warna: <strong className="text-white">{warnaKain || '-'}</strong>
+          {kekurangan.length > 0 && (
+            <p className="text-sm text-slate-600">
+              Belum diisi:{' '}
+              {kekurangan.map((k, i) => (
+                <React.Fragment key={k}>
+                  {i > 0 && ', '}
+                  <a
+                    href={`#${SECTION_OF[k]}`}
+                    className={`underline underline-offset-2 hover:text-slate-950 ${errors[k] ? 'text-rose-700 font-medium' : ''}`}
+                  >
+                    {LABEL_SALAH[k].toLowerCase()}
+                  </a>
+                </React.Fragment>
+              ))}
+              .
+            </p>
+          )}
+
+          {insufficient && (
+            <p role="alert" className="text-sm text-rose-800">
+              {remaining === 0 ? 'Stok habis. ' : 'Jumlah melebihi stok. '}
+              <a className="underline font-semibold" href={remaining === 0 ? '#bagian-pakaian' : '#bagian-ukuran'}>
+                {remaining === 0 ? 'Ganti bahan' : 'Sesuaikan jumlah'}
+              </a>
+            </p>
+          )}
+          <Button disabled={insufficient} type="submit" variant="accent" size="lg" loading={loading} className="w-full font-bold">
+            Kirim pesanan
+          </Button>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Resi terbit setelah pesanan dikirim. Produksi menunggu persetujuan admin setelah desain, bahan, dan harga diperiksa.
           </p>
         </div>
-
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <Button
-            type="submit"
-            variant="accent"
-            size="lg"
-            loading={loading}
-            className="w-full md:w-auto font-bold px-8 shadow-sm"
-          >
-            Kirim Pemesanan Sekarang
-          </Button>
-        </div>
-      </div>
+      </aside>
     </form>
   );
 }
 
 export default OrderForm;
-

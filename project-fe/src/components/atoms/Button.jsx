@@ -36,12 +36,12 @@ export function Button({
       },
     },
     accent: {
-      backgroundColor: '#d97706',
-      color: '#ffffff',
-      border: '1px solid #d97706',
+      backgroundColor: '#f59e0b',
+      color: '#0f172a',
+      border: '1px solid #f59e0b',
       '&:hover': {
-        backgroundColor: '#b45309',
-        borderColor: '#b45309',
+        backgroundColor: '#fbbf24',
+        borderColor: '#fbbf24',
       },
     },
     danger: {

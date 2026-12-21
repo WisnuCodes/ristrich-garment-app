@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Pesanan\UpdateStatusPesananRequest;
 use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
+use App\Models\StokBahan;
+use Illuminate\Support\Facades\DB;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -89,12 +91,28 @@ class PesananMasukController extends Controller
         }
 
         $newStatus = $request->status_pemesanan;
+        if (in_array($pesanan->status_pemesanan, [Pemesanan::PENDING, 'Dibatalkan'], true)
+            && !in_array($newStatus, ['Pesanan Diterima', 'Dibatalkan'], true)) {
+            return $this->errorResponse('Konfirmasi pesanan sebelum memulai produksi.', 422);
+        }
+
         $alasanBatal = $newStatus === 'Dibatalkan' ? $request->alasan_batal : null;
 
-        $pesanan->update([
-            'status_pemesanan' => $newStatus,
-            'alasan_batal'     => $alasanBatal,
-        ]);
+        $updated = DB::transaction(function () use ($pesanan, $newStatus, $alasanBatal) {
+            $order = Pemesanan::lockForUpdate()->find($pesanan->id);
+            if (!$order || $order->status_pemesanan !== $pesanan->status_pemesanan) {
+                return false;
+            }
+
+            StokBahan::applyStatus($order, $newStatus);
+            $order->status_pemesanan = $newStatus;
+            $order->alasan_batal = $alasanBatal;
+            return $order->save();
+        });
+
+        if (!$updated) {
+            return $this->errorResponse('Status sudah berubah. Muat ulang daftar pesanan.', 409);
+        }
 
         $pesanan->refresh()->load('user');
 
