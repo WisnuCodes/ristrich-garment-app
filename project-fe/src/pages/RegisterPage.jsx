@@ -54,8 +54,10 @@ export default function RegisterPage() {
     } catch (err) {
       if (err.response?.status === 422 && err.response?.data?.errors) {
         setFieldErrors(err.response.data.errors);
+      } else if (!err.response) {
+        setGeneralError('Tidak dapat terhubung ke server. Periksa koneksi atau coba beberapa saat lagi.');
       } else {
-        setGeneralError(err.response?.data?.message || 'Pendaftaran akun gagal. Silakan coba kembali.');
+        setGeneralError(err.response.data?.message || 'Pendaftaran akun gagal. Silakan coba kembali.');
       }
     }
   };

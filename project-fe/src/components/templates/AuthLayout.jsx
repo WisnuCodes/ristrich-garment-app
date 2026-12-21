@@ -41,7 +41,7 @@ export function AuthLayout({ children, title, subtitle, maxWidth = 'max-w-sm', i
 
         {/* Bottom footer note */}
         <div className="text-3xs text-slate-400 text-center sm:text-left pt-2">
-          © {new Date().getFullYear()} CV Ristrich Garment. Layanan Konveksi &amp; Tailor Online Surakarta.
+          © {new Date().getFullYear()} CV Ristrich Garment. Layanan Konveksi &amp; Tailor Online Cimahi.
         </div>
       </div>
 
@@ -70,7 +70,7 @@ export function AuthLayout({ children, title, subtitle, maxWidth = 'max-w-sm', i
               Kualitas Jahitan Presisi, Kapasitas Produksi Skala Massal.
             </h2>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Memproduksi kemeja kerja PDH/PDL instansi, polo shirt bordir komputer Tajima, wearpack lapangan, dan kaos sablon massal di Surakarta dengan sistem pelacakan resi pengerjaan transparan.
+              Memproduksi kemeja kerja PDH/PDL instansi, polo shirt bordir komputer Tajima, wearpack lapangan, dan kaos sablon massal di Cimahi dengan sistem pelacakan resi pengerjaan transparan.
             </p>
 
             {/* Spec Sheet 2x2 Grid */}
@@ -96,7 +96,7 @@ export function AuthLayout({ children, title, subtitle, maxWidth = 'max-w-sm', i
 
           {/* Bottom Location Signature */}
           <div className="relative z-10 text-3xs text-slate-500">
-            Kawasan Industri Garmen &amp; Tekstil, Surakarta, Jawa Tengah 57126
+            Kawasan Industri Garmen &amp; Tekstil, Cimahi, Jawa Tengah 57126
           </div>
         </div>
       )}

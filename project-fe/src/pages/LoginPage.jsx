@@ -37,7 +37,11 @@ export default function LoginPage() {
         navigate('/');
       }
     } catch (err) {
-      setLocalError(err.response?.data?.message || 'Email atau password yang Anda masukkan tidak valid.');
+      if (!err.response) {
+        setLocalError('Tidak dapat terhubung ke server. Periksa koneksi atau coba beberapa saat lagi.');
+        return;
+      }
+      setLocalError(err.response.data?.message || 'Email atau password yang Anda masukkan tidak valid.');
     }
   };
 
