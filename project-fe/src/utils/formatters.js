@@ -26,16 +26,21 @@ export function formatDateIndo(dateString) {
 
 export function calculateTotalPcs(sizes) {
   if (!sizes || typeof sizes !== 'object') return 0;
-  const s = parseInt(sizes.S, 10) || 0;
-  const m = parseInt(sizes.M, 10) || 0;
-  const l = parseInt(sizes.L, 10) || 0;
-  const xl = parseInt(sizes.XL, 10) || 0;
-  const xxl = parseInt(sizes.XXL, 10) || 0;
-  return s + m + l + xl + xxl;
+  return ['S', 'M', 'L', 'XL', 'XXL', '3XL'].reduce((sum, size) => sum + (parseInt(sizes[size], 10) || 0), 0);
 }
+
+export const PENDING_ORDER = 'Menunggu Konfirmasi Admin';
 
 export function getStatusTheme(status) {
   switch (status) {
+    case PENDING_ORDER:
+      return {
+        bg: 'bg-orange-50',
+        text: 'text-orange-900',
+        border: 'border-orange-200',
+        dot: 'bg-orange-600',
+        label: PENDING_ORDER,
+      };
     case 'Pesanan Diterima':
       return {
         bg: 'bg-blue-50',

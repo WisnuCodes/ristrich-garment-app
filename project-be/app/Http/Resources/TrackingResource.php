@@ -35,8 +35,8 @@ class TrackingResource extends JsonResource
             'status_step'         => $this->status_step,
             'timeline'            => $this->timeline,
             'alasan_batal'        => $this->alasan_batal,
-            'tanggal_masuk'       => $this->created_at?->format('Y-m-d H:i:s'),
-            'terakhir_diperbarui' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'tanggal_masuk'       => $this->created_at?->toIso8601String(),
+            'terakhir_diperbarui' => $this->updated_at?->toIso8601String(),
         ];
     }
 }

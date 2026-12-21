@@ -1,214 +1,282 @@
-import React from 'react';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
-import SensorsIcon from '@mui/icons-material/Sensors';
-import StatusBadge from '../molecules/StatusBadge';
+import React, { useState } from 'react';
 import { formatDateIndo } from '../../utils/formatters';
 
-export function TrackingTimeline({ data, wsConnected = false, liveNotification = null }) {
+const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+
+/** Sama dengan label & deskripsi di Pemesanan::getTimelineAttribute (backend). */
+export const TAHAP_PRODUKSI = [
+  { label: 'Pesanan Diterima', description: 'Admin menyetujui desain dan rincian pesanan.' },
+  { label: 'Antrean Produksi', description: 'Desain siap cetak, bahan baku dialokasikan dari gudang' },
+  { label: 'Sedang Dipotong & Dijahit', description: 'Proses pemotongan pola kain, sablon/bordir, & perakitan jahit' },
+  { label: 'QC & Finishing', description: 'Pembersihan sisa benang, steam uap, & quality control' },
+  { label: 'Selesai', description: 'Pesanan selesai 100%, siap diambil atau dikirim ekspedisi' },
+];
+
+function WarnaKain({ value }) {
+  if (!value) return '-';
+  const hexes = value.match(/#[0-9A-Fa-f]{6}/g) || [];
+  const teks = value.replace(/\s*\(#[0-9A-Fa-f]{6}\)/g, '');
+  return (
+    <span className="inline-flex items-center gap-2 flex-wrap">
+      {hexes.length > 0 && (
+        <span className="inline-flex" aria-hidden="true">
+          {hexes.map((hex, i) => (
+            <span
+              key={hex + i}
+              className={`w-5 h-5 rounded-[4px] ring-1 ring-inset ring-black/10 ${i > 0 ? '-ml-1.5' : ''}`}
+              style={{ backgroundColor: hex }}
+            />
+          ))}
+        </span>
+      )}
+      <span>{teks}</span>
+    </span>
+  );
+}
+
+function CheckMark() {
+  return (
+    <svg viewBox="0 0 12 12" className="w-2.5 h-2.5" aria-hidden="true">
+      <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function TrackingTimeline({ data, wsConnected = false, liveNotification = null, onRefresh }) {
+  const [imgGagal, setImgGagal] = useState(false);
   if (!data) return null;
 
   const isCancelled = data.status_pemesanan === 'Dibatalkan';
-  const timeline = data.timeline || [];
+  const timeline = data.timeline?.length ? data.timeline : [];
+  const isSelesai = data.status_step > 0 && data.status_step === timeline.length;
+
+  const ukuran = Object.entries(data.rincian_ukuran || {}).sort(
+    ([a], [b]) => (URUTAN_UKURAN.indexOf(a) + 1 || 99) - (URUTAN_UKURAN.indexOf(b) + 1 || 99)
+  );
+
+  const isGambar = !imgGagal && /\.(jpe?g|png|webp)(\?.*)?$/i.test(data.file_desain_url || '');
 
   return (
-    <div data-ui="tracking-timeline" className="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200/90">
-      {/* Live WebSocket Notification Toast */}
+    <article data-ui="tracking-result" aria-labelledby="resi-title" className="bg-white rounded-2xl">
       {liveNotification && (
-        <div data-ui="live-status-toast" className="mb-6 p-4 rounded-xl bg-emerald-50 text-emerald-900 flex items-center justify-between text-xs border border-emerald-200">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
-            <span className="font-medium">
-              Pembaruan Terkini: Status produksi menjadi <strong>{liveNotification.status}</strong>
-            </span>
-          </div>
-          <span className="text-emerald-700 text-2xs tabular-nums font-semibold">
-            {liveNotification.time} WIB
+        <p
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 px-6 sm:px-8 py-3 rounded-t-2xl bg-emerald-50 text-sm text-emerald-900"
+        >
+          <span>
+            Status baru saja berubah menjadi <strong>{liveNotification.status}</strong>.
           </span>
-        </div>
+          <span className="text-xs font-semibold text-emerald-800 tabular-nums">{liveNotification.time} WIB</span>
+        </p>
       )}
 
-      {/* Header Info */}
-      <div data-ui="tracking-header" className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 gap-4 border-b border-slate-200">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-2xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded">
-              Kode Resi Pelacakan
-            </span>
-            <span className="text-xs text-slate-500 tabular-nums">
-              Update: {formatDateIndo(data.terakhir_diperbarui || data.tanggal_masuk)}
-            </span>
-
-            {/* WebSocket Connection Badge */}
-            <div
-              data-ui="websocket-status-badge"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-2xs font-semibold ${
-                wsConnected
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                  : 'bg-slate-100 text-slate-600 border border-slate-200'
-              }`}
-            >
-              <SensorsIcon sx={{ fontSize: 13 }} className={wsConnected ? 'text-emerald-600' : 'text-slate-400'} />
-              <span>{wsConnected ? 'Live WebSocket Aktif' : 'Menghubungkan WebSocket...'}</span>
-            </div>
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1 font-display tabular-nums">
+      <header className="px-6 sm:px-8 pt-7 pb-8 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+        <div className="min-w-0">
+          <h2 id="resi-title" className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight font-display tabular-nums break-all">
             {data.kode_resi}
           </h2>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Pemesan: <strong className="text-slate-800">{data.pelanggan_nama}</strong>
+          <p className="text-sm text-slate-600 mt-2">
+            Atas nama <span className="font-semibold text-slate-900">{data.pelanggan_nama}</span>
+            <span aria-hidden="true" className="mx-2 text-slate-300">/</span>
+            <span className="tabular-nums">{data.total_pcs} pcs</span>
+            <span aria-hidden="true" className="mx-2 text-slate-300">/</span>
+            masuk <span className="tabular-nums">{formatDateIndo(data.tanggal_masuk)}</span>
           </p>
         </div>
 
-        <div className="flex flex-col sm:items-end gap-1.5">
-          <StatusBadge status={data.status_pemesanan} className="text-sm px-3.5 py-1.5" />
-          <span className="text-xs text-slate-500 font-medium tabular-nums">
-            Total Produksi: <strong className="text-slate-900">{data.total_pcs} pcs</strong>
-          </span>
+        <div className="md:text-right">
+          <p className={`text-xl font-extrabold font-display leading-tight ${isCancelled ? 'text-rose-700' : 'text-slate-950'}`}>
+            {data.status_pemesanan}
+          </p>
+          <p className="text-sm text-slate-500 mt-1 tabular-nums">
+            {data.status_step === 0 ? 'Admin akan memeriksa desain dan ketersediaan bahan sebelum produksi.' : isCancelled ? 'Pesanan dibatalkan' : isSelesai ? 'Semua tahap selesai' : `Tahap ${data.status_step} dari ${timeline.length}`}
+          </p>
         </div>
-      </div>
+      </header>
 
-      {/* Box Pembatalan Jika Dibatalkan */}
       {isCancelled && (
-        <div data-ui="cancellation-box" className="my-6 p-4 sm:p-5 rounded-xl bg-rose-50 text-rose-900 flex items-start gap-3 border border-rose-200">
-          <WarningAmberIcon className="text-rose-600 shrink-0 mt-0.5" />
-          <div>
-            <h4 className="text-sm font-bold text-rose-900">Pesanan Dibatalkan</h4>
-            <p className="text-xs text-rose-700 mt-1 leading-relaxed">
-              {data.alasan_batal || 'Pesanan dibatalkan oleh pihak konveksi karena kendala ketersediaan bahan baku atau kesepakatan klien.'}
-            </p>
-          </div>
+        <div className="mx-6 sm:mx-8 mb-8 p-5 rounded-xl bg-rose-50">
+          <h3 className="text-sm font-bold text-rose-900">Pesanan ini dibatalkan</h3>
+          <p className="text-sm text-rose-800 mt-1 leading-relaxed">
+            {data.alasan_batal || 'Alasan pembatalan belum dicatat admin. Hubungi admin untuk penjelasan lebih lanjut.'}
+          </p>
         </div>
       )}
 
-      {/* Stepper Timeline 5 Tahap */}
-      <div className="py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-sm font-bold text-slate-800">
-            Alur Progres Pengerjaan Workshop
-          </h3>
-          <span className="text-xs text-slate-500 tabular-nums">
-            5 Tahapan Kendali Mutu
-          </span>
-        </div>
+      <section aria-labelledby="tahap-title" className="px-6 sm:px-8 pb-10">
+        <h3 id="tahap-title" className="sr-only">Tahap produksi</h3>
+        <ol className="grid grid-cols-1 lg:grid-cols-5 gap-y-8 lg:gap-x-6">
+          {timeline.map((s, idx) => {
+            const isLast = idx === timeline.length - 1;
+            const isDone = !isCancelled && s.completed && !s.active;
+            const isCurrent = !isCancelled && s.active;
+            const trackDone = !isCancelled && s.completed && !s.active;
 
-        <div className="relative">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 relative">
-            {timeline.map((stepItem) => {
-              const isPast = stepItem.completed && !stepItem.active;
-              const isCurrent = stepItem.active;
-
-              return (
-                <div
-                  key={stepItem.step}
-                  data-ui="stepper-card"
-                  className={`relative p-4 rounded-xl transition-colors duration-150 border ${
-                    isCancelled
-                      ? 'border-slate-200 bg-slate-50 opacity-60'
+            return (
+              <li
+                key={s.step}
+                aria-current={isCurrent ? 'step' : undefined}
+                className="relative pl-9 lg:pl-0 lg:pt-10"
+              >
+                {!isLast && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-[7px] top-5 -bottom-8 w-1 lg:left-5 lg:top-[8px] lg:-right-6 lg:bottom-auto lg:w-auto lg:h-1 ${
+                      trackDone ? 'bg-slate-900' : 'bg-slate-200'
+                    }`}
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 top-0.5 lg:top-0 w-[18px] h-[18px] rounded-[4px] flex items-center justify-center ${
+                    isDone || (isCurrent && isLast)
+                      ? 'bg-slate-900 text-white'
                       : isCurrent
-                      ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900'
-                      : isPast
-                      ? 'border-emerald-200 bg-emerald-50/40'
-                      : 'border-slate-200 bg-white'
+                      ? 'bg-amber-500'
+                      : 'bg-slate-200'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-slate-600 tabular-nums">
-                      Tahap {stepItem.step}
+                  {(isDone || (isCurrent && isLast)) && <CheckMark />}
+                </span>
+
+                <h4
+                  className={`text-base font-bold leading-snug font-display ${
+                    isCancelled ? 'text-slate-500' : isCurrent || isDone ? 'text-slate-950' : 'text-slate-500'
+                  }`}
+                >
+                  {s.label}
+                </h4>
+                {isCurrent && !isLast && (
+                  <p className="text-sm font-semibold text-amber-800 mt-1">Sedang dikerjakan</p>
+                )}
+                <p className={`text-sm mt-2 leading-relaxed ${isCancelled || (!isCurrent && !isDone) ? 'text-slate-500' : 'text-slate-600'}`}>
+                  {s.description}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-live="polite">
+          {wsConnected ? (
+            <p className="flex items-center gap-2 text-slate-600">
+              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-emerald-600" />
+              Halaman ini ikut berubah begitu admin memperbarui status.
+            </p>
+          ) : (
+            <>
+              <p className="text-slate-500">
+                Status terakhir diperbarui <span className="tabular-nums">{formatDateIndo(data.terakhir_diperbarui || data.tanggal_masuk)}</span>.
+              </p>
+              {onRefresh && (
+                <button
+                  type="button"
+                  onClick={onRefresh}
+                  className="inline-flex items-center min-h-[44px] font-semibold text-slate-900 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-900 cursor-pointer rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                >
+                  Cek ulang status
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="rincian-title"
+        className="bg-slate-100/70 rounded-b-2xl px-6 sm:px-8 py-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+      >
+        <h3 id="rincian-title" className="sr-only">Rincian pesanan</h3>
+
+        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 content-start gap-x-6 gap-y-4 text-sm">
+          <div>
+            <dt className="text-slate-600">Jenis pakaian</dt>
+            <dd className="font-semibold text-slate-900 mt-0.5">{data.kategori_pakaian}</dd>
+          </div>
+          <div>
+            <dt className="text-slate-600">Bahan</dt>
+            <dd className="font-semibold text-slate-900 mt-0.5">{data.jenis_bahan}</dd>
+          </div>
+          <div className="sm:col-span-2 lg:col-span-1">
+            <dt className="text-slate-600">Warna kain</dt>
+            <dd className="font-semibold text-slate-900 mt-1">
+              <WarnaKain value={data.warna_kain} />
+            </dd>
+          </div>
+        </dl>
+
+        <div className="min-w-0">
+          <table className="w-full text-sm">
+            <caption className="text-left text-slate-600 pb-2">Jumlah per ukuran</caption>
+            <thead className="sr-only">
+              <tr>
+                <th scope="col">Ukuran</th>
+                <th scope="col">Jumlah</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ukuran.map(([size, count]) => (
+                <tr key={size} className={count > 0 ? 'text-slate-900' : 'text-slate-600'}>
+                  <th scope="row" className="text-left font-semibold py-1.5 w-16">{size}</th>
+                  <td className="py-1.5">
+                    <span className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="h-2 rounded-sm bg-slate-900"
+                        style={{ width: data.total_pcs ? `${(count / data.total_pcs) * 100}%` : 0, maxWidth: '8rem' }}
+                      />
+                      <span className="tabular-nums font-semibold">{count}</span>
                     </span>
-                    {isCancelled ? (
-                      <RadioButtonUncheckedIcon sx={{ fontSize: 18 }} className="text-slate-400" />
-                    ) : isPast ? (
-                      <CheckCircleIcon sx={{ fontSize: 18 }} className="text-emerald-600" />
-                    ) : isCurrent ? (
-                      <RadioButtonCheckedIcon sx={{ fontSize: 18 }} className="text-slate-900" />
-                    ) : (
-                      <RadioButtonUncheckedIcon sx={{ fontSize: 18 }} className="text-slate-300" />
-                    )}
-                  </div>
-
-                  <h4 className={`text-sm font-bold ${
-                    isCurrent ? 'text-slate-900 font-extrabold' : isPast ? 'text-slate-900' : 'text-slate-600'
-                  }`}>
-                    {stepItem.label}
-                  </h4>
-
-                  <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                    {stepItem.description}
-                  </p>
-
-                  {isCurrent && (
-                    <div className="mt-3 inline-block text-2xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">
-                      Sedang Diproses
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Rincian Spesifikasi & Distribusi Ukuran */}
-      <div data-ui="specs-grid" className="mt-4 pt-6 grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50/80 p-5 rounded-xl border border-slate-200/80">
-        <div>
-          <h4 className="text-sm font-bold text-slate-900 mb-3">
-            Spesifikasi Busana
-          </h4>
-          <dl className="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <dt className="text-slate-500">Kategori Busana:</dt>
-              <dd className="font-bold text-slate-900 mt-0.5">{data.kategori_pakaian}</dd>
-            </div>
-            <div>
-              <dt className="text-slate-500">Jenis Bahan Kain:</dt>
-              <dd className="font-bold text-slate-900 mt-0.5">{data.jenis_bahan}</dd>
-            </div>
-            <div className="mt-2">
-              <dt className="text-slate-500">Warna Kain:</dt>
-              <dd className="font-bold text-slate-900 mt-0.5">{data.warna_kain}</dd>
-            </div>
-            <div className="mt-2">
-              <dt className="text-slate-500">Tanggal Masuk:</dt>
-              <dd className="font-bold text-slate-900 mt-0.5 tabular-nums">{formatDateIndo(data.tanggal_masuk)}</dd>
-            </div>
-          </dl>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="text-slate-900">
+                <th scope="row" className="text-left font-semibold pt-3">Total</th>
+                <td className="pt-3 tabular-nums font-bold">{data.total_pcs} pcs</td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
 
-        <div>
-          <h4 className="text-sm font-bold text-slate-900 mb-3">
-            Distribusi Ukuran ({data.total_pcs} pcs)
-          </h4>
-          <div className="grid grid-cols-5 gap-2 text-center">
-            {Object.entries(data.rincian_ukuran || {}).map(([size, count]) => (
-              <div key={size} data-ui="size-pill" className="bg-white rounded-lg p-2 border border-slate-200">
-                <span className="block text-2xs font-bold text-slate-500">{size}</span>
-                <span className="block text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums">{count}</span>
-              </div>
-            ))}
-          </div>
-
-          {data.file_desain_url && (
-            <div data-ui="mockup-link" className="mt-4 pt-3 flex items-center justify-between border-t border-slate-200/80">
-              <span className="text-xs text-slate-600">Berkas Desain Mockup:</span>
+        {data.file_desain_url && (
+          <div className="lg:w-48">
+            <p className="text-sm text-slate-600 pb-2">Berkas desain</p>
+            {isGambar ? (
               <a
                 href={data.file_desain_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 hover:text-amber-600 transition-colors"
+                className="group block rounded-lg overflow-hidden bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
               >
-                <FileDownloadOutlinedIcon sx={{ fontSize: 16 }} />
-                Lihat Berkas
+                <img
+                  src={data.file_desain_url}
+                  alt={`Mockup desain pesanan ${data.kode_resi}`}
+                  width="192"
+                  height="144"
+                  loading="lazy"
+                  onError={() => setImgGagal(true)}
+                  className="w-full aspect-[4/3] object-cover group-hover:opacity-90 transition-opacity"
+                />
+                <span className="block px-3 py-2.5 text-sm font-semibold text-slate-900 group-hover:underline">
+                  Buka ukuran penuh
+                </span>
               </a>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+            ) : (
+              <a
+                href={data.file_desain_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center min-h-[44px] text-sm font-semibold text-slate-900 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-900 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+              >
+                Unduh berkas desain
+              </a>
+            )}
+          </div>
+        )}
+      </section>
+    </article>
   );
 }
 
