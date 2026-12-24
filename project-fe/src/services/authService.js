@@ -39,7 +39,9 @@ export const authService = {
   },
 
   async ubahProfil(payload) {
-    return await api.put('/auth/profil', payload);
+    const res = await api.put('/auth/profil', payload);
+    storage.setUser(res.data);
+    return res;
   },
 
   async ubahSandi(payload) {

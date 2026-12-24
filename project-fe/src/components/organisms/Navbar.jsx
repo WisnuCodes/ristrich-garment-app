@@ -80,11 +80,11 @@ export function Navbar() {
                   {admin ? 'Panel Admin' : 'Pesanan Saya'}
                 </Link>
                 <Link to="/akun" aria-label="Akun saya" title="Akun saya"
-                  className="inline-flex items-center justify-center gap-1 min-h-11 min-w-11 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-950">
+                  className="inline-flex items-center justify-center gap-1 min-h-11 min-w-11 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950">
                   <AccountCircleOutlined fontSize="small" /> <span className="xl:hidden">Akun</span>
                 </Link>
                 <button type="button" onClick={handleLogout} aria-label="Keluar dari akun"
-                  className="col-span-2 min-h-11 min-w-11 rounded-lg hover:bg-rose-50 text-slate-600 hover:text-rose-700">
+                  className="col-span-2 min-h-11 min-w-11 rounded-lg text-sm font-semibold hover:bg-rose-50 text-slate-600 hover:text-rose-700">
                   <LogoutOutlinedIcon fontSize="small" /> <span className="xl:hidden">Keluar</span>
                 </button>
               </>
