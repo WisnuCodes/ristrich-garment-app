@@ -17,6 +17,7 @@ import {
 } from '../../constants/orderOptions';
 import { usePesananStore } from '../../stores/pesananStore';
 import { usePesanan } from '../../hooks/usePesanan';
+import { catalogService } from '../../services/trackingService';
 
 // Harus sama dengan aturan mimes file_desain di StorePesananRequest.
 const EKSTENSI_DESAIN = ['jpg', 'jpeg', 'png', 'pdf', 'zip'];
@@ -110,6 +111,13 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
 
   useEffect(() => () => filePreview && URL.revokeObjectURL(filePreview), [filePreview]);
 
+  const [layanan, setLayanan] = useState([]);
+  useEffect(() => {
+    catalogService.getLayanan().then((res) => setLayanan(res.data || [])).catch(() => {});
+  }, []);
+  const layananDipilih = layanan.find((l) => l.nama_layanan === kategori);
+  const minimalOrder = layananDipilih?.minimal_order || 1;
+
   const { items: stock, failed: stockFailed, refresh: refreshStock } = useStokBahan();
   const findStock = name => stock?.find(item => item.nama.toLowerCase() === name.trim().toLowerCase());
   const selectedStock = findStock(jenisBahan);
@@ -136,7 +144,7 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
     !kategori && 'kategori',
     !jenisBahan.trim() && 'bahan',
     !warnaUtama && 'warna',
-    totalPcs < 1 && 'ukuran',
+    totalPcs < minimalOrder && 'ukuran',
     !fileDesain && 'file',
   ].filter(Boolean);
 
@@ -183,7 +191,9 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
         kategori: !kategori && 'Pilih salah satu jenis pakaian.',
         bahan: kategori && !jenisBahan.trim() && 'Tulis nama bahan yang Anda mau.',
         warna: !warnaUtama && 'Pilih warna utama kain.',
-        ukuran: totalPcs < 1 && 'Isi jumlah minimal pada satu ukuran.',
+        ukuran: totalPcs < minimalOrder && (minimalOrder > 1
+          ? `Minimal order ${minimalOrder} pcs per desain. Tambah ${minimalOrder - totalPcs} pcs lagi.`
+          : 'Isi jumlah minimal pada satu ukuran.'),
         file: !fileDesain && 'Unggah desain atau sketsa, foto dari HP juga boleh.',
       };
       setErrors(next);
@@ -639,6 +649,19 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
                 </dd>
               </div>
 
+              {layananDipilih && (
+                <>
+                  <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+                    <dt className="text-slate-600">Minimal</dt>
+                    <dd className="text-slate-900 font-medium tabular-nums">
+                      {minimalOrder} pcs per desain
+                      {totalPcs > 0 && totalPcs < minimalOrder && (
+                        <span className="block text-xs text-rose-800">Kurang {minimalOrder - totalPcs} pcs</span>
+                      )}
+                    </dd>
+                  </div>
+                </>
+              )}
               <div className="grid grid-cols-[5.5rem_1fr] gap-2">
                 <dt className="text-slate-600">Desain</dt>
                 <dd className="text-slate-900 font-medium truncate">{fileDesain ? fileDesain.name : '–'}</dd>

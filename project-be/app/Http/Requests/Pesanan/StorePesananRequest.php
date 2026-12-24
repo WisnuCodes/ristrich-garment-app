@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Pesanan;
 
+use App\Models\Layanan;
 use App\Models\StokBahan;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -69,8 +70,17 @@ class StorePesananRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            if (!$validator->errors()->any() && array_sum($this->quantities()) < 1) {
+            if ($validator->errors()->any()) {
+                return;
+            }
+            $total = array_sum($this->quantities());
+            if ($total < 1) {
                 $validator->errors()->add('rincian_ukuran', 'Isi jumlah minimal pada satu ukuran.');
+                return;
+            }
+            $minimal = Layanan::where('nama_layanan', $this->kategori_pakaian)->value('minimal_order');
+            if ($minimal && $total < $minimal) {
+                $validator->errors()->add('rincian_ukuran', "Minimal order {$this->kategori_pakaian} {$minimal} pcs per desain.");
             }
         });
     }
