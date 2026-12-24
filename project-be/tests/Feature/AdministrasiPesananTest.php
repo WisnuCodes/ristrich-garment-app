@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Tests\TestCase;
 
 class AdministrasiPesananTest extends TestCase
@@ -167,5 +168,42 @@ class AdministrasiPesananTest extends TestCase
             'id' => $id, 'ekspedisi' => null, 'nomor_resi_ekspedisi' => null,
             'dikirim_tanggal' => null, 'diterima_tanggal' => null,
         ]);
+    }
+
+    public function test_invoice_and_receipts_follow_payment_and_stay_private(): void
+    {
+        Storage::fake('local');
+        $pemilik = User::factory()->create(['role' => 'pelanggan']);
+        $id = $this->pesan($pemilik)->assertCreated()->json('data.id');
+        $pesanan = Pemesanan::find($id);
+        $pesanan->update(['kode_resi' => 'RG-2026-0007']);
+        $unduh = fn (string $jenis) => $this->get("/api/pemesanan/{$id}/dokumen/{$jenis}");
+        $unduh('invoice')->assertNotFound();
+
+        $pesanan->update(['harga_final' => 1001, 'status_pemesanan' => 'Pesanan Diterima']);
+        $pdf = $unduh('invoice')->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertDownload('INV-2026-0007.pdf');
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->assertStringContainsString('Poppins', $pdf->getContent());
+        $unduh('kuitansi-dp')->assertNotFound();
+        $unduh('lainnya')->assertNotFound();
+
+        $pesanan->update(['dp_nominal' => 501, 'dp_tanggal' => '2026-12-01', 'lunas_tanggal' => '2026-12-20']);
+        $lunas = null;
+        View::composer('dokumen.kuitansi', function ($view) use (&$lunas) {
+            $lunas = $view->getData();
+        });
+        $unduh('kuitansi-dp')->assertOk();
+        $this->assertSame([501, 'Lima ratus satu rupiah'], [$lunas['nominal'], $lunas['terbilang']]);
+        $unduh('kuitansi-lunas')->assertOk();
+        $this->assertSame([500, 'Pelunasan'], [$lunas['nominal'], $lunas['untuk']]);
+
+        $pesanan->update(['status_pemesanan' => 'Dibatalkan']);
+        $unduh('invoice')->assertNotFound();
+        $unduh('kuitansi-dp')->assertOk();
+
+        $this->actingAs(User::factory()->create(['role' => 'pelanggan']), 'sanctum');
+        $unduh('kuitansi-dp')->assertNotFound();
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum')
+            ->get("/api/admin/pesanan/{$id}/dokumen/kuitansi-dp")->assertOk();
     }
 }

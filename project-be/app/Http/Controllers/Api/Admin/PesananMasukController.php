@@ -12,6 +12,7 @@ use App\Models\StokBahan;
 use App\Notifications\KabarPesanan;
 use Illuminate\Support\Facades\DB;
 use App\Traits\ApiResponseTrait;
+use App\Traits\DokumenPesananTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +20,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PesananMasukController extends Controller
 {
-    use ApiResponseTrait;
+    use ApiResponseTrait, DokumenPesananTrait;
 
     /**
      * Tampilkan seluruh daftar pesanan masuk untuk workshop.
@@ -224,6 +225,14 @@ class PesananMasukController extends Controller
         $downloadName = "Mockup_{$pesanan->kode_resi}.{$extension}";
 
         return response()->download($path, $downloadName);
+    }
+
+    /**
+     * Unduh invoice atau kuitansi pesanan.
+     */
+    public function dokumen(int $id, string $jenis)
+    {
+        return $this->unduhDokumen(Pemesanan::with('user')->find($id), $jenis);
     }
 
     /**

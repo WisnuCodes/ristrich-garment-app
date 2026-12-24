@@ -1,5 +1,14 @@
 import api from './api';
 
+function simpanBerkas(blob, nama) {
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = nama;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
+
 export const pesananService = {
   // Pelanggan: kirim pesanan baru (multipart/form-data)
   async createPesanan(formData) {
@@ -48,13 +57,12 @@ export const pesananService = {
   // Desain butuh token, jadi diunduh lewat axios dan bukan tautan biasa.
   async unduhDesain(order, { admin = false } = {}) {
     const url = admin ? `/admin/pesanan/${order.id}/download-desain` : `/pemesanan/${order.id}/desain`;
-    const blob = await api.get(url, { responseType: 'blob' });
-    const href = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = href;
-    a.download = `Desain_${order.kode_resi}.${order.file_desain.split('.').pop()}`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(href), 1000);
+    simpanBerkas(await api.get(url, { responseType: 'blob' }), `Desain_${order.kode_resi}.${order.file_desain.split('.').pop()}`);
+  },
+
+  async unduhDokumen(order, jenis, { admin = false } = {}) {
+    const url = `${admin ? '/admin/pesanan' : '/pemesanan'}/${order.id}/dokumen/${jenis}`;
+    simpanBerkas(await api.get(url, { responseType: 'blob' }), `${order.dokumen[jenis]}.pdf`);
   },
 
   // Admin: dashboard metrics

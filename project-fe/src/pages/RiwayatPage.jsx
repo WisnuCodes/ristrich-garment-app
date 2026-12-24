@@ -4,6 +4,7 @@ import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
 import Spinner from '../components/atoms/Spinner';
 import StatusBadge from '../components/molecules/StatusBadge';
+import DokumenPesanan from '../components/molecules/DokumenPesanan';
 import Input from '../components/atoms/Input';
 import { useAuth } from '../hooks/useAuth';
 import { usePesanan } from '../hooks/usePesanan';
@@ -307,6 +308,8 @@ export default function RiwayatPage() {
                 <WaktuSelesai order={selectedOrder} />
 
                 {selectedOrder.tagihan && <Tagihan order={selectedOrder} />}
+
+                <DokumenPesanan order={selectedOrder} />
 
                 {!selectedOrder.tagihan && selectedOrder.estimasi_total > 0 && selectedOrder.status_pemesanan !== 'Dibatalkan' && (
                   <div className="text-sm">
