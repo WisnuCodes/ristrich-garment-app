@@ -1,0 +1,111 @@
+import React, { useState } from 'react';
+import MainLayout from '../components/templates/MainLayout';
+import Input from '../components/atoms/Input';
+import Button from '../components/atoms/Button';
+import Pemberitahuan from '../components/molecules/Pemberitahuan';
+import { authService } from '../services/authService';
+import { useAuthStore } from '../stores/authStore';
+import { bacaGalat } from '../utils/formatters';
+
+const SANDI_KOSONG = { current_password: '', password: '', password_confirmation: '' };
+
+function useFormAkun(awal, kirim) {
+  const [form, setForm] = useState(awal);
+  const [status, setStatus] = useState({});
+
+  return {
+    form,
+    setForm,
+    status,
+    isian: (name) => ({
+      name,
+      value: form[name],
+      onChange: (e) => setForm({ ...form, [name]: e.target.value }),
+      error: status.galat?.[name],
+    }),
+    simpan: async (e) => {
+      e.preventDefault();
+      setStatus({ proses: true });
+      try {
+        setStatus({ sukses: (await kirim(form)).message });
+      } catch (err) {
+        setStatus({ galat: bacaGalat(err) });
+      }
+    },
+  };
+}
+
+function Bagian({ judul, keterangan, formAkun, tombol, children }) {
+  const { status, simpan } = formAkun;
+  return (
+    <section className="grid gap-5 border-t border-slate-200 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
+      <div>
+        <h2 className="font-display text-lg font-bold text-slate-900">{judul}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-slate-600">{keterangan}</p>
+      </div>
+      <form onSubmit={simpan} className="max-w-lg space-y-4">
+        {children}
+        <Pemberitahuan sukses>{status.sukses}</Pemberitahuan>
+        <Pemberitahuan>{status.galat?.umum}</Pemberitahuan>
+        <Button type="submit" size="lg" loading={status.proses}>{tombol}</Button>
+      </form>
+    </section>
+  );
+}
+
+export default function AkunPage() {
+  const user = useAuthStore((s) => s.user);
+
+  const profil = useFormAkun(
+    { name: user.name, email: user.email, phone_number: user.phone_number || '', current_password: '' },
+    async (form) => {
+      const res = await authService.ubahProfil(form);
+      useAuthStore.setState({ user: res.data });
+      profil.setForm({ ...form, email: res.data.email, current_password: '' });
+      return res;
+    }
+  );
+  const sandi = useFormAkun(SANDI_KOSONG, async (form) => {
+    const res = await authService.ubahSandi(form);
+    sandi.setForm(SANDI_KOSONG);
+    return res;
+  });
+
+  return (
+    <MainLayout activePage="/akun">
+      <h1 className="mb-8 font-display text-3xl font-black tracking-tight text-slate-900">Akun Saya</h1>
+
+      <Bagian
+        judul="Profil"
+        keterangan="Nama dan nomor ini dipakai admin untuk menghubungi Anda soal pesanan."
+        formAkun={profil}
+        tombol="Simpan Profil"
+      >
+        <Input label="Nama Lengkap / Instansi" autoComplete="name" required {...profil.isian('name')} />
+        <Input label="Nomor WhatsApp" type="tel" autoComplete="tel" required {...profil.isian('phone_number')} />
+        <Input label="Alamat Email" type="email" autoComplete="email" required {...profil.isian('email')} />
+        {profil.form.email.trim() !== user.email && (
+          <Input
+            label="Kata Sandi Anda"
+            type="password"
+            autoComplete="current-password"
+            helperText="Diperlukan karena email dipakai untuk masuk dan memulihkan akun."
+            required
+            {...profil.isian('current_password')}
+          />
+        )}
+      </Bagian>
+
+      <Bagian
+        judul="Kata sandi"
+        keterangan="Setelah diganti, perangkat lain yang masih masuk akan dikeluarkan."
+        formAkun={sandi}
+        tombol="Ganti Kata Sandi"
+      >
+        <Input label="Kata Sandi Saat Ini" type="password" autoComplete="current-password" required {...sandi.isian('current_password')} />
+        <Input label="Kata Sandi Baru" type="password" autoComplete="new-password" minLength={8} helperText="Minimal 8 karakter." required {...sandi.isian('password')} />
+        <Input label="Ulangi Kata Sandi Baru" type="password" autoComplete="new-password" required {...sandi.isian('password_confirmation')} />
+      </Bagian>
+    </MainLayout>
+  );
+}

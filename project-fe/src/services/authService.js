@@ -28,6 +28,24 @@ export const authService = {
     return res;
   },
 
+  async lupaSandi(email) {
+    return await api.post('/auth/lupa-sandi', { email });
+  },
+
+  async aturSandi(payload) {
+    const res = await api.post('/auth/atur-sandi', payload);
+    storage.clearAuth();
+    return res;
+  },
+
+  async ubahProfil(payload) {
+    return await api.put('/auth/profil', payload);
+  },
+
+  async ubahSandi(payload) {
+    return await api.put('/auth/sandi', payload);
+  },
+
   async logout() {
     try {
       await api.post('/auth/logout');

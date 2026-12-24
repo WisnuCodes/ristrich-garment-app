@@ -17,6 +17,9 @@ import SuksesPage from './pages/SuksesPage';
 import RiwayatPage from './pages/RiwayatPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import LupaSandiPage from './pages/LupaSandiPage';
+import AturSandiPage from './pages/AturSandiPage';
+import AkunPage from './pages/AkunPage';
 
 // Admin Pages
 import DashboardPage from './pages/admin/DashboardPage';
@@ -57,12 +60,32 @@ export default function App() {
         }
       />
 
+      <Route
+        path="/lupa-sandi"
+        element={
+          <GuestRoute>
+            <LupaSandiPage />
+          </GuestRoute>
+        }
+      />
+      {/* Tautan email harus tetap terbuka walau perangkat ini masih masuk. */}
+      <Route path="/atur-sandi" element={<AturSandiPage />} />
+
       {/* 3. RUTE KHUSUS PELANGGAN TERDAFTAR (Protected) */}
       <Route
         path="/riwayat"
         element={
           <ProtectedRoute allowedRoles={['pelanggan', 'admin']}>
             <RiwayatPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/akun"
+        element={
+          <ProtectedRoute>
+            <AkunPage />
           </ProtectedRoute>
         }
       />

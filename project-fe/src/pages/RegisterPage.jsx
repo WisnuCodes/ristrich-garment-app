@@ -111,7 +111,7 @@ export default function RegisterPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <Input
-            label="Kata Sandi (Min. 6 Karakter)"
+            label="Kata Sandi (Min. 8 Karakter)"
             name="password"
             type="password"
             placeholder="••••••••"
