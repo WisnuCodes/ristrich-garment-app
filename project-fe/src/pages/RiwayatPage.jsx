@@ -5,6 +5,8 @@ import Button from '../components/atoms/Button';
 import Spinner from '../components/atoms/Spinner';
 import StatusBadge from '../components/molecules/StatusBadge';
 import DokumenPesanan from '../components/molecules/DokumenPesanan';
+import GaransiPesanan from '../components/organisms/GaransiPesanan';
+import { StatusKlaim } from '../components/molecules/RincianKlaim';
 import Input from '../components/atoms/Input';
 import { useAuth } from '../hooks/useAuth';
 import { useKabarStore } from '../stores/kabarStore';
@@ -103,6 +105,10 @@ export default function RiwayatPage() {
       .then((daftar) => buka && setSelectedOrder(daftar?.find((o) => String(o.id) === buka) || null))
       .catch(() => {});
   }, [isAuthenticated, fetchRiwayat, buka]);
+
+  const segarkanDetail = () => fetchRiwayat()
+    .then((daftar) => setSelectedOrder((lama) => daftar.find((o) => o.id === lama?.id) || null))
+    .catch(() => {});
 
   const tutupDetail = () => {
     setSelectedOrder(null);
@@ -227,6 +233,12 @@ export default function RiwayatPage() {
                   {order.tagihan && (
                     <p className="text-sm text-slate-600">
                       Pembayaran: <strong className="font-semibold text-slate-900">{order.tagihan.status}</strong>
+                    </p>
+                  )}
+
+                  {order.garansi?.[0] && (
+                    <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                      Garansi: <StatusKlaim status={order.garansi[0].status} />
                     </p>
                   )}
 
@@ -371,6 +383,8 @@ export default function RiwayatPage() {
                     </p>
                   )}
                 </div>
+
+                <GaransiPesanan order={selectedOrder} onSaved={segarkanDetail} />
 
                 {selectedOrder.file_desain && (
                   <div>
