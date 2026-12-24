@@ -180,6 +180,8 @@ class Pemesanan extends Model
             $this->tanggal_tahap = null;
             $this->target_selesai = $target ?? $this->usulanTarget();
             $this->alasan_target = null;
+            // Pesanan yang disetujui ulang diproduksi lagi, jadi catatan kirim lama tidak berlaku.
+            $this->fill(array_fill_keys(['ekspedisi', 'nomor_resi_ekspedisi', 'dikirim_tanggal', 'diterima_tanggal'], null));
         } elseif (($target ??= $this->targetMaju()[$next] ?? null) && $next !== 'Dibatalkan' && $target !== $this->target_selesai?->toDateString()) {
             $mundur = $this->target_selesai && $target > $this->target_selesai->toDateString();
             if ($mundur && !$alasan) {
