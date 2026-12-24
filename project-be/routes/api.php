@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\KontenController;
 use App\Http\Controllers\Api\Admin\PelangganController;
 use App\Http\Controllers\Api\Admin\PesananMasukController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\KabarController;
 use App\Http\Controllers\Api\StokBahanController;
 use App\Http\Controllers\Api\LayananController;
@@ -59,6 +60,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('throttle:120,1,kabar')->prefix('kabar')->group(function () {
         Route::get('/', [KabarController::class, 'index']);
         Route::post('/dibaca', [KabarController::class, 'dibaca']);
+    });
+
+    Route::middleware('throttle:180,1,chat')->group(function () {
+        Route::get('/chat/foto/{id}', [ChatController::class, 'foto'])->whereNumber('id');
+        Route::get('/admin/chat', [ChatController::class, 'daftar'])->middleware('role:admin');
+
+        foreach (['pelanggan' => '/chat', 'admin' => '/admin/chat/{pelanggan}'] as $peran => $alamat) {
+            Route::middleware("role:{$peran}")->prefix($alamat)->whereNumber('pelanggan')->group(function () {
+                Route::get('/', [ChatController::class, 'index']);
+                Route::post('/', [ChatController::class, 'store'])->middleware('throttle:30,1,kirim-chat');
+                Route::post('/dibaca', [ChatController::class, 'dibaca']);
+            });
+        }
     });
 });
 

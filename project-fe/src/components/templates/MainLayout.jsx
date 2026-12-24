@@ -1,6 +1,7 @@
 import React from 'react';
 import Navbar from '../organisms/Navbar';
 import Footer from '../organisms/Footer';
+import ChatPelanggan from '../organisms/ChatPelanggan';
 
 export function MainLayout({ children, activePage = '', fullWidth = false }) {
   return (
@@ -16,6 +17,7 @@ export function MainLayout({ children, activePage = '', fullWidth = false }) {
         )}
       </main>
       <Footer />
+      <ChatPelanggan />
     </div>
   );
 }

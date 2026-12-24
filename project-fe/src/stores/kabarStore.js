@@ -1,12 +1,18 @@
 import { create } from 'zustand';
 import api from '../services/api';
 
-const KOSONG = { notifikasi: [], belumDibaca: 0 };
-const baca = ({ data }) => ({ notifikasi: data.notifikasi, belumDibaca: data.belum_dibaca });
+const KOSONG = { notifikasi: [], belumDibaca: 0, chatBelumDibaca: 0, chatTerbuka: false, draf: {} };
+const baca = ({ data }) => ({
+  notifikasi: data.notifikasi,
+  belumDibaca: data.belum_dibaca,
+  chatBelumDibaca: data.chat_belum_dibaca,
+});
 
 export const useKabarStore = create((set) => ({
   ...KOSONG,
   tersambung: false,
+  /** Naik satu setiap kali percakapan yang terbuka perlu mengambil pesan baru. */
+  tikChat: 0,
 
   muat: async () => {
     try {
@@ -23,6 +29,17 @@ export const useKabarStore = create((set) => ({
       // Sama seperti muat().
     }
   },
+
+  segarkanChat: () => set((s) => ({ tikChat: s.tikChat + 1 })),
+
+  tulisDraf: (alamat, isi) => set((s) => ({ draf: { ...s.draf, [alamat]: isi } })),
+
+  bukaChat: (isi) => set((s) => ({
+    chatTerbuka: true,
+    draf: isi && !s.draf['/chat'] ? { ...s.draf, '/chat': isi } : s.draf,
+  })),
+
+  tutupChat: () => set({ chatTerbuka: false }),
 
   kosongkan: () => set(KOSONG),
 }));

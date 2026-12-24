@@ -6,6 +6,7 @@ import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import PermMediaOutlinedIcon from '@mui/icons-material/PermMediaOutlined';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import Inventory from '@mui/icons-material/Inventory2Outlined';
 import Menu from '@mui/icons-material/Menu';
 import Close from '@mui/icons-material/Close';
@@ -14,15 +15,19 @@ import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
 import Spinner from '../atoms/Spinner';
 import Lonceng from '../organisms/Lonceng';
+import Hitungan from '../atoms/Hitungan';
+import { useKabarStore } from '../../stores/kabarStore';
 
 export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashboard Administrator' }) {
   const { user, isLoading, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
+  const chatBelumDibaca = useKabarStore((s) => s.chatBelumDibaca);
 
   const menuItems = [
     { key: 'dashboard', label: 'Dashboard', path: '/admin/dashboard', icon: <DashboardOutlinedIcon fontSize="small" /> },
     { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
+    { key: 'chat', label: 'Chat pelanggan', path: '/admin/chat', icon: <ChatBubbleOutlineOutlined fontSize="small" />, jumlah: chatBelumDibaca },
     { key: 'stok', label: 'Stok bahan', path: '/admin/stok', icon: <Inventory fontSize="small" /> },
     { key: 'pelanggan', label: 'Pelanggan', path: '/admin/pelanggan', icon: <PeopleAltOutlinedIcon fontSize="small" /> },
     { key: 'konten', label: 'Konten situs', path: '/admin/konten', icon: <PermMediaOutlinedIcon fontSize="small" /> },
@@ -49,6 +54,8 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
             aria-current={activeTab === item.key ? 'page' : undefined}
             className="flex items-center gap-3 min-h-11 px-3 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-100 aria-[current=page]:bg-slate-900 aria-[current=page]:text-white aria-[current=page]:[&>svg]:text-amber-400">
             {item.icon}{item.label}
+            <Hitungan jumlah={item.jumlah} className="ml-auto" />
+            {item.jumlah > 0 && <span className="sr-only">{item.jumlah} pesan belum dibaca</span>}
           </Link>
         ))}
       </nav>

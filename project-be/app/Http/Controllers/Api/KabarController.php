@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\PesanChat;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class KabarController extends Controller
                 'waktu'  => $n->created_at->toIso8601String(),
             ]),
             'belum_dibaca' => $user->unreadNotifications()->count(),
+            'chat_belum_dibaca' => PesanChat::belumDibaca($user)->count(),
         ]);
     }
 

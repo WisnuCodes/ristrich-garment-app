@@ -14,20 +14,27 @@ export function useKabarLangsung() {
 
   useEffect(() => {
     if (!id) return undefined;
-    const { muat, kosongkan } = useKabarStore.getState();
+    const { muat, segarkanChat, kosongkan } = useKabarStore.getState();
+    const muatSemua = () => {
+      muat();
+      segarkanChat();
+    };
     const koneksi = echo.connector.pusher.connection;
     const kanal = `pengguna.${id}`;
 
     const catatSambungan = () => {
       const tersambung = koneksi.state === 'connected';
-      if (tersambung && !useKabarStore.getState().tersambung) muat();
+      if (tersambung && !useKabarStore.getState().tersambung) muatSemua();
       useKabarStore.setState({ tersambung });
     };
-    const saatTampil = () => document.visibilityState === 'visible' && muat();
+    const saatTampil = () => document.visibilityState === 'visible' && muatSemua();
 
     muat();
     useKabarStore.setState({ tersambung: koneksi.state === 'connected' });
-    echo.private(kanal).listen('.KabarPribadi', muat);
+    echo.private(kanal).listen('.KabarPribadi', ({ jenis }) => {
+      muat();
+      if (jenis === 'chat') segarkanChat();
+    });
     koneksi.bind('state_change', catatSambungan);
     document.addEventListener('visibilitychange', saatTampil);
     const cadangan = setInterval(() => {

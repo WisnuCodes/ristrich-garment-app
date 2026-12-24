@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Popover from '@mui/material/Popover';
 import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined';
 import Hitungan from '../atoms/Hitungan';
+import { useAuthStore } from '../../stores/authStore';
 import { useKabarStore } from '../../stores/kabarStore';
 import { waktuLalu } from '../../utils/formatters';
 
@@ -26,7 +27,15 @@ function Baris({ judul, isi, waktu, dibaca, onClick }) {
 export default function Lonceng() {
   const navigate = useNavigate();
   const [jangkar, setJangkar] = useState(null);
-  const { notifikasi, belumDibaca, tandaiDibaca } = useKabarStore();
+  const admin = useAuthStore((s) => s.user?.role === 'admin');
+  const { notifikasi, belumDibaca, chatBelumDibaca, tandaiDibaca, bukaChat } = useKabarStore();
+  const jumlah = belumDibaca + chatBelumDibaca;
+
+  const lihatChat = () => {
+    setJangkar(null);
+    if (admin) navigate('/admin/chat');
+    else bukaChat();
+  };
 
   const buka = (n) => {
     setJangkar(null);
@@ -41,11 +50,11 @@ export default function Lonceng() {
         onClick={(e) => setJangkar(e.currentTarget)}
         aria-haspopup="dialog"
         aria-expanded={Boolean(jangkar)}
-        aria-label={belumDibaca ? `Notifikasi, ${belumDibaca} belum dibaca` : 'Notifikasi'}
+        aria-label={jumlah ? `Notifikasi, ${jumlah} belum dibaca` : 'Notifikasi'}
         className="relative grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-950"
       >
         <NotificationsNoneOutlined />
-        <Hitungan jumlah={belumDibaca} className="absolute right-0 top-0.5 ring-2 ring-white" />
+        <Hitungan jumlah={jumlah} className="absolute right-0 top-0.5 ring-2 ring-white" />
       </button>
       <Popover
         open={Boolean(jangkar)}
@@ -70,10 +79,13 @@ export default function Lonceng() {
             </button>
           )}
         </div>
-        {notifikasi.length === 0 ? (
+        {notifikasi.length === 0 && !chatBelumDibaca ? (
           <p className="px-4 py-8 text-center text-sm text-slate-600">Belum ada notifikasi. Kabar pesanan akan muncul di sini.</p>
         ) : (
           <ul className="max-h-[min(420px,60vh)] divide-y divide-slate-100 overflow-y-auto">
+            {chatBelumDibaca > 0 && (
+              <Baris judul={`${chatBelumDibaca} pesan chat baru`} isi={admin ? 'Buka chat pelanggan untuk membalas.' : 'Admin membalas chat Anda.'} onClick={lihatChat} />
+            )}
             {notifikasi.map((n) => <Baris key={n.id} {...n} onClick={() => buka(n)} />)}
           </ul>
         )}

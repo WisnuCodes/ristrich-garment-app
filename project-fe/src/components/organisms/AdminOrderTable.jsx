@@ -1,4 +1,5 @@
 ﻿import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import DownloadIcon from '@mui/icons-material/Download';
 import EditNoteIcon from '@mui/icons-material/EditNote';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
@@ -519,6 +520,9 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
           )}
         </DialogContent>
         <DialogActions sx={{ padding: '16px 24px' }}>
+          {detailOrder?.pelanggan && (
+            <AdminButton as={Link} to={`/admin/chat?pelanggan=${detailOrder.pelanggan.id}`}>Chat pelanggan</AdminButton>
+          )}
           <AdminButton variant="secondary" onClick={() => setDetailOrder(null)}>
             Tutup
           </AdminButton>
