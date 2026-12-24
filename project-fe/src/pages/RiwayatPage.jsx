@@ -44,7 +44,7 @@ export default function RiwayatPage() {
     const term = search.toLowerCase();
     return (
       o.kode_resi?.toLowerCase().includes(term) ||
-      o.kategori_busana?.toLowerCase().includes(term) ||
+      o.kategori_pakaian?.toLowerCase().includes(term) ||
       o.jenis_bahan?.toLowerCase().includes(term) ||
       o.status_pemesanan?.toLowerCase().includes(term)
     );
@@ -135,7 +135,7 @@ export default function RiwayatPage() {
 
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 font-display">
-                      {order.kategori_busana}
+                      {order.kategori_pakaian}
                     </h3>
                     <p className="text-xs text-slate-600 mt-0.5">
                       Bahan: <strong className="text-slate-800">{order.jenis_bahan}</strong> | Warna: <strong className="text-slate-800">{order.warna_kain || '-'}</strong>
@@ -213,7 +213,7 @@ export default function RiwayatPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <span className="text-3xs uppercase tracking-wider text-slate-400 block font-bold">Kategori</span>
-                    <span className="font-semibold text-slate-900">{selectedOrder.kategori_busana}</span>
+                    <span className="font-semibold text-slate-900">{selectedOrder.kategori_pakaian}</span>
                   </div>
                   <div>
                     <span className="text-3xs uppercase tracking-wider text-slate-400 block font-bold">Bahan Kain</span>
