@@ -80,13 +80,17 @@ class AdministrasiPesananTest extends TestCase
         $this->patchJson($url, ['diterima_tanggal' => '2026-12-23'] + $kirim)->assertJsonValidationErrors('diterima_tanggal');
         \Illuminate\Support\Facades\Event::fake([\App\Events\OrderStatusUpdated::class]);
         $this->patchJson($url, ['diterima_tanggal' => '2026-12-26'] + $kirim)->assertOk();
-        \Illuminate\Support\Facades\Event::assertDispatched(\App\Events\OrderStatusUpdated::class);
+        \Illuminate\Support\Facades\Event::assertDispatched(\App\Events\OrderStatusUpdated::class,
+            fn ($event) => !str_contains(json_encode($event->broadcastWith()), 'JNE999'));
 
         $lacak = $this->getJson('/api/tracking/' . Pemesanan::find($id)->kode_resi)->assertOk()
-            ->assertJsonPath('data.ekspedisi', 'JNE')->assertJsonPath('data.diterima_tanggal', '2026-12-26')->getContent();
-        foreach (['Jl. Contoh', '0812-1111', 'Rina', 'JNE999', 'tagihan'] as $rahasia) {
+            ->assertJsonPath('data.ekspedisi', 'JNE')->assertJsonPath('data.nomor_resi_ekspedisi', 'JNE999')->assertJsonPath('data.diterima_tanggal', '2026-12-26')->getContent();
+        foreach (['Jl. Contoh', '0812-1111', 'Rina', 'tagihan'] as $rahasia) {
             $this->assertStringNotContainsString($rahasia, $lacak);
         }
+
+        Pemesanan::find($id)->update(['status_pemesanan' => 'QC & Finishing']);
+        $this->getJson('/api/tracking/' . Pemesanan::find($id)->kode_resi)->assertJsonPath('data.nomor_resi_ekspedisi', null);
     }
 
     public function test_delivery_needs_an_address_and_pickup_ignores_it(): void

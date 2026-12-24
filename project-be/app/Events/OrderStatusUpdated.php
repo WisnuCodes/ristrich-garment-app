@@ -10,6 +10,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Arr;
 
 class OrderStatusUpdated implements ShouldBroadcastNow, ShouldRescue
 {
@@ -53,6 +54,7 @@ class OrderStatusUpdated implements ShouldBroadcastNow, ShouldRescue
      */
     public function broadcastWith(): array
     {
-        return (new TrackingResource($this->pesanan))->resolve();
+        // Kanal 'orders' terbuka untuk siapa saja, jadi resi ekspedisi hanya lewat API lacak.
+        return Arr::except((new TrackingResource($this->pesanan))->resolve(), 'nomor_resi_ekspedisi');
     }
 }
