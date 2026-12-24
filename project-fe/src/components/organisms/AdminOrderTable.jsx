@@ -14,6 +14,7 @@ import DialogActions from '@mui/material/DialogActions';
 import AdminButton from '../atoms/AdminButton';
 import { PembayaranDialog, PengirimanDialog } from './AdministrasiDialog';
 import StatusBadge from '../molecules/StatusBadge';
+import ModalConfirm from '../molecules/ModalConfirm';
 import { formatDateIndo, formatTanggal, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
 
@@ -37,6 +38,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
   const [modalOpen, setModalOpen] = useState(false);
 
   const [administrasi, setAdministrasi] = useState(null);
+  const [hapus, setHapus] = useState(null);
 
   // Modal Detail
   const [detailOrder, setDetailOrder] = useState(null);
@@ -101,13 +103,14 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
     }
   };
 
-  const handleDeleteOrder = async (order) => {
-    if (!window.confirm(`Yakin ingin menghapus data pesanan #${order.kode_resi}? Tindakan ini tidak dapat dibatalkan.`)) return;
+  const handleDeleteOrder = async () => {
+    setHapus({ ...hapus, proses: true, gagal: null });
     try {
-      await pesananService.deletePesanan(order.id);
-      if (onOrderUpdated) onOrderUpdated();
+      await pesananService.deletePesanan(hapus.order.id);
+      setHapus(null);
+      onOrderUpdated?.();
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus data pesanan.');
+      setHapus({ ...hapus, proses: false, gagal: err.response?.data?.message || 'Pesanan gagal dihapus. Periksa koneksi, lalu coba lagi.' });
     }
   };
 
@@ -252,14 +255,16 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                         >
                           {order.status_pemesanan === PENDING_ORDER ? <><Check /> Konfirmasi</> : <><EditNoteIcon /> Ubah status</>}
                         </AdminButton>
-                        <AdminButton
-                          type="button"
-                          onClick={() => handleDeleteOrder(order)}
-                          compact variant="danger"
-                          title="Hapus pesanan" aria-label={"Hapus pesanan " + order.kode_resi}
-                        >
-                          <DeleteOutlineOutlinedIcon />
-                        </AdminButton>
+                        {order.bisa_dihapus && (
+                          <AdminButton
+                            type="button"
+                            onClick={() => setHapus({ order })}
+                            compact variant="danger"
+                            title="Hapus pesanan" aria-label={"Hapus pesanan " + order.kode_resi}
+                          >
+                            <DeleteOutlineOutlinedIcon />
+                          </AdminButton>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -384,6 +389,21 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
             onOrderUpdated?.();
           }}
         />
+      )}
+
+      {hapus && (
+        <ModalConfirm
+          open
+          title={`Hapus pesanan ${hapus.order.kode_resi}?`}
+          message="Data pesanan dan berkas desainnya dihapus permanen dan tidak bisa dikembalikan."
+          confirmText="Hapus pesanan"
+          confirmVariant="danger"
+          loading={Boolean(hapus.proses)}
+          onConfirm={handleDeleteOrder}
+          onClose={() => !hapus.proses && setHapus(null)}
+        >
+          {hapus.gagal && <p role="alert" className="text-sm text-rose-800">{hapus.gagal}</p>}
+        </ModalConfirm>
       )}
 
       {/* Modal Detail Pesanan */}

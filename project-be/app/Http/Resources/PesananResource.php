@@ -56,6 +56,7 @@ class PesananResource extends JsonResource
             ),
             'target_maju'      => (object) $this->targetMaju(),
             'alasan_batal'     => $this->alasan_batal,
+            'bisa_dihapus'     => $this->bisaDihapus(),
             'created_at'       => $this->created_at?->toIso8601String(),
             'updated_at'       => $this->updated_at?->toIso8601String(),
         ];

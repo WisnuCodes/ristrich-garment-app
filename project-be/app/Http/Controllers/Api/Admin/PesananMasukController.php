@@ -209,24 +209,30 @@ class PesananMasukController extends Controller
     }
 
     /**
-     * Hapus data pesanan dari sistem (hanya untuk pesanan tidak valid atau dibatalkan).
+     * Hapus pesanan yang belum dikonfirmasi atau dibatalkan, selama belum ada pembayaran.
      */
     public function destroy(int $id): JsonResponse
     {
-        $pesanan = Pemesanan::find($id);
+        return DB::transaction(function () use ($id) {
+            $pesanan = Pemesanan::lockForUpdate()->find($id);
 
-        if (!$pesanan) {
-            return $this->errorResponse('Pesanan tidak ditemukan.', 404);
-        }
+            if (!$pesanan) {
+                return $this->errorResponse('Pesanan tidak ditemukan.', 404);
+            }
+            if (!$pesanan->bisaDihapus()) {
+                return $this->errorResponse($pesanan->dp_tanggal || $pesanan->lunas_tanggal
+                    ? 'Pesanan ini sudah menerima pembayaran, jadi catatannya tidak bisa dihapus.'
+                    : 'Batalkan pesanan ini dulu. Pesanan yang diproduksi atau selesai tidak bisa dihapus.', 422);
+            }
 
-        if ($disk = $pesanan->diskDesain()) {
-            Storage::disk($disk)->delete($pesanan->file_desain);
-        }
+            $disk = $pesanan->diskDesain();
+            $pesanan->delete();
+            if ($disk) {
+                DB::afterCommit(fn () => Storage::disk($disk)->delete($pesanan->file_desain));
+            }
 
-        $kodeResi = $pesanan->kode_resi;
-        $pesanan->delete();
-
-        return $this->successResponse(null, "Data pesanan #{$kodeResi} berhasil dihapus dari sistem.");
+            return $this->successResponse(null, "Data pesanan #{$pesanan->kode_resi} berhasil dihapus dari sistem.");
+        });
     }
 }
 
