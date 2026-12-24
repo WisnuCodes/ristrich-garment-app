@@ -121,4 +121,24 @@ class AdministrasiPesananTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum')->deleteJson("/api/admin/pesanan/{$id}")->assertOk();
         Storage::disk('local')->assertMissing($file);
     }
+
+    public function test_reapproved_order_starts_without_old_shipping_but_keeps_payment(): void
+    {
+        Storage::fake('local');
+        $id = $this->pesan(User::factory()->create(['role' => 'pelanggan']))->assertCreated()->json('data.id');
+        Pemesanan::find($id)->update([
+            'status_pemesanan' => 'Dibatalkan', 'harga_final' => 1000, 'lunas_tanggal' => '2026-12-20',
+            'ekspedisi' => 'JNE', 'nomor_resi_ekspedisi' => '123',
+            'dikirim_tanggal' => '2026-12-21', 'diterima_tanggal' => '2026-12-22',
+        ]);
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum')
+            ->patchJson("/api/admin/pesanan/{$id}/status", ['status_pemesanan' => 'Pesanan Diterima'])->assertOk()
+            ->assertJsonPath('data.tagihan.status', 'Lunas');
+
+        $this->assertDatabaseHas('pemesanan', [
+            'id' => $id, 'ekspedisi' => null, 'nomor_resi_ekspedisi' => null,
+            'dikirim_tanggal' => null, 'diterima_tanggal' => null,
+        ]);
+    }
 }

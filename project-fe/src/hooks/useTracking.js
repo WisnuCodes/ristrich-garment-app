@@ -75,7 +75,7 @@ export function useTracking() {
         };
       });
       setLiveNotification({
-        status: updatedOrder.dikirim_tanggal || updatedOrder.diterima_tanggal
+        status: updatedOrder.status_pemesanan === 'Selesai' && (updatedOrder.dikirim_tanggal || updatedOrder.diterima_tanggal)
           ? keteranganPengiriman(updatedOrder)
           : updatedOrder.status_pemesanan,
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
