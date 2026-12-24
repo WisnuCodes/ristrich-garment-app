@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ALAMAT_WORKSHOP } from '../../constants/kontak';
 
 export function AuthLayout({ children, title, subtitle, maxWidth = 'max-w-sm', imageSide = true }) {
   return (
@@ -96,7 +97,7 @@ export function AuthLayout({ children, title, subtitle, maxWidth = 'max-w-sm', i
 
           {/* Bottom Location Signature */}
           <div className="relative z-10 text-3xs text-slate-500">
-            Kawasan Industri Garmen &amp; Tekstil, Cimahi, Jawa Tengah 57126
+            {ALAMAT_WORKSHOP}
           </div>
         </div>
       )}

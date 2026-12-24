@@ -13,6 +13,7 @@ import {
   formatRupiah,
 } from '../constants/orderOptions';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { waLink } from '../constants/kontak';
 
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1200&auto=format&fit=crop&q=80';
 
@@ -122,7 +123,7 @@ export default function LayananDetailPage() {
   const pesanHref = `/pesan?kategori=${encodeURIComponent(nama)}`;
   const namaPendek = nama.split(' ')[0].toLowerCase();
   const relatedItems = allLayanan.filter((item) => String(item.id) !== String(id)).slice(0, 3);
-  const waHref = `https://wa.me/6281234567890?text=${encodeURIComponent(`Halo CV Ristrich Garment, saya mau tanya soal ${nama}.`)}`;
+  const waHref = waLink(`Halo CV Ristrich Garment, saya mau tanya soal ${nama}.`);
 
   return (
     <MainLayout activePage="/layanan">

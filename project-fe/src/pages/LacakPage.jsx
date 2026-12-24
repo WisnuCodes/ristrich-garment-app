@@ -6,6 +6,7 @@ import TrackingTimeline, { TAHAP_PRODUKSI } from '../components/organisms/Tracki
 import { useTracking } from '../hooks/useTracking';
 import { useAuthStore } from '../stores/authStore';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { waLink } from '../constants/kontak';
 
 const linkClass =
   'inline-flex items-center min-h-[44px] text-sm font-semibold text-slate-900 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-900 transition-colors rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600';
@@ -155,7 +156,7 @@ export default function LacakPage() {
             </p>
           </div>
           <a
-            href="https://wa.me/6281234567890?text=Halo%20CV%20Ristrich%20Garment,%20saya%20ingin%20menanyakan%20status%20pesanan%20saya"
+            href={waLink('Halo CV Ristrich Garment, saya ingin menanyakan status pesanan saya')}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 bg-white hover:bg-amber-50 text-slate-900 rounded-lg text-sm font-bold transition-colors shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"

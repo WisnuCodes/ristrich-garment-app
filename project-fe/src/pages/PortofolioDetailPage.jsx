@@ -7,6 +7,7 @@ import { catalogService } from '../services/trackingService';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { waLink } from '../constants/kontak';
 
 export default function PortofolioDetailPage() {
   const { id } = useParams();
@@ -105,7 +106,7 @@ export default function PortofolioDetailPage() {
               className="flex flex-1 min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950">
               Pesan model serupa <ArrowForwardOutlinedIcon fontSize="small" />
             </Link>
-            <a href={`https://wa.me/6281234567890?text=${encodeURIComponent('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + portofolio.judul)}`}
+            <a href={waLink('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + portofolio.judul)}
               target="_blank" rel="noopener noreferrer"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-slate-500 bg-white hover:bg-slate-100 px-5">
               <WhatsAppIcon fontSize="small" /> WhatsApp

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { ALAMAT_WORKSHOP, EMAIL, TELEPON, waLink } from '../../constants/kontak';
 
 const linkClass =
   'inline-flex items-center min-h-[44px] text-sm text-slate-300 hover:text-white hover:underline decoration-amber-500 decoration-2 underline-offset-4 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400';
@@ -48,7 +49,7 @@ export function Footer() {
               <div>
                 <dt className="text-slate-400">Alamat workshop</dt>
                 <dd className="text-slate-200 mt-0.5 leading-relaxed">
-                  Jl. Raya Solo - Wonogiri, Sukoharjo / Cimahi, Jawa Tengah 57528
+                  {ALAMAT_WORKSHOP}
                 </dd>
               </div>
               <div>
@@ -58,23 +59,23 @@ export function Footer() {
               <div>
                 <dt className="text-slate-400">Telepon</dt>
                 <dd>
-                  <a href="tel:+622717892244" className={`${linkClass} tabular-nums text-slate-200`}>
-                    (0271) 789-2244
+                  <a href={`tel:${TELEPON.replace(/\D/g, '')}`} className={`${linkClass} tabular-nums text-slate-200`}>
+                    {TELEPON}
                   </a>
                 </dd>
               </div>
               <div>
                 <dt className="text-slate-400">Email</dt>
                 <dd>
-                  <a href="mailto:order@ristrich.com" className={`${linkClass} text-slate-200`}>
-                    order@ristrich.com
+                  <a href={`mailto:${EMAIL}`} className={`${linkClass} text-slate-200`}>
+                    {EMAIL}
                   </a>
                 </dd>
               </div>
             </dl>
 
             <a
-              href="https://wa.me/6281234567890?text=Halo%20CV%20Ristrich%20Garment,%20saya%20ingin%20konsultasi%20pembuatan%20seragam"
+              href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pembuatan seragam')}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-6 inline-flex items-center gap-2 min-h-[48px] px-5 rounded-lg bg-white hover:bg-amber-50 text-slate-950 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
