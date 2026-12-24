@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Pemesanan;
+use App\Models\StokBahan;
 use App\Models\User;
+use Database\Seeders\StokBahanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +15,27 @@ use Tests\TestCase;
 class StokBahanTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_seeder_fills_every_size_without_overwriting_admin_stock(): void
+    {
+        $manual = ['S' => 0, 'M' => 3, 'L' => 0, 'XL' => 0, 'XXL' => 0, '3XL' => 0];
+        [$perSize, $total] = StokBahan::orderBy('id')->take(2)->get();
+        $perSize->forceFill(['ukuran' => $manual, 'tersedia' => 3])->save();
+        $total->forceFill(['tersedia' => 99])->save();
+
+        $this->seed(StokBahanSeeder::class);
+        $seeded = StokBahan::orderBy('id')->get();
+        $this->seed(StokBahanSeeder::class);
+
+        $this->assertEquals($seeded->toArray(), StokBahan::orderBy('id')->get()->toArray());
+        $this->assertEquals($manual, $perSize->fresh()->ukuran);
+        $this->assertSame(99, $total->fresh()->tersedia);
+        foreach ($seeded->skip(1) as $item) {
+            $this->assertEqualsCanonicalizing(StokBahan::SIZES, array_keys($item->ukuran));
+            $this->assertGreaterThan(0, min($item->ukuran));
+            $this->assertSame($item->tersedia, array_sum($item->ukuran));
+        }
+    }
 
     public function test_stock_is_checked_deducted_and_restored_by_size(): void
     {
