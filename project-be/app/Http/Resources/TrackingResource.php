@@ -30,7 +30,6 @@ class TrackingResource extends JsonResource
             'warna_kain'          => $this->warna_kain,
             'rincian_ukuran'      => $this->rincian_ukuran,
             'total_pcs'           => $this->total_pcs,
-            'file_desain_url'     => $this->file_desain_url,
             'status_pemesanan'    => $this->status_pemesanan,
             'status_step'         => $this->status_step,
             'timeline'            => $this->timeline,

@@ -58,6 +58,7 @@ Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1'])->prefix('
     Route::get('/', [PemesananController::class, 'index']);
     Route::post('/', [PemesananController::class, 'store']);
     Route::get('/{id}', [PemesananController::class, 'show']);
+    Route::get('/{id}/desain', [PemesananController::class, 'desain']);
 });
 
 // ========================================================

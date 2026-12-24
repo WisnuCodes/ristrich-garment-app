@@ -39,7 +39,7 @@ class StokBahanTest extends TestCase
 
     public function test_stock_is_checked_deducted_and_restored_by_size(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $admin = User::factory()->create(['role' => 'admin']);
         $customer = User::factory()->create(['role' => 'pelanggan']);
         $item = DB::table('stok_bahan')->first();
@@ -79,7 +79,7 @@ class StokBahanTest extends TestCase
 
     public function test_admin_edits_stock_and_customer_cannot_exceed_it(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $customer = User::factory()->create(['role' => 'pelanggan']);
         $admin = User::factory()->create(['role' => 'admin']);
         $item = DB::table('stok_bahan')->first();

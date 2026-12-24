@@ -15,7 +15,7 @@ class PemesananApiTest extends TestCase
 
     public function test_customer_can_create_order_with_valid_data_and_file(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $customer = User::factory()->create(['role' => 'pelanggan']);
         $token = $customer->createToken('token')->plainTextToken;
@@ -57,12 +57,12 @@ class PemesananApiTest extends TestCase
 
         $order = Pemesanan::first();
         $this->assertMatchesRegularExpression('/^RG-\d{4}-\d{4}$/', $order->kode_resi);
-        Storage::disk('public')->assertExists($order->file_desain);
+        Storage::disk('local')->assertExists($order->file_desain);
     }
 
     public function test_order_returns_receipt_when_broadcast_fails(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $customer = User::factory()->create(['role' => 'pelanggan']);
         $broadcaster = $this->mock(\Illuminate\Contracts\Broadcasting\Broadcaster::class);
         $broadcaster->shouldReceive('broadcast')->once()->andThrow(
@@ -84,7 +84,7 @@ class PemesananApiTest extends TestCase
 
     public function test_create_order_fails_if_total_pcs_is_zero(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $customer = User::factory()->create(['role' => 'pelanggan']);
         $token = $customer->createToken('token')->plainTextToken;
