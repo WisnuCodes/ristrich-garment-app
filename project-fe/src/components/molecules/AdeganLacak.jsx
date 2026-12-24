@@ -114,7 +114,7 @@ function AntreanProduksi() {
       <Gulungan x={131} y={61} isi={AKSEN} /><Gulungan x={153} y={61} /><Gulungan x={175} y={61} isi={GELAP} />
       <Gulungan x={142} y={43} isi={KERTAS} /><Gulungan x={164} y={43} isi={KAIN2} />
       <path d="M52 88 34 127M52 88 70 127" strokeWidth="4" />
-      <path d="M52 118Q70 116 84 120H204V126H52Z" fill={KAIN} />
+      <path d="M52 118Q70 116 84 120H188V126H52Z" fill={KAIN} />
       <g className="adegan-putar">
         <circle cx="52" cy="88" r="31" fill={KAIN} />
         <g stroke={JAHITAN} strokeWidth="1.3">
@@ -125,8 +125,8 @@ function AntreanProduksi() {
         <circle cx="52" cy="88" r="9" fill={KARDUS} />
         <circle cx="52" cy="88" r="4" fill={KERTAS} />
       </g>
-      <path className="adegan-kain" d="M204 123H84" stroke={JAHITAN} strokeWidth="1.4" strokeDasharray="6 6" />
-      <path d="M122 119V92H128V119M119 119H190V113H119Z" fill={LOGAM} />
+      <path className="adegan-kain" d="M188 123H84" stroke={JAHITAN} strokeWidth="1.4" strokeDasharray="6 6" />
+      <path d="M122 119V92H128V119M119 119H180V113H119Z" fill={LOGAM} />
       <path d="M134 113V116M144 113V116M154 113V116M164 113V116M174 113V116" strokeWidth="1.3" />
     </>
   );
@@ -149,7 +149,7 @@ function PotongJahit() {
       <circle cx="134" cy="98" r="5" fill={AKSEN} strokeWidth="1.4" />
       <path d="M150 70H158V94H150Z" fill={GELAP} />
       <path className="adegan-kain" d="M154 73V92" stroke={LOGAM} strokeWidth="5" strokeDasharray="2 4" strokeLinecap="butt" />
-      <path d="M-4 120H16Q30 120 42 113H106V118H46Q34 126 18 126H-4Z" fill={KAIN} />
+      <path d="M10 120H18Q30 120 42 113H106V118H46Q34 126 18 126H10Z" fill={KAIN} />
       <path className="adegan-kain" d="M72 115.5H42" stroke={JAHITAN} strokeWidth="1.6" strokeDasharray="6 6" />
       <path d="M78 92V110M72 112H86" strokeWidth="3" />
       <g className="adegan-jarum">
@@ -211,7 +211,7 @@ const ADEGAN = {
   Selesai,
 };
 
-/** Meja, rel lampu, dan lantai berhenti tepat di tepi, jadi lima tahap berjejer menjadi satu lini kerja. */
+/** Satu panel untuk satu tahap. Meja, lampu, dan lantainya sama supaya kelimanya terbaca satu seri. */
 export function AdeganTahap({ tahap, tercapai, aktif, kategori, warna }) {
   const Gambar = ADEGAN[tahap];
   if (!Gambar) return null;
