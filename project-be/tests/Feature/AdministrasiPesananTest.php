@@ -122,8 +122,31 @@ class AdministrasiPesananTest extends TestCase
         $this->getJson("/api/pemesanan/{$id}/desain")->assertUnauthorized();
         $this->get('/storage/' . $file)->assertForbidden();
 
-        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum')->deleteJson("/api/admin/pesanan/{$id}")->assertOk();
-        Storage::disk('local')->assertMissing($file);
+    }
+
+    public function test_only_unpaid_pending_or_cancelled_orders_can_be_deleted(): void
+    {
+        Storage::fake('local');
+        $id = $this->pesan(User::factory()->create(['role' => 'pelanggan']))->assertCreated()
+            ->assertJsonPath('data.bisa_dihapus', true)->json('data.id');
+        $pesanan = Pemesanan::find($id);
+        $url = "/api/admin/pesanan/{$id}";
+        $this->deleteJson($url)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
+
+        foreach (['Pesanan Diterima', 'Antrean Produksi', 'Sedang Dipotong & Dijahit', 'QC & Finishing', 'Selesai'] as $status) {
+            $pesanan->update(['status_pemesanan' => $status]);
+            $this->deleteJson($url)->assertUnprocessable();
+        }
+        $pesanan->update(['status_pemesanan' => 'Dibatalkan', 'harga_final' => 1000, 'dp_nominal' => 500, 'dp_tanggal' => '2026-12-01']);
+        $this->deleteJson($url)->assertUnprocessable();
+        Storage::disk('local')->assertExists($pesanan->file_desain);
+        $this->assertModelExists($pesanan);
+
+        $pesanan->update(['dp_nominal' => null, 'dp_tanggal' => null]);
+        $this->deleteJson($url)->assertOk();
+        $this->assertModelMissing($pesanan);
+        Storage::disk('local')->assertMissing($pesanan->file_desain);
     }
 
     public function test_reapproved_order_starts_without_old_shipping_but_keeps_payment(): void

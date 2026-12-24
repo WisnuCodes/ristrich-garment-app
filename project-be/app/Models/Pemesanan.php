@@ -121,6 +121,16 @@ class Pemesanan extends Model
         ];
     }
 
+    /**
+     * Pesanan yang berjalan, selesai, atau sudah menerima uang adalah catatan usaha.
+     */
+    public function bisaDihapus(): bool
+    {
+        return in_array($this->status_pemesanan, [self::PENDING, 'Dibatalkan'], true)
+            && !$this->dp_tanggal
+            && !$this->lunas_tanggal;
+    }
+
     public static function dp(int $harga): int
     {
         return intdiv($harga + 1, 2);
