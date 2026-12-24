@@ -9,7 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import { usePesanan } from '../hooks/usePesanan';
 import { waLink } from '../constants/kontak';
 import { pesananService } from '../services/pesananService';
-import { formatDateIndo, formatTanggal, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
+import { formatDateIndo, formatTanggal, cekResiLink, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
 import { formatRupiah } from '../constants/orderOptions';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
@@ -340,7 +340,7 @@ export default function RiwayatPage() {
                       {' '}
                       <a
                         className="inline-block font-semibold text-slate-900 underline underline-offset-4"
-                        href={`https://cekresi.com/?noresi=${encodeURIComponent(selectedOrder.nomor_resi_ekspedisi)}`}
+                        href={cekResiLink(selectedOrder.nomor_resi_ekspedisi)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

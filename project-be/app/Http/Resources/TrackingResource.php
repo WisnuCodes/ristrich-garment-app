@@ -35,6 +35,7 @@ class TrackingResource extends JsonResource
             'timeline'            => $this->timeline,
             'metode_pengiriman'   => $this->metode_pengiriman,
             'ekspedisi'           => $this->ekspedisi,
+            'nomor_resi_ekspedisi' => $this->status_pemesanan === 'Selesai' && $this->dikirim_tanggal ? $this->nomor_resi_ekspedisi : null,
             'dikirim_tanggal'     => $this->dikirim_tanggal?->toDateString(),
             'diterima_tanggal'    => $this->diterima_tanggal?->toDateString(),
             'estimasi_hari'       => $this->layanan?->estimasi_hari,

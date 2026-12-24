@@ -168,7 +168,7 @@ class PesananMasukController extends Controller
             }
 
             $pesanan->fill($data)->saveOrFail();
-            if ($pesanan->wasChanged(['ekspedisi', 'dikirim_tanggal', 'diterima_tanggal'])) {
+            if ($pesanan->wasChanged(['ekspedisi', 'nomor_resi_ekspedisi', 'dikirim_tanggal', 'diterima_tanggal'])) {
                 DB::afterCommit(fn () => broadcast(new \App\Events\OrderStatusUpdated($pesanan)));
             }
 

@@ -64,6 +64,8 @@ export function keteranganPengiriman(order) {
   return siap ? 'Siap dikirim ke alamat penerima' : 'Dikirim ke alamat penerima, belum berangkat';
 }
 
+export const cekResiLink = (resi) => `https://cekresi.com/?noresi=${encodeURIComponent(resi)}`;
+
 /** Urutan pengiriman setelah produksi selesai, untuk halaman lacak. */
 export function tahapPengiriman(order) {
   if (!order?.metode_pengiriman || order.status_pemesanan === 'Dibatalkan') return [];
@@ -71,13 +73,14 @@ export function tahapPengiriman(order) {
   const ambil = order.metode_pengiriman === 'ambil';
   const selesai = order.timeline?.find((t) => t.label === 'Selesai')?.tanggal;
   return [
-    { label: ambil ? 'Siap diambil' : 'Siap dikirim', sudah: siap, tanggal: selesai },
+    { label: ambil ? 'Siap diambil' : 'Siap dikirim', sudah: siap, tanggal: selesai, catatan: ambil ? 'Pesanan bisa diambil di workshop.' : 'Produksi selesai, paket disiapkan di workshop.' },
     !ambil && {
       label: order.ekspedisi ? `Dikirim lewat ${order.ekspedisi}` : 'Dalam pengiriman',
       sudah: siap && Boolean(order.dikirim_tanggal),
       tanggal: order.dikirim_tanggal,
+      catatan: 'Paket keluar dari workshop menuju alamat penerima.',
     },
-    { label: ambil ? 'Sudah diambil' : 'Sudah diterima', sudah: siap && Boolean(order.diterima_tanggal), tanggal: order.diterima_tanggal },
+    { label: ambil ? 'Sudah diambil' : 'Sudah diterima', sudah: siap && Boolean(order.diterima_tanggal), tanggal: order.diterima_tanggal, catatan: ambil ? 'Pesanan sudah di tangan pemesan.' : 'Paket sampai di alamat penerima.' },
   ].filter(Boolean);
 }
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AdeganPengiriman, AdeganTahap } from '../molecules/AdeganLacak';
+import { RincianPaket } from '../molecules/RincianPaket';
 import { formatDateIndo, formatTanggal, keteranganPengiriman, keteranganSelesai, tahapPengiriman } from '../../utils/formatters';
 
 const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
@@ -237,7 +238,8 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
           {!ambil && isSelesai && keadaan.dikirim && !keadaan.diterima && (
             <p className="mt-2 text-sm text-slate-600">Gambar ini ilustrasi, bukan posisi kurir saat ini.</p>
           )}
-          <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+          {!ambil && isSelesai && keadaan.dikirim && <RincianPaket order={data} />}
+          <ol className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-3">
             {pengiriman.map((t) => (
               <li key={t.label} className="flex gap-3 min-w-0">
                 <span
@@ -251,6 +253,7 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
                   <p className="text-sm text-slate-600 tabular-nums">
                     {t.sudah ? formatTanggal(t.tanggal) || 'Tanggal belum dicatat' : 'Belum'}
                   </p>
+                  {t.sudah && <p className="mt-1 text-sm text-slate-600">{t.catatan}</p>}
                 </div>
               </li>
             ))}

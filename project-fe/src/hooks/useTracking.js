@@ -74,6 +74,10 @@ export function useTracking() {
           timeline: updatedOrder.timeline || prev.timeline,
         };
       });
+      // Resi ekspedisi tidak ikut siaran langsung, jadi datanya diambil ulang.
+      trackingService.trackResi(searchedResi)
+        .then((res) => setData((prev) => (prev?.kode_resi === res.data.kode_resi ? res.data : prev)))
+        .catch(() => {});
       setLiveNotification({
         status: updatedOrder.status_pemesanan === 'Selesai' && (updatedOrder.dikirim_tanggal || updatedOrder.diterima_tanggal)
           ? keteranganPengiriman(updatedOrder)
