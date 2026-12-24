@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Dialog from '@mui/material/Dialog';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Close from '@mui/icons-material/Close';
+import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
 import StatusBadge from '../molecules/StatusBadge';
 import BagianDetail, { DaftarRincian } from '../molecules/BagianDetail';
@@ -27,7 +28,7 @@ function Tagihan({ order, onTanya }) {
       <DaftarRincian
         angka
         baris={[
-          ['Status', <span key="s" className={lunas_tanggal ? 'text-emerald-800' : 'text-amber-900'}>{status}</span>],
+          ['Status', <Badge key="s" variant={lunas_tanggal ? 'success' : dp_tanggal ? 'primary' : 'warning'}>{status}</Badge>],
           ['Harga final', formatRupiah(harga_final)],
           (dp_tanggal || !lunas_tanggal) && ['DP 50%', formatRupiah(dp_nominal), dp_tanggal && `Diterima ${formatTanggal(dp_tanggal, TANGGAL)}`],
           lunas_tanggal && ['Pelunasan', 'Lunas', `Diterima ${formatTanggal(lunas_tanggal, TANGGAL)}`],

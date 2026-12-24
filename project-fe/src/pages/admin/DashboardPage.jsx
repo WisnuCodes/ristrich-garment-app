@@ -68,7 +68,7 @@ export default function DashboardPage() {
           </dl>
           <section className="border border-slate-200 rounded-xl p-4 sm:p-5">
             <h2 className="text-lg font-semibold">Status pesanan</h2>
-            <div aria-hidden="true" className="flex h-3 my-5 rounded overflow-hidden bg-slate-100">
+            <div aria-hidden="true" className="flex h-3 my-5 gap-0.5 rounded overflow-hidden">
               {statuses.map(([status, count]) => (
                 <div key={status} style={{ flex: Number(count) }} className={getStatusTheme(status).dot} />
               ))}

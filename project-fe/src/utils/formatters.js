@@ -105,17 +105,17 @@ export const PENDING_ORDER = 'Menunggu Konfirmasi Admin';
 
 const TEMA_STATUS = {
   [PENDING_ORDER]: { variant: 'warning', dot: 'bg-amber-500' },
-  'Pesanan Diterima': { variant: 'primary', dot: 'bg-sky-300' },
-  'Antrean Produksi': { variant: 'primary', dot: 'bg-sky-500' },
-  'Sedang Dipotong & Dijahit': { variant: 'primary', dot: 'bg-sky-700', label: 'Potong & Jahit' },
-  'QC & Finishing': { variant: 'primary', dot: 'bg-sky-900' },
-  Selesai: { variant: 'success', dot: 'bg-emerald-600' },
-  Dibatalkan: { variant: 'danger', dot: 'bg-rose-600' },
+  'Pesanan Diterima': { variant: 'primary', dot: 'bg-slate-300', tahap: 1 },
+  'Antrean Produksi': { variant: 'primary', dot: 'bg-slate-400', tahap: 2 },
+  'Sedang Dipotong & Dijahit': { variant: 'primary', dot: 'bg-slate-500', tahap: 3, label: 'Potong & Jahit' },
+  'QC & Finishing': { variant: 'primary', dot: 'bg-slate-700', tahap: 4 },
+  Selesai: { variant: 'success', dot: 'bg-slate-950' },
+  Dibatalkan: { variant: 'danger', dot: 'bg-rose-800' },
 };
 
 /** `variant` untuk label status. `dot` untuk grafik dashboard, makin tua makin dekat ke selesai. */
 export function getStatusTheme(status) {
-  return { label: status || 'Belum ada status', ...(TEMA_STATUS[status] || { variant: 'default', dot: 'bg-slate-400' }) };
+  return { label: status || 'Belum ada status', ...(TEMA_STATUS[status] || { variant: 'default', dot: 'bg-slate-200' }) };
 }
 
 /** Pesan pertama tiap kolom dari respons gagal, atau `umum` bila bukan soal isian. */

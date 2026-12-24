@@ -191,14 +191,14 @@ export default function RiwayatPage() {
                         return (
                           <span
                             key={sz}
-                            className="inline-flex items-center gap-1 text-3xs font-mono bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded text-slate-700"
+                            className="rounded-md border border-slate-300 px-2 text-[13px] leading-6 tabular-nums"
                           >
-                            <span className="font-bold uppercase text-slate-500">{sz}:</span>
-                            <span className="font-bold text-slate-900">{qty}</span>
+                            <span className="uppercase text-slate-600">{sz}</span>{' '}
+                            <span className="font-semibold text-slate-900">{qty}</span>
                           </span>
                         );
                       })}
-                      <span className="text-3xs font-bold text-slate-900 bg-amber-100 text-amber-900 px-2 py-0.5 rounded ml-1 font-mono">
+                      <span className="ml-1 text-[13px] font-semibold text-slate-900 tabular-nums">
                         Total {order.total_pcs} pcs
                       </span>
                     </div>
