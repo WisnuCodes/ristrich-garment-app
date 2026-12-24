@@ -9,6 +9,7 @@ use App\Http\Requests\Pesanan\UpdateStatusPesananRequest;
 use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
+use App\Notifications\KabarPesanan;
 use Illuminate\Support\Facades\DB;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
@@ -98,6 +99,7 @@ class PesananMasukController extends Controller
             return $this->errorResponse('Konfirmasi pesanan sebelum memulai produksi.', 422);
         }
 
+        $statusLama = $pesanan->status_pemesanan;
         $alasanBatal = $newStatus === 'Dibatalkan' ? $request->alasan_batal : null;
 
         $updated = DB::transaction(function () use ($request, $pesanan, $newStatus, $alasanBatal) {
@@ -121,6 +123,17 @@ class PesananMasukController extends Controller
 
         // Broadcast event real-time ke Laravel Reverb (WebSocket)
         broadcast(new \App\Events\OrderStatusUpdated($pesanan));
+
+        $kabar = match (true) {
+            $newStatus === $statusLama => null,
+            $newStatus === 'Dibatalkan' => KabarPesanan::DIBATALKAN,
+            $newStatus === 'Selesai' => KabarPesanan::SELESAI,
+            in_array($statusLama, [Pemesanan::PENDING, 'Dibatalkan'], true) => KabarPesanan::DISETUJUI,
+            default => null,
+        };
+        if ($kabar) {
+            $pesanan->kabari($kabar);
+        }
 
         return $this->successResponse(
             new PesananResource($pesanan),
@@ -170,6 +183,11 @@ class PesananMasukController extends Controller
             $pesanan->fill($data)->saveOrFail();
             if ($pesanan->wasChanged(['ekspedisi', 'nomor_resi_ekspedisi', 'dikirim_tanggal', 'diterima_tanggal'])) {
                 DB::afterCommit(fn () => broadcast(new \App\Events\OrderStatusUpdated($pesanan)));
+            }
+            // Resi yang dikoreksi dikirim ulang supaya pelanggan tidak melacak nomor yang salah.
+            if ($pesanan->dikirim_tanggal && !$pesanan->diterima_tanggal
+                && $pesanan->wasChanged(['ekspedisi', 'nomor_resi_ekspedisi', 'dikirim_tanggal'])) {
+                $pesanan->kabari(KabarPesanan::DIKIRIM);
             }
 
             return $this->successResponse(new PesananResource($pesanan), 'Pengiriman tersimpan.');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\KabarPesanan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -129,6 +130,20 @@ class Pemesanan extends Model
         return in_array($this->status_pemesanan, [self::PENDING, 'Dibatalkan'], true)
             && !$this->dp_tanggal
             && !$this->lunas_tanggal;
+    }
+
+    /**
+     * Email dikirim setelah respons, jadi admin tidak menunggu dan gangguan
+     * server email tidak menggagalkan perubahan status.
+     */
+    public function kabari(string $kabar): void
+    {
+        defer(fn () => $this->user?->notify(new KabarPesanan($this, $kabar)));
+    }
+
+    public static function rupiah(int $nilai): string
+    {
+        return 'Rp ' . number_format($nilai, 0, ',', '.');
     }
 
     public static function dp(int $harga): int
