@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatDateIndo, formatTanggal, keteranganPengiriman, keteranganSelesai } from '../../utils/formatters';
+import { formatDateIndo, formatTanggal, keteranganPengiriman, keteranganSelesai, tahapPengiriman } from '../../utils/formatters';
 
 const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
 
@@ -54,6 +54,7 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
   );
 
   const selesai = keteranganSelesai(data);
+  const pengiriman = tahapPengiriman(data);
 
   return (
     <article data-ui="tracking-result" aria-labelledby="resi-title" className="bg-white rounded-2xl">
@@ -63,7 +64,7 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
           className="flex flex-wrap items-center justify-between gap-2 px-6 sm:px-8 py-3 rounded-t-2xl bg-emerald-50 text-sm text-emerald-900"
         >
           <span>
-            Status baru saja berubah menjadi <strong>{liveNotification.status}</strong>.
+            Baru diperbarui: <strong>{liveNotification.status}</strong>.
           </span>
           <span className="text-xs font-semibold text-emerald-800 tabular-nums">{liveNotification.time} WIB</span>
         </p>
@@ -193,6 +194,30 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
           )}
         </div>
       </section>
+
+      {pengiriman.length > 0 && (
+        <section aria-labelledby="kirim-title" className="px-6 sm:px-8 pb-10">
+          <h3 id="kirim-title" className="text-lg font-bold text-slate-950 font-display">Status pengiriman</h3>
+          <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+            {pengiriman.map((t) => (
+              <li key={t.label} className="flex gap-3 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 shrink-0 w-[18px] h-[18px] rounded-[4px] flex items-center justify-center ${t.sudah ? 'bg-slate-900 text-white' : 'bg-slate-200'}`}
+                >
+                  {t.sudah && <CheckMark />}
+                </span>
+                <div className="min-w-0">
+                  <p className={`text-base font-bold break-words ${t.sudah ? 'text-slate-950' : 'text-slate-600'}`}>{t.label}</p>
+                  <p className="text-sm text-slate-600 tabular-nums">
+                    {t.sudah ? formatTanggal(t.tanggal) || 'Tanggal belum dicatat' : 'Belum'}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section
         aria-labelledby="rincian-title"

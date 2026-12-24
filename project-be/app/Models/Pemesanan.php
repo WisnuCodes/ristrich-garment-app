@@ -16,6 +16,14 @@ class Pemesanan extends Model
 
     protected $table = 'pemesanan';
 
+    /**
+     * Perkiraan bagian waktu kerja yang tersisa saat tahap ini dimulai.
+     */
+    private const SISA_KERJA = [
+        'Sedang Dipotong & Dijahit' => 0.7,
+        'QC & Finishing'            => 0.2,
+    ];
+
     protected $fillable = [
         'kode_resi',
         'user_id',
@@ -41,6 +49,7 @@ class Pemesanan extends Model
         'ekspedisi',
         'nomor_resi_ekspedisi',
         'dikirim_tanggal',
+        'diterima_tanggal',
         'target_selesai',
         'alasan_target',
         'tanggal_tahap',
@@ -56,6 +65,7 @@ class Pemesanan extends Model
         'dp_tanggal' => 'date',
         'lunas_tanggal' => 'date',
         'dikirim_tanggal' => 'date',
+        'diterima_tanggal' => 'date',
         'target_selesai' => 'date',
         'tanggal_tahap' => 'array',
     ];
@@ -123,10 +133,35 @@ class Pemesanan extends Model
     public function usulanTarget(): ?string
     {
         $hari = $this->layanan?->estimasi_hari;
-        if (!$hari) {
-            return null;
+
+        return $hari ? self::tambahHariKerja($hari) : null;
+    }
+
+    /**
+     * Target yang lebih cepat per tahap berikutnya, hanya jika produksi
+     * mendahului jadwal. Target tidak pernah dimundurkan otomatis.
+     */
+    public function targetMaju(): array
+    {
+        $hari = $this->layanan?->estimasi_hari;
+        $target = $this->target_selesai?->toDateString();
+        if (!$hari || !$target || $this->status_step < 1) {
+            return [];
         }
 
+        $maju = [];
+        foreach (self::SISA_KERJA as $tahap => $sisa) {
+            $tanggal = self::tambahHariKerja((int) ceil($hari * $sisa));
+            if (self::step($tahap) > $this->status_step && $tanggal < $target) {
+                $maju[$tahap] = $tanggal;
+            }
+        }
+
+        return $maju;
+    }
+
+    private static function tambahHariKerja(int $hari): string
+    {
         $mulai = now('Asia/Jakarta');
         $jumlahMinggu = intdiv($mulai->dayOfWeek + $hari - 1, 6);
 
@@ -145,7 +180,7 @@ class Pemesanan extends Model
             $this->tanggal_tahap = null;
             $this->target_selesai = $target ?? $this->usulanTarget();
             $this->alasan_target = null;
-        } elseif ($target && $next !== 'Dibatalkan' && $target !== $this->target_selesai?->toDateString()) {
+        } elseif (($target ??= $this->targetMaju()[$next] ?? null) && $next !== 'Dibatalkan' && $target !== $this->target_selesai?->toDateString()) {
             $mundur = $this->target_selesai && $target > $this->target_selesai->toDateString();
             if ($mundur && !$alasan) {
                 throw ValidationException::withMessages([
@@ -167,7 +202,12 @@ class Pemesanan extends Model
      */
     public function getStatusStepAttribute(): int
     {
-        return match ($this->status_pemesanan) {
+        return self::step($this->status_pemesanan);
+    }
+
+    private static function step(?string $status): int
+    {
+        return match ($status) {
             self::PENDING                => 0,
             'Pesanan Diterima'           => 1,
             'Antrean Produksi'           => 2,

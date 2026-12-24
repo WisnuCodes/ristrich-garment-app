@@ -27,6 +27,7 @@ export default function AdministrasiDialog({ order, onClose, onSaved }) {
     ekspedisi: order.ekspedisi || '',
     nomor_resi_ekspedisi: order.nomor_resi_ekspedisi || '',
     dikirim_tanggal: order.dikirim_tanggal || '',
+    diterima_tanggal: order.diterima_tanggal || '',
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -97,15 +98,21 @@ export default function AdministrasiDialog({ order, onClose, onSaved }) {
                       <Field label="Ekspedisi" maxLength={50} placeholder="JNE, J&T, atau kurir workshop" {...field('ekspedisi')} />
                       <Field label="Tanggal kirim" type="date" {...field('dikirim_tanggal')} />
                       <Field label="Nomor resi ekspedisi" maxLength={60} {...field('nomor_resi_ekspedisi')} />
+                      <Field label="Diterima pelanggan tanggal" type="date" {...field('diterima_tanggal')} />
                     </div>
                   ) : (
                     <p className="text-sm text-slate-600">Ekspedisi bisa diisi setelah status pesanan Selesai.</p>
                   )}
                 </>
               ) : (
-                <p className="text-sm text-slate-700">
-                  {order.metode_pengiriman === 'ambil' ? 'Pelanggan mengambil di workshop.' : 'Pesanan lama, cara pengiriman belum dicatat.'}
-                </p>
+                <>
+                  <p className="text-sm text-slate-700">
+                    {order.metode_pengiriman === 'ambil' ? 'Pelanggan mengambil di workshop.' : 'Pesanan lama, cara pengiriman belum dicatat.'}
+                  </p>
+                  {order.metode_pengiriman === 'ambil' && order.status_pemesanan === 'Selesai' && (
+                    <Field label="Diambil pelanggan tanggal" type="date" {...field('diterima_tanggal')} />
+                  )}
+                </>
               )}
             </section>
             {error && <p role="alert" className="text-sm font-semibold text-rose-800">{error}</p>}

@@ -16,6 +16,7 @@ class AdministrasiPesananTest extends TestCase
     private const KOSONG = [
         'harga_final' => null, 'dp_tanggal' => null, 'lunas_tanggal' => null,
         'ekspedisi' => null, 'nomor_resi_ekspedisi' => null, 'dikirim_tanggal' => null,
+        'diterima_tanggal' => null,
     ];
 
     private function pesan(User $pelanggan, array $data = [])
@@ -63,8 +64,16 @@ class AdministrasiPesananTest extends TestCase
         $this->patchJson($url, $kirim)->assertOk()
             ->assertJsonPath('data.tagihan.status', 'Lunas')->assertJsonPath('data.tagihan.sisa', 0);
 
+        $this->patchJson($url, ['diterima_tanggal' => '2026-12-24', 'ekspedisi' => null, 'nomor_resi_ekspedisi' => null, 'dikirim_tanggal' => null] + $kirim)
+            ->assertUnprocessable();
+        $this->travelTo('2026-12-26 05:00:00');
+        $this->patchJson($url, ['diterima_tanggal' => '2026-12-23'] + $kirim)->assertJsonValidationErrors('diterima_tanggal');
+        \Illuminate\Support\Facades\Event::fake([\App\Events\OrderStatusUpdated::class]);
+        $this->patchJson($url, ['diterima_tanggal' => '2026-12-26'] + $kirim)->assertOk();
+        \Illuminate\Support\Facades\Event::assertDispatched(\App\Events\OrderStatusUpdated::class);
+
         $lacak = $this->getJson('/api/tracking/' . Pemesanan::find($id)->kode_resi)->assertOk()
-            ->assertJsonPath('data.ekspedisi', 'JNE')->getContent();
+            ->assertJsonPath('data.ekspedisi', 'JNE')->assertJsonPath('data.diterima_tanggal', '2026-12-26')->getContent();
         foreach (['Jl. Contoh', '0812-1111', 'Rina', 'JNE999', 'tagihan'] as $rahasia) {
             $this->assertStringNotContainsString($rahasia, $lacak);
         }

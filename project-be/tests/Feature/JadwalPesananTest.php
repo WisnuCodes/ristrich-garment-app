@@ -75,7 +75,7 @@ class JadwalPesananTest extends TestCase
             ->assertJsonValidationErrors('target_selesai');
 
         $this->travelTo('2026-12-30 05:00:00');
-        $this->patchJson($url, ['status_pemesanan' => 'QC & Finishing'])->assertOk();
+        $this->patchJson($url, ['status_pemesanan' => 'QC & Finishing', 'target_selesai' => '2027-01-12'])->assertOk();
 
         $lacak = $this->getJson('/api/tracking/RG-2026-7001')->assertOk()
             ->assertJsonPath('data.target_selesai', '2027-01-12')
@@ -90,6 +90,27 @@ class JadwalPesananTest extends TestCase
         $ulang = $this->patchJson($url, ['status_pemesanan' => 'Pesanan Diterima'])->assertOk()
             ->assertJsonPath('data.alasan_target', null)->assertJsonPath('data.timeline.1.tanggal', null);
         $this->assertStringStartsWith('2026-12-30', $ulang->json('data.timeline.0.tanggal'));
+    }
+
+    public function test_target_moves_earlier_when_production_is_ahead(): void
+    {
+        $this->travelTo('2026-12-24 05:00:00');
+        $pesanan = $this->pesanan();
+        $url = "/api/admin/pesanan/{$pesanan->id}/status";
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
+        $this->patchJson($url, ['status_pemesanan' => 'Pesanan Diterima'])->assertOk()
+            ->assertJsonPath('data.target_selesai', '2027-01-09')
+            ->assertJsonPath('data.target_maju', ['Sedang Dipotong & Dijahit' => '2027-01-05', 'QC & Finishing' => '2026-12-28']);
+
+        $this->travelTo('2026-12-26 05:00:00');
+        $this->patchJson($url, ['status_pemesanan' => 'Sedang Dipotong & Dijahit'])->assertOk()
+            ->assertJsonPath('data.target_selesai', '2027-01-07');
+
+        $this->travelTo('2027-01-06 05:00:00');
+        $this->patchJson($url, ['status_pemesanan' => 'QC & Finishing'])->assertOk()
+            ->assertJsonPath('data.target_selesai', '2027-01-07');
+        $this->patchJson($url, ['status_pemesanan' => 'Sedang Dipotong & Dijahit'])->assertOk()
+            ->assertJsonPath('data.target_selesai', '2027-01-07');
     }
 
     public function test_public_tracking_and_broadcast_hide_design_and_price(): void

@@ -42,6 +42,7 @@ class PesananResource extends JsonResource
             'ekspedisi'        => $this->ekspedisi,
             'nomor_resi_ekspedisi' => $this->nomor_resi_ekspedisi,
             'dikirim_tanggal'  => $this->dikirim_tanggal?->toDateString(),
+            'diterima_tanggal' => $this->diterima_tanggal?->toDateString(),
             'catatan_pesanan'  => $this->catatan_pesanan,
             'status_pemesanan' => $this->status_pemesanan,
             'status_step'      => $this->status_step,
@@ -53,6 +54,7 @@ class PesananResource extends JsonResource
                 in_array($this->status_pemesanan, [Pemesanan::PENDING, 'Dibatalkan'], true),
                 fn () => $this->usulanTarget()
             ),
+            'target_maju'      => (object) $this->targetMaju(),
             'alasan_batal'     => $this->alasan_batal,
             'created_at'       => $this->created_at?->toIso8601String(),
             'updated_at'       => $this->updated_at?->toIso8601String(),

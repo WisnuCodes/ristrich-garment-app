@@ -337,6 +337,15 @@ export default function RiwayatPage() {
                   {selectedOrder.nomor_resi_ekspedisi && (
                     <p className="text-slate-700">
                       Resi ekspedisi: <strong className="tabular-nums select-all break-all">{selectedOrder.nomor_resi_ekspedisi}</strong>
+                      {' '}
+                      <a
+                        className="inline-block font-semibold text-slate-900 underline underline-offset-4"
+                        href={`https://cekresi.com/?noresi=${encodeURIComponent(selectedOrder.nomor_resi_ekspedisi)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Lacak paket di cekresi.com
+                      </a>
                     </p>
                   )}
                   {selectedOrder.alamat_pengiriman && (
