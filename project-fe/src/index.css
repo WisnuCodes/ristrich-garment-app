@@ -61,3 +61,43 @@ input:-webkit-autofill:active {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+/* Hero beranda: coretan kapur dan jahitan jelujur. Keadaan dasarnya sudah jadi,
+   jadi tanpa animasi (reduced motion) semuanya tetap tampil utuh. */
+.hero-stitch,
+.hero-stitch-path {
+  x: 14px;
+  y: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
+  rx: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise {
+    animation: hero-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 90ms) backwards;
+  }
+  .hero-photo {
+    animation: hero-photo 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .hero-coret,
+  .hero-stitch-path {
+    stroke-dasharray: 1;
+    animation: hero-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 600ms backwards;
+  }
+  .hero-stitch-path {
+    animation-duration: 2200ms;
+  }
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+@keyframes hero-photo {
+  from { opacity: 0; transform: scale(1.06); }
+}
+/* opacity menyembunyikan titik ujung bulat sebelum garis mulai ditarik */
+@keyframes hero-draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+}
