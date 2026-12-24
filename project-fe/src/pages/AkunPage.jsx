@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import MainLayout from '../components/templates/MainLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
@@ -61,10 +61,16 @@ export default function AkunPage() {
     async (form) => {
       const res = await authService.ubahProfil(form);
       useAuthStore.setState({ user: res.data });
-      profil.setForm({ ...form, email: res.data.email, current_password: '' });
       return res;
     }
   );
+  // Profil tersimpan di browser bisa lebih lama dari data server yang menyusul dimuat.
+  const { name, email, phone_number } = user;
+  const { setForm } = profil;
+  useEffect(() => {
+    setForm({ name, email, phone_number: phone_number || '', current_password: '' });
+  }, [name, email, phone_number, setForm]);
+
   const sandi = useFormAkun(SANDI_KOSONG, async (form) => {
     const res = await authService.ubahSandi(form);
     sandi.setForm(SANDI_KOSONG);
