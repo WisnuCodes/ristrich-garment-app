@@ -3,6 +3,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import EditNoteIcon from '@mui/icons-material/EditNote';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import Check from '@mui/icons-material/Check';
 import SearchIcon from '@mui/icons-material/Search';
 import Dialog from '@mui/material/Dialog';
@@ -10,6 +11,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import AdminButton from '../atoms/AdminButton';
+import AdministrasiDialog from './AdministrasiDialog';
 import StatusBadge from '../molecules/StatusBadge';
 import { formatDateIndo, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
@@ -32,6 +34,8 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
   const [alasanTarget, setAlasanTarget] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+
+  const [administrasi, setAdministrasi] = useState(null);
 
   // Modal Detail
   const [detailOrder, setDetailOrder] = useState(null);
@@ -199,6 +203,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
 
                     <td className="py-3.5 px-4">
                       <StatusBadge status={order.status_pemesanan} />
+                      {order.tagihan && <span className="mt-1 block text-xs text-slate-600">{order.tagihan.status}</span>}
                     </td>
 
                     <td className="py-3.5 px-4 text-right">
@@ -210,6 +215,15 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                             title="Unduh desain" aria-label={"Unduh desain " + order.kode_resi}
                           >
                             <DownloadIcon />
+                          </AdminButton>
+                        )}
+                        {order.status_pemesanan !== 'Dibatalkan' && (
+                          <AdminButton
+                            onClick={() => setAdministrasi(order)}
+                            compact variant="subtle"
+                            title="Tagihan dan pengiriman" aria-label={"Tagihan dan pengiriman " + order.kode_resi}
+                          >
+                            <ReceiptLongOutlined />
                           </AdminButton>
                         )}
                         <AdminButton
@@ -344,6 +358,18 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
           </AdminButton>
         </DialogActions>
       </Dialog>
+
+      {administrasi && (
+        <AdministrasiDialog
+          key={administrasi.id}
+          order={administrasi}
+          onClose={() => setAdministrasi(null)}
+          onSaved={() => {
+            setAdministrasi(null);
+            onOrderUpdated?.();
+          }}
+        />
+      )}
 
       {/* Modal Detail Pesanan */}
       <Dialog className="admin-dialog"

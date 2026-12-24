@@ -16,6 +16,8 @@ import {
   formatRupiah,
 } from '../../constants/orderOptions';
 import { usePesananStore } from '../../stores/pesananStore';
+import { useAuthStore } from '../../stores/authStore';
+import { ALAMAT_WORKSHOP } from '../../constants/kontak';
 import { usePesanan } from '../../hooks/usePesanan';
 import { catalogService } from '../../services/trackingService';
 
@@ -29,6 +31,7 @@ const LABEL_SALAH = {
   warna: 'Warna utama',
   ukuran: 'Jumlah per ukuran',
   file: 'Berkas desain',
+  kirim: 'Pengiriman',
 };
 
 const SECTION_OF = {
@@ -37,6 +40,7 @@ const SECTION_OF = {
   warna: 'bagian-warna',
   ukuran: 'bagian-ukuran',
   file: 'bagian-desain',
+  kirim: 'bagian-kirim',
 };
 
 function formatWarna(c) {
@@ -80,6 +84,9 @@ function Section({ id, title, desc, children }) {
   );
 }
 
+const inputClass =
+  'block w-full rounded-md border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent';
+
 function FieldError({ children }) {
   if (!children) return null;
   return <p className="mt-2 text-sm font-medium text-rose-700">{children}</p>;
@@ -108,6 +115,14 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
   const [filePreview, setFilePreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState({});
+  const user = useAuthStore((s) => s.user);
+  const [metode, setMetode] = useState('');
+  const [penerima, setPenerima] = useState({ nama: user?.name || '', telepon: user?.phone_number || '', alamat: '' });
+  const alamatLengkap = penerima.nama.trim() && /^\+?[0-9][0-9 -]{7,18}$/.test(penerima.telepon.trim()) && penerima.alamat.trim().length >= 15;
+  const ubahPenerima = (key) => (e) => {
+    setPenerima((prev) => ({ ...prev, [key]: e.target.value }));
+    clearError('kirim');
+  };
 
   useEffect(() => () => filePreview && URL.revokeObjectURL(filePreview), [filePreview]);
 
@@ -146,6 +161,7 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
     !warnaUtama && 'warna',
     totalPcs < minimalOrder && 'ukuran',
     !fileDesain && 'file',
+    (!metode || (metode === 'kirim' && !alamatLengkap)) && 'kirim',
   ].filter(Boolean);
 
   const clearError = (key) => setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
@@ -195,6 +211,9 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
           ? `Minimal order ${minimalOrder} pcs per desain. Tambah ${minimalOrder - totalPcs} pcs lagi.`
           : 'Isi jumlah minimal pada satu ukuran.'),
         file: !fileDesain && 'Unggah desain atau sketsa, foto dari HP juga boleh.',
+        kirim: !metode
+          ? 'Pilih ambil di workshop atau dikirim.'
+          : metode === 'kirim' && !alamatLengkap && 'Isi nama, nomor telepon yang benar, dan alamat lengkap penerima.',
       };
       setErrors(next);
       document.getElementById(SECTION_OF[kekurangan[0]])?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -207,6 +226,12 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
     formData.append('warna_kain', warnaKain);
     formData.append('rincian_ukuran', JSON.stringify(draftSizes));
     formData.append('file_desain', fileDesain);
+    formData.append('metode_pengiriman', metode);
+    if (metode === 'kirim') {
+      formData.append('nama_penerima', penerima.nama.trim());
+      formData.append('telepon_penerima', penerima.telepon.trim());
+      formData.append('alamat_pengiriman', penerima.alamat.trim());
+    }
     formData.append(
       'detail_produksi',
       JSON.stringify({
@@ -598,6 +623,49 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
             />
             <FieldError>{fieldErrors.catatan_pesanan?.[0]}</FieldError>
           </div>
+        </Section>
+
+        <Section id="bagian-kirim" title="Pengiriman" desc="Ongkos kirim belum termasuk dalam perkiraan harga dan dikonfirmasi admin.">
+          <fieldset>
+            <legend className="text-sm font-semibold text-slate-900 mb-3">
+              Cara menerima pesanan <span className="text-rose-600" aria-hidden="true">*</span>
+            </legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {[['ambil', 'Ambil di workshop', ALAMAT_WORKSHOP], ['kirim', 'Kirim ke alamat', 'Lewat ekspedisi']].map(([id, label, hint]) => (
+                <OptionTile
+                  key={id}
+                  type="radio"
+                  name="metode"
+                  label={label}
+                  hint={hint}
+                  checked={metode === id}
+                  onChange={() => {
+                    setMetode(id);
+                    clearError('kirim');
+                  }}
+                />
+              ))}
+            </div>
+            {metode === 'kirim' && (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="text-sm font-medium text-slate-900">
+                  <span className="block mb-1.5">Nama penerima</span>
+                  <input className={inputClass} value={penerima.nama} onChange={ubahPenerima('nama')} maxLength={100} autoComplete="name" required />
+                </label>
+                <label className="text-sm font-medium text-slate-900">
+                  <span className="block mb-1.5">Nomor telepon</span>
+                  <input className={inputClass} type="tel" value={penerima.telepon} onChange={ubahPenerima('telepon')} maxLength={20} autoComplete="tel" required />
+                </label>
+                <label className="sm:col-span-2 text-sm font-medium text-slate-900">
+                  <span className="block mb-1.5">Alamat lengkap</span>
+                  <textarea className={inputClass} rows={3} value={penerima.alamat} onChange={ubahPenerima('alamat')} maxLength={500} autoComplete="street-address" placeholder="Jalan, nomor, kelurahan, kecamatan, kota, kode pos" required />
+                </label>
+              </div>
+            )}
+            <FieldError>
+              {errors.kirim || ['metode_pengiriman', 'nama_penerima', 'telepon_penerima', 'alamat_pengiriman'].map((k) => fieldErrors[k]?.[0]).find(Boolean)}
+            </FieldError>
+          </fieldset>
         </Section>
       </div>
 

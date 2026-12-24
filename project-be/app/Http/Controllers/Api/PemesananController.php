@@ -67,6 +67,9 @@ class PemesananController extends Controller
                 : null,
             'file_desain'      => $filePath,
             'catatan_pesanan'  => $request->catatan_pesanan,
+            ...$request->safe()->only([
+                'metode_pengiriman', 'nama_penerima', 'telepon_penerima', 'alamat_pengiriman',
+            ]),
             'status_pemesanan' => Pemesanan::PENDING,
             'alasan_batal'     => null,
         ]);

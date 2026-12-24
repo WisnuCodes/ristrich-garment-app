@@ -27,6 +27,7 @@ class JadwalPesananTest extends TestCase
             'kategori_pakaian' => 'Kemeja PDH',
             'jenis_bahan' => 'Kain uji',
             'warna_kain' => 'Navy',
+            'metode_pengiriman' => 'ambil',
             'rincian_ukuran' => ['S' => 24],
             'total_pcs' => 24,
             'file_desain' => 'mockups/rahasia.png',
@@ -115,6 +116,7 @@ class JadwalPesananTest extends TestCase
             'kategori_pakaian' => 'Kemeja PDH',
             'jenis_bahan' => 'Kain uji',
             'warna_kain' => 'Navy',
+            'metode_pengiriman' => 'ambil',
             'rincian_ukuran' => ['S' => 23],
             'file_desain' => UploadedFile::fake()->create('desain.pdf', 100, 'application/pdf'),
         ];

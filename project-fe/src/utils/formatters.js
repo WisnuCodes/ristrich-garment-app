@@ -52,6 +52,14 @@ export function keteranganSelesai(order) {
   };
 }
 
+export function keteranganPengiriman(order) {
+  if (!order?.metode_pengiriman) return 'Belum dicatat';
+  if (order.metode_pengiriman === 'ambil') return 'Ambil di workshop';
+  return order.dikirim_tanggal
+    ? `Dikirim lewat ${order.ekspedisi}, ${formatTanggal(order.dikirim_tanggal)}`
+    : 'Dikirim ke alamat penerima, belum berangkat';
+}
+
 export function calculateTotalPcs(sizes) {
   if (!sizes || typeof sizes !== 'object') return 0;
   return ['S', 'M', 'L', 'XL', 'XXL', '3XL'].reduce((sum, size) => sum + (parseInt(sizes[size], 10) || 0), 0);

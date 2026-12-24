@@ -35,6 +35,11 @@ export const pesananService = {
     return await api.delete(`/admin/pesanan/${id}`);
   },
 
+  // Admin: catat harga final, pembayaran, dan pengiriman
+  async updateAdministrasi(id, data) {
+    return await api.patch(`/admin/pesanan/${id}/administrasi`, data);
+  },
+
   // Desain butuh token, jadi diunduh lewat axios dan bukan tautan biasa.
   async unduhDesain(order, { admin = false } = {}) {
     const url = admin ? `/admin/pesanan/${order.id}/download-desain` : `/pemesanan/${order.id}/desain`;

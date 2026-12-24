@@ -7,8 +7,10 @@ import StatusBadge from '../components/molecules/StatusBadge';
 import Input from '../components/atoms/Input';
 import { useAuth } from '../hooks/useAuth';
 import { usePesanan } from '../hooks/usePesanan';
+import { waLink } from '../constants/kontak';
 import { pesananService } from '../services/pesananService';
-import { formatDateIndo, keteranganSelesai } from '../utils/formatters';
+import { formatDateIndo, formatTanggal, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
+import { formatRupiah } from '../constants/orderOptions';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
@@ -26,6 +28,48 @@ function WaktuSelesai({ order }) {
       <strong className="font-semibold text-slate-900 tabular-nums">{selesai.nilai}</strong>
       {selesai.catatan && <p className="text-slate-600 break-words">{selesai.catatan}</p>}
     </div>
+  );
+}
+
+function Tagihan({ order }) {
+  const { harga_final, dp_nominal, dp_tanggal, lunas_tanggal, sisa, status } = order.tagihan;
+  const baris = [
+    ['Harga final', formatRupiah(harga_final)],
+    (dp_tanggal || !lunas_tanggal) && ['DP 50%', formatRupiah(dp_nominal), dp_tanggal && `Diterima ${formatTanggal(dp_tanggal)}`],
+    lunas_tanggal ? ['Pelunasan', 'Lunas', `Diterima ${formatTanggal(lunas_tanggal)}`] : ['Sisa tagihan', formatRupiah(sisa)],
+  ].filter(Boolean);
+
+  return (
+    <section aria-labelledby="tagihan-judul" className="text-sm">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id="tagihan-judul" className="font-bold text-slate-900">Tagihan</h3>
+        <strong className={lunas_tanggal ? 'text-emerald-800' : 'text-amber-900'}>{status}</strong>
+      </div>
+      <dl className="mt-2 space-y-1.5 tabular-nums">
+        {baris.map(([label, nilai, catatan]) => (
+          <div key={label} className="flex justify-between gap-4">
+            <dt className="text-slate-600">{label}</dt>
+            <dd className="text-right font-semibold text-slate-900">
+              {nilai}
+              {catatan && <span className="block text-xs font-normal text-slate-600">{catatan}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {!lunas_tanggal && order.status_pemesanan !== 'Dibatalkan' && (
+        <p className="mt-2 text-slate-600">
+          {dp_tanggal ? 'Pelunasan dibayar setelah pakaian lolos QC dan siap dikirim. ' : 'DP dibayar saat pesanan disepakati. '}
+          <a
+            className="font-semibold text-slate-900 underline underline-offset-4"
+            href={waLink(`Halo CV Ristrich Garment, saya ingin menanyakan pembayaran pesanan ${order.kode_resi}.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Tanya cara pembayaran
+          </a>
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -167,6 +211,12 @@ export default function RiwayatPage() {
 
                   <WaktuSelesai order={order} />
 
+                  {order.tagihan && (
+                    <p className="text-sm text-slate-600">
+                      Pembayaran: <strong className="font-semibold text-slate-900">{order.tagihan.status}</strong>
+                    </p>
+                  )}
+
                   {/* Size Matrix Breakdown */}
                   {order.rincian_ukuran && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -256,12 +306,47 @@ export default function RiwayatPage() {
 
                 <WaktuSelesai order={selectedOrder} />
 
+                {selectedOrder.tagihan && <Tagihan order={selectedOrder} />}
+
+                {!selectedOrder.tagihan && selectedOrder.estimasi_total > 0 && selectedOrder.status_pemesanan !== 'Dibatalkan' && (
+                  <div className="text-sm">
+                    <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+                      <dt className="text-slate-600">Perkiraan per pcs</dt>
+                      <dd className="text-right text-slate-900">{formatRupiah(selectedOrder.estimasi_harga_satuan)}</dd>
+                      <dt className="text-slate-600">Perkiraan total</dt>
+                      <dd className="text-right font-bold text-slate-900">{formatRupiah(selectedOrder.estimasi_total)}</dd>
+                      <dt className="text-slate-600">Perkiraan DP 50%</dt>
+                      <dd className="text-right text-slate-900">{formatRupiah(Math.ceil(selectedOrder.estimasi_total / 2))}</dd>
+                    </dl>
+                    <p className="mt-2 text-slate-600">
+                      Harga final ditetapkan admin. DP dibayar saat pesanan disepakati, sisanya setelah pakaian lolos QC dan siap dikirim.
+                    </p>
+                  </div>
+                )}
+
                 {selectedOrder.catatan_pesanan && (
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span className="text-3xs uppercase tracking-wider text-slate-500 block font-bold mb-1">Catatan Pemesan</span>
                     <p className="text-slate-700 leading-relaxed">{selectedOrder.catatan_pesanan}</p>
                   </div>
                 )}
+
+                <div className="text-sm">
+                  <h3 className="font-bold text-slate-900">Pengiriman</h3>
+                  <p className="mt-1 text-slate-700">{keteranganPengiriman(selectedOrder)}</p>
+                  {selectedOrder.nomor_resi_ekspedisi && (
+                    <p className="text-slate-700">
+                      Resi ekspedisi: <strong className="tabular-nums select-all break-all">{selectedOrder.nomor_resi_ekspedisi}</strong>
+                    </p>
+                  )}
+                  {selectedOrder.alamat_pengiriman && (
+                    <p className="mt-1 text-slate-600 break-words whitespace-pre-line">
+                      {selectedOrder.nama_penerima}, {selectedOrder.telepon_penerima}
+                      <br />
+                      {selectedOrder.alamat_pengiriman}
+                    </p>
+                  )}
+                </div>
 
                 {selectedOrder.file_desain && (
                   <div>
