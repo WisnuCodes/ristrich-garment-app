@@ -57,6 +57,7 @@ class StokBahanTest extends TestCase
             'kategori_pakaian' => 'Kemeja PDH & PDL Instansi',
             'jenis_bahan' => $item->nama,
             'warna_kain' => 'Navy',
+            'metode_pengiriman' => 'ambil',
             'rincian_ukuran' => ['S' => 3],
             'file_desain' => UploadedFile::fake()->create('desain.pdf', 100, 'application/pdf'),
         ];
@@ -96,6 +97,7 @@ class StokBahanTest extends TestCase
             'kategori_pakaian' => 'Kemeja PDH & PDL Instansi',
             'jenis_bahan' => $item->nama,
             'warna_kain' => 'Navy',
+            'metode_pengiriman' => 'ambil',
             'rincian_ukuran' => ['S' => 25],
             'file_desain' => UploadedFile::fake()->create('desain.pdf', 100, 'application/pdf'),
         ];

@@ -30,6 +30,17 @@ class Pemesanan extends Model
         'file_desain',
         'catatan_pesanan',
         'status_pemesanan',
+        'harga_final',
+        'dp_nominal',
+        'dp_tanggal',
+        'lunas_tanggal',
+        'metode_pengiriman',
+        'nama_penerima',
+        'telepon_penerima',
+        'alamat_pengiriman',
+        'ekspedisi',
+        'nomor_resi_ekspedisi',
+        'dikirim_tanggal',
         'target_selesai',
         'alasan_target',
         'tanggal_tahap',
@@ -40,6 +51,11 @@ class Pemesanan extends Model
         'rincian_ukuran' => 'array',
         'detail_produksi' => 'array',
         'total_pcs' => 'integer',
+        'harga_final' => 'integer',
+        'dp_nominal' => 'integer',
+        'dp_tanggal' => 'date',
+        'lunas_tanggal' => 'date',
+        'dikirim_tanggal' => 'date',
         'target_selesai' => 'date',
         'tanggal_tahap' => 'array',
     ];
@@ -71,6 +87,33 @@ class Pemesanan extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Nominal DP dibekukan saat DP dicatat, jadi sisa tagihan tetap benar
+     * walaupun harga final berubah setelahnya.
+     */
+    public function tagihan(): ?array
+    {
+        if (!$this->harga_final) {
+            return null;
+        }
+
+        $terbayar = $this->lunas_tanggal ? $this->harga_final : ($this->dp_nominal ?? 0);
+
+        return [
+            'harga_final'   => $this->harga_final,
+            'dp_nominal'    => $this->dp_nominal ?? self::dp($this->harga_final),
+            'dp_tanggal'    => $this->dp_tanggal?->toDateString(),
+            'lunas_tanggal' => $this->lunas_tanggal?->toDateString(),
+            'sisa'          => $this->harga_final - $terbayar,
+            'status'        => $this->lunas_tanggal ? 'Lunas' : ($this->dp_tanggal ? 'DP diterima' : 'Menunggu DP'),
+        ];
+    }
+
+    public static function dp(int $harga): int
+    {
+        return intdiv($harga + 1, 2);
     }
 
     /**

@@ -27,6 +27,7 @@ class PemesananApiTest extends TestCase
                 'kategori_pakaian' => 'Kaos Polos Distro',
                 'jenis_bahan'      => 'Cotton Combed 30s',
                 'warna_kain'       => 'Hitam Reaktif',
+                'metode_pengiriman' => 'ambil',
                 'rincian_ukuran'   => [
                     'S'   => 10,
                     'M'   => 20,
@@ -75,6 +76,7 @@ class PemesananApiTest extends TestCase
             'kategori_pakaian' => 'Kaos Polos Distro',
             'jenis_bahan' => 'Cotton Combed 30s',
             'warna_kain' => 'Hitam',
+            'metode_pengiriman' => 'ambil',
             'rincian_ukuran' => ['S' => 100, 'M' => 0, 'L' => 12, 'XL' => 0, 'XXL' => 0],
             'file_desain' => UploadedFile::fake()->create('desain.pdf', 100, 'application/pdf'),
         ]);
@@ -96,6 +98,7 @@ class PemesananApiTest extends TestCase
                 'kategori_pakaian' => 'Kaos Polos Distro',
                 'jenis_bahan'      => 'Cotton Combed 30s',
                 'warna_kain'       => 'Hitam Reaktif',
+                'metode_pengiriman' => 'ambil',
                 'rincian_ukuran'   => [
                     'S'   => 0,
                     'M'   => 0,
@@ -124,6 +127,7 @@ class PemesananApiTest extends TestCase
             'kategori_pakaian' => 'Kemeja PDH',
             'jenis_bahan'      => 'American Drill',
             'warna_kain'       => 'Hitam',
+            'metode_pengiriman' => 'ambil',
             'rincian_ukuran'   => ['S' => 10, 'M' => 0, 'L' => 0, 'XL' => 0, 'XXL' => 0],
             'total_pcs'        => 10,
             'file_desain'      => 'mockups/1.pdf',
@@ -137,6 +141,7 @@ class PemesananApiTest extends TestCase
             'kategori_pakaian' => 'Polo Shirt',
             'jenis_bahan'      => 'Lacoste Pique',
             'warna_kain'       => 'Merah',
+            'metode_pengiriman' => 'ambil',
             'rincian_ukuran'   => ['S' => 20, 'M' => 0, 'L' => 0, 'XL' => 0, 'XXL' => 0],
             'total_pcs'        => 20,
             'file_desain'      => 'mockups/2.pdf',

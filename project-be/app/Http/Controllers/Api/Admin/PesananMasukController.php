@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pesanan\UpdateAdministrasiRequest;
 use App\Http\Requests\Pesanan\UpdateStatusPesananRequest;
 use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
@@ -124,6 +125,36 @@ class PesananMasukController extends Controller
             new PesananResource($pesanan),
             "Status pesanan #{$pesanan->kode_resi} berhasil diperbarui menjadi '{$newStatus}'."
         );
+    }
+
+    /**
+     * Catat harga final, pembayaran, dan pengiriman.
+     */
+    public function updateAdministrasi(UpdateAdministrasiRequest $request, int $id): JsonResponse
+    {
+        $data = $request->validated();
+
+        return DB::transaction(function () use ($data, $id) {
+            $pesanan = Pemesanan::with(['user', 'layanan'])->lockForUpdate()->find($id);
+            if (!$pesanan) {
+                return $this->errorResponse('Pesanan tidak ditemukan.', 404);
+            }
+            if ($pesanan->status_pemesanan === 'Dibatalkan') {
+                return $this->errorResponse('Pesanan ini sudah dibatalkan.', 422);
+            }
+            if ($data['ekspedisi'] && ($pesanan->metode_pengiriman !== 'kirim' || $pesanan->status_pemesanan !== 'Selesai')) {
+                return $this->errorResponse('Pengiriman hanya bisa dicatat untuk pesanan kirim yang sudah Selesai.', 422);
+            }
+
+            $dp = $data['dp_tanggal'] ? ($pesanan->dp_nominal ?? Pemesanan::dp((int) $data['harga_final'])) : null;
+            if ($dp > $data['harga_final']) {
+                return $this->errorResponse('Harga final lebih kecil dari DP yang sudah diterima.', 422);
+            }
+
+            $pesanan->fill([...$data, 'dp_nominal' => $dp])->saveOrFail();
+
+            return $this->successResponse(new PesananResource($pesanan), 'Tagihan dan pengiriman tersimpan.');
+        });
     }
 
     /**

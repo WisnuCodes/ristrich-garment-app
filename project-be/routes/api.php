@@ -74,6 +74,7 @@ Route::middleware(['auth:sanctum', 'role:admin', 'throttle:120,1'])->prefix('adm
     Route::get('/pesanan', [PesananMasukController::class, 'index']);
     Route::get('/pesanan/{id}', [PesananMasukController::class, 'show']);
     Route::patch('/pesanan/{id}/status', [PesananMasukController::class, 'updateStatus']);
+    Route::patch('/pesanan/{id}/administrasi', [PesananMasukController::class, 'updateAdministrasi']);
     Route::delete('/pesanan/{id}', [PesananMasukController::class, 'destroy']);
     Route::get('/pesanan/{id}/download-desain', [PesananMasukController::class, 'downloadMockup']);
 

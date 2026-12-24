@@ -7,7 +7,7 @@ import Check from '@mui/icons-material/Check';
 import Add from '@mui/icons-material/Add';
 import MainLayout from '../components/templates/MainLayout';
 import { useTracking } from '../hooks/useTracking';
-import { PENDING_ORDER, keteranganSelesai } from '../utils/formatters';
+import { PENDING_ORDER, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
 
 function Receipt({ resi }) {
   const [copyState, setCopyState] = useState('');
@@ -42,6 +42,7 @@ function Receipt({ resi }) {
     ['Jenis pakaian', data.kategori_pakaian],
     ['Bahan', data.jenis_bahan],
     ['Warna', data.warna_kain],
+    ['Pengiriman', keteranganPengiriman(data)],
     ['Jumlah', data.total_pcs && data.total_pcs.toLocaleString('id-ID') + ' pcs'],
   ];
 

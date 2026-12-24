@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatDateIndo, formatTanggal, keteranganSelesai } from '../../utils/formatters';
+import { formatDateIndo, formatTanggal, keteranganPengiriman, keteranganSelesai } from '../../utils/formatters';
 
 const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
 
@@ -214,6 +214,10 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
             <dd className="font-semibold text-slate-900 mt-1">
               <WarnaKain value={data.warna_kain} />
             </dd>
+          </div>
+          <div className="sm:col-span-2 lg:col-span-1">
+            <dt className="text-slate-600">Pengiriman</dt>
+            <dd className="font-semibold text-slate-900 mt-0.5 break-words">{keteranganPengiriman(data)}</dd>
           </div>
         </dl>
 
