@@ -11,7 +11,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import AdminButton from '../atoms/AdminButton';
 import StatusBadge from '../molecules/StatusBadge';
-import { formatDateIndo, PENDING_ORDER } from '../../utils/formatters';
+import { formatDateIndo, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
 
 const PRODUCTION_STAGES = [
@@ -28,6 +28,8 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [newStatus, setNewStatus] = useState('');
   const [alasanBatal, setAlasanBatal] = useState('');
+  const [target, setTarget] = useState('');
+  const [alasanTarget, setAlasanTarget] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -36,10 +38,18 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
 
   const pending = selectedOrder?.status_pemesanan === PENDING_ORDER;
 
+  const menyetujui = pending || selectedOrder?.status_pemesanan === 'Dibatalkan';
+  const targetLama = menyetujui ? '' : selectedOrder?.target_selesai || '';
+  const targetMundur = Boolean(targetLama) && target > targetLama;
+  const aturTarget = newStatus && newStatus !== 'Dibatalkan' && newStatus !== 'Selesai';
+  const selesaiDetail = keteranganSelesai(detailOrder);
+
   const openStatusModal = (order) => {
     setSelectedOrder(order);
     setNewStatus(order.status_pemesanan === PENDING_ORDER ? '' : order.status_pemesanan);
     setAlasanBatal(order.alasan_batal || '');
+    setTarget(order.usulan_target || order.target_selesai || '');
+    setAlasanTarget('');
     setModalOpen(true);
   };
 
@@ -51,18 +61,27 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
       return;
     }
 
+    if (aturTarget && targetMundur && alasanTarget.trim().length < 5) {
+      alert('Tulis alasan target mundur minimal 5 karakter. Alasan ini dibaca pelanggan.');
+      return;
+    }
+
     setIsUpdating(true);
     try {
       await pesananService.updateStatus(selectedOrder.id, {
         status_pemesanan: newStatus,
         alasan_batal: newStatus === 'Dibatalkan' ? alasanBatal.trim() : null,
+        ...(aturTarget && target && target !== targetLama && {
+          target_selesai: target,
+          alasan_target: targetMundur ? alasanTarget.trim() : null,
+        }),
       });
 
       setModalOpen(false);
       setSelectedOrder(null);
       if (onOrderUpdated) onOrderUpdated();
     } catch (err) {
-      alert(err.response?.data?.errors?.jenis_bahan?.[0] || err.response?.data?.message || 'Gagal memperbarui status pesanan.');
+      alert(Object.values(err.response?.data?.errors || {})[0]?.[0] || err.response?.data?.message || 'Gagal memperbarui status pesanan.');
     } finally {
       setIsUpdating(false);
     }
@@ -262,6 +281,42 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                 </select>
               </div>
 
+              {aturTarget && (
+                <div>
+                  <label htmlFor="target-selesai" className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Target selesai
+                  </label>
+                  <input
+                    id="target-selesai"
+                    type="date"
+                    value={target}
+                    onChange={(e) => setTarget(e.target.value)}
+                    className="w-full min-h-11 rounded-lg p-2.5 text-sm font-semibold bg-slate-50 border border-slate-300"
+                  />
+                  <p className="mt-1.5 text-xs text-slate-600">
+                    {menyetujui && selectedOrder.usulan_target
+                      ? `Dihitung ${selectedOrder.estimasi_hari} hari kerja Senin-Sabtu. Mundurkan jika ada libur nasional.`
+                      : 'Tanggal ini tampil di halaman lacak dan riwayat pelanggan.'}
+                  </p>
+                  {targetMundur && (
+                    <>
+                      <label htmlFor="alasan-target" className="block text-xs font-bold text-slate-700 mt-3 mb-1.5">
+                        Alasan mundur, dibaca pelanggan
+                      </label>
+                      <textarea
+                        id="alasan-target"
+                        rows={2}
+                        maxLength={300}
+                        value={alasanTarget}
+                        onChange={(e) => setAlasanTarget(e.target.value)}
+                        placeholder="Contoh: kain dari pemasok terlambat dua hari"
+                        className="w-full rounded-lg p-2.5 text-sm bg-slate-50 border border-slate-300"
+                      />
+                    </>
+                  )}
+                </div>
+              )}
+
               {newStatus === 'Dibatalkan' && (
                 <div>
                   <label className="block text-xs font-bold text-rose-700 mb-1.5">
@@ -322,6 +377,14 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                   <p className="text-slate-500 text-2xs">{detailOrder.jenis_bahan} - {detailOrder.warna_kain}</p>
                 </div>
               </div>
+
+              {selesaiDetail && (
+                <div>
+                  <span className="text-slate-600">{selesaiDetail.label}</span>
+                  <p className="font-bold text-slate-900 tabular-nums">{selesaiDetail.nilai}</p>
+                  {selesaiDetail.catatan && <p className="text-slate-600 break-words">{selesaiDetail.catatan}</p>}
+                </div>
+              )}
 
               <div>
                 <span className="text-slate-400 font-medium block mb-1.5">Distribusi Ukuran:</span>

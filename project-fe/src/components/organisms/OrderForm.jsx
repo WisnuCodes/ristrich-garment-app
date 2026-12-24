@@ -660,6 +660,15 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
                       )}
                     </dd>
                   </div>
+                  <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+                    <dt className="text-slate-600">Pengerjaan</dt>
+                    <dd className="text-slate-900 font-medium tabular-nums">
+                      Sekitar {layananDipilih.estimasi_hari} hari kerja
+                      <span className="block text-xs font-normal text-slate-600">
+                        Senin-Sabtu, dihitung setelah disetujui admin
+                      </span>
+                    </dd>
+                  </div>
                 </>
               )}
               <div className="grid grid-cols-[5.5rem_1fr] gap-2">

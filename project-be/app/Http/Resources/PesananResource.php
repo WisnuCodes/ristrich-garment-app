@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Pemesanan;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -37,6 +38,13 @@ class PesananResource extends JsonResource
             'status_pemesanan' => $this->status_pemesanan,
             'status_step'      => $this->status_step,
             'timeline'         => $this->timeline,
+            'estimasi_hari'     => $this->layanan?->estimasi_hari,
+            'target_selesai'    => $this->target_selesai?->toDateString(),
+            'alasan_target'     => $this->alasan_target,
+            'usulan_target'    => $this->when(
+                in_array($this->status_pemesanan, [Pemesanan::PENDING, 'Dibatalkan'], true),
+                fn () => $this->usulanTarget()
+            ),
             'alasan_batal'     => $this->alasan_batal,
             'created_at'       => $this->created_at?->toIso8601String(),
             'updated_at'       => $this->updated_at?->toIso8601String(),

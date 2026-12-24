@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatDateIndo } from '../../utils/formatters';
+import { formatDateIndo, formatTanggal, keteranganSelesai } from '../../utils/formatters';
 
 const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
 
@@ -53,6 +53,7 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
     ([a], [b]) => (URUTAN_UKURAN.indexOf(a) + 1 || 99) - (URUTAN_UKURAN.indexOf(b) + 1 || 99)
   );
 
+  const selesai = keteranganSelesai(data);
 
   return (
     <article data-ui="tracking-result" aria-labelledby="resi-title" className="bg-white rounded-2xl">
@@ -91,6 +92,14 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
           </p>
         </div>
       </header>
+
+      {selesai && (
+        <div className="mx-6 sm:mx-8 mb-10 rounded-xl bg-amber-50 px-5 py-4">
+          <p className="text-sm text-slate-700">{selesai.label}</p>
+          <p className="mt-0.5 text-lg font-bold text-slate-950 tabular-nums">{selesai.nilai}</p>
+          {selesai.catatan && <p className="mt-1 text-sm text-slate-700 break-words">{selesai.catatan}</p>}
+        </div>
+      )}
 
       {isCancelled && (
         <div className="mx-6 sm:mx-8 mb-8 p-5 rounded-xl bg-rose-50">
@@ -146,6 +155,11 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
                 </h4>
                 {isCurrent && !isLast && (
                   <p className="text-sm font-semibold text-amber-800 mt-1">Sedang dikerjakan</p>
+                )}
+                {(isDone || isCurrent) && (
+                  <p className="text-sm text-slate-600 mt-1 tabular-nums">
+                    {formatTanggal(s.tanggal, { day: 'numeric', month: 'short', year: 'numeric' }) || 'Tanggal belum dicatat'}
+                  </p>
                 )}
                 <p className={`text-sm mt-2 leading-relaxed ${isCancelled || (!isCurrent && !isDone) ? 'text-slate-500' : 'text-slate-600'}`}>
                   {s.description}

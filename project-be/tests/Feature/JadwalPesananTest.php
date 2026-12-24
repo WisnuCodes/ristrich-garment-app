@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class JadwalPesananTest extends TestCase
@@ -31,6 +32,79 @@ class JadwalPesananTest extends TestCase
             'file_desain' => 'mockups/rahasia.png',
             'status_pemesanan' => Pemesanan::PENDING,
         ]);
+    }
+
+    public static function hariKerja(): array
+    {
+        return [
+            'melewati dua hari Minggu' => ['2026-12-24', 14, '2027-01-09'],
+            'Sabtu ke Senin' => ['2026-12-26', 1, '2026-12-28'],
+            'disetujui hari Minggu' => ['2026-12-27', 6, '2027-01-02'],
+            'Senin ke Sabtu' => ['2026-12-28', 5, '2027-01-02'],
+        ];
+    }
+
+    #[DataProvider('hariKerja')]
+    public function test_target_counts_monday_to_saturday(string $mulai, int $hari, string $target): void
+    {
+        $this->travelTo("{$mulai} 05:00:00");
+        $pesanan = $this->pesanan();
+        $pesanan->layanan->update(['estimasi_hari' => $hari]);
+
+        $this->assertSame($target, $pesanan->fresh()->usulanTarget());
+    }
+
+    public function test_approval_sets_target_and_delay_needs_a_reason(): void
+    {
+        $this->travelTo('2026-12-24 05:00:00');
+        $pesanan = $this->pesanan();
+        $url = "/api/admin/pesanan/{$pesanan->id}/status";
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
+
+        $this->getJson("/api/admin/pesanan/{$pesanan->id}")->assertJsonPath('data.usulan_target', '2027-01-09');
+        $this->patchJson($url, ['status_pemesanan' => 'Pesanan Diterima'])
+            ->assertOk()->assertJsonPath('data.target_selesai', '2027-01-09');
+
+        $this->travelTo('2026-12-28 05:00:00');
+        $mundur = ['status_pemesanan' => 'Antrean Produksi', 'target_selesai' => '2027-01-12'];
+        $this->patchJson($url, $mundur)->assertJsonValidationErrors('alasan_target');
+        $this->assertSame('Pesanan Diterima', $pesanan->fresh()->status_pemesanan);
+        $this->patchJson($url, $mundur + ['alasan_target' => 'Kain terlambat datang'])->assertOk();
+        $this->patchJson($url, ['status_pemesanan' => 'Antrean Produksi', 'target_selesai' => '2026-12-01'])
+            ->assertJsonValidationErrors('target_selesai');
+
+        $this->travelTo('2026-12-30 05:00:00');
+        $this->patchJson($url, ['status_pemesanan' => 'QC & Finishing'])->assertOk();
+
+        $lacak = $this->getJson('/api/tracking/RG-2026-7001')->assertOk()
+            ->assertJsonPath('data.target_selesai', '2027-01-12')
+            ->assertJsonPath('data.alasan_target', 'Kain terlambat datang')
+            ->assertJsonPath('data.timeline.2.tanggal', null)
+            ->assertJsonPath('data.timeline.4.tanggal', null);
+        $this->assertStringStartsWith('2026-12-24', $lacak->json('data.timeline.0.tanggal'));
+        $this->assertStringStartsWith('2026-12-28', $lacak->json('data.timeline.1.tanggal'));
+        $this->assertStringStartsWith('2026-12-30', $lacak->json('data.timeline.3.tanggal'));
+
+        $this->patchJson($url, ['status_pemesanan' => 'Dibatalkan', 'alasan_batal' => 'Uji pembatalan'])->assertOk();
+        $ulang = $this->patchJson($url, ['status_pemesanan' => 'Pesanan Diterima'])->assertOk()
+            ->assertJsonPath('data.alasan_target', null)->assertJsonPath('data.timeline.1.tanggal', null);
+        $this->assertStringStartsWith('2026-12-30', $ulang->json('data.timeline.0.tanggal'));
+    }
+
+    public function test_public_tracking_and_broadcast_hide_design_and_price(): void
+    {
+        $pesanan = $this->pesanan(['estimasi_total' => 2400000]);
+
+        $lacak = $this->getJson('/api/tracking/RG-2026-7001')->assertOk()->assertJsonPath('data.estimasi_hari', 14);
+        $siaran = json_encode((new \App\Events\OrderStatusUpdated($pesanan))->broadcastWith());
+        foreach ([$lacak->getContent(), $siaran] as $publik) {
+            $this->assertStringNotContainsString('rahasia', $publik);
+            $this->assertStringNotContainsString('2400000', $publik);
+        }
+
+        $this->actingAs($pesanan->user, 'sanctum')->getJson('/api/pemesanan')->assertOk()
+            ->assertJsonPath('data.0.estimasi_total', 2400000)
+            ->assertJsonPath('data.0.file_desain', 'rahasia.png');
     }
 
     public function test_order_below_service_minimum_is_rejected(): void
