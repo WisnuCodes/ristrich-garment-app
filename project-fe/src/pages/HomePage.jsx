@@ -116,7 +116,7 @@ const FAQ_LIST = [
   },
   {
     q: "Bagaimana jika terdapat cacat jahit atau ketidaksesuaian ukuran saat seragam diterima?",
-    a: "Kami memberikan Garansi Retur & Perbaikan Penuh (100% replacement/repair) jika ditemukan cacat jahitan, jahitan lepas, atau selisih ukuran di luar batas toleransi standar garmen yang telah disepakati. Ajukan klaimnya dari menu Pesanan Saya: buka Detail pesanan yang sudah selesai, lalu pilih Ajukan garansi dan lampirkan foto.",
+    a: "Kami memberikan Garansi Retur & Perbaikan Penuh (100% replacement/repair) jika ditemukan cacat jahitan, jahitan lepas, atau selisih ukuran di luar batas toleransi standar garmen yang telah disepakati. Ajukan klaimnya dari menu Pesanan Saya: buka Detail pesanan yang sudah selesai, lalu pilih Ajukan garansi. Foto atau video bukti wajib dilampirkan.",
   },
 ];
 

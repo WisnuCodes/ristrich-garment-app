@@ -4,25 +4,17 @@ import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
 import Spinner from '../components/atoms/Spinner';
 import StatusBadge from '../components/molecules/StatusBadge';
-import DokumenPesanan from '../components/molecules/DokumenPesanan';
-import GaransiPesanan from '../components/organisms/GaransiPesanan';
-import UlasanPesanan from '../components/organisms/UlasanPesanan';
+import DetailPesanan from '../components/organisms/DetailPesanan';
 import { StatusKlaim } from '../components/molecules/RincianKlaim';
 import Input from '../components/atoms/Input';
 import { useAuth } from '../hooks/useAuth';
 import { useKabarStore } from '../stores/kabarStore';
 import { usePesanan } from '../hooks/usePesanan';
-import { waLink } from '../constants/kontak';
-import { pesananService } from '../services/pesananService';
-import { formatDateIndo, formatTanggal, cekResiLink, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
-import { formatRupiah } from '../constants/orderOptions';
+import { formatDateIndo, keteranganSelesai } from '../utils/formatters';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
 
 function WaktuSelesai({ order }) {
   const selesai = keteranganSelesai(order);
@@ -36,66 +28,14 @@ function WaktuSelesai({ order }) {
   );
 }
 
-function Tagihan({ order }) {
-  const { harga_final, dp_nominal, dp_tanggal, lunas_tanggal, sisa, status } = order.tagihan;
-  const baris = [
-    ['Harga final', formatRupiah(harga_final)],
-    (dp_tanggal || !lunas_tanggal) && ['DP 50%', formatRupiah(dp_nominal), dp_tanggal && `Diterima ${formatTanggal(dp_tanggal)}`],
-    lunas_tanggal ? ['Pelunasan', 'Lunas', `Diterima ${formatTanggal(lunas_tanggal)}`] : ['Sisa tagihan', formatRupiah(sisa)],
-  ].filter(Boolean);
-
-  return (
-    <section aria-labelledby="tagihan-judul" className="text-sm">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 id="tagihan-judul" className="font-bold text-slate-900">Tagihan</h3>
-        <strong className={lunas_tanggal ? 'text-emerald-800' : 'text-amber-900'}>{status}</strong>
-      </div>
-      <dl className="mt-2 space-y-1.5 tabular-nums">
-        {baris.map(([label, nilai, catatan]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="text-slate-600">{label}</dt>
-            <dd className="text-right font-semibold text-slate-900">
-              {nilai}
-              {catatan && <span className="block text-xs font-normal text-slate-600">{catatan}</span>}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {!lunas_tanggal && order.status_pemesanan !== 'Dibatalkan' && (
-        <p className="mt-2 text-slate-600">
-          {dp_tanggal ? 'Pelunasan dibayar setelah pakaian lolos QC dan siap dikirim. ' : 'DP dibayar saat pesanan disepakati. '}
-          <a
-            className="font-semibold text-slate-900 underline underline-offset-4"
-            href={waLink(`Halo CV Ristrich Garment, saya ingin menanyakan pembayaran pesanan ${order.kode_resi}.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Tanya cara pembayaran
-          </a>
-        </p>
-      )}
-    </section>
-  );
-}
-
 export default function RiwayatPage() {
   const [params, setParams] = useSearchParams();
   const buka = params.get('buka');
   const bukaChat = useKabarStore((s) => s.bukaChat);
-  const { isPelanggan, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { orders, loading, error, fetchRiwayat } = usePesanan();
   const [search, setSearch] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [gagalUnduh, setGagalUnduh] = useState(false);
-
-  const unduhDesain = async (order) => {
-    setGagalUnduh(false);
-    try {
-      await pesananService.unduhDesain(order);
-    } catch {
-      setGagalUnduh(true);
-    }
-  };
 
   const sudahMuat = useRef(false);
 
@@ -269,7 +209,7 @@ export default function RiwayatPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => { setGagalUnduh(false); setSelectedOrder(order); }}
+                    onClick={() => setSelectedOrder(order)}
                     className="gap-1 text-slate-700"
                   >
                     <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
@@ -289,134 +229,15 @@ export default function RiwayatPage() {
         )}
       </section>
 
-      {/* Detail Dialog */}
-      <Dialog
-        open={Boolean(selectedOrder)}
-        onClose={tutupDetail}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{
-          sx: { borderRadius: '16px', padding: '16px' },
-        }}
-      >
-        {selectedOrder && (
-          <div>
-            <DialogTitle sx={{ px: 2, py: 1, fontWeight: 800, fontSize: '1.125rem' }}>
-              Detail Pesanan: {selectedOrder.kode_resi}
-            </DialogTitle>
-            <DialogContent sx={{ px: 2, py: 2 }}>
-              <div className="space-y-4 text-xs">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <span className="text-slate-500">Status Pemesanan</span>
-                  <StatusBadge status={selectedOrder.status_pemesanan} />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <span className="text-3xs uppercase tracking-wider text-slate-400 block font-bold">Kategori</span>
-                    <span className="font-semibold text-slate-900">{selectedOrder.kategori_pakaian}</span>
-                  </div>
-                  <div>
-                    <span className="text-3xs uppercase tracking-wider text-slate-400 block font-bold">Bahan Kain</span>
-                    <span className="font-semibold text-slate-900">{selectedOrder.jenis_bahan}</span>
-                  </div>
-                  <div>
-                    <span className="text-3xs uppercase tracking-wider text-slate-400 block font-bold">Warna Kain</span>
-                    <span className="font-semibold text-slate-900">{selectedOrder.warna_kain || '-'}</span>
-                  </div>
-                  <div>
-                    <span className="text-3xs uppercase tracking-wider text-slate-400 block font-bold">Total Kuantitas</span>
-                    <span className="font-mono font-bold text-slate-900">{selectedOrder.total_pcs} pcs</span>
-                  </div>
-                </div>
-
-                <WaktuSelesai order={selectedOrder} />
-
-                {selectedOrder.tagihan && <Tagihan order={selectedOrder} />}
-
-                <DokumenPesanan order={selectedOrder} />
-
-                {!selectedOrder.tagihan && selectedOrder.estimasi_total > 0 && selectedOrder.status_pemesanan !== 'Dibatalkan' && (
-                  <div className="text-sm">
-                    <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
-                      <dt className="text-slate-600">Perkiraan per pcs</dt>
-                      <dd className="text-right text-slate-900">{formatRupiah(selectedOrder.estimasi_harga_satuan)}</dd>
-                      <dt className="text-slate-600">Perkiraan total</dt>
-                      <dd className="text-right font-bold text-slate-900">{formatRupiah(selectedOrder.estimasi_total)}</dd>
-                      <dt className="text-slate-600">Perkiraan DP 50%</dt>
-                      <dd className="text-right text-slate-900">{formatRupiah(Math.ceil(selectedOrder.estimasi_total / 2))}</dd>
-                    </dl>
-                    <p className="mt-2 text-slate-600">
-                      Harga final ditetapkan admin. DP dibayar saat pesanan disepakati, sisanya setelah pakaian lolos QC dan siap dikirim.
-                    </p>
-                  </div>
-                )}
-
-                {selectedOrder.catatan_pesanan && (
-                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                    <span className="text-3xs uppercase tracking-wider text-slate-500 block font-bold mb-1">Catatan Pemesan</span>
-                    <p className="text-slate-700 leading-relaxed">{selectedOrder.catatan_pesanan}</p>
-                  </div>
-                )}
-
-                <div className="text-sm">
-                  <h3 className="font-bold text-slate-900">Pengiriman</h3>
-                  <p className="mt-1 text-slate-700">{keteranganPengiriman(selectedOrder)}</p>
-                  {selectedOrder.nomor_resi_ekspedisi && (
-                    <p className="text-slate-700">
-                      Resi ekspedisi: <strong className="tabular-nums select-all break-all">{selectedOrder.nomor_resi_ekspedisi}</strong>
-                      {' '}
-                      <a
-                        className="inline-block font-semibold text-slate-900 underline underline-offset-4"
-                        href={cekResiLink(selectedOrder.nomor_resi_ekspedisi)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Lacak paket di cekresi.com
-                      </a>
-                    </p>
-                  )}
-                  {selectedOrder.alamat_pengiriman && (
-                    <p className="mt-1 text-slate-600 break-words whitespace-pre-line">
-                      {selectedOrder.nama_penerima}, {selectedOrder.telepon_penerima}
-                      <br />
-                      {selectedOrder.alamat_pengiriman}
-                    </p>
-                  )}
-                </div>
-
-                <GaransiPesanan order={selectedOrder} onSaved={segarkanDetail} />
-                <UlasanPesanan order={selectedOrder} onSaved={segarkanDetail} />
-
-                {selectedOrder.file_desain && (
-                  <div>
-                    <Button variant="outline" size="sm" onClick={() => unduhDesain(selectedOrder)}>
-                      Unduh desain
-                    </Button>
-                    {gagalUnduh && <p role="alert" className="mt-2 text-sm text-rose-800">Desain gagal diunduh. Coba lagi.</p>}
-                  </div>
-                )}
-              </div>
-            </DialogContent>
-            <div className="px-2 pt-2 flex justify-end gap-2">
-              {isPelanggan && (
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    tutupDetail();
-                    bukaChat(`Halo Admin, saya ingin menanyakan pesanan ${selectedOrder.kode_resi}: `);
-                  }}
-                >
-                  Tanya lewat chat
-                </Button>
-              )}
-              <Button variant="outline" size="sm" onClick={tutupDetail}>
-                Tutup
-              </Button>
-            </div>
-          </div>
-        )}
-      </Dialog>
+      {selectedOrder && (
+        <DetailPesanan
+          key={selectedOrder.id}
+          order={selectedOrder}
+          onClose={tutupDetail}
+          onSaved={segarkanDetail}
+          onTanya={(kalimat) => { tutupDetail(); bukaChat(kalimat); }}
+        />
+      )}
     </MainLayout>
   );
 }

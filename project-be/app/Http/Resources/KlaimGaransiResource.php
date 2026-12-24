@@ -15,7 +15,10 @@ class KlaimGaransiResource extends JsonResource
             'masalah'     => $this->masalah,
             'jumlah_pcs'  => $this->jumlah_pcs,
             'keterangan'  => $this->keterangan,
-            'jumlah_foto' => count($this->foto),
+            'bukti'       => array_map(
+                fn (string $f) => in_array(pathinfo($f, PATHINFO_EXTENSION), ['jpg', 'jpeg', 'png', 'webp'], true) ? 'foto' : 'video',
+                $this->foto
+            ),
             'status'      => $this->status,
             'lanjutan'    => KlaimGaransi::LANJUTAN[$this->status],
             'tanggapan'   => $this->tanggapan,

@@ -1,11 +1,11 @@
 import api from './api';
 
 export const purnaJualService = {
-  ajukanGaransi: (pesananId, { foto, ...isian }) => {
+  ajukanGaransi: (pesananId, { foto, ...isian }, onUploadProgress) => {
     const form = new FormData();
     Object.entries(isian).forEach(([nama, nilai]) => form.append(nama, nilai));
     foto.forEach((f) => form.append('foto[]', f));
-    return api.post(`/pemesanan/${pesananId}/garansi`, form);
+    return api.post(`/pemesanan/${pesananId}/garansi`, form, { onUploadProgress, timeout: 600000 });
   },
   daftarGaransi: (params) => api.get('/admin/garansi', { params }),
   rincianGaransi: (id) => api.get(`/admin/garansi/${id}`),

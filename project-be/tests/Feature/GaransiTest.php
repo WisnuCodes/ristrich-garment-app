@@ -45,7 +45,7 @@ class GaransiTest extends TestCase
     {
         $id = $this->klaim()->assertCreated()->assertJsonPath('data.status', KlaimGaransi::DIPERIKSA)->json('data.id');
         $this->klaim()->assertUnprocessable();
-        $this->getJson('/api/pemesanan')->assertJsonPath('data.0.bisa_klaim', false)->assertJsonPath('data.0.garansi.0.jumlah_foto', 2);
+        $this->getJson('/api/pemesanan')->assertJsonPath('data.0.bisa_klaim', false)->assertJsonPath('data.0.garansi.0.bukti', ['foto', 'foto']);
         $this->get("/api/garansi/{$id}/foto/1")->assertOk();
         $this->getJson("/api/garansi/{$id}/foto/2")->assertNotFound();
         $this->getJson('/api/admin/garansi')->assertForbidden();
@@ -74,6 +74,21 @@ class GaransiTest extends TestCase
         $this->pesanan->update(['status_pemesanan' => 'QC & Finishing', 'metode_pengiriman' => 'ambil']);
         $this->klaim()->assertUnprocessable();
         $this->assertSame(0, KlaimGaransi::count());
+    }
+
+    public function test_claim_accepts_one_video_as_proof(): void
+    {
+        $video = fn (int $mb = 1, string $tipe = 'video/mp4') => UploadedFile::fake()->create('bukti', $mb * 1024, $tipe);
+
+        $this->klaim(['foto' => [$video(), $video()]])->assertJsonValidationErrors(['foto' => 'Hanya 1 video per klaim.']);
+        $this->klaim(['foto' => [$video(51)]])->assertJsonValidationErrors(['foto.0' => 'Video maksimal 50 MB.']);
+        $this->klaim(['foto' => [UploadedFile::fake()->image('besar.jpg')->size(6000)]])->assertJsonValidationErrors(['foto.0' => 'Foto maksimal 5 MB.']);
+        $this->klaim(['foto' => [$video(1, 'video/x-msvideo')]])->assertJsonValidationErrors(['foto.0' => 'Bukti harus foto']);
+        $this->klaim(['foto' => ['bukan berkas']])->assertJsonValidationErrors('foto.0');
+
+        $id = $this->klaim(['foto' => [$video(50, 'video/quicktime'), UploadedFile::fake()->image('a.jpg')]])
+            ->assertCreated()->assertJsonPath('data.bukti', ['video', 'foto'])->json('data.id');
+        $this->get("/api/garansi/{$id}/foto/0")->assertOk();
     }
 
     public function test_other_customers_cannot_claim_or_see_photos(): void
