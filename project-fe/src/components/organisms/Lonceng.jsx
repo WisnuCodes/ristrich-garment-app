@@ -57,6 +57,7 @@ export default function Lonceng() {
         <Hitungan jumlah={jumlah} className="absolute right-0 top-0.5 ring-2 ring-white" />
       </button>
       <Popover
+        className={admin ? 'admin-frame' : ''}
         open={Boolean(jangkar)}
         anchorEl={jangkar}
         onClose={() => setJangkar(null)}
@@ -67,7 +68,7 @@ export default function Lonceng() {
           paper: {
             role: 'dialog',
             'aria-label': 'Notifikasi',
-            sx: { width: 'min(384px, calc(100vw - 24px))', mt: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)' },
+            sx: { width: 'min(384px, calc(100vw - 24px))', mt: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)', '&:focus-visible': { outline: 'none !important' } },
           },
         }}
       >

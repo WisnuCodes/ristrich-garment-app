@@ -1,6 +1,7 @@
 ﻿@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 
-.admin-frame {
+.admin-frame,
+.admin-dialog {
   --font-poppins: 'IBM Plex Sans', -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
   font-family: var(--font-poppins);
