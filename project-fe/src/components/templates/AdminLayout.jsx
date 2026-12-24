@@ -13,6 +13,7 @@ import Drawer from '@mui/material/Drawer';
 import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
 import Spinner from '../atoms/Spinner';
+import Lonceng from '../organisms/Lonceng';
 
 export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashboard Administrator' }) {
   const { user, isLoading, logout } = useAuth();
@@ -77,7 +78,8 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
           <span className="font-bold tracking-tight">Ristrich Garment</span>
         </div>
         <span className="hidden sm:block text-sm text-slate-600 sm:ml-5 lg:ml-0">{title}</span>
-        <span className="ml-auto text-sm text-slate-600">Admin</span>
+        <span className="ml-auto mr-2 text-sm text-slate-600">Admin</span>
+        <Lonceng />
       </header>
       <div className="flex flex-1 min-h-0 pb-[8px] pr-[8px] pl-[8px] lg:pl-0">
         <aside className="hidden lg:block w-[228px] shrink-0">{navigation}</aside>

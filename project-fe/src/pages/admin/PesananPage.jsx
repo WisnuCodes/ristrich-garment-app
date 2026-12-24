@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminOrderTable from '../../components/organisms/AdminOrderTable';
 import AdminButton from '../../components/atoms/AdminButton';
@@ -9,7 +10,9 @@ export default function PesananPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [filters, setFilters] = useState({ status: 'Semua', search: '', page: 1 });
+  const [params] = useSearchParams();
+  const cari = params.get('cari') || '';
+  const [filters, setFilters] = useState({ status: 'Semua', search: cari, page: 1 });
   const [lastPage, setLastPage] = useState(1);
   const [revision, setRevision] = useState(0);
 
@@ -39,6 +42,10 @@ export default function PesananPage() {
       clearTimeout(timer);
     };
   }, [filters, revision]);
+
+  useEffect(() => {
+    if (cari) setFilters({ status: 'Semua', search: cari, page: 1 });
+  }, [cari]);
 
   const refresh = () => setRevision(prev => prev + 1);
 

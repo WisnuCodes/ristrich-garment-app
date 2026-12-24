@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Notifications\AturUlangSandi;
+use App\Notifications\Lonceng;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -52,6 +54,17 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new AturUlangSandi($token));
+    }
+
+    /**
+     * Isi lonceng semua admin, dikirim setelah respons supaya pelanggan tidak menunggu.
+     */
+    public static function kabariAdmin(string $judul, string $isi, string $tautan): void
+    {
+        defer(fn () => Notification::send(
+            self::where('role', 'admin')->get(),
+            new Lonceng($judul, $isi, $tautan)
+        ));
     }
 
     /**

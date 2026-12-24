@@ -33,6 +33,18 @@ export function formatTanggal(value, options = { weekday: 'long', day: 'numeric'
   return isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('id-ID', options).format(date);
 }
 
+const RELATIF = new Intl.RelativeTimeFormat('id-ID', { numeric: 'auto' });
+
+/** "5 menit yang lalu", lalu tanggal biasa setelah seminggu. */
+export function waktuLalu(value) {
+  const menit = Math.round((new Date(value) - Date.now()) / 60000);
+  if (menit > -1) return 'Baru saja';
+  if (menit > -60) return RELATIF.format(menit, 'minute');
+  if (menit > -1440) return RELATIF.format(Math.round(menit / 60), 'hour');
+  if (menit > -10080) return RELATIF.format(Math.round(menit / 1440), 'day');
+  return formatTanggal(value, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 /** Keterangan waktu selesai yang sama untuk halaman sukses, lacak, dan riwayat. */
 export function keteranganSelesai(order) {
   if (!order || order.status_pemesanan === 'Dibatalkan') return null;

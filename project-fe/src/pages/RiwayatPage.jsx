@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
 import Spinner from '../components/atoms/Spinner';
@@ -75,8 +75,9 @@ function Tagihan({ order }) {
 }
 
 export default function RiwayatPage() {
-  const navigate = useNavigate();
-  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const buka = params.get('buka');
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { orders, loading, error, fetchRiwayat } = usePesanan();
   const [search, setSearch] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -91,11 +92,20 @@ export default function RiwayatPage() {
     }
   };
 
+  const sudahMuat = useRef(false);
+
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchRiwayat();
-    }
-  }, [isAuthenticated, fetchRiwayat]);
+    if (!isAuthenticated || (sudahMuat.current && !buka)) return;
+    sudahMuat.current = true;
+    fetchRiwayat()
+      .then((daftar) => buka && setSelectedOrder(daftar?.find((o) => String(o.id) === buka) || null))
+      .catch(() => {});
+  }, [isAuthenticated, fetchRiwayat, buka]);
+
+  const tutupDetail = () => {
+    setSelectedOrder(null);
+    if (buka) setParams({}, { replace: true });
+  };
 
   if (authLoading) {
     return (
@@ -267,7 +277,7 @@ export default function RiwayatPage() {
       {/* Detail Dialog */}
       <Dialog
         open={Boolean(selectedOrder)}
-        onClose={() => setSelectedOrder(null)}
+        onClose={tutupDetail}
         maxWidth="sm"
         fullWidth
         PaperProps={{
@@ -371,7 +381,7 @@ export default function RiwayatPage() {
               </div>
             </DialogContent>
             <div className="px-2 pt-2 flex justify-end">
-              <Button variant="outline" size="sm" onClick={() => setSelectedOrder(null)}>
+              <Button variant="outline" size="sm" onClick={tutupDetail}>
                 Tutup
               </Button>
             </div>

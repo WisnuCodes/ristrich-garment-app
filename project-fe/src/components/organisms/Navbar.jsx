@@ -6,6 +6,7 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import AccountCircleOutlined from '@mui/icons-material/AccountCircleOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import Lonceng from './Lonceng';
 import { useAuthStore } from '../../stores/authStore';
 
 
@@ -55,12 +56,15 @@ export function Navbar() {
             <span className="block text-[10px] uppercase tracking-[0.16em] font-medium text-slate-600">Konveksi Cimahi</span>
           </span>
         </Link>
-        <button ref={toggle} type="button" aria-expanded={mobileOpen} aria-controls="site-menu"
-          aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="xl:hidden w-11 h-11 rounded-lg hover:bg-slate-100">
-          {mobileOpen ? <CloseIcon /> : <MenuIcon />}
-        </button>
+        <div className="flex items-center gap-1 xl:order-last">
+          {isAuthenticated && <Lonceng />}
+          <button ref={toggle} type="button" aria-expanded={mobileOpen} aria-controls="site-menu"
+            aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="xl:hidden w-11 h-11 rounded-lg hover:bg-slate-100">
+            {mobileOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
+        </div>
         <div id="site-menu" className={`${mobileOpen ? 'flex' : 'hidden'} absolute top-full inset-x-0 flex-col bg-white border-b border-slate-200 px-4 pb-5 max-h-[calc(100dvh-4rem)] overflow-auto xl:static xl:flex xl:flex-row xl:items-center xl:flex-1 xl:p-0 xl:border-0 xl:overflow-visible`}>
           <nav aria-label="Navigasi utama" className="flex flex-col xl:flex-row xl:mx-auto gap-1">
             {navLinks.map(({path, label}) => (
