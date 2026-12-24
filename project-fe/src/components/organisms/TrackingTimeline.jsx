@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { AdeganPengiriman, AdeganTahap } from '../molecules/AdeganLacak';
 import { formatDateIndo, formatTanggal, keteranganPengiriman, keteranganSelesai, tahapPengiriman } from '../../utils/formatters';
 
 const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
@@ -43,6 +44,7 @@ function CheckMark() {
 }
 
 export function TrackingTimeline({ data, wsConnected = false, liveNotification = null, onRefresh }) {
+  const [jeda, setJeda] = useState(false);
   if (!data) return null;
 
   const isCancelled = data.status_pemesanan === 'Dibatalkan';
@@ -55,9 +57,16 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
 
   const selesai = keteranganSelesai(data);
   const pengiriman = tahapPengiriman(data);
+  const ambil = data.metode_pengiriman === 'ambil';
+  const keadaan = {
+    ambil,
+    siap: isSelesai,
+    dikirim: Boolean(data.dikirim_tanggal),
+    diterima: Boolean(data.diterima_tanggal),
+  };
 
   return (
-    <article data-ui="tracking-result" aria-labelledby="resi-title" className="bg-white rounded-2xl">
+    <article data-ui="tracking-result" data-jeda={jeda} aria-labelledby="resi-title" className="bg-white rounded-2xl">
       {liveNotification && (
         <p
           role="status"
@@ -112,7 +121,18 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
       )}
 
       <section aria-labelledby="tahap-title" className="px-6 sm:px-8 pb-10">
-        <h3 id="tahap-title" className="sr-only">Tahap produksi</h3>
+        <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+          <h3 id="tahap-title" className="text-lg font-bold text-slate-950 font-display">Tahap produksi</h3>
+          {!isCancelled && data.status_step > 0 && (
+            <button
+              type="button"
+              onClick={() => setJeda(!jeda)}
+              className="inline-flex items-center min-h-[44px] text-sm font-semibold text-slate-900 underline decoration-slate-400 underline-offset-4 hover:decoration-slate-900 cursor-pointer rounded-sm motion-reduce:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+            >
+              {jeda ? 'Putar animasi' : 'Jeda animasi'}
+            </button>
+          )}
+        </div>
         <ol className="grid grid-cols-1 lg:grid-cols-5 gap-y-8 lg:gap-x-6">
           {timeline.map((s, idx) => {
             const isLast = idx === timeline.length - 1;
@@ -124,8 +144,12 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
               <li
                 key={s.step}
                 aria-current={isCurrent ? 'step' : undefined}
-                className="relative pl-9 lg:pl-0 lg:pt-10"
+                className="relative pl-9 lg:pl-0"
               >
+                <div className="mb-4">
+                  <AdeganTahap tahap={s.label} tercapai={isDone || isCurrent} aktif={isCurrent && !isLast} />
+                </div>
+                <div className="lg:relative lg:pt-10">
                 {!isLast && (
                   <span
                     aria-hidden="true"
@@ -165,6 +189,7 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
                 <p className={`text-sm mt-2 leading-relaxed ${isCancelled || (!isCurrent && !isDone) ? 'text-slate-500' : 'text-slate-600'}`}>
                   {s.description}
                 </p>
+                </div>
               </li>
             );
           })}
@@ -198,7 +223,13 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
       {pengiriman.length > 0 && (
         <section aria-labelledby="kirim-title" className="px-6 sm:px-8 pb-10">
           <h3 id="kirim-title" className="text-lg font-bold text-slate-950 font-display">Status pengiriman</h3>
-          <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div className="mt-4">
+            <AdeganPengiriman {...keadaan} />
+          </div>
+          {!ambil && isSelesai && keadaan.dikirim && !keadaan.diterima && (
+            <p className="mt-2 text-sm text-slate-600">Gambar ini ilustrasi, bukan posisi kurir saat ini.</p>
+          )}
+          <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {pengiriman.map((t) => (
               <li key={t.label} className="flex gap-3 min-w-0">
                 <span
