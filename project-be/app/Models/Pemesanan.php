@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class Pemesanan extends Model
@@ -120,6 +121,23 @@ class Pemesanan extends Model
             'sisa'          => $this->harga_final - $terbayar,
             'status'        => $this->lunas_tanggal ? 'Lunas' : ($this->dp_tanggal ? 'DP diterima' : 'Menunggu DP'),
         ];
+    }
+
+    /**
+     * Dokumen yang sudah bisa diunduh beserta nomornya. Nomornya mengikuti
+     * kode pesanan, jadi tetap sama setiap kali diunduh.
+     *
+     * @return array<string, string>
+     */
+    public function dokumen(): array
+    {
+        $kode = Str::after($this->kode_resi, 'RG-');
+
+        return array_filter([
+            'invoice'        => $this->harga_final && $this->status_pemesanan !== 'Dibatalkan' ? "INV-{$kode}" : null,
+            'kuitansi-dp'    => $this->harga_final && $this->dp_tanggal ? "KW-{$kode}-DP" : null,
+            'kuitansi-lunas' => $this->harga_final && $this->lunas_tanggal ? "KW-{$kode}-LUNAS" : null,
+        ]);
     }
 
     /**

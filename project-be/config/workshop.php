@@ -13,5 +13,8 @@ return [
     'whatsapp' => '6281234567890',
     'email'    => 'order@ristrich.com',
 
+    // Tampil di invoice jika diisi, misalnya 'BCA 1234567890 a.n. CV Ristrich Garment'.
+    'rekening' => null,
+
     'url_situs' => rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/'),
 ];

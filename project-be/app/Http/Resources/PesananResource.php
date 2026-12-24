@@ -35,6 +35,7 @@ class PesananResource extends JsonResource
             'estimasi_total'   => $this->estimasi_total,
             'file_desain'      => $this->file_desain ? basename($this->file_desain) : null,
             'tagihan'          => $this->tagihan(),
+            'dokumen'          => (object) $this->dokumen(),
             'metode_pengiriman' => $this->metode_pengiriman,
             'nama_penerima'    => $this->nama_penerima,
             'telepon_penerima' => $this->telepon_penerima,

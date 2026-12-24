@@ -14,6 +14,7 @@ import DialogActions from '@mui/material/DialogActions';
 import AdminButton from '../atoms/AdminButton';
 import { PembayaranDialog, PengirimanDialog } from './AdministrasiDialog';
 import StatusBadge from '../molecules/StatusBadge';
+import DokumenPesanan from '../molecules/DokumenPesanan';
 import ModalConfirm from '../molecules/ModalConfirm';
 import { formatDateIndo, formatTanggal, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
@@ -503,6 +504,8 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                   </span>
                 </div>
               )}
+
+              <DokumenPesanan order={detailOrder} admin />
 
               {detailOrder.catatan_pesanan && (
                 <div>

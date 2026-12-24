@@ -8,6 +8,7 @@ use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
 use App\Traits\ApiResponseTrait;
+use App\Traits\DokumenPesananTrait;
 use App\Traits\FileUploadTrait;
 use App\Traits\ResiGeneratorTrait;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 
 class PemesananController extends Controller
 {
-    use ApiResponseTrait, FileUploadTrait, ResiGeneratorTrait;
+    use ApiResponseTrait, DokumenPesananTrait, FileUploadTrait, ResiGeneratorTrait;
 
     /**
      * Tampilkan riwayat pesanan pelanggan yang sedang login.
@@ -95,6 +96,14 @@ class PemesananController extends Controller
         return $disk
             ? Storage::disk($disk)->download($pesanan->file_desain)
             : $this->errorResponse('Berkas desain tidak ditemukan.', 404);
+    }
+
+    /**
+     * Unduh invoice atau kuitansi pesanan milik pelanggan sendiri.
+     */
+    public function dokumen(Request $request, int $id, string $jenis)
+    {
+        return $this->unduhDokumen($request->user()->pemesanan()->find($id), $jenis);
     }
 
     /**

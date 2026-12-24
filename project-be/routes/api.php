@@ -63,6 +63,7 @@ Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1'])->prefix('
     Route::post('/', [PemesananController::class, 'store']);
     Route::get('/{id}', [PemesananController::class, 'show']);
     Route::get('/{id}/desain', [PemesananController::class, 'desain']);
+    Route::get('/{id}/dokumen/{jenis}', [PemesananController::class, 'dokumen']);
 });
 
 // ========================================================
@@ -82,6 +83,7 @@ Route::middleware(['auth:sanctum', 'role:admin', 'throttle:120,1'])->prefix('adm
     Route::patch('/pesanan/{id}/pengiriman', [PesananMasukController::class, 'updatePengiriman']);
     Route::delete('/pesanan/{id}', [PesananMasukController::class, 'destroy']);
     Route::get('/pesanan/{id}/download-desain', [PesananMasukController::class, 'downloadMockup']);
+    Route::get('/pesanan/{id}/dokumen/{jenis}', [PesananMasukController::class, 'dokumen']);
 
     // Manajemen Data Pelanggan
     Route::get('/pelanggan', [PelangganController::class, 'index']);
