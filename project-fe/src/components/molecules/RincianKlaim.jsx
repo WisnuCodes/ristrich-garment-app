@@ -1,3 +1,4 @@
+import Check from '@mui/icons-material/Check';
 import Badge from '../atoms/Badge';
 import FotoPribadi from './FotoPribadi';
 import VideoPribadi from './VideoPribadi';
@@ -5,7 +6,7 @@ import { formatTanggal } from '../../utils/formatters';
 
 const WARNA = { 'Menunggu diperiksa': 'warning', Disetujui: 'primary', Selesai: 'success', Ditolak: 'danger' };
 
-export const StatusKlaim = ({ status }) => <Badge variant={WARNA[status]} dot className="shrink-0">{status}</Badge>;
+export const StatusKlaim = ({ status }) => <Badge variant={WARNA[status]} ikon={status === 'Disetujui' ? Check : undefined} className="shrink-0">{status}</Badge>;
 
 export default function RincianKlaim({ klaim, labelTanggapan = 'Tanggapan admin' }) {
   return (

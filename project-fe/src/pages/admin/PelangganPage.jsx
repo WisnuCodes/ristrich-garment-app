@@ -426,7 +426,7 @@ export default function PelangganPage() {
                           <td className="py-2.5 px-3 font-bold text-slate-900">{ord.kode_resi}</td>
                           <td className="py-2.5 px-3 text-slate-700">{ord.kategori_busana || ord.kategori_pakaian}</td>
                           <td className="py-2.5 px-3 text-center font-bold text-slate-900 tabular-nums">{ord.total_pcs}</td>
-                          <td className="py-2.5 px-3"><StatusBadge status={ord.status_pemesanan} className="text-3xs" /></td>
+                          <td className="py-2.5 px-3"><StatusBadge status={ord.status_pemesanan} /></td>
                           <td className="py-2.5 px-3 text-right text-slate-400 text-2xs tabular-nums">{formatDateIndo(ord.created_at)}</td>
                         </tr>
                       ))}

@@ -103,73 +103,19 @@ export function calculateTotalPcs(sizes) {
 
 export const PENDING_ORDER = 'Menunggu Konfirmasi Admin';
 
+const TEMA_STATUS = {
+  [PENDING_ORDER]: { variant: 'warning', dot: 'bg-amber-500' },
+  'Pesanan Diterima': { variant: 'primary', dot: 'bg-sky-300' },
+  'Antrean Produksi': { variant: 'primary', dot: 'bg-sky-500' },
+  'Sedang Dipotong & Dijahit': { variant: 'primary', dot: 'bg-sky-700', label: 'Potong & Jahit' },
+  'QC & Finishing': { variant: 'primary', dot: 'bg-sky-900' },
+  Selesai: { variant: 'success', dot: 'bg-emerald-600' },
+  Dibatalkan: { variant: 'danger', dot: 'bg-rose-600' },
+};
+
+/** `variant` untuk label status. `dot` untuk grafik dashboard, makin tua makin dekat ke selesai. */
 export function getStatusTheme(status) {
-  switch (status) {
-    case PENDING_ORDER:
-      return {
-        bg: 'bg-orange-50',
-        text: 'text-orange-900',
-        border: 'border-orange-200',
-        dot: 'bg-orange-600',
-        label: PENDING_ORDER,
-      };
-    case 'Pesanan Diterima':
-      return {
-        bg: 'bg-blue-50',
-        text: 'text-blue-700',
-        border: 'border-blue-200',
-        dot: 'bg-blue-500',
-        label: 'Pesanan Diterima',
-      };
-    case 'Antrean Produksi':
-      return {
-        bg: 'bg-amber-50',
-        text: 'text-amber-700',
-        border: 'border-amber-200',
-        dot: 'bg-amber-500',
-        label: 'Antrean Produksi',
-      };
-    case 'Sedang Dipotong & Dijahit':
-      return {
-        bg: 'bg-sky-50',
-        text: 'text-sky-800',
-        border: 'border-sky-200',
-        dot: 'bg-sky-600',
-        label: 'Potong & Jahit',
-      };
-    case 'QC & Finishing':
-      return {
-        bg: 'bg-teal-50',
-        text: 'text-teal-800',
-        border: 'border-teal-200',
-        dot: 'bg-teal-600',
-        label: 'QC & Finishing',
-      };
-    case 'Selesai':
-      return {
-        bg: 'bg-emerald-50',
-        text: 'text-emerald-700',
-        border: 'border-emerald-200',
-        dot: 'bg-emerald-500',
-        label: 'Selesai 100%',
-      };
-    case 'Dibatalkan':
-      return {
-        bg: 'bg-rose-50',
-        text: 'text-rose-700',
-        border: 'border-rose-200',
-        dot: 'bg-rose-500',
-        label: 'Dibatalkan',
-      };
-    default:
-      return {
-        bg: 'bg-slate-50',
-        text: 'text-slate-700',
-        border: 'border-slate-200',
-        dot: 'bg-slate-400',
-        label: status || 'Pending',
-      };
-  }
+  return { label: status || 'Belum ada status', ...(TEMA_STATUS[status] || { variant: 'default', dot: 'bg-slate-400' }) };
 }
 
 /** Pesan pertama tiap kolom dari respons gagal, atau `umum` bila bukan soal isian. */

@@ -80,7 +80,7 @@ export default function DashboardPage() {
                   <li key={status} className="flex flex-col">
                     <span className="flex items-center gap-2 text-sm text-slate-700 mb-1">
                       <span className={`shrink-0 h-2 w-2 rounded-sm ${theme.dot}`} />
-                      {status === 'Selesai' ? status : theme.label}
+                      {theme.label}
                     </span>
                     <strong className="mt-auto pl-4 text-lg font-mono font-semibold">{count}</strong>
                   </li>
