@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ArrowBack from '@mui/icons-material/ArrowBack';
+import ForumOutlined from '@mui/icons-material/ForumOutlined';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import Hitungan from '../../components/atoms/Hitungan';
-import RuangChat from '../../components/organisms/RuangChat';
+import Inisial from '../../components/atoms/Inisial';
+import RuangChat, { SedangMengetik } from '../../components/organisms/RuangChat';
 import api from '../../services/api';
 import { useKabarStore } from '../../stores/kabarStore';
 import { waktuLalu } from '../../utils/formatters';
@@ -15,18 +17,21 @@ function Percakapan({ item, aktif }) {
       <Link
         to={`/admin/chat?pelanggan=${item.id}`}
         aria-current={aktif ? 'true' : undefined}
-        className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 aria-[current=true]:bg-slate-100"
+        className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 aria-[current=true]:bg-slate-100"
       >
+        <Inisial nama={item.nama} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className={`truncate text-sm text-slate-900 ${item.belum_dibaca ? 'font-bold' : 'font-semibold'}`}>{item.nama}</span>
             <span className="shrink-0 text-xs text-slate-600">{waktuLalu(item.waktu)}</span>
           </span>
-          <span className={`mt-0.5 block truncate text-[13px] ${item.belum_dibaca ? 'font-semibold text-slate-900' : 'text-slate-600'}`}>
-            {item.dari_admin && 'Admin: '}{item.isi || 'Mengirim foto'}
+          <span className="mt-0.5 flex min-h-5 items-center gap-2">
+            <span className={`min-w-0 flex-1 truncate text-[13px] ${item.belum_dibaca ? 'font-semibold text-slate-900' : 'text-slate-600'}`}>
+              {item.dari_admin && 'Admin: '}{item.isi || 'Mengirim foto'}
+            </span>
+            <Hitungan jumlah={item.belum_dibaca} className="shrink-0" />
           </span>
         </span>
-        <Hitungan jumlah={item.belum_dibaca} className="mt-0.5 shrink-0" />
         {item.belum_dibaca > 0 && <span className="sr-only">{item.belum_dibaca} pesan belum dibaca</span>}
       </Link>
     </li>
@@ -46,14 +51,26 @@ function KepalaRuang({ id, nama }) {
   return (
     <header className="flex min-h-16 shrink-0 items-center gap-2 border-b border-slate-200 px-3 py-2 lg:px-4">
       <Link to="/admin/chat" aria-label="Kembali ke daftar chat" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-slate-100 lg:hidden"><ArrowBack /></Link>
-      <div className="min-w-0 flex-1">
+      <Inisial nama={pelanggan?.name || nama || 'Pelanggan'} className="hidden sm:grid" />
+      <div className="ml-1 min-w-0 flex-1">
         <h2 className="truncate text-base font-bold text-slate-900">{pelanggan?.name || nama || 'Pelanggan'}</h2>
-        {pelanggan && <p className="truncate text-[13px] text-slate-600 tabular-nums">{pelanggan.phone_number}, {pelanggan.total_pesanan} pesanan</p>}
+        <p className="min-h-5 truncate text-[13px] leading-5 text-slate-600 tabular-nums">
+          <SedangMengetik lainnya={pelanggan && `${pelanggan.phone_number}, ${pelanggan.total_pesanan} pesanan`} />
+        </p>
       </div>
       {pelanggan?.total_pesanan > 0 && (
-        <AdminButton as={Link} to={`/admin/pesanan?cari=${encodeURIComponent(pelanggan.email)}`} compact>Lihat pesanan</AdminButton>
+        <AdminButton as={Link} to={`/admin/pesanan?cari=${encodeURIComponent(pelanggan.email)}`} compact>Pesanan</AdminButton>
       )}
     </header>
+  );
+}
+
+function BelumAdaPesan() {
+  return (
+    <div className="mx-auto max-w-xs py-10 text-center text-sm leading-6 text-slate-600">
+      <p className="font-bold text-slate-900">Belum ada pesan</p>
+      <p>Tulis pesan pertama. Pelanggan melihatnya di chat dan lonceng akunnya.</p>
+    </div>
   );
 }
 
@@ -111,10 +128,14 @@ export default function ChatPage() {
           {aktif ? (
             <>
               <KepalaRuang id={aktif} nama={daftar?.find((d) => d.id === aktif)?.nama} />
-              <RuangChat key={aktif} alamat={`/admin/chat/${aktif}`} admin fokus kosong={<p className="py-10 text-center text-sm text-slate-600">Belum ada pesan. Tulis pesan pertama untuk pelanggan ini.</p>} />
+              <RuangChat key={aktif} alamat={`/admin/chat/${aktif}`} admin fokus kosong={<BelumAdaPesan />} />
             </>
           ) : (
-            <p className="m-auto px-6 text-center text-sm text-slate-600">Pilih percakapan di sebelah kiri.</p>
+            <div className="m-auto max-w-xs px-6 text-center text-sm leading-6 text-slate-600">
+              <ForumOutlined className="mb-2 text-slate-500" />
+              <p className="font-bold text-slate-900">Pilih percakapan</p>
+              <p>Isi chat pelanggan yang dipilih di daftar kiri tampil di sini.</p>
+            </div>
           )}
         </section>
       </div>

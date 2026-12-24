@@ -40,6 +40,7 @@ export function useChat(alamat) {
         const { data } = await api.get(alamat, { params: { sesudah: terakhir.current } });
         if (!aktif) return;
         terakhir.current = Math.max(terakhir.current, data.pesan.at(-1)?.id ?? 0);
+        if (data.pesan.some((p) => !p.saya)) useKabarStore.setState({ mengetik: false });
         setRuang((r) => ({ ...r, pesan: gabung(r.pesan || [], data.pesan), dibacaSampai: data.dibaca_sampai }));
         if (data.pesan.length === 100) muatBaru();
       } catch {

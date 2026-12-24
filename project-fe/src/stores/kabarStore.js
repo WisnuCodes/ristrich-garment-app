@@ -11,6 +11,8 @@ const baca = ({ data }) => ({
 export const useKabarStore = create((set) => ({
   ...KOSONG,
   tersambung: false,
+  /** Lawan bicara di percakapan yang sedang terbuka sedang mengetik. */
+  mengetik: false,
   /** Naik satu setiap kali percakapan yang terbuka perlu mengambil pesan baru. */
   tikChat: 0,
 
