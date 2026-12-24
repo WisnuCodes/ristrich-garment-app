@@ -276,5 +276,7 @@ class DatabaseSeeder extends Seeder
                 $orderData
             );
         }
+
+        $this->call(StokBahanSeeder::class);
     }
 }
