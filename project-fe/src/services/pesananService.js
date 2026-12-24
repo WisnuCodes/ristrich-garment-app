@@ -38,10 +38,16 @@ export const pesananService = {
     return await api.delete(`/admin/pesanan/${id}`);
   },
 
-  // Admin: URL download mockup
-  getDownloadMockupUrl(id) {
-    const baseURL = api.defaults.baseURL;
-    return `${baseURL}/admin/pesanan/${id}/download-desain`;
+  // Desain butuh token, jadi diunduh lewat axios dan bukan tautan biasa.
+  async unduhDesain(order, { admin = false } = {}) {
+    const url = admin ? `/admin/pesanan/${order.id}/download-desain` : `/pemesanan/${order.id}/desain`;
+    const blob = await api.get(url, { responseType: 'blob' });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = `Desain_${order.kode_resi}.${order.file_desain.split('.').pop()}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
   },
 
   // Admin: dashboard metrics

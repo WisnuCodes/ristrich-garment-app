@@ -7,6 +7,7 @@ import StatusBadge from '../components/molecules/StatusBadge';
 import Input from '../components/atoms/Input';
 import { useAuth } from '../hooks/useAuth';
 import { usePesanan } from '../hooks/usePesanan';
+import { pesananService } from '../services/pesananService';
 import { formatDateIndo } from '../utils/formatters';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
@@ -22,6 +23,16 @@ export default function RiwayatPage() {
   const { orders, loading, error, fetchRiwayat } = usePesanan();
   const [search, setSearch] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [gagalUnduh, setGagalUnduh] = useState(false);
+
+  const unduhDesain = async (order) => {
+    setGagalUnduh(false);
+    try {
+      await pesananService.unduhDesain(order);
+    } catch {
+      setGagalUnduh(true);
+    }
+  };
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -168,7 +179,7 @@ export default function RiwayatPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setSelectedOrder(order)}
+                    onClick={() => { setGagalUnduh(false); setSelectedOrder(order); }}
                     className="gap-1 text-slate-700"
                   >
                     <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
@@ -236,17 +247,12 @@ export default function RiwayatPage() {
                   </div>
                 )}
 
-                {selectedOrder.file_desain_url && (
+                {selectedOrder.file_desain && (
                   <div>
-                    <span className="text-3xs uppercase tracking-wider text-slate-400 block font-bold mb-2">Lampiran File Desain</span>
-                    <a
-                      href={selectedOrder.file_desain_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-amber-800 font-bold hover:underline"
-                    >
-                      Buka Mockup Desain ({selectedOrder.file_desain?.split('/').pop() || 'File Desain'})
-                    </a>
+                    <Button variant="outline" size="sm" onClick={() => unduhDesain(selectedOrder)}>
+                      Unduh desain
+                    </Button>
+                    {gagalUnduh && <p role="alert" className="mt-2 text-sm text-rose-800">Desain gagal diunduh. Coba lagi.</p>}
                   </div>
                 )}
               </div>

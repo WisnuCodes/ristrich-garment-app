@@ -136,11 +136,12 @@ class PesananMasukController extends Controller
             return $this->errorResponse('Berkas desain untuk pesanan ini tidak ditemukan.', 404);
         }
 
-        if (!Storage::disk('public')->exists($pesanan->file_desain)) {
+        $disk = $pesanan->diskDesain();
+        if (!$disk) {
             return $this->errorResponse('Berkas fisik mockup tidak ditemukan di storage server.', 404);
         }
 
-        $path = Storage::disk('public')->path($pesanan->file_desain);
+        $path = Storage::disk($disk)->path($pesanan->file_desain);
         $extension = pathinfo($path, PATHINFO_EXTENSION);
         $downloadName = "Mockup_{$pesanan->kode_resi}.{$extension}";
 
@@ -158,8 +159,8 @@ class PesananMasukController extends Controller
             return $this->errorResponse('Pesanan tidak ditemukan.', 404);
         }
 
-        if ($pesanan->file_desain) {
-            Storage::disk('public')->delete($pesanan->file_desain);
+        if ($disk = $pesanan->diskDesain()) {
+            Storage::disk($disk)->delete($pesanan->file_desain);
         }
 
         $kodeResi = $pesanan->kode_resi;

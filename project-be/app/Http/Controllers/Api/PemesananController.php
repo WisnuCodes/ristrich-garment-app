@@ -12,6 +12,7 @@ use App\Traits\FileUploadTrait;
 use App\Traits\ResiGeneratorTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PemesananController extends Controller
 {
@@ -49,7 +50,7 @@ class PemesananController extends Controller
         $sizes = $request->quantities();
         $totalPcs = array_sum($sizes);
         StokBahan::check($request->jenis_bahan, $sizes);
-        $filePath = $this->uploadFile($request->file('file_desain'), 'mockups');
+        $filePath = $this->uploadFile($request->file('file_desain'), 'mockups', 'local');
 
         $pesanan = Pemesanan::create([
             'kode_resi'        => $kodeResi,
@@ -78,6 +79,19 @@ class PemesananController extends Controller
             'Pesanan tersimpan dan menunggu konfirmasi admin.',
             201
         );
+    }
+
+    /**
+     * Unduh desain milik pelanggan sendiri.
+     */
+    public function desain(Request $request, int $id)
+    {
+        $pesanan = $request->user()->pemesanan()->find($id);
+        $disk = $pesanan?->diskDesain();
+
+        return $disk
+            ? Storage::disk($disk)->download($pesanan->file_desain)
+            : $this->errorResponse('Berkas desain tidak ditemukan.', 404);
     }
 
     /**

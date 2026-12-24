@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Pemesanan extends Model
 {
@@ -38,7 +39,6 @@ class Pemesanan extends Model
     ];
 
     protected $appends = [
-        'file_desain_url',
         'status_step',
         'timeline',
     ];
@@ -48,17 +48,18 @@ class Pemesanan extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function getFileDesainUrlAttribute(): ?string
+    /**
+     * Desain disimpan di disk privat. Berkas lama masih ada di disk publik.
+     */
+    public function diskDesain(): ?string
     {
-        if (!$this->file_desain) {
-            return null;
+        foreach (['local', 'public'] as $disk) {
+            if ($this->file_desain && Storage::disk($disk)->exists($this->file_desain)) {
+                return $disk;
+            }
         }
 
-        if (str_starts_with($this->file_desain, 'http://') || str_starts_with($this->file_desain, 'https://')) {
-            return $this->file_desain;
-        }
-
-        return asset('storage/' . ltrim($this->file_desain, '/'));
+        return null;
     }
 
     /**

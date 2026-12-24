@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { formatDateIndo } from '../../utils/formatters';
 
 const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
@@ -43,7 +43,6 @@ function CheckMark() {
 }
 
 export function TrackingTimeline({ data, wsConnected = false, liveNotification = null, onRefresh }) {
-  const [imgGagal, setImgGagal] = useState(false);
   if (!data) return null;
 
   const isCancelled = data.status_pemesanan === 'Dibatalkan';
@@ -54,7 +53,6 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
     ([a], [b]) => (URUTAN_UKURAN.indexOf(a) + 1 || 99) - (URUTAN_UKURAN.indexOf(b) + 1 || 99)
   );
 
-  const isGambar = !imgGagal && /\.(jpe?g|png|webp)(\?.*)?$/i.test(data.file_desain_url || '');
 
   return (
     <article data-ui="tracking-result" aria-labelledby="resi-title" className="bg-white rounded-2xl">
@@ -184,7 +182,7 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
 
       <section
         aria-labelledby="rincian-title"
-        className="bg-slate-100/70 rounded-b-2xl px-6 sm:px-8 py-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+        className="bg-slate-100/70 rounded-b-2xl px-6 sm:px-8 py-8 grid gap-8 lg:grid-cols-2"
       >
         <h3 id="rincian-title" className="sr-only">Rincian pesanan</h3>
 
@@ -239,42 +237,6 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
             </tfoot>
           </table>
         </div>
-
-        {data.file_desain_url && (
-          <div className="lg:w-48">
-            <p className="text-sm text-slate-600 pb-2">Berkas desain</p>
-            {isGambar ? (
-              <a
-                href={data.file_desain_url}
-                target="_blank"
-                rel="noreferrer"
-                className="group block rounded-lg overflow-hidden bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
-              >
-                <img
-                  src={data.file_desain_url}
-                  alt={`Mockup desain pesanan ${data.kode_resi}`}
-                  width="192"
-                  height="144"
-                  loading="lazy"
-                  onError={() => setImgGagal(true)}
-                  className="w-full aspect-[4/3] object-cover group-hover:opacity-90 transition-opacity"
-                />
-                <span className="block px-3 py-2.5 text-sm font-semibold text-slate-900 group-hover:underline">
-                  Buka ukuran penuh
-                </span>
-              </a>
-            ) : (
-              <a
-                href={data.file_desain_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center min-h-[44px] text-sm font-semibold text-slate-900 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-900 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
-              >
-                Unduh berkas desain
-              </a>
-            )}
-          </div>
-        )}
       </section>
     </article>
   );

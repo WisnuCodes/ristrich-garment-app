@@ -68,6 +68,14 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
     }
   };
 
+  const handleUnduh = async (order) => {
+    try {
+      await pesananService.unduhDesain(order, { admin: true });
+    } catch {
+      alert('Desain gagal diunduh. Berkas mungkin sudah tidak ada di server.');
+    }
+  };
+
   const handleDeleteOrder = async (order) => {
     if (!window.confirm(`Yakin ingin menghapus data pesanan #${order.kode_resi}? Tindakan ini tidak dapat dibatalkan.`)) return;
     try {
@@ -176,11 +184,9 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
 
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        {order.file_desain_url && (
-                          <AdminButton as="a"
-                            href={pesananService.getDownloadMockupUrl(order.id)}
-                            target="_blank"
-                            rel="noreferrer"
+                        {order.file_desain && (
+                          <AdminButton
+                            onClick={() => handleUnduh(order)}
                             compact variant="subtle"
                             title="Unduh desain" aria-label={"Unduh desain " + order.kode_resi}
                           >
