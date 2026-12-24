@@ -26,11 +26,8 @@ export const pesananService = {
   },
 
   // Admin: update status pesanan
-  async updateStatus(id, { status_pemesanan, alasan_batal }) {
-    return await api.patch(`/admin/pesanan/${id}/status`, {
-      status_pemesanan,
-      alasan_batal,
-    });
+  async updateStatus(id, data) {
+    return await api.patch(`/admin/pesanan/${id}/status`, data);
   },
 
   // Admin: hapus pesanan

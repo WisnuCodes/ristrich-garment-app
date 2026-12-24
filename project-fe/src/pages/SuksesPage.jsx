@@ -7,7 +7,7 @@ import Check from '@mui/icons-material/Check';
 import Add from '@mui/icons-material/Add';
 import MainLayout from '../components/templates/MainLayout';
 import { useTracking } from '../hooks/useTracking';
-import { PENDING_ORDER } from '../utils/formatters';
+import { PENDING_ORDER, keteranganSelesai } from '../utils/formatters';
 
 function Receipt({ resi }) {
   const [copyState, setCopyState] = useState('');
@@ -35,8 +35,10 @@ function Receipt({ resi }) {
   const pending = data?.status_pemesanan === PENDING_ORDER;
   const cancelled = data?.status_pemesanan === 'Dibatalkan';
   const heading = !resi ? 'Nomor resi tidak tersedia' : cancelled ? 'Pesanan dibatalkan' : pending ? 'Menunggu konfirmasi admin' : data?.status_pemesanan || 'Status pesanan';
+  const selesai = keteranganSelesai(data);
   const details = data && [
     ['Tanggal masuk', data.tanggal_masuk && new Date(data.tanggal_masuk).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })],
+    [selesai?.label, selesai?.nilai],
     ['Jenis pakaian', data.kategori_pakaian],
     ['Bahan', data.jenis_bahan],
     ['Warna', data.warna_kain],

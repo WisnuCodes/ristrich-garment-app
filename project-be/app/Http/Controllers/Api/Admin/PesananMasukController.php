@@ -23,7 +23,7 @@ class PesananMasukController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Pemesanan::with('user')->latest();
+        $query = Pemesanan::with(['user', 'layanan'])->latest();
 
         // Filter status
         if ($request->filled('status') && $request->status !== 'Semua') {
@@ -98,13 +98,14 @@ class PesananMasukController extends Controller
 
         $alasanBatal = $newStatus === 'Dibatalkan' ? $request->alasan_batal : null;
 
-        $updated = DB::transaction(function () use ($pesanan, $newStatus, $alasanBatal) {
+        $updated = DB::transaction(function () use ($request, $pesanan, $newStatus, $alasanBatal) {
             $order = Pemesanan::lockForUpdate()->find($pesanan->id);
             if (!$order || $order->status_pemesanan !== $pesanan->status_pemesanan) {
                 return false;
             }
 
             StokBahan::applyStatus($order, $newStatus);
+            $order->aturJadwal($newStatus, $request->target_selesai, $request->alasan_target);
             $order->status_pemesanan = $newStatus;
             $order->alasan_batal = $alasanBatal;
             return $order->save();

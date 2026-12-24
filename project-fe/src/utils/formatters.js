@@ -24,6 +24,34 @@ export function formatDateIndo(dateString) {
   }
 }
 
+const TANGGAL_SAJA = /^\d{4}-\d{2}-\d{2}$/;
+
+export function formatTanggal(value, options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) {
+  if (!value) return '';
+  // Tanpa jam, Date membaca tanggal sebagai UTC dan bisa bergeser satu hari.
+  const date = new Date(TANGGAL_SAJA.test(value) ? `${value}T00:00:00` : value);
+  return isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('id-ID', options).format(date);
+}
+
+/** Keterangan waktu selesai yang sama untuk halaman sukses, lacak, dan riwayat. */
+export function keteranganSelesai(order) {
+  if (!order || order.status_pemesanan === 'Dibatalkan') return null;
+  if (order.status_pemesanan === PENDING_ORDER) {
+    return order.estimasi_hari
+      ? { label: 'Perkiraan pengerjaan', nilai: `Sekitar ${order.estimasi_hari} hari kerja setelah disetujui admin` }
+      : null;
+  }
+  if (order.status_pemesanan === 'Selesai') {
+    const tanggal = order.timeline?.find((t) => t.label === 'Selesai')?.tanggal;
+    return { label: 'Selesai pada', nilai: formatTanggal(tanggal) || 'Tanggal belum dicatat' };
+  }
+  return {
+    label: 'Perkiraan selesai',
+    nilai: formatTanggal(order.target_selesai) || 'Belum ditetapkan admin',
+    catatan: order.alasan_target && `Jadwal mundur: ${order.alasan_target}`,
+  };
+}
+
 export function calculateTotalPcs(sizes) {
   if (!sizes || typeof sizes !== 'object') return 0;
   return ['S', 'M', 'L', 'XL', 'XXL', '3XL'].reduce((sum, size) => sum + (parseInt(sizes[size], 10) || 0), 0);

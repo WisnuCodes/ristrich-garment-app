@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class Pemesanan extends Model
 {
@@ -29,6 +30,9 @@ class Pemesanan extends Model
         'file_desain',
         'catatan_pesanan',
         'status_pemesanan',
+        'target_selesai',
+        'alasan_target',
+        'tanggal_tahap',
         'alasan_batal',
     ];
 
@@ -36,6 +40,8 @@ class Pemesanan extends Model
         'rincian_ukuran' => 'array',
         'detail_produksi' => 'array',
         'total_pcs' => 'integer',
+        'target_selesai' => 'date',
+        'tanggal_tahap' => 'array',
     ];
 
     protected $appends = [
@@ -46,6 +52,11 @@ class Pemesanan extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function layanan(): BelongsTo
+    {
+        return $this->belongsTo(Layanan::class, 'kategori_pakaian', 'nama_layanan');
     }
 
     /**
@@ -60,6 +71,51 @@ class Pemesanan extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Hari kerja workshop Senin sampai Sabtu, dihitung mulai besok. Libur
+     * nasional tidak dihitung; admin menyesuaikan tanggalnya saat menyetujui.
+     */
+    public function usulanTarget(): ?string
+    {
+        $hari = $this->layanan?->estimasi_hari;
+        if (!$hari) {
+            return null;
+        }
+
+        $mulai = now('Asia/Jakarta');
+        $jumlahMinggu = intdiv($mulai->dayOfWeek + $hari - 1, 6);
+
+        return $mulai->addDays($hari + $jumlahMinggu)->toDateString();
+    }
+
+    /**
+     * Mencatat tanggal tahap dan target selesai. Dipanggil sebelum status diganti.
+     */
+    public function aturJadwal(string $next, ?string $target, ?string $alasan): void
+    {
+        $disetujui = $next === 'Pesanan Diterima'
+            && in_array($this->status_pemesanan, [self::PENDING, 'Dibatalkan'], true);
+
+        if ($disetujui) {
+            $this->tanggal_tahap = null;
+            $this->target_selesai = $target ?? $this->usulanTarget();
+            $this->alasan_target = null;
+        } elseif ($target && $next !== 'Dibatalkan' && $target !== $this->target_selesai?->toDateString()) {
+            $mundur = $this->target_selesai && $target > $this->target_selesai->toDateString();
+            if ($mundur && !$alasan) {
+                throw ValidationException::withMessages([
+                    'alasan_target' => ['Tulis alasan target mundur supaya pelanggan tahu penyebabnya.'],
+                ]);
+            }
+            $this->target_selesai = $target;
+            $this->alasan_target = $mundur ? $alasan : null;
+        }
+
+        if ($next !== $this->status_pemesanan) {
+            $this->tanggal_tahap = [...($this->tanggal_tahap ?? []), $next => now()->toIso8601String()];
+        }
     }
 
     /**
@@ -126,6 +182,8 @@ class Pemesanan extends Model
             ],
         ];
 
-        return $steps;
+        return array_map(fn (array $step) => $step + [
+            'tanggal' => $step['completed'] ? ($this->tanggal_tahap[$step['label']] ?? null) : null,
+        ], $steps);
     }
 }

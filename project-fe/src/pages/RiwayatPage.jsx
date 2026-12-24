@@ -8,7 +8,7 @@ import Input from '../components/atoms/Input';
 import { useAuth } from '../hooks/useAuth';
 import { usePesanan } from '../hooks/usePesanan';
 import { pesananService } from '../services/pesananService';
-import { formatDateIndo } from '../utils/formatters';
+import { formatDateIndo, keteranganSelesai } from '../utils/formatters';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
@@ -16,6 +16,18 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
+
+function WaktuSelesai({ order }) {
+  const selesai = keteranganSelesai(order);
+  if (!selesai) return null;
+  return (
+    <div className="text-sm">
+      <span className="text-slate-600">{selesai.label}: </span>
+      <strong className="font-semibold text-slate-900 tabular-nums">{selesai.nilai}</strong>
+      {selesai.catatan && <p className="text-slate-600 break-words">{selesai.catatan}</p>}
+    </div>
+  );
+}
 
 export default function RiwayatPage() {
   const navigate = useNavigate();
@@ -153,6 +165,8 @@ export default function RiwayatPage() {
                     </p>
                   </div>
 
+                  <WaktuSelesai order={order} />
+
                   {/* Size Matrix Breakdown */}
                   {order.rincian_ukuran && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -239,6 +253,8 @@ export default function RiwayatPage() {
                     <span className="font-mono font-bold text-slate-900">{selectedOrder.total_pcs} pcs</span>
                   </div>
                 </div>
+
+                <WaktuSelesai order={selectedOrder} />
 
                 {selectedOrder.catatan_pesanan && (
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">

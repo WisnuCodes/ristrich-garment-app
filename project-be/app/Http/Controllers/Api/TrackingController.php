@@ -19,7 +19,7 @@ class TrackingController extends Controller
     {
         $kodeResiClean = trim(strtoupper($kode_resi));
 
-        $pesanan = Pemesanan::with('user')
+        $pesanan = Pemesanan::with(['user', 'layanan'])
             ->where('kode_resi', $kodeResiClean)
             ->first();
 
