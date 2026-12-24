@@ -63,6 +63,8 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
     siap: isSelesai,
     dikirim: Boolean(data.dikirim_tanggal),
     diterima: Boolean(data.diterima_tanggal),
+    kategori: data.kategori_pakaian,
+    warna: data.warna_kain,
   };
 
   return (
@@ -133,7 +135,7 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
             </button>
           )}
         </div>
-        <ol className="grid grid-cols-1 lg:grid-cols-5 gap-y-8 lg:gap-x-6">
+        <ol className="grid grid-cols-1 lg:grid-cols-5 gap-y-8">
           {timeline.map((s, idx) => {
             const isLast = idx === timeline.length - 1;
             const isDone = !isCancelled && s.completed && !s.active;
@@ -144,16 +146,22 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
               <li
                 key={s.step}
                 aria-current={isCurrent ? 'step' : undefined}
-                className="relative pl-9 lg:pl-0"
+                className="group relative pl-9 lg:pl-0"
               >
-                <div className="mb-4">
-                  <AdeganTahap tahap={s.label} tercapai={isDone || isCurrent} aktif={isCurrent && !isLast} />
+                <div className="mb-4 max-w-[15rem] lg:max-w-none overflow-hidden rounded-lg lg:rounded-none lg:group-first:rounded-l-xl lg:group-last:rounded-r-xl">
+                  <AdeganTahap
+                    tahap={s.label}
+                    tercapai={isDone || isCurrent}
+                    aktif={isCurrent && !isLast}
+                    kategori={data.kategori_pakaian}
+                    warna={data.warna_kain}
+                  />
                 </div>
-                <div className="lg:relative lg:pt-10">
+                <div className={`lg:relative lg:pt-10 ${isLast ? '' : 'lg:pr-5'}`}>
                 {!isLast && (
                   <span
                     aria-hidden="true"
-                    className={`absolute left-[7px] top-5 -bottom-8 w-1 lg:left-5 lg:top-[8px] lg:-right-6 lg:bottom-auto lg:w-auto lg:h-1 ${
+                    className={`absolute left-[7px] top-5 -bottom-8 w-1 lg:left-5 lg:top-[8px] lg:right-0 lg:bottom-auto lg:w-auto lg:h-1 ${
                       trackDone ? 'bg-slate-900' : 'bg-slate-200'
                     }`}
                   />

@@ -1,56 +1,108 @@
-const GELAP = '#0f172a';
-const JAKET = '#334155';
+import { FABRIC_COLORS } from '../../constants/orderOptions';
+
+const TINTA = 'var(--tinta)';
+const KERTAS = 'var(--kertas)';
+const KAIN = 'var(--kain)';
+const KAIN2 = 'var(--kain-dua)';
+const JAHITAN = 'var(--jahitan)';
+const AKSEN = 'var(--aksen)';
+const GELAP = 'var(--gelap)';
+const LOGAM = 'var(--logam)';
+const MUDA = 'var(--muda)';
+const KAYU = 'var(--kayu)';
+const KARDUS = 'var(--kardus)';
+const KULIT = '#c98f66';
+const SERAGAM = '#334155';
 const CELANA = '#64748b';
-const KUNING = '#f59e0b';
-const ABU = '#cbd5e1';
-const BAJA = '#94a3b8';
-const KULIT = '#d99a6c';
-const KARDUS = '#c99560';
-const LAKBAN = '#9a6a38';
 
-const waktu = (delay) => ({ '--mulai': delay });
+const garis = { stroke: TINTA, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' };
 
-function Kaos({ fill = KUNING, skala = 1 }) {
+const terang = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 110;
+};
+
+/** Baju di gambar memakai warna dan jenis pesanan pelanggan. */
+function gayaKain(warna = '') {
+  const [utama = '#94a3b8', kedua = utama] =
+    warna.match(/#[0-9A-Fa-f]{6}/g) || FABRIC_COLORS.filter((c) => warna.includes(c.name)).map((c) => c.hex);
+  return { '--kain': utama, '--kain-dua': kedua, '--jahitan': terang(utama) ? '#1e293b' : '#cbd5e1' };
+}
+
+function potongan(kategori = '') {
+  if (/jaket|hoodie|wearpack/i.test(kategori)) return 'jaket';
+  if (/kemeja|pd[hl]/i.test(kategori)) return 'kemeja';
+  if (/polo/i.test(kategori)) return 'polo';
+  return 'kaos';
+}
+
+const LENGAN = {
+  panjang: ['M-12-30-29-24-40 22-29 27-22-2Z', 'M12-30 29-24 40 22 29 27 22-2Z'],
+  pendek: ['M-12-30-30-23-42-2-29 6-22-5Z', 'M12-30 30-23 42-2 29 6 22-5Z'],
+};
+const BADAN = 'M-12-30-27-24-22-4V33H22V-4L27-24 12-30Q0-21-12-30Z';
+
+function Busana({ jenis }) {
+  const [kiri, kanan] = LENGAN[jenis === 'jaket' ? 'panjang' : 'pendek'];
   return (
-    <path
-      transform={`scale(${skala})`}
-      d="M-10-16-23-9-16 3-11 0V19H11V0L16 3 23-9 10-16Q0-7-10-16Z"
-      fill={fill}
-      strokeLinejoin="round"
-    />
+    <>
+      <path d={`${kiri}${kanan}`} fill={KAIN2} />
+      <path d={BADAN} fill={KAIN} />
+      <path d="M12 32V-8L20-24 27-24 22-4V32Z" fill="#000" fillOpacity=".1" stroke="none" />
+      <g stroke={JAHITAN} strokeWidth="1.4">
+        {jenis === 'kaos' && <path d="M-15-28Q0-14 15-28" />}
+        {jenis === 'kemeja' && <path d="M0-17V32M6-7H16V3L11 6 6 3ZM6-3H16M-16-7H-6V3L-11 6-16 3ZM-16-3H-6" />}
+        {jenis === 'kemeja' && <path d="M-3-9V28" strokeDasharray="0 9" strokeWidth="2.6" />}
+        {jenis === 'polo' && <path d="M-4-18V0H4V-18M0-10V-9M0-4V-3" />}
+        {jenis === 'jaket' && <path d="M0-17V27M-21 27H21M-17 10-9 18M17 10 9 18" />}
+        <path d={jenis === 'jaket' ? 'M-38 17-28 21M38 17 28 21' : 'M-39-4-28 2M39-4 28 2M-21 29H21'} strokeDasharray="3 3" />
+      </g>
+      {jenis !== 'kaos' && <path d="M-12-30-16-24-8-14 0-21 8-14 16-24 12-30Q0-21-12-30Z" fill={KAIN2} />}
+    </>
   );
 }
 
-function Lencana({ x, y, r = 13 }) {
+function Lipatan({ x, y }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g className="adegan-lencana">
-        <circle r={r} fill="#047857" />
-        <path d="M-5.5.5-1.5 4.5 6-4" transform={`scale(${r / 13})`} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
+      <path d="M4 0H46Q50 0 50 4V13H4Q0 13 0 9V4Q0 0 4 0Z" fill={KAIN} />
+      <path d="M8 6.5H50" stroke={JAHITAN} strokeWidth="1.4" />
     </g>
   );
 }
 
-function PesananDiterima() {
+function Gulungan({ x, y, r = 10, isi = LOGAM }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r={r} fill={isi} />
+      <circle r={r * 0.62} strokeWidth="1.2" />
+      <circle r={r * 0.28} fill={KERTAS} strokeWidth="1.4" />
+    </g>
+  );
+}
+
+function PesananDiterima({ jenis }) {
   return (
     <>
-      <rect x="52" y="16" width="96" height="116" rx="8" fill={GELAP} />
-      <rect x="60" y="28" width="80" height="96" rx="3" fill="#fff" />
-      <rect x="83" y="9" width="34" height="14" rx="4" fill={BAJA} />
-      <g transform="translate(100 52)"><Kaos skala={0.85} /></g>
-      {[80, 95, 110].map((y, i) => (
-        <g key={y}>
-          <rect x="69" y={y - 5} width="10" height="10" rx="2" fill="none" stroke={BAJA} strokeWidth="1.5" />
-          <rect x="86" y={y - 2} width={[42, 34, 40][i]} height="4" rx="2" fill={ABU} />
-          <path className={`adegan-centang adegan-centang-${i + 1}`} pathLength="1" d={`M70 ${y - 1}l4 4 8-9`} fill="none" stroke="#047857" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      ))}
-      <g className="adegan-pena">
-        <path d="M84 72 116 40l9 9-32 32-11 2z" fill={KUNING} />
-        <path d="m84 72 9 9-11 2z" fill={GELAP} />
-        <path d="m112 44 9 9 4-4-9-9z" fill={GELAP} />
+      <path d="M56 116 46 128M144 116 154 128" />
+      <rect x="40" y="38" width="120" height="82" rx="2" fill={KAYU} />
+      <rect x="47" y="45" width="106" height="68" fill={KERTAS} />
+      <path d="M92 34H108V43H92Z" fill={LOGAM} />
+      <g transform="translate(88 79) scale(.86)">
+        <g className="adegan-isi"><Busana jenis={jenis} /></g>
+        <path className="adegan-tulis" pathLength="1" d={`${BADAN}${LENGAN[jenis === 'jaket' ? 'panjang' : 'pendek'].join('')}`} />
       </g>
+      <g strokeWidth="1.3" stroke={AKSEN}>
+        <path className="adegan-ukur" pathLength="1" d="M130 53V107M127 53H133M127 107H133" />
+      </g>
+      <rect x="138" y="53" width="9" height="9" fill={KAIN} strokeWidth="1.4" />
+      <rect x="138" y="65" width="9" height="9" fill={KAIN2} strokeWidth="1.4" />
+      <path className="adegan-setuju" pathLength="1" d="M137 99 141 104 149 92" stroke="var(--setuju)" strokeWidth="3" />
+      <path d="M17 104 14 92M22 104V88M27 104 31 91" stroke={AKSEN} strokeWidth="3" />
+      <path d="M12 104H32L30 127H14Z" fill={KERTAS} />
+      <circle cx="180" cy="117" r="9" fill={AKSEN} />
+      <circle cx="180" cy="117" r="3" fill={KERTAS} />
+      <path d="M180 126H162" stroke={AKSEN} strokeWidth="3" />
     </>
   );
 }
@@ -58,34 +110,24 @@ function PesananDiterima() {
 function AntreanProduksi() {
   return (
     <>
-      <path d="M22 12V84M178 12V84" stroke={BAJA} strokeWidth="4" strokeLinecap="round" />
-      <path d="M18 44H182M18 78H182" stroke={BAJA} strokeWidth="4" strokeLinecap="round" />
-      {[36, 60, 84, 116, 140, 164].map((x, i) => (
-        <g key={x}>
-          <circle cx={x} cy="31" r="11" fill={[JAKET, KUNING, ABU][i % 3]} />
-          <circle cx={x} cy="31" r="4" fill="#fff" />
-          {i !== 2 && <circle cx={x} cy="65" r="11" fill={[ABU, JAKET, KUNING][i % 3]} />}
-          {i !== 2 && <circle cx={x} cy="65" r="4" fill="#fff" />}
+      <path d="M112 72H194M122 72V79M184 72V79" />
+      <Gulungan x={131} y={61} isi={AKSEN} /><Gulungan x={153} y={61} /><Gulungan x={175} y={61} isi={GELAP} />
+      <Gulungan x={142} y={43} isi={KERTAS} /><Gulungan x={164} y={43} isi={KAIN2} />
+      <path d="M52 88 34 127M52 88 70 127" strokeWidth="4" />
+      <path d="M52 118Q70 116 84 120H204V126H52Z" fill={KAIN} />
+      <g className="adegan-putar">
+        <circle cx="52" cy="88" r="31" fill={KAIN} />
+        <g stroke={JAHITAN} strokeWidth="1.3">
+          <circle cx="52" cy="88" r="25" strokeDasharray="60 10" />
+          <circle cx="52" cy="88" r="19" strokeDasharray="44 9" />
+          <circle cx="52" cy="88" r="14" strokeDasharray="30 8" />
         </g>
-      ))}
-      <g className="adegan-geser" style={{ '--jarak': '140px', '--lama': '6s' }}>
-        {[-120, -50, 20, 90, 160].map((x, i) => (
-          <g key={x} transform={`translate(${x} 92)`}>
-            <rect width="44" height="22" rx="11" fill={i % 2 ? KUNING : JAKET} />
-            <circle cx="33" cy="11" r="11" fill={i % 2 ? '#fcd34d' : CELANA} />
-            <circle cx="33" cy="11" r="4" fill="#fff" />
-          </g>
-        ))}
+        <circle cx="52" cy="88" r="9" fill={KARDUS} />
+        <circle cx="52" cy="88" r="4" fill={KERTAS} />
       </g>
-      <rect x="-4" y="114" width="208" height="16" fill={GELAP} />
-      {[16, 44, 72, 100, 128, 156, 184].map((x) => (
-        <g key={x} transform={`translate(${x} 122)`}>
-          <g className="adegan-putar" style={{ '--lama': '1.6s' }}>
-            <circle r="5.5" fill={BAJA} />
-            <path d="M-5 0H5" stroke={GELAP} strokeWidth="2" />
-          </g>
-        </g>
-      ))}
+      <path className="adegan-kain" d="M204 123H84" stroke={JAHITAN} strokeWidth="1.4" strokeDasharray="6 6" />
+      <path d="M122 119V92H128V119M119 119H190V113H119Z" fill={LOGAM} />
+      <path d="M134 113V116M144 113V116M154 113V116M164 113V116M174 113V116" strokeWidth="1.3" />
     </>
   );
 }
@@ -93,47 +135,51 @@ function AntreanProduksi() {
 function PotongJahit() {
   return (
     <>
-      <rect x="-4" y="112" width="208" height="8" fill={BAJA} />
-      <path d="M30 120V144M170 120V144" stroke={BAJA} strokeWidth="6" />
-      <rect x="110" y="14" width="16" height="18" rx="2" fill={KUNING} />
-      <path d="M107 13H129M107 33H129" stroke={GELAP} strokeWidth="3" strokeLinecap="round" />
-      <path d="M110 24 62 32V84" fill="none" stroke={KUNING} strokeWidth="1.5" />
-      <path d="M58 36H146Q158 36 158 48V100H124V66H80V80H48V46Q48 36 58 36Z" fill={GELAP} />
-      <rect x="36" y="98" width="130" height="14" rx="4" fill={GELAP} />
-      <rect x="88" y="46" width="30" height="9" rx="2" fill={JAKET} />
-      <g transform="translate(166 54)">
-        <g className="adegan-putar" style={{ '--lama': '0.9s' }}>
-          <circle r="13" fill={KUNING} />
-          <circle r="7" fill="#fff" />
-          <path d="M0-12V12M-12 0H12" stroke={GELAP} strokeWidth="2.5" />
-        </g>
-      </g>
-      <path d="M-4 92H112Q118 92 118 98H-4Z" fill="#fcd34d" />
-      <path className="adegan-jahitan" d="M62 95H-4" stroke={GELAP} strokeWidth="2" strokeDasharray="7 5" />
+      <path d="M180 126V40M170 44H188" />
+      <path d="M173 78 176 56H184L187 78Z" fill={KAIN} />
+      <path d="M171 78H189" strokeWidth="3" />
+      <path d="M180 56V44L132 50 84 46 78 66 72 92" stroke={AKSEN} strokeWidth="1.5" />
+      <path d="M100 140H140V156H100Z" fill={GELAP} />
+      <path d="M140 148H150M120 133V140" strokeWidth="3" />
+      <path d="M44 119H160V127H44Z" fill={LOGAM} />
+      <path d="M150 119V72Q150 58 136 58H76Q62 58 62 70V92H82V82H112Q120 82 120 90V119Z" fill={KERTAS} />
+      <path d="M150 119V72Q150 63 143 60V119Z" fill={LOGAM} stroke="none" />
+      <path d="M150 119V72Q150 58 136 58H76" />
+      <path d="M90 65H124V74H90Z" fill={GELAP} strokeWidth="1.4" />
+      <circle cx="134" cy="98" r="5" fill={AKSEN} strokeWidth="1.4" />
+      <path d="M150 70H158V94H150Z" fill={GELAP} />
+      <path className="adegan-kain" d="M154 73V92" stroke={LOGAM} strokeWidth="5" strokeDasharray="2 4" strokeLinecap="butt" />
+      <path d="M-4 120H16Q30 120 42 113H106V118H46Q34 126 18 126H-4Z" fill={KAIN} />
+      <path className="adegan-kain" d="M72 115.5H42" stroke={JAHITAN} strokeWidth="1.6" strokeDasharray="6 6" />
+      <path d="M78 92V110M72 112H86" strokeWidth="3" />
       <g className="adegan-jarum">
-        <rect x="58" y="78" width="8" height="8" fill={BAJA} />
-        <path d="M62 84V95" stroke={CELANA} strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M68 90H75V99H68Z" fill={LOGAM} strokeWidth="1.5" />
+        <path d="M71.5 99V113" strokeWidth="1.8" />
       </g>
+      <path d="M84 171 88 165H122L126 171Z" fill={LOGAM} />
     </>
   );
 }
 
-function QcFinishing() {
+function QcFinishing({ jenis }) {
   return (
     <>
-      <path d="M20 14H180" stroke={BAJA} strokeWidth="4" strokeLinecap="round" />
-      <g className="adegan-ayun">
-        <path d="M100 14Q108 22 100 27L74 40H126L100 27" fill="none" stroke={GELAP} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <g transform="translate(100 76)"><Kaos skala={2.3} /></g>
-        <rect x="112" y="66" width="10" height="10" rx="2" fill={GELAP} />
+      <path d="M26 127V38H176V127" strokeWidth="3" />
+      <path d="M88 38Q95 46 88 50L66 60H110L88 50" />
+      <g transform="translate(88 85)"><Busana jenis={jenis} /></g>
+      <g className="adegan-setrika">
+        <path d="M152 86Q168 92 164 128V158" strokeWidth="4" stroke={GELAP} />
+        <path d="M136 74H142L146 80H158V89H146L142 95H136Z" fill={KERTAS} />
+        <path d="M136 74V95" stroke={AKSEN} strokeWidth="4" />
+        {[76, 85, 94].map((y, i) => (
+          <path key={y} className="adegan-uap" style={{ '--mulai': `${i * -0.6}s` }} d={`M130 ${y}q-4-4-8 0t-8 0`} stroke={LOGAM} strokeWidth="2.5" />
+        ))}
       </g>
-      {[34, 48, 166].map((x, i) => (
-        <path key={x} className="adegan-uap" style={waktu(`${i * -0.9}s`)} d={`M${x} 128q-8-8 0-16t0-16`} fill="none" stroke={BAJA} strokeWidth="4" strokeLinecap="round" />
-      ))}
-      <g className="adegan-periksa">
-        <path d="m118 94 16 18" stroke={GELAP} strokeWidth="7" strokeLinecap="round" />
-        <circle cx="106" cy="80" r="18" fill="#fff" fillOpacity=".55" stroke={GELAP} strokeWidth="4" />
-      </g>
+      <path d="M148 142H182V168H148Z" fill={KERTAS} />
+      <path d="M154 149H164M154 155H164" strokeWidth="1.4" />
+      <path d="M172 148V156" stroke={AKSEN} strokeWidth="4" />
+      <path d="M36 38V62M36 62 30 68V84H42V68Z" fill={AKSEN} strokeWidth="1.5" />
+      <path d="M33 74H39M33 78H39" strokeWidth="1.3" />
     </>
   );
 }
@@ -141,15 +187,18 @@ function QcFinishing() {
 function Selesai() {
   return (
     <>
-      <path d="M58 76 72 64H128L142 76Z" fill={LAKBAN} />
-      <g transform="translate(100 52)">
-        <g className="adegan-masuk"><Kaos skala={1.35} /></g>
-      </g>
-      <path d="M58 76 38 66 30 82 58 90ZM142 76 162 66 170 82 142 90Z" fill="#dcae7c" />
-      <rect x="58" y="76" width="84" height="54" rx="2" fill={KARDUS} />
-      <rect x="93" y="76" width="14" height="54" fill={LAKBAN} />
-      <rect x="66" y="110" width="20" height="12" rx="1" fill="#fff" />
-      <Lencana x={146} y={42} />
+      <path d="M150 101H190V127H150Z" fill={KARDUS} />
+      <path d="M154 77H186V101H154Z" fill={KARDUS} />
+      <path d="M170 77V87M170 101V111" stroke={KAYU} strokeWidth="6" strokeLinecap="butt" />
+      <path d="M158 92H165V97H158ZM154 117H162V122H154Z" fill={KERTAS} strokeWidth="1.2" />
+      <path d="M72 88 80 78H130L138 88Z" fill={KAYU} />
+      <Lipatan x={8} y={114} /><Lipatan x={8} y={101} />
+      <g className="adegan-kemas"><Lipatan x={8} y={88} /></g>
+      <path d="M72 88H138V127H72Z" fill={KARDUS} />
+      <path d="M126 88H138V127H126Z" fill="#000" fillOpacity=".08" stroke="none" />
+      <path d="M72 88 62 98 66 106 72 100M138 88 148 98 144 106 138 100" fill={KARDUS} />
+      <path d="M80 108H100V120H80Z" fill={KERTAS} strokeWidth="1.4" />
+      <path d="M84 112H96M84 116H92" strokeWidth="1.2" />
     </>
   );
 }
@@ -162,18 +211,27 @@ const ADEGAN = {
   Selesai,
 };
 
-/** Tahap yang belum tercapai diam dan pudar, jadi gerak ikut menandai kemajuan. */
-export function AdeganTahap({ tahap, tercapai, aktif }) {
+/** Meja, rel lampu, dan lantai berhenti tepat di tepi, jadi lima tahap berjejer menjadi satu lini kerja. */
+export function AdeganTahap({ tahap, tercapai, aktif, kategori, warna }) {
   const Gambar = ADEGAN[tahap];
   if (!Gambar) return null;
   return (
     <svg
-      viewBox="0 0 200 144"
+      viewBox="0 0 200 184"
       aria-hidden="true"
       data-diam={!tercapai || undefined}
-      className={`adegan block w-full max-w-[11rem] lg:max-w-[15rem] rounded-xl ${aktif ? 'bg-amber-100' : 'bg-slate-100'} ${tercapai ? '' : 'grayscale opacity-50'}`}
+      style={tercapai ? gayaKain(warna) : undefined}
+      className="adegan block w-full bg-slate-100"
     >
-      <Gambar />
+      <g {...garis}>
+        {aktif && <path d="M86 27H114L164 127H36Z" fill="#fde7ad" stroke="none" />}
+        <path d="M-4 172H204V188H-4Z" fill={MUDA} />
+        <path d="M-4 6H204M100 6V15" />
+        <path d="M86 27 92 15H108L114 27Z" fill={aktif ? AKSEN : GELAP} />
+        <path d="M18 133V172M182 133V172M18 162H182" stroke={LOGAM} strokeWidth="5" />
+        <Gambar jenis={potongan(kategori)} />
+        <path d="M-4 127H204V134H-4Z" fill={KAYU} />
+      </g>
     </svg>
   );
 }
@@ -181,22 +239,34 @@ export function AdeganTahap({ tahap, tercapai, aktif }) {
 function Kardus() {
   return (
     <>
-      <rect width="46" height="40" rx="3" fill={KARDUS} />
-      <rect x="19" width="8" height="40" fill={LAKBAN} />
-      <rect x="5" y="25" width="12" height="9" rx="1" fill="#fff" />
+      <path d="M-20-20H20V20H-20Z" fill={KARDUS} />
+      <path d="M12-20H20V20H12Z" fill="#000" fillOpacity=".08" stroke="none" />
+      <path d="M-4-20H4V-8H-4Z" fill={KAYU} strokeWidth="1.4" />
+      <path d="M-15 4H-1V15H-15Z" fill={KERTAS} strokeWidth="1.4" />
+      <path d="M-12 8H-4M-12 11H-7" strokeWidth="1.2" />
+    </>
+  );
+}
+
+/** Lengan atau kaki dengan garis tepi setebal gambar lain. */
+function Anggota({ d, w, warna }) {
+  return (
+    <>
+      <path d={d} strokeWidth={w + 4} />
+      <path d={d} strokeWidth={w} stroke={warna} />
     </>
   );
 }
 
 function Roda({ x }) {
   return (
-    <g transform={`translate(${x} -20)`}>
-      <circle r="20" fill={GELAP} />
+    <g transform={`translate(${x} -21)`}>
+      <circle r="17" stroke={TINTA} strokeWidth="8" fill={KERTAS} />
       <g className="adegan-roda">
-        <circle r="12" fill={ABU} />
-        <path d="M0-12V12M-10.4-6 10.4 6M-10.4 6 10.4-6" stroke={CELANA} strokeWidth="2" />
+        <circle r="13" fill={KERTAS} stroke="none" />
+        <path d="M0-12V12M-11.4-3.7 11.4 3.7M-7 9.7 7-9.7M-11.4 3.7 11.4-3.7M-7-9.7 7 9.7" stroke={CELANA} strokeWidth="2" />
       </g>
-      <circle r="4" fill={GELAP} />
+      <circle r="4.5" fill={LOGAM} />
     </g>
   );
 }
@@ -204,38 +274,45 @@ function Roda({ x }) {
 function Helm() {
   return (
     <>
-      <circle r="16" fill={KUNING} />
-      <path d="M2-8H15Q18 0 14 8H4Q0 0 2-8Z" fill={GELAP} />
-      <path d="M-14 6Q0 14 12 11" fill="none" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
+      <path d="M-15 8Q-20-17 2-17 18-16 17 1L15 11Q6 16-5 14-13 14-15 8Z" fill={AKSEN} />
+      <path d="M3-7H16Q18-1 16 5H6Q1-1 3-7Z" fill={GELAP} />
+      <path d="M-14-3Q-4-9 2-8" stroke={KERTAS} strokeWidth="2.5" />
     </>
   );
 }
 
-/** Titik nol ada di tanah, tepat di tengah motor. */
-function Motor({ kurir, paket }) {
+/** Titik nol di tanah, di tengah kedua roda. */
+function Motor({ kurir, children }) {
   return (
     <>
-      <Roda x={-54} />
-      <Roda x={58} />
+      <Roda x={-58} />
+      <path d="M46-74 62-21" strokeWidth="8" /><path d="M46-74 62-21" stroke={LOGAM} strokeWidth="4" />
+      <Roda x={62} />
       <g className="adegan-guncang">
-        <rect x="-86" y="-24" width="40" height="7" rx="3.5" fill={BAJA} />
-        <path d="M44-84 58-20" stroke={GELAP} strokeWidth="6" strokeLinecap="round" />
-        <path d="M-82-46Q-80-60-62-60H-6Q-4-38 6-32H32L42-80H54L50-30Q46-20 34-20H-22Q-30-44-54-44-68-44-76-34Z" fill={KUNING} />
-        <path d="M36-26Q58-54 82-28" fill="none" stroke={KUNING} strokeWidth="7" strokeLinecap="round" />
-        <rect x="-62" y="-68" width="58" height="10" rx="5" fill={GELAP} />
-        <path d="M-104-66H-56" stroke={GELAP} strokeWidth="5" strokeLinecap="round" />
-        <path d="M44-84 34-94" stroke={GELAP} strokeWidth="6" strokeLinecap="round" />
-        <circle cx="55" cy="-72" r="6" fill="#fef3c7" stroke={GELAP} strokeWidth="2" />
-        {paket && <g transform="translate(-106 -109)"><Kardus /></g>}
+        <path d="M-96-66H-60M-90-66-72-52" strokeWidth="4" />
+        {children}
+        <path d="M-60-30-16-34-8-18-54-14Q-64-20-60-30Z" fill={LOGAM} />
+        <circle cx="-20" cy="-25" r="5" fill={KERTAS} strokeWidth="1.5" />
+        <path d="M-94-22-50-26-46-18-92-13Z" fill={GELAP} />
+        <path d="M-92-58-30-62Q-18-58-12-38H18L32-78Q36-90 46-86L54-66Q58-50 46-40L38-22H-22Q-34-42-60-42-78-42-92-50Z" fill={AKSEN} />
+        <path d="M-12-38H18L22-30H-8Z" fill={GELAP} strokeWidth="1.5" />
+        <path d="M-84-51Q-54-56-32-51M38-70 32-46" strokeWidth="1.5" />
+        <path d="M-96-58H-90V-50H-95Z" fill="#b45309" strokeWidth="1.5" />
+        <path d="M-88-60Q-88-68-74-69H-24Q-16-67-20-60Z" fill={GELAP} />
+        <path d="M36-30Q42-50 64-48 84-44 88-26 72-40 58-38 46-36 42-24Z" fill={AKSEN} />
+        <path d="M44-80 55-76 56-66 48-68Z" fill={KERTAS} />
+        <path d="M42-84 38-96 32-108" strokeWidth="2.5" />
+        <ellipse cx="30" cy="-111" rx="7" ry="4.5" transform="rotate(-20 30 -111)" fill={LOGAM} />
+        <path d="M24-94 40-97" strokeWidth="6" />
         {kurir && (
           <>
-            <path d="M-32-74 4-66 10-36" fill="none" stroke={CELANA} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M4-34H20" stroke={GELAP} strokeWidth="9" strokeLinecap="round" />
-            <path d="M-48-68Q-50-112-30-122-10-126-6-108L-16-68Z" fill={JAKET} />
-            <path d="M-47-88-12-84" stroke={KUNING} strokeWidth="5" />
-            <path d="M-20-110 8-90 34-94" fill="none" stroke="#475569" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="35" cy="-94" r="6" fill={GELAP} />
-            <g transform="translate(-14 -138)"><Helm /></g>
+            <Anggota d="M-44-72-4-72 4-46" w={13} warna={CELANA} />
+            <path d="M-4-44H12Q18-43 18-38H-4Z" fill={GELAP} />
+            <path d="M-58-66Q-64-104-50-120-38-130-24-120-20-94-32-64Z" fill={SERAGAM} />
+            <path d="M-60-90-24-92M-59-83-26-85" stroke={AKSEN} strokeWidth="3" />
+            <Anggota d="M-36-112-10-92 26-96" w={10} warna={SERAGAM} />
+            <circle cx="28" cy="-96" r="6" fill={GELAP} />
+            <g transform="translate(-30 -139)"><Helm /></g>
           </>
         )}
       </g>
@@ -243,166 +320,236 @@ function Motor({ kurir, paket }) {
   );
 }
 
-/** Titik nol ada di kaki. Menghadap kanan; balik dengan scale(-1 1). */
-function Orang({ baju, helm, melambai }) {
+/** Titik nol di kaki, menghadap kanan. Bahunya di (0, -96), tempat lengan dipasang. */
+function Orang({ baju, celana = CELANA, helm, kerudung, children }) {
   return (
     <>
-      <path d="M-6-42V-4M7-42V-4" stroke={CELANA} strokeWidth="11" strokeLinecap="round" />
-      <path d="M-6-1H2M7-1H15" stroke={GELAP} strokeWidth="7" strokeLinecap="round" />
-      <rect x="-15" y="-92" width="31" height="54" rx="10" fill={baju} />
-      <path d="M2-80 14-62 30-64" fill="none" stroke={baju} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="32" cy="-64" r="5" fill={KULIT} />
-      {melambai && (
-        <g className="adegan-lambai">
-          <path d="M-9-82-26-100-24-118" fill="none" stroke={baju} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="-24" cy="-122" r="5.5" fill={KULIT} />
+      <Anggota d="M-5-52-8-5" w={12} warna={celana} />
+      <Anggota d="M4-52 8-5" w={12} warna={celana} />
+      <path d="M-15-6H-4Q2-4 2 1H-15ZM1-6H12Q18-4 18 1H1Z" fill={GELAP} />
+      <path d="M-4-108H4V-98H-4Z" fill={KULIT} />
+      <path d="M-14-94Q-13-102-4-103H4Q13-102 14-92L13-48H-13Z" fill={baju} />
+      {helm && <path d="M-14-74H14M-14-67H14" stroke={AKSEN} strokeWidth="3" />}
+      <g transform="translate(1 -117)">
+        {helm && <Helm />}
+        {!helm && <path d="M-10-3Q-10-13 1-13 11-12 11-2L13 2 11 4Q11 11 3 11-9 11-10-3Z" fill={KULIT} />}
+        {!helm && <path d="M7-3V-1.5M6 6 9 5.5" strokeWidth="1.8" />}
+        {!helm && !kerudung && <path d="M-11 3Q-15-17 2-17 14-16 11-6 2-5-2-9-3-1-6 1-7 5-11 3Z" fill={TINTA} />}
+        {kerudung && <path d="M9-11Q2-20-8-14-18-4-14 22 0 30 13 22 12 14 6 10 0 0 9-11Z" fill={kerudung} />}
+      </g>
+      {children}
+    </>
+  );
+}
+
+function Lengan({ warna }) {
+  return (
+    <>
+      <Anggota d="M0 3 9 17 24 13" w={9} warna={warna} />
+      <circle cx="28" cy="12" r="5" fill={KULIT} />
+    </>
+  );
+}
+
+const jauh = { stroke: '#b8c4d2', strokeWidth: 1.5 };
+
+/** Selebar 960, sama dengan bidang gambar, supaya putarannya tidak terlihat menyambung. */
+function DeretanRuko() {
+  const ruko = [[0, 118, 104], [118, 96, 122], [230, 132, 92], [362, 104, 116], [480, 120, 100], [616, 92, 126], [708, 126, 96], [848, 100, 112]];
+  return (
+    <g {...jauh}>
+      {ruko.map(([x, w, h], i) => (
+        <g key={x} transform={`translate(${x} ${222 - h})`}>
+          <path d={`M0 0H${w}V${h}H0Z`} fill={i % 2 ? '#e2e8f0' : '#eaeff5'} />
+          {i % 3 === 1
+            ? <path d={`M-4 0V-6H${w + 4}V0Z`} fill="#d5dde7" />
+            : <path d={`M-6 0 10-18H${w - 10}L${w + 6} 0Z`} fill="#d5dde7" />}
+          <path d={`M12 14H${w / 2 - 6}V36H12ZM${w / 2 + 6} 14H${w - 12}V36H${w / 2 + 6}ZM12 25H${w / 2 - 6}M${w / 2 + 6} 25H${w - 12}`} fill="#f8fafc" />
+          <path d={`M4 48H${w - 4}L${w + 2} 60H-2Z`} fill={i % 2 ? '#f3e3bd' : '#d5dde7'} />
+          <path d={`M10 60H${w - 10}V${h}H10Z`} fill="#f1f5f9" />
+          <path d={`M10 68H${w - 10}M10 76H${w - 10}M10 84H${w - 10}`} />
         </g>
-      )}
-      <g transform="translate(1 -108)">
-        {helm ? <Helm /> : (
-          <>
-            <circle r="14" fill={KULIT} />
-            <path d="M-14 3Q-18-16 0-17 14-17 14-5 2-4-4-8-6 2-14 3Z" fill={GELAP} />
-            <circle cx="8" cy="0" r="1.8" fill={GELAP} />
-          </>
-        )}
-      </g>
-    </>
-  );
-}
-
-function Workshop() {
-  return (
-    <>
-      <rect x="180" y="62" width="170" height="124" fill="#fff" />
-      <path d="M170 62 184 34H346L360 62Z" fill={GELAP} />
-      <rect x="198" y="74" width="134" height="22" rx="3" fill={GELAP} />
-      <text x="265" y="90" textAnchor="middle" fill={KUNING} fontSize="13" fontWeight="700">CV Ristrich</text>
-      <rect x="198" y="108" width="66" height="44" rx="2" fill={ABU} />
-      <g transform="translate(231 131)"><Kaos skala={0.9} /></g>
-      <rect x="282" y="108" width="46" height="78" fill={JAKET} />
-      <circle cx="320" cy="148" r="3" fill={KUNING} />
-    </>
-  );
-}
-
-function RumahPenerima() {
-  return (
-    <>
-      <rect x="496" y="82" width="130" height="104" fill="#fff" />
-      <path d="M480 86 561 28 642 86Z" fill={JAKET} />
-      <rect x="514" y="112" width="42" height="74" fill={KUNING} />
-      <circle cx="548" cy="150" r="3" fill={GELAP} />
-      <rect x="574" y="108" width="36" height="34" rx="2" fill={ABU} stroke={JAKET} strokeWidth="3" />
-      <path d="M592 108V142" stroke={JAKET} strokeWidth="3" />
-    </>
-  );
-}
-
-function Pohon({ x, s = 1 }) {
-  return (
-    <g transform={`translate(${x} 186) scale(${s})`}>
-      <path d="M0 0V-46" stroke={BAJA} strokeWidth="6" />
-      <circle cy="-62" r="24" fill="#b6c5d4" />
+      ))}
     </g>
   );
 }
 
-/** Lebar 800 dan digambar dua kali, jadi putarannya tidak terlihat menyambung. */
-function Kota() {
-  const gedung = [[0, 70, 92], [86, 54, 120], [156, 90, 70], [270, 60, 134], [340, 84, 88], [450, 58, 112], [524, 96, 74], [640, 62, 126], [714, 72, 84]];
-  return gedung.map(([x, w, h]) => (
-    <g key={x}>
-      <rect x={x} y={186 - h} width={w} height={h} fill="#dbe3ec" />
-      <path d={`M${x + 12} ${200 - h}H${x + w - 12}M${x + 12} ${218 - h}H${x + w - 12}`} stroke="#f8fafc" strokeWidth="8" strokeDasharray="10 9" />
+function TiangListrik() {
+  return [80, 400, 720].map((x) => (
+    <g key={x} stroke="#94a3b8" strokeWidth="1.5">
+      <path d={`M${x} 34Q${x + 160} 62 ${x + 320} 34M${x} 44Q${x + 160} 76 ${x + 320} 44`} />
+      <path d={`M${x} 222V24M${x - 14} 34H${x + 14}M${x - 10} 44H${x + 10}`} strokeWidth="4" />
+      <path d={`M${x + 120} 222V176`} strokeWidth="4" />
+      <path d={`M${x + 120} 178Q${x + 92} 180 ${x + 94} 158 ${x + 92} 138 ${x + 112} 138 ${x + 124} 122 ${x + 136} 138 ${x + 154} 144 ${x + 146} 164 ${x + 146} 180 ${x + 120} 178Z`} fill="#b9cbbf" />
+      <path d={`M${x + 120} 178V156M${x + 120} 168 ${x + 130} 158`} />
     </g>
   ));
 }
 
+function Gunung() {
+  return <path d="M-4 222V120L70 96 150 116 240 72 300 58H372L420 78 520 118 610 92 700 110 800 80 880 104 964 92V222Z" fill="#e3e9f0" stroke="none" />;
+}
+
+/** Trotoar hitam putih dan marka bergerak secepat keliling roda. */
 function Jalan() {
   return (
     <>
-      <rect x="-10" y="184" width="820" height="46" fill={JAKET} />
-      <path d="M-10 186H810" stroke={BAJA} strokeWidth="5" />
+      <path d="M-4 222H964V274H-4Z" fill="#475569" stroke="none" />
+      <g className="adegan-jalan" stroke="none">
+        <path d="M0 216H1040V226H0Z" fill="#f8fafc" />
+        <path d="M0 221H1040" stroke="#334155" strokeWidth="10" strokeDasharray="40 40" strokeLinecap="butt" />
+        <path d="M0 261H1040" stroke="#e2e8f0" strokeWidth="4" strokeDasharray="44 36" strokeLinecap="butt" />
+      </g>
+      <path d="M-4 216H964M-4 226H964" strokeWidth="1.5" />
     </>
   );
 }
 
-const garisJalan = <path d="M0 214H960" stroke="#e2e8f0" strokeWidth="4" strokeDasharray="44 36" />;
+/** Trotoar lebar tempat motor parkir dan paket berpindah tangan. */
+function Halaman() {
+  return (
+    <>
+      <path d="M-4 216H964V256H-4Z" fill="#dbe3ec" />
+      <path d="M-4 236H964M60 216 40 236M220 216 200 236M380 216 360 236M540 216 520 236M700 216 680 236M860 216 840 236" stroke="#b8c4d2" strokeWidth="1.5" />
+      <path d="M-4 256H964V274H-4Z" fill="#475569" stroke="none" />
+      <path d="M-4 256H964V265H-4Z" fill="#f8fafc" />
+      <path d="M0 260.5H960" stroke="#334155" strokeWidth="9" strokeDasharray="40 40" strokeLinecap="butt" />
+    </>
+  );
+}
+
+const Latar = () => <><Gunung /><DeretanRuko /><TiangListrik /></>;
 
 function DiJalan() {
   return (
     <>
-      <g className="adegan-geser-kiri" style={{ '--jarak': '-800px', '--lama': '22s' }}>
-        <Kota /><g transform="translate(800)"><Kota /></g>
+      <Gunung />
+      <g className="adegan-latar" style={{ '--lama': '30s' }}>
+        <DeretanRuko /><g transform="translate(960)"><DeretanRuko /></g>
       </g>
-      <g className="adegan-geser-kiri" style={{ '--jarak': '-800px', '--lama': '9s' }}>
-        {[60, 250, 470, 640, 860, 1050, 1270, 1440].map((x) => <Pohon key={x} x={x} s={x % 20 ? 0.85 : 1.1} />)}
+      <g className="adegan-latar" style={{ '--lama': '14s' }}>
+        <TiangListrik /><g transform="translate(960)"><TiangListrik /></g>
       </g>
       <Jalan />
-      <g className="adegan-geser-kiri" style={{ '--jarak': '-80px', '--lama': '0.7s' }}>{garisJalan}</g>
-      {[[250, 96], [226, 128], [262, 160]].map(([x, y], i) => (
-        <path key={y} className="adegan-angin" style={waktu(`${i * -0.35}s`)} d={`M${x} ${y}h38`} stroke={BAJA} strokeWidth="4" strokeLinecap="round" />
+      <path d="M386 249H574" stroke="#334155" strokeWidth="7" />
+      <g transform="translate(480 247)">
+        <Motor kurir><g transform="translate(-84 -88)"><Kardus /></g></Motor>
+      </g>
+    </>
+  );
+}
+
+function Workshop({ jenis }) {
+  return (
+    <g transform="translate(150 0)">
+      <path d="M0 40H220V216H0Z" fill={KERTAS} />
+      <path d="M-10 40 8 16H212L230 40Z" fill="#b45309" />
+      <path d="M2 28H218M30 16 22 40M66 16 62 40M102 16V40M138 16 142 40M174 16 182 40" strokeWidth="1.3" />
+      <path d="M12 50H208V80H12Z" fill={GELAP} />
+      <text x="110" y="71" textAnchor="middle" fill={AKSEN} stroke="none" fontSize="17" fontWeight="700">CV Ristrich</text>
+      <path d="M12 92H208V216H12Z" fill="#fef5d6" />
+      <path d="M12 92H208V104H12Z" fill={LOGAM} />
+      <path d="M12 98H208" strokeWidth="1.3" />
+      <path d="M28 126H142M28 126V216M142 126V216" strokeWidth="3" />
+      {[54, 85, 116].map((x) => (
+        <g key={x} transform={`translate(${x} 154) scale(.62)`}><path d="M0-46V-28" /><Busana jenis={jenis} /></g>
       ))}
-      <ellipse cx="410" cy="203" rx="92" ry="5" fill={GELAP} opacity=".35" />
-      <g transform="translate(410 202)"><Motor kurir paket /></g>
+      <path d="M22 196H72V216H22ZM30 178H62V196H30Z" fill={KARDUS} />
+      <path d="M46 178V186M46 196V204" stroke={KAYU} strokeWidth="5" />
+    </g>
+  );
+}
+
+function Rumah() {
+  return (
+    <g transform="translate(560 0)">
+      <path d="M20 84H220V216H20Z" fill={KERTAS} />
+      <path d="M4 88 60 40H184L238 88Z" fill="#b45309" />
+      <path d="M20 74H222M38 58H205M80 40 62 88M122 40V88M164 40 182 88" strokeWidth="1.3" />
+      <path d="M42 118H92V216H42Z" fill={KAYU} />
+      <path d="M50 128H84V160H50ZM50 170H84V206H50Z" strokeWidth="1.5" />
+      <circle cx="86" cy="166" r="2.5" fill={AKSEN} strokeWidth="1.5" />
+      <path d="M112 118H196V172H112Z" fill="#dbeafe" />
+      <path d="M154 118V172M112 136H196M106 172H202" />
+      <path d="M100 100H110V112H100Z" fill="#fde7ad" strokeWidth="1.5" />
+      <path d="M196 196Q184 176 192 166M198 196Q198 172 206 160M200 196Q212 184 218 172" stroke="#4d7c5f" strokeWidth="5" />
+      <path d="M186 194H212L208 216H190Z" fill="#b45309" />
+    </g>
+  );
+}
+
+function SiapDikirim({ jenis }) {
+  return (
+    <>
+      <Latar /><Workshop jenis={jenis} /><Halaman />
+      <path d="M464 249H650" stroke="#aebccb" strokeWidth="7" />
+      <g transform="translate(560 247)">
+        <Motor><g className="adegan-termuat"><g transform="translate(-84 -88)"><Kardus /></g></g></Motor>
+      </g>
+      <g transform="translate(428 247)">
+        <Orang baju={AKSEN}>
+          <g transform="translate(0 -96)">
+            <g className="adegan-angkat">
+              <g transform="translate(48 8)"><g className="adegan-dibawa"><Kardus /></g></g>
+              <Lengan warna={AKSEN} />
+            </g>
+          </g>
+        </Orang>
+      </g>
     </>
   );
 }
 
-function SiapDikirim() {
+function SerahTerima({ ambil, jenis }) {
+  const baju = ambil ? AKSEN : SERAGAM;
   return (
     <>
-      <Kota /><Pohon x={150} /><Pohon x={640} s={1.1} />
-      <Workshop /><Jalan />{garisJalan}
-      <g className="adegan-mesin" transform="translate(500 202)"><Motor kurir /></g>
-      <g transform="translate(352 202)"><Orang baju={KUNING} /></g>
-      <g transform="translate(394 93)"><g className="adegan-muat"><Kardus /></g></g>
+      <Latar />{ambil ? <Workshop jenis={jenis} /> : <Rumah />}<Halaman />
+      {!ambil && <path d="M212 249H398" stroke="#aebccb" strokeWidth="7" />}
+      {!ambil && <g transform="translate(306 247)"><Motor /></g>}
+      <g transform="translate(434 247)"><Orang baju={baju} helm={!ambil} /></g>
+      <g transform="translate(530 247) scale(-1 1)"><Orang baju="#e2e8f0" celana="#334155" kerudung="#0f766e" /></g>
+      <g transform="translate(476 163)"><g className="adegan-serah"><Kardus /></g></g>
+      <g transform="translate(434 151)"><g className="adegan-lepas"><Lengan warna={baju} /></g></g>
+      <g transform="translate(530 151) scale(-1 1)"><g className="adegan-terima"><Lengan warna="#e2e8f0" /></g></g>
     </>
   );
 }
 
-function SerahTerima({ ambil }) {
+function SiapDiambil({ jenis }) {
   return (
     <>
-      <Kota /><Pohon x={ambil ? 560 : 440} /><Pohon x={690} s={1.1} />
-      {ambil ? <Workshop /> : <RumahPenerima />}
-      <Jalan />{garisJalan}
-      {!ambil && <g transform="translate(262 202)"><Motor /></g>}
-      <g transform="translate(386 202)"><Orang baju={ambil ? KUNING : JAKET} helm={!ambil} /></g>
-      <g transform="translate(478 202) scale(-1 1)"><Orang baju="#0f766e" melambai /></g>
-      <g transform="translate(409 108)"><g className="adegan-serah"><Kardus /></g></g>
-      <Lencana x={432} y={62} r={17} />
-    </>
-  );
-}
-
-function SiapDiambil() {
-  return (
-    <>
-      <Kota /><Pohon x={540} /><Pohon x={690} s={1.1} />
-      <Workshop /><Jalan />{garisJalan}
-      <g transform="translate(400 202)"><Orang baju={KUNING} melambai /></g>
-      <g transform="translate(422 108)"><g className="adegan-angkat"><Kardus /></g></g>
+      <Latar /><Workshop jenis={jenis} /><Halaman />
+      <g transform="translate(446 247)">
+        <Orang baju={AKSEN}>
+          <g transform="translate(0 -96)">
+            <g className="adegan-tunggu">
+              <g transform="translate(42 6)"><Kardus /></g>
+              <Lengan warna={AKSEN} />
+            </g>
+          </g>
+        </Orang>
+      </g>
     </>
   );
 }
 
 /** Ilustrasi keadaan pengiriman, bukan posisi kurir. */
-export function AdeganPengiriman({ ambil, siap, dikirim, diterima }) {
-  let gambar = ambil ? <SiapDiambil /> : <SiapDikirim />;
-  if (siap && diterima) gambar = <SerahTerima ambil={ambil} />;
-  else if (siap && dikirim) gambar = <DiJalan />;
+export function AdeganPengiriman({ ambil, siap, dikirim, diterima, kategori, warna }) {
+  let Gambar = ambil ? SiapDiambil : SiapDikirim;
+  if (siap && diterima) Gambar = SerahTerima;
+  else if (siap && dikirim) Gambar = DiJalan;
 
   return (
     <svg
-      viewBox="0 0 800 228"
+      viewBox="0 0 960 270"
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
       data-diam={!siap || undefined}
-      className={`adegan block w-full h-52 sm:h-auto sm:aspect-[800/228] rounded-xl bg-slate-100 ${siap ? '' : 'grayscale opacity-60'}`}
+      style={gayaKain(warna)}
+      className={`adegan block w-full h-56 sm:h-auto sm:aspect-[960/270] rounded-xl bg-slate-100 ${siap ? '' : 'grayscale opacity-50'}`}
     >
-      {gambar}
+      <g {...garis}><Gambar ambil={ambil} jenis={potongan(kategori)} /></g>
     </svg>
   );
 }
