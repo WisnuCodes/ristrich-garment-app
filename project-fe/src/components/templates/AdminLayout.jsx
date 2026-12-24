@@ -8,6 +8,7 @@ import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined';
+import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import Inventory from '@mui/icons-material/Inventory2Outlined';
 import Menu from '@mui/icons-material/Menu';
 import Close from '@mui/icons-material/Close';
@@ -30,6 +31,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
     { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
     { key: 'chat', label: 'Chat pelanggan', path: '/admin/chat', icon: <ChatBubbleOutlineOutlined fontSize="small" />, jumlah: chatBelumDibaca },
     { key: 'garansi', label: 'Garansi', path: '/admin/garansi', icon: <VerifiedUserOutlined fontSize="small" /> },
+    { key: 'ulasan', label: 'Ulasan', path: '/admin/ulasan', icon: <RateReviewOutlined fontSize="small" /> },
     { key: 'stok', label: 'Stok bahan', path: '/admin/stok', icon: <Inventory fontSize="small" /> },
     { key: 'pelanggan', label: 'Pelanggan', path: '/admin/pelanggan', icon: <PeopleAltOutlinedIcon fontSize="small" /> },
     { key: 'konten', label: 'Konten situs', path: '/admin/konten', icon: <PermMediaOutlinedIcon fontSize="small" /> },

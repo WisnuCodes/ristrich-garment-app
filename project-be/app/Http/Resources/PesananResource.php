@@ -60,6 +60,8 @@ class PesananResource extends JsonResource
             'bisa_dihapus'     => $this->bisaDihapus(),
             'garansi'          => KlaimGaransiResource::collection($this->whenLoaded('klaimGaransi')),
             'bisa_klaim'       => $this->whenLoaded('klaimGaransi', fn () => $this->bisaKlaim()),
+            'ulasan'           => $this->whenLoaded('ulasan', fn () => new UlasanResource($this->ulasan)),
+            'bisa_ulas'        => $this->sudahDiTangan(),
             'created_at'       => $this->created_at?->toIso8601String(),
             'updated_at'       => $this->updated_at?->toIso8601String(),
         ];

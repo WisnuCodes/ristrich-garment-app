@@ -6,6 +6,7 @@ import Spinner from '../components/atoms/Spinner';
 import StatusBadge from '../components/molecules/StatusBadge';
 import DokumenPesanan from '../components/molecules/DokumenPesanan';
 import GaransiPesanan from '../components/organisms/GaransiPesanan';
+import UlasanPesanan from '../components/organisms/UlasanPesanan';
 import { StatusKlaim } from '../components/molecules/RincianKlaim';
 import Input from '../components/atoms/Input';
 import { useAuth } from '../hooks/useAuth';
@@ -272,7 +273,7 @@ export default function RiwayatPage() {
                     className="gap-1 text-slate-700"
                   >
                     <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
-                    <span>Detail</span>
+                    <span>{order.bisa_ulas && !order.ulasan ? 'Detail dan ulasan' : 'Detail'}</span>
                   </Button>
 
                   <Link to={`/lacak?resi=${encodeURIComponent(order.kode_resi)}`}>
@@ -385,6 +386,7 @@ export default function RiwayatPage() {
                 </div>
 
                 <GaransiPesanan order={selectedOrder} onSaved={segarkanDetail} />
+                <UlasanPesanan order={selectedOrder} onSaved={segarkanDetail} />
 
                 {selectedOrder.file_desain && (
                   <div>

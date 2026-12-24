@@ -17,6 +17,7 @@ import ArrowBack from "@mui/icons-material/ArrowBack";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { waLink } from '../constants/kontak';
+import UlasanBeranda from '../components/organisms/UlasanBeranda';
 
 const HERO_HARGA = [
   { kategori: "Kemeja PDH & PDL Instansi", label: "Kemeja PDH / PDL" },
@@ -733,6 +734,8 @@ export default function HomePage() {
             </ul>
           )}
         </section>
+
+        <UlasanBeranda />
 
         <section
           aria-labelledby="faq-title"
