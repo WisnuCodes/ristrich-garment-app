@@ -3,7 +3,8 @@ import DownloadIcon from '@mui/icons-material/Download';
 import EditNoteIcon from '@mui/icons-material/EditNote';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
+import PaymentsOutlined from '@mui/icons-material/PaymentsOutlined';
+import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
 import Check from '@mui/icons-material/Check';
 import SearchIcon from '@mui/icons-material/Search';
 import Dialog from '@mui/material/Dialog';
@@ -11,7 +12,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import AdminButton from '../atoms/AdminButton';
-import AdministrasiDialog from './AdministrasiDialog';
+import { PembayaranDialog, PengirimanDialog } from './AdministrasiDialog';
 import StatusBadge from '../molecules/StatusBadge';
 import { formatDateIndo, formatTanggal, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
@@ -219,13 +220,22 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                           </AdminButton>
                         )}
                         {order.status_pemesanan !== 'Dibatalkan' && (
-                          <AdminButton
-                            onClick={() => setAdministrasi(order)}
-                            compact variant="subtle"
-                            title="Tagihan dan pengiriman" aria-label={"Tagihan dan pengiriman " + order.kode_resi}
-                          >
-                            <ReceiptLongOutlined />
-                          </AdminButton>
+                          <>
+                            <AdminButton
+                              onClick={() => setAdministrasi({ order, Form: PembayaranDialog })}
+                              compact variant="subtle"
+                              title="Pembayaran" aria-label={"Pembayaran " + order.kode_resi}
+                            >
+                              <PaymentsOutlined />
+                            </AdminButton>
+                            <AdminButton
+                              onClick={() => setAdministrasi({ order, Form: PengirimanDialog })}
+                              compact variant="subtle"
+                              title="Pengiriman" aria-label={"Pengiriman " + order.kode_resi}
+                            >
+                              <LocalShippingOutlined />
+                            </AdminButton>
+                          </>
                         )}
                         <AdminButton
                           type="button"
@@ -366,9 +376,8 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
       </Dialog>
 
       {administrasi && (
-        <AdministrasiDialog
-          key={administrasi.id}
-          order={administrasi}
+        <administrasi.Form
+          order={administrasi.order}
           onClose={() => setAdministrasi(null)}
           onSaved={() => {
             setAdministrasi(null);

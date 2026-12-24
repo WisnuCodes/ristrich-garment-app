@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Pesanan\UpdateAdministrasiRequest;
+use App\Http\Requests\Pesanan\UpdatePembayaranRequest;
+use App\Http\Requests\Pesanan\UpdatePengirimanRequest;
 use App\Http\Requests\Pesanan\UpdateStatusPesananRequest;
 use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
@@ -128,40 +129,60 @@ class PesananMasukController extends Controller
     }
 
     /**
-     * Catat harga final, pembayaran, dan pengiriman.
+     * Catat harga final, DP, dan pelunasan.
      */
-    public function updateAdministrasi(UpdateAdministrasiRequest $request, int $id): JsonResponse
+    public function updatePembayaran(UpdatePembayaranRequest $request, int $id): JsonResponse
     {
         $data = $request->validated();
 
         return DB::transaction(function () use ($data, $id) {
-            $pesanan = Pemesanan::with(['user', 'layanan'])->lockForUpdate()->find($id);
-            if (!$pesanan) {
-                return $this->errorResponse('Pesanan tidak ditemukan.', 404);
-            }
-            if ($pesanan->status_pemesanan === 'Dibatalkan') {
-                return $this->errorResponse('Pesanan ini sudah dibatalkan.', 422);
-            }
-            if ($data['ekspedisi'] && ($pesanan->metode_pengiriman !== 'kirim' || $pesanan->status_pemesanan !== 'Selesai')) {
-                return $this->errorResponse('Pengiriman hanya bisa dicatat untuk pesanan kirim yang sudah Selesai.', 422);
-            }
-            if ($data['diterima_tanggal'] && ($pesanan->status_pemesanan !== 'Selesai'
-                || ($pesanan->metode_pengiriman === 'kirim' && !$data['dikirim_tanggal']))) {
-                return $this->errorResponse('Catat pesanan Selesai dan tanggal kirimnya sebelum mengisi tanggal diterima.', 422);
-            }
-
+            $pesanan = $this->pesananAktif($id);
             $dp = $data['dp_tanggal'] ? ($pesanan->dp_nominal ?? Pemesanan::dp((int) $data['harga_final'])) : null;
             if ($dp > $data['harga_final']) {
                 return $this->errorResponse('Harga final lebih kecil dari DP yang sudah diterima.', 422);
             }
 
             $pesanan->fill([...$data, 'dp_nominal' => $dp])->saveOrFail();
+
+            return $this->successResponse(new PesananResource($pesanan), 'Pembayaran tersimpan.');
+        });
+    }
+
+    /**
+     * Catat pengiriman atau pengambilan. Hanya untuk pesanan yang produksinya selesai.
+     */
+    public function updatePengiriman(UpdatePengirimanRequest $request, int $id): JsonResponse
+    {
+        $data = $request->validated();
+
+        return DB::transaction(function () use ($data, $id) {
+            $pesanan = $this->pesananAktif($id);
+            if ($pesanan->status_pemesanan !== 'Selesai') {
+                return $this->errorResponse('Pengiriman baru bisa diisi setelah produksi Selesai.', 422);
+            }
+            if ($data['ekspedisi'] && $pesanan->metode_pengiriman !== 'kirim') {
+                return $this->errorResponse('Pesanan ini diambil di workshop, tidak memakai ekspedisi.', 422);
+            }
+            if ($data['diterima_tanggal'] && $pesanan->metode_pengiriman === 'kirim' && !$data['dikirim_tanggal']) {
+                return $this->errorResponse('Isi tanggal kirim sebelum tanggal diterima.', 422);
+            }
+
+            $pesanan->fill($data)->saveOrFail();
             if ($pesanan->wasChanged(['ekspedisi', 'dikirim_tanggal', 'diterima_tanggal'])) {
                 DB::afterCommit(fn () => broadcast(new \App\Events\OrderStatusUpdated($pesanan)));
             }
 
-            return $this->successResponse(new PesananResource($pesanan), 'Tagihan dan pengiriman tersimpan.');
+            return $this->successResponse(new PesananResource($pesanan), 'Pengiriman tersimpan.');
         });
+    }
+
+    private function pesananAktif(int $id): Pemesanan
+    {
+        $pesanan = Pemesanan::with(['user', 'layanan'])->lockForUpdate()->find($id);
+        abort_if(!$pesanan, 404, 'Pesanan tidak ditemukan.');
+        abort_if($pesanan->status_pemesanan === 'Dibatalkan', 422, 'Pesanan ini sudah dibatalkan.');
+
+        return $pesanan;
     }
 
     /**

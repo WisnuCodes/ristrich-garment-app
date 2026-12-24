@@ -13,12 +13,6 @@ class AdministrasiPesananTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const KOSONG = [
-        'harga_final' => null, 'dp_tanggal' => null, 'lunas_tanggal' => null,
-        'ekspedisi' => null, 'nomor_resi_ekspedisi' => null, 'dikirim_tanggal' => null,
-        'diterima_tanggal' => null,
-    ];
-
     private function pesan(User $pelanggan, array $data = [])
     {
         return $this->actingAs($pelanggan, 'sanctum')->postJson('/api/pemesanan', $data + [
@@ -34,38 +28,54 @@ class AdministrasiPesananTest extends TestCase
         ]);
     }
 
-    public function test_payment_and_shipping_are_recorded_in_order(): void
+    public function test_payment_is_recorded_at_any_production_stage(): void
     {
         Storage::fake('local');
         $this->travelTo('2026-12-24 05:00:00');
-        $pelanggan = User::factory()->create(['role' => 'pelanggan']);
-        $admin = User::factory()->create(['role' => 'admin']);
-        $id = $this->pesan($pelanggan)->assertCreated()->assertJsonPath('data.tagihan', null)->json('data.id');
-        $url = "/api/admin/pesanan/{$id}/administrasi";
+        $id = $this->pesan(User::factory()->create(['role' => 'pelanggan']))->assertCreated()
+            ->assertJsonPath('data.tagihan', null)->json('data.id');
+        $url = "/api/admin/pesanan/{$id}/pembayaran";
+        $harga = ['harga_final' => 1001, 'dp_tanggal' => null, 'lunas_tanggal' => null];
+        $dp = ['dp_tanggal' => '2026-12-24'] + $harga;
 
-        $this->patchJson($url, self::KOSONG)->assertForbidden();
-        $this->actingAs($admin, 'sanctum');
-        $this->patchJson($url, ['dp_tanggal' => '2026-12-24'] + self::KOSONG)->assertJsonValidationErrors('harga_final');
-        $this->patchJson($url, ['harga_final' => 1001] + self::KOSONG)->assertOk()
+        $this->patchJson($url, $harga)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
+        $this->patchJson('/api/admin/pesanan/999999/pembayaran', $harga)->assertNotFound();
+        $this->patchJson($url, ['harga_final' => null] + $dp)->assertJsonValidationErrors('harga_final');
+        $this->patchJson($url, $harga)->assertOk()
             ->assertJsonPath('data.tagihan.status', 'Menunggu DP')->assertJsonPath('data.tagihan.dp_nominal', 501)
             ->assertJsonPath('data.tagihan.sisa', 1001);
-
-        $dp = ['harga_final' => 1001, 'dp_tanggal' => '2026-12-24'] + self::KOSONG;
         $this->patchJson($url, $dp)->assertOk()->assertJsonPath('data.tagihan.sisa', 500);
         $this->patchJson($url, ['harga_final' => 2000] + $dp)->assertOk()
             ->assertJsonPath('data.tagihan.dp_nominal', 501)->assertJsonPath('data.tagihan.sisa', 1499);
         $this->patchJson($url, ['harga_final' => 400] + $dp)->assertUnprocessable();
         $this->patchJson($url, ['lunas_tanggal' => '2026-12-23'] + $dp)->assertJsonValidationErrors('lunas_tanggal');
         $this->patchJson($url, ['dp_tanggal' => '2026-12-25'] + $dp)->assertJsonValidationErrors('dp_tanggal');
-
-        $kirim = ['lunas_tanggal' => '2026-12-24', 'ekspedisi' => 'JNE', 'nomor_resi_ekspedisi' => 'JNE999', 'dikirim_tanggal' => '2026-12-24'] + $dp;
-        $this->patchJson($url, $kirim)->assertUnprocessable();
-        Pemesanan::find($id)->update(['status_pemesanan' => 'Selesai']);
-        $this->patchJson($url, $kirim)->assertOk()
+        $this->patchJson($url, ['lunas_tanggal' => '2026-12-24'] + $harga)->assertOk()
             ->assertJsonPath('data.tagihan.status', 'Lunas')->assertJsonPath('data.tagihan.sisa', 0);
 
-        $this->patchJson($url, ['diterima_tanggal' => '2026-12-24', 'ekspedisi' => null, 'nomor_resi_ekspedisi' => null, 'dikirim_tanggal' => null] + $kirim)
+        Pemesanan::find($id)->update(['status_pemesanan' => 'Dibatalkan']);
+        $this->patchJson($url, $harga)->assertUnprocessable();
+    }
+
+    public function test_shipping_opens_after_production_and_leaves_payment_alone(): void
+    {
+        Storage::fake('local');
+        $this->travelTo('2026-12-24 05:00:00');
+        $id = $this->pesan(User::factory()->create(['role' => 'pelanggan']))->assertCreated()->json('data.id');
+        $url = "/api/admin/pesanan/{$id}/pengiriman";
+        $kirim = ['ekspedisi' => 'JNE', 'nomor_resi_ekspedisi' => 'JNE999', 'dikirim_tanggal' => '2026-12-24', 'diterima_tanggal' => null];
+
+        $this->patchJson($url, $kirim)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
+        $this->patchJson($url, $kirim)->assertUnprocessable();
+        Pemesanan::find($id)->update(['status_pemesanan' => 'Selesai', 'harga_final' => 1001, 'dp_nominal' => 501, 'dp_tanggal' => '2026-12-24']);
+        $this->patchJson($url, ['dikirim_tanggal' => '2026-12-26'] + $kirim)->assertJsonValidationErrors('dikirim_tanggal');
+        $this->patchJson($url, $kirim)->assertOk()
+            ->assertJsonPath('data.tagihan.status', 'DP diterima')->assertJsonPath('data.tagihan.sisa', 500);
+        $this->patchJson($url, ['ekspedisi' => null, 'nomor_resi_ekspedisi' => null, 'dikirim_tanggal' => null, 'diterima_tanggal' => '2026-12-24'])
             ->assertUnprocessable();
+
         $this->travelTo('2026-12-26 05:00:00');
         $this->patchJson($url, ['diterima_tanggal' => '2026-12-23'] + $kirim)->assertJsonValidationErrors('diterima_tanggal');
         \Illuminate\Support\Facades\Event::fake([\App\Events\OrderStatusUpdated::class]);
