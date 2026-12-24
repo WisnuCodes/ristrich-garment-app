@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/lupa-sandi', [AuthController::class, 'lupaSandi']);
+    Route::post('/atur-sandi', [AuthController::class, 'aturSandi']);
 });
 
 // Katalog Layanan & Portofolio (Bisa diakses umum tanpa login, limit 120 req/menit)
@@ -47,6 +49,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stok-bahan', [StokBahanController::class, 'index']);
     Route::prefix('auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
+        Route::put('/profil', [AuthController::class, 'ubahProfil'])->middleware('throttle:10,1');
+        Route::put('/sandi', [AuthController::class, 'ubahSandi'])->middleware('throttle:10,1');
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 });

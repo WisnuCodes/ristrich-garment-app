@@ -17,7 +17,7 @@ class RegisterRequest extends FormRequest
             'name'         => ['required', 'string', 'max:255'],
             'email'        => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone_number' => ['required', 'string', 'max:30'],
-            'password'     => ['required', 'string', 'min:6', 'confirmed'],
+            'password'     => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
 
@@ -31,7 +31,7 @@ class RegisterRequest extends FormRequest
             'email.unique'          => 'Alamat email ini sudah terdaftar di sistem kami.',
             'phone_number.required' => 'Nomor WhatsApp / telepon wajib diisi untuk konfirmasi produksi.',
             'password.required'     => 'Kata sandi wajib diisi.',
-            'password.min'          => 'Kata sandi minimal terdiri dari 6 karakter.',
+            'password.min'          => 'Kata sandi minimal terdiri dari 8 karakter.',
             'password.confirmed'    => 'Konfirmasi kata sandi tidak cocok.',
         ];
     }

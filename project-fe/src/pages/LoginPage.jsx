@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import AuthLayout from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
+import Pemberitahuan from '../components/molecules/Pemberitahuan';
 import { useAuth } from '../hooks/useAuth';
-import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect') || '';
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { login, isLoading } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -52,12 +53,7 @@ export default function LoginPage() {
       maxWidth="max-w-sm"
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
-        {localError && (
-          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
-            <ErrorOutlineOutlinedIcon sx={{ fontSize: 16, color: '#e11d48', mt: 0.2 }} />
-            <span>{localError}</span>
-          </div>
-        )}
+        {localError ? <Pemberitahuan>{localError}</Pemberitahuan> : <Pemberitahuan sukses>{state?.pesan}</Pemberitahuan>}
 
         <Input
           label="Alamat Email"
@@ -77,6 +73,12 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+
+        <div className="text-right">
+          <Link to="/lupa-sandi" className="inline-block py-1 text-xs font-semibold text-slate-900 underline underline-offset-4">
+            Lupa kata sandi?
+          </Link>
+        </div>
 
         <div className="pt-2">
           <Button

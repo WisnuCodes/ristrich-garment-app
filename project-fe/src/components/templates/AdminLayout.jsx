@@ -55,9 +55,11 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
         <Link to="/" className="flex gap-3 items-center min-h-11 px-3 rounded-lg font-medium hover:bg-slate-100">
           <ArrowBackOutlinedIcon fontSize="small" /> Lihat situs
         </Link>
-        <div className="border-t border-slate-200 pt-4 mt-2 px-3">
-          <div className="truncate font-semibold">{user?.name || 'Administrator'}</div>
-          <div className="text-xs text-slate-600 break-all">{user?.email}</div>
+        <div className="border-t border-slate-200 pt-2 mt-2">
+          <Link to="/akun" title="Ubah profil dan kata sandi" className="block rounded-lg px-3 py-2 hover:bg-slate-100">
+            <div className="truncate font-semibold">{user?.name || 'Administrator'}</div>
+            <div className="text-xs text-slate-600 break-all">{user?.email}</div>
+          </Link>
         </div>
         <button onClick={handleLogout} className="flex gap-3 items-center w-full min-h-11 mt-2 px-3 rounded-lg text-rose-800 hover:bg-rose-50 font-medium">
           <LogoutOutlinedIcon fontSize="small" /> Keluar

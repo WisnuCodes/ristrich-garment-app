@@ -160,3 +160,11 @@ export function getStatusTheme(status) {
   }
 }
 
+/** Pesan pertama tiap kolom dari respons gagal, atau `umum` bila bukan soal isian. */
+export function bacaGalat(err) {
+  const res = err.response;
+  if (!res) return { umum: 'Tidak dapat terhubung ke server. Periksa koneksi, lalu coba lagi.' };
+  if (res.status === 429) return { umum: 'Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.' };
+  const kolom = Object.entries(res.data?.errors || {}).map(([nama, pesan]) => [nama, pesan[0]]);
+  return kolom.length ? Object.fromEntries(kolom) : { umum: res.data?.message || 'Terjadi kesalahan. Coba lagi.' };
+}
