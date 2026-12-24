@@ -144,7 +144,7 @@ function HeroProjects({ projects, loading }) {
   const current = index % (photos.length || 1);
   const photo = photos[current];
 
-  if (loading) return <div aria-busy="true" className="aspect-[4/3] rounded-2xl bg-slate-100" />;
+  if (loading) return <div aria-busy="true" className="mb-14 aspect-[4/3] md:aspect-[4/5] lg:aspect-[8/7] rounded-2xl bg-slate-100" />;
   if (!photo) return (
     <div className="p-5 sm:p-8 rounded-2xl bg-slate-50">
       <h2 className="text-xl font-bold mb-3">Harga dasar</h2>
@@ -155,14 +155,17 @@ function HeroProjects({ projects, loading }) {
   return (
     <figure className="min-w-0">
       <Link to={`/portofolio/${photo.id}`} className="block relative rounded-2xl overflow-hidden focus-visible:outline-offset-4">
-        <img src={photo.gambar_url} alt={photo.judul} fetchPriority="high"
+        <img key={photo.id} src={photo.gambar_url} alt={photo.judul} fetchPriority="high"
           onError={() => setFailed(ids => [...ids, photo.id])}
-          className="w-full aspect-[16/9] object-cover" />
-        {photos.length > 1 && (
-          <span className="absolute right-3 bottom-3 bg-slate-950 text-white px-2.5 py-1 rounded-md text-xs font-mono tabular-nums">
-            {current + 1} / {photos.length}
-          </span>
-        )}
+          className="hero-photo w-full aspect-[4/3] md:aspect-[4/5] lg:aspect-[8/7] object-cover bg-slate-100" />
+        <svg aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" fill="none">
+          <mask id="hero-stitch-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect className="hero-stitch-path" pathLength="1" stroke="white" strokeWidth="8" />
+          </mask>
+          <g mask="url(#hero-stitch-mask)">
+            <rect className="hero-stitch" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="10 8" />
+          </g>
+        </svg>
       </Link>
       <figcaption className="flex items-center justify-between gap-3 pt-3">
         <Link to={`/portofolio/${photo.id}`} aria-live="polite" className="min-w-0 text-sm font-semibold hover:underline underline-offset-4">
@@ -170,11 +173,12 @@ function HeroProjects({ projects, loading }) {
           <span className="line-clamp-2">{photo.judul}</span>
         </Link>
         {photos.length > 1 && (
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="mr-1 text-sm text-slate-600 tabular-nums">{current + 1}/{photos.length}</span>
             <button type="button" aria-label="Proyek sebelumnya" onClick={() => setIndex(current + photos.length - 1)}
-              className="w-11 h-11 rounded-lg border border-slate-500 hover:bg-slate-100"><ArrowBack fontSize="small" /></button>
+              className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 transition"><ArrowBack fontSize="small" /></button>
             <button type="button" aria-label="Proyek berikutnya" onClick={() => setIndex(current + 1)}
-              className="w-11 h-11 rounded-lg border border-slate-500 hover:bg-slate-100"><ArrowForward fontSize="small" /></button>
+              className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 transition"><ArrowForward fontSize="small" /></button>
           </div>
         )}
       </figcaption>
@@ -252,24 +256,33 @@ export default function HomePage() {
     <MainLayout activePage="/" fullWidth={true}>
       <div className="bg-white text-slate-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 lg:pb-10">
-          <section aria-labelledby="hero-title" className="grid md:grid-cols-2 items-center gap-6 lg:gap-12 xl:gap-16 pt-10 pb-8 md:pt-12 lg:pt-[clamp(3rem,calc(50svh_-_18rem),6rem)] lg:pb-12">
+          <section aria-labelledby="hero-title" className="grid md:grid-cols-2 items-center gap-8 lg:gap-12 pt-8 pb-8 lg:pt-12 lg:pb-12">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-amber-800">Konveksi seragam di Cimahi</p>
-              <h1 id="hero-title" className="mt-3 text-[clamp(1.7rem,8.4vw,3rem)] md:text-[clamp(1.85rem,4vw,3.25rem)] leading-[1.12] font-bold tracking-tight font-display">
-                Seragam kerja<br />sesuai desain Anda
+              <h1 id="hero-title" className="text-[clamp(1.7rem,8.6vw,3.25rem)] md:text-[clamp(1.85rem,4.4vw,3.75rem)] leading-[1.12] font-bold tracking-tight font-display">
+                <span className="hero-rise block">Seragam kerja</span>{" "}
+                <span className="hero-rise block whitespace-nowrap [--i:1]">
+                  sesuai{" "}
+                  <span className="relative isolate inline-block">
+                    desain Anda
+                    <svg aria-hidden="true" viewBox="0 0 300 24" fill="none" className="absolute left-0 top-[86%] -z-10 w-full overflow-visible">
+                      <path className="hero-coret" pathLength="1" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"
+                        d="M4 11C82 4 196 2 296 6C214 8 118 12 52 19C122 15 192 14 252 17" />
+                    </svg>
+                  </span>
+                </span>
               </h1>
-              <p className="mt-4 text-sm lg:text-base text-slate-600 leading-relaxed max-w-lg">
-                Pilih bahan dan unggah logo tim Anda. Kami menjahit kemeja dinas, polo, dan wearpack mulai 24 potong per desain.
+              <p className="hero-rise [--i:2] mt-8 text-base lg:text-lg text-slate-700 leading-relaxed max-w-lg">
+                Pilih bahan dan unggah logo tim Anda. Workshop kami di Cimahi menjahit kemeja dinas, polo, dan wearpack mulai 24 potong per desain.
               </p>
-              <div className="mt-6 flex gap-3 text-sm font-semibold max-[360px]:flex-col">
-                <Link to="/pesan" className="inline-flex items-center justify-center gap-2 min-h-12 px-4 lg:px-5 rounded-lg bg-amber-500 hover:bg-amber-400">
-                  Mulai pesan <ArrowForward fontSize="small" />
+              <div className="hero-rise [--i:3] mt-7 flex gap-3 text-base font-semibold max-[360px]:flex-col">
+                <Link to="/pesan" className="inline-flex items-center justify-center min-h-12 px-5 lg:px-7 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-[0.98] transition">
+                  Mulai pesan
                 </Link>
-                <Link to="/layanan" className="inline-flex items-center justify-center min-h-12 px-4 lg:px-5 rounded-lg border border-slate-500 hover:bg-slate-50">
+                <Link to="/layanan" className="inline-flex items-center justify-center min-h-12 px-5 lg:px-7 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-[0.98] transition">
                   Lihat katalog
                 </Link>
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-5 text-sm font-medium text-slate-700">
+              <div className="hero-rise [--i:4] mt-3 flex flex-wrap items-center gap-x-5 text-sm font-medium text-slate-700">
                 <details className="group leading-none open:w-full">
                   <summary className="inline-flex items-center min-h-11 cursor-pointer gap-1 hover:underline underline-offset-4">
                     Harga dasar <KeyboardArrowDownIcon fontSize="small" className="group-open:rotate-180" />
