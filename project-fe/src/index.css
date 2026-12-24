@@ -101,3 +101,155 @@ input:-webkit-autofill:active {
   from { stroke-dashoffset: 1; opacity: 0; }
   1% { opacity: 1; }
 }
+
+/* Adegan halaman lacak. Keadaan dasarnya gambar utuh, jadi tahap yang belum
+   tercapai (data-diam) dan reduced motion cukup mematikan animasinya. */
+.adegan {
+  --tinta: #1e293b;
+  --kertas: #ffffff;
+  --aksen: #f59e0b;
+  --gelap: #334155;
+  --logam: #cbd5e1;
+  --muda: #e2e8f0;
+  --kayu: #d3a374;
+  --kardus: #e0b685;
+  --setuju: #047857;
+}
+
+/* Tahap yang belum tercapai tampil sebagai gambar garis saja. */
+.adegan[data-diam] {
+  --tinta: #a8b5c5;
+  --kertas: #f8fafc;
+  --aksen: #e2e8f0;
+  --gelap: #dbe3ec;
+  --logam: #dbe3ec;
+  --muda: #eef2f6;
+  --kayu: #eef2f6;
+  --kardus: #f8fafc;
+  --setuju: transparent;
+  --kain: #f8fafc;
+  --kain-dua: #f8fafc;
+  --jahitan: #b8c4d2;
+}
+
+[class*='adegan-'] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Berputar di bahu, yaitu titik nol grup induknya. */
+.adegan-angkat,
+.adegan-lepas,
+.adegan-tunggu {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.adegan-termuat { opacity: 0; }
+.adegan-lepas { transform: rotate(52deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .adegan-tulis,
+  .adegan-ukur,
+  .adegan-setuju { stroke-dasharray: 1; animation: adegan-tulis 8s ease-in-out infinite; }
+  .adegan-ukur { animation-name: adegan-ukur; }
+  .adegan-setuju { animation-name: adegan-setuju; }
+  .adegan-isi { animation: adegan-isi 8s ease-in-out infinite; }
+  .adegan-putar { animation: adegan-putar 8s linear infinite; }
+  .adegan-kain { animation: adegan-kain 0.5s linear infinite; }
+  .adegan-jarum { animation: adegan-jarum 0.25s ease-in-out infinite alternate; }
+  .adegan-setrika { animation: adegan-setrika 4s ease-in-out infinite alternate; }
+  .adegan-uap { animation: adegan-uap 1.8s linear var(--mulai) infinite; }
+  .adegan-kemas { animation: adegan-kemas 4s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+
+  /* 240 satuan per detik: keliling roda 132 satuan, satu putaran 0,55 detik. */
+  .adegan-jalan { animation: adegan-jalan 0.333s linear infinite; }
+  .adegan-roda { animation: adegan-putar 0.55s linear infinite; }
+  .adegan-latar { animation: adegan-latar var(--lama) linear infinite; }
+  .adegan-guncang { animation: adegan-guncang 0.4s ease-in-out infinite alternate; }
+
+  .adegan-angkat { animation: adegan-angkat 8s ease-in-out infinite; }
+  .adegan-dibawa { animation: adegan-dibawa 8s ease-in-out infinite; }
+  .adegan-termuat { animation: adegan-termuat 8s linear infinite; }
+  .adegan-serah { animation: adegan-serah 8s ease-in-out infinite; }
+  .adegan-terima { animation: adegan-terima 8s ease-in-out infinite; }
+  .adegan-lepas { animation: adegan-lepas 8s ease-in-out infinite; }
+  .adegan-tunggu { animation: adegan-tunggu 2s ease-in-out infinite alternate; }
+
+  /* Hanya motor berpenumpang di jalan yang rodanya berputar. */
+  .adegan:not(:has(.adegan-latar)) :is(.adegan-roda, .adegan-guncang, .adegan-jalan) { animation: none; }
+  .adegan[data-diam] * { animation: none; }
+  [data-jeda='true'] .adegan * { animation-play-state: paused; }
+}
+
+@keyframes adegan-putar { to { transform: rotate(360deg); } }
+@keyframes adegan-tulis {
+  0% { stroke-dashoffset: 1; }
+  30%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes adegan-isi {
+  0%, 30% { opacity: 0; }
+  40%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes adegan-ukur {
+  0%, 40% { stroke-dashoffset: 1; opacity: 0; }
+  41% { opacity: 1; }
+  54%, 94% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes adegan-setuju {
+  0%, 58% { stroke-dashoffset: 1; opacity: 0; }
+  59% { opacity: 1; }
+  64%, 94% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes adegan-kain { to { stroke-dashoffset: -12; } }
+@keyframes adegan-jarum { to { transform: translateY(5px); } }
+@keyframes adegan-setrika {
+  from { transform: translateY(-12px); }
+  to { transform: translateY(12px); }
+}
+@keyframes adegan-uap {
+  from { transform: translateX(6px); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateX(-14px); opacity: 0; }
+}
+@keyframes adegan-kemas {
+  0% { transform: none; opacity: 0; }
+  10%, 20% { transform: none; opacity: 1; }
+  40% { transform: translate(12px, -36px); }
+  60% { transform: translate(72px, -36px); }
+  85%, 99% { transform: translate(72px, 8px); opacity: 1; }
+  100% { transform: translate(72px, 8px); opacity: 0; }
+}
+@keyframes adegan-jalan { to { transform: translateX(-80px); } }
+@keyframes adegan-latar { to { transform: translateX(-960px); } }
+@keyframes adegan-guncang { to { transform: translateY(-1.5px); } }
+@keyframes adegan-angkat {
+  0%, 14% { transform: rotate(42deg); }
+  40%, 50% { transform: none; }
+  66%, 100% { transform: rotate(42deg); }
+}
+@keyframes adegan-dibawa {
+  0%, 14% { transform: rotate(-42deg); opacity: 1; }
+  40%, 48% { transform: none; opacity: 1; }
+  48.1%, 90% { transform: rotate(-42deg); opacity: 0; }
+  98%, 100% { transform: rotate(-42deg); opacity: 1; }
+}
+@keyframes adegan-termuat {
+  0%, 48% { opacity: 0; }
+  48.1%, 90% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+@keyframes adegan-serah {
+  0%, 20%, 100% { transform: none; }
+  40%, 92% { transform: translateX(14px); }
+}
+@keyframes adegan-terima {
+  0%, 20%, 100% { transform: translateX(14px); }
+  40%, 92% { transform: none; }
+}
+@keyframes adegan-lepas {
+  0%, 24%, 100% { transform: none; }
+  46%, 90% { transform: rotate(52deg); }
+}
+@keyframes adegan-tunggu { to { transform: rotate(-5deg); } }
