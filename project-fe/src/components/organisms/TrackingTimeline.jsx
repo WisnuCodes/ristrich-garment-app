@@ -136,7 +136,7 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
             </button>
           )}
         </div>
-        <ol className="grid grid-cols-1 lg:grid-cols-5 gap-y-8">
+        <ol className="grid grid-cols-1 lg:grid-cols-5 gap-y-8 lg:gap-x-4">
           {timeline.map((s, idx) => {
             const isLast = idx === timeline.length - 1;
             const isDone = !isCancelled && s.completed && !s.active;
@@ -147,9 +147,9 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
               <li
                 key={s.step}
                 aria-current={isCurrent ? 'step' : undefined}
-                className="group relative pl-9 lg:pl-0"
+                className="relative pl-9 lg:pl-0"
               >
-                <div className="mb-4 max-w-[15rem] lg:max-w-none overflow-hidden rounded-lg lg:rounded-none lg:group-first:rounded-l-xl lg:group-last:rounded-r-xl">
+                <div className={`mb-4 max-w-[15rem] lg:max-w-none overflow-hidden rounded-lg ${isCurrent && !isLast ? 'ring-2 ring-amber-500' : ''}`}>
                   <AdeganTahap
                     tahap={s.label}
                     tercapai={isDone || isCurrent}
@@ -158,11 +158,11 @@ export function TrackingTimeline({ data, wsConnected = false, liveNotification =
                     warna={data.warna_kain}
                   />
                 </div>
-                <div className={`lg:relative lg:pt-10 ${isLast ? '' : 'lg:pr-5'}`}>
+                <div className={`lg:relative lg:pt-10`}>
                 {!isLast && (
                   <span
                     aria-hidden="true"
-                    className={`absolute left-[7px] top-5 -bottom-8 w-1 lg:left-5 lg:top-[8px] lg:right-0 lg:bottom-auto lg:w-auto lg:h-1 ${
+                    className={`absolute left-[7px] top-5 -bottom-8 w-1 lg:left-5 lg:top-[8px] lg:-right-4 lg:bottom-auto lg:w-auto lg:h-1 ${
                       trackDone ? 'bg-slate-900' : 'bg-slate-200'
                     }`}
                   />
