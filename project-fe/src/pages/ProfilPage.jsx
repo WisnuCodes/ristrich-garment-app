@@ -11,6 +11,7 @@ import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
+import { ALAMAT_WORKSHOP, EMAIL, WA_NOMOR } from '../constants/kontak';
 
 export default function ProfilPage() {
   const machineryList = [
@@ -211,15 +212,15 @@ export default function ProfilPage() {
             <div className="mt-6 space-y-3 text-xs text-slate-700">
               <div className="flex items-start gap-3">
                 <LocationOnOutlinedIcon sx={{ fontSize: 18, color: '#f59e0b', mt: 0.2 }} />
-                <span>Kawasan Industri Garmen & Tekstil, Jl. Konveksi Mandiri No. 18, Cimahi, Jawa Tengah 57126</span>
+                <span>{ALAMAT_WORKSHOP}</span>
               </div>
               <div className="flex items-center gap-3">
                 <PhoneOutlinedIcon sx={{ fontSize: 18, color: '#f59e0b' }} />
-                <span className="font-mono">+62 812-3456-7890 (Customer Care & Pemesanan)</span>
+                <span className="font-mono">+{WA_NOMOR} (WhatsApp)</span>
               </div>
               <div className="flex items-center gap-3">
                 <EmailOutlinedIcon sx={{ fontSize: 18, color: '#f59e0b' }} />
-                <span className="font-mono">produksi@ristrich.com / halo@ristrich.com</span>
+                <span className="font-mono">{EMAIL}</span>
               </div>
             </div>
           </div>

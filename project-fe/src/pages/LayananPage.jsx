@@ -4,6 +4,7 @@ import MainLayout from '../components/templates/MainLayout';
 import { catalogService } from '../services/trackingService';
 import { KATEGORI_HARGA, formatRupiah } from '../constants/orderOptions';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { waLink } from '../constants/kontak';
 
 const FILTERS = [
   { label: 'Semua', test: () => true },
@@ -338,7 +339,7 @@ export default function LayananPage() {
               Isi formulir pemesanan
             </Link>
             <a
-              href="https://wa.me/6281234567890?text=Halo%20CV%20Ristrich%20Garment,%20saya%20ingin%20konsultasi%20model%20seragam%20custom"
+              href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi model seragam custom')}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md bg-white text-sm font-semibold text-slate-900 hover:bg-slate-100"

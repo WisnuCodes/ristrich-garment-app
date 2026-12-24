@@ -16,6 +16,7 @@ import ArrowForward from "@mui/icons-material/ArrowForward";
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { waLink } from '../constants/kontak';
 
 const HERO_HARGA = [
   { kategori: "Kemeja PDH & PDL Instansi", label: "Kemeja PDH / PDL" },
@@ -749,7 +750,7 @@ export default function HomePage() {
               Pertanyaan lain bisa langsung ke admin.
             </p>
             <a
-              href="https://wa.me/6281234567890?text=Halo%20CV%20Ristrich%20Garment,%20saya%20ingin%20konsultasi%20pengadaan%20seragam"
+              href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pengadaan seragam')}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-slate-900 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-900 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
@@ -824,7 +825,7 @@ export default function HomePage() {
               Mulai pesan
             </Link>
             <a
-              href="https://wa.me/6281234567890?text=Halo%20CV%20Ristrich%20Garment,%20saya%20ingin%20konsultasi%20pembuatan%20seragam"
+              href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pembuatan seragam')}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center min-h-[44px] text-base font-semibold text-slate-950 underline decoration-2 underline-offset-4 hover:decoration-slate-950/50 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950"
