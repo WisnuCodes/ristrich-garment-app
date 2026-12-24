@@ -145,6 +145,10 @@ class PesananMasukController extends Controller
             if ($data['ekspedisi'] && ($pesanan->metode_pengiriman !== 'kirim' || $pesanan->status_pemesanan !== 'Selesai')) {
                 return $this->errorResponse('Pengiriman hanya bisa dicatat untuk pesanan kirim yang sudah Selesai.', 422);
             }
+            if ($data['diterima_tanggal'] && ($pesanan->status_pemesanan !== 'Selesai'
+                || ($pesanan->metode_pengiriman === 'kirim' && !$data['dikirim_tanggal']))) {
+                return $this->errorResponse('Catat pesanan Selesai dan tanggal kirimnya sebelum mengisi tanggal diterima.', 422);
+            }
 
             $dp = $data['dp_tanggal'] ? ($pesanan->dp_nominal ?? Pemesanan::dp((int) $data['harga_final'])) : null;
             if ($dp > $data['harga_final']) {
@@ -152,6 +156,9 @@ class PesananMasukController extends Controller
             }
 
             $pesanan->fill([...$data, 'dp_nominal' => $dp])->saveOrFail();
+            if ($pesanan->wasChanged(['ekspedisi', 'dikirim_tanggal', 'diterima_tanggal'])) {
+                DB::afterCommit(fn () => broadcast(new \App\Events\OrderStatusUpdated($pesanan)));
+            }
 
             return $this->successResponse(new PesananResource($pesanan), 'Tagihan dan pengiriman tersimpan.');
         });

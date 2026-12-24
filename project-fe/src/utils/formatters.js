@@ -54,10 +54,31 @@ export function keteranganSelesai(order) {
 
 export function keteranganPengiriman(order) {
   if (!order?.metode_pengiriman) return 'Belum dicatat';
-  if (order.metode_pengiriman === 'ambil') return 'Ambil di workshop';
-  return order.dikirim_tanggal
-    ? `Dikirim lewat ${order.ekspedisi}, ${formatTanggal(order.dikirim_tanggal)}`
-    : 'Dikirim ke alamat penerima, belum berangkat';
+  const siap = order.status_pemesanan === 'Selesai';
+  if (order.metode_pengiriman === 'ambil') {
+    if (siap && order.diterima_tanggal) return `Sudah diambil, ${formatTanggal(order.diterima_tanggal)}`;
+    return siap ? 'Siap diambil di workshop' : 'Ambil di workshop';
+  }
+  if (siap && order.diterima_tanggal) return `Sudah diterima, ${formatTanggal(order.diterima_tanggal)}`;
+  if (siap && order.dikirim_tanggal) return `Dikirim lewat ${order.ekspedisi}, ${formatTanggal(order.dikirim_tanggal)}`;
+  return siap ? 'Siap dikirim ke alamat penerima' : 'Dikirim ke alamat penerima, belum berangkat';
+}
+
+/** Urutan pengiriman setelah produksi selesai, untuk halaman lacak. */
+export function tahapPengiriman(order) {
+  if (!order?.metode_pengiriman || order.status_pemesanan === 'Dibatalkan') return [];
+  const siap = order.status_pemesanan === 'Selesai';
+  const ambil = order.metode_pengiriman === 'ambil';
+  const selesai = order.timeline?.find((t) => t.label === 'Selesai')?.tanggal;
+  return [
+    { label: ambil ? 'Siap diambil' : 'Siap dikirim', sudah: siap, tanggal: selesai },
+    !ambil && {
+      label: order.ekspedisi ? `Dikirim lewat ${order.ekspedisi}` : 'Dalam pengiriman',
+      sudah: siap && Boolean(order.dikirim_tanggal),
+      tanggal: order.dikirim_tanggal,
+    },
+    { label: ambil ? 'Sudah diambil' : 'Sudah diterima', sudah: siap && Boolean(order.diterima_tanggal), tanggal: order.diterima_tanggal },
+  ].filter(Boolean);
 }
 
 export function calculateTotalPcs(sizes) {

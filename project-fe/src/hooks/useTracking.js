@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { trackingService } from '../services/trackingService';
 import echo from '../services/echo';
+import { keteranganPengiriman } from '../utils/formatters';
 
 export function useTracking() {
   const [loading, setLoading] = useState(false);
@@ -74,7 +75,9 @@ export function useTracking() {
         };
       });
       setLiveNotification({
-        status: updatedOrder.status_pemesanan,
+        status: updatedOrder.dikirim_tanggal || updatedOrder.diterima_tanggal
+          ? keteranganPengiriman(updatedOrder)
+          : updatedOrder.status_pemesanan,
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       });
     };

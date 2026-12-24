@@ -13,7 +13,7 @@ import DialogActions from '@mui/material/DialogActions';
 import AdminButton from '../atoms/AdminButton';
 import AdministrasiDialog from './AdministrasiDialog';
 import StatusBadge from '../molecules/StatusBadge';
-import { formatDateIndo, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
+import { formatDateIndo, formatTanggal, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
 
 const PRODUCTION_STAGES = [
@@ -46,6 +46,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
   const targetLama = menyetujui ? '' : selectedOrder?.target_selesai || '';
   const targetMundur = Boolean(targetLama) && target > targetLama;
   const aturTarget = newStatus && newStatus !== 'Dibatalkan' && newStatus !== 'Selesai';
+  const majuOtomatis = !menyetujui && selectedOrder?.target_maju?.[newStatus];
   const selesaiDetail = keteranganSelesai(detailOrder);
 
   const openStatusModal = (order) => {
@@ -75,7 +76,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
       await pesananService.updateStatus(selectedOrder.id, {
         status_pemesanan: newStatus,
         alasan_batal: newStatus === 'Dibatalkan' ? alasanBatal.trim() : null,
-        ...(aturTarget && target && target !== targetLama && {
+        ...(aturTarget && target && (target !== targetLama || majuOtomatis) && {
           target_selesai: target,
           alasan_target: targetMundur ? alasanTarget.trim() : null,
         }),
@@ -283,7 +284,10 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                 <select
                   aria-label={pending ? 'Keputusan admin' : 'Status baru'}
                   value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value)}
+                  onChange={(e) => {
+                    setNewStatus(e.target.value);
+                    if (!menyetujui) setTarget(selectedOrder.target_maju?.[e.target.value] || targetLama);
+                  }}
                   className="w-full rounded-lg p-2.5 text-sm font-semibold bg-slate-50 focus:outline-none focus:bg-white"
                   data-ui="status-select"
                 >
@@ -310,6 +314,8 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                   <p className="mt-1.5 text-xs text-slate-600">
                     {menyetujui && selectedOrder.usulan_target
                       ? `Dihitung ${selectedOrder.estimasi_hari} hari kerja Senin-Sabtu. Mundurkan jika ada libur nasional.`
+                      : majuOtomatis && target === majuOtomatis
+                      ? `Produksi lebih cepat, target maju otomatis dari ${formatTanggal(targetLama)}.`
                       : 'Tanggal ini tampil di halaman lacak dan riwayat pelanggan.'}
                   </p>
                   {targetMundur && (
