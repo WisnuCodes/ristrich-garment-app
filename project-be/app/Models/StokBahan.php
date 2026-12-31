@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class StokBahan extends Model
@@ -11,7 +12,13 @@ class StokBahan extends Model
 
     protected $table = 'stok_bahan';
     public $timestamps = false;
-    protected $casts = ['ukuran' => 'array', 'tersedia' => 'integer', 'versi' => 'integer'];
+    protected $casts = ['ukuran' => 'array', 'tersedia' => 'integer', 'versi' => 'integer', 'batas_menipis' => 'integer'];
+    protected $appends = ['menipis'];
+
+    public function getMenipisAttribute(): bool
+    {
+        return $this->tersedia !== null && $this->tersedia <= $this->batas_menipis;
+    }
 
     public static function check(string $name, array $sizes, bool $lock = false): ?self
     {
@@ -41,6 +48,7 @@ class StokBahan extends Model
 
     private function adjust(Pemesanan $order, int $direction): void
     {
+        $menipisSebelumnya = $this->menipis;
         $sizes = $this->ukuran;
         if ($sizes !== null) {
             foreach (self::SIZES as $size) {
@@ -51,6 +59,15 @@ class StokBahan extends Model
         $this->tersedia += $direction * $order->total_pcs;
         $this->versi++;
         $this->saveOrFail();
+
+        // Hanya saat baru melewati batas, supaya admin tidak menerima kabar yang sama di setiap pesanan.
+        if ($this->menipis && !$menipisSebelumnya) {
+            DB::afterCommit(fn () => User::kabariAdmin(
+                $this->tersedia ? "Stok {$this->nama} menipis" : "Stok {$this->nama} habis",
+                "Tersisa {$this->tersedia} pcs setelah pesanan {$order->kode_resi} diterima. Batas peringatannya {$this->batas_menipis} pcs.",
+                '/admin/stok?menipis=1'
+            ));
+        }
     }
 
     public static function applyStatus(Pemesanan $order, string $next): void

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
+use App\Models\StokBahan;
 use App\Models\User;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
@@ -67,6 +68,7 @@ class DashboardController extends Controller
             'total_pcs_produksi' => $totalPcsProduksi,
             'total_pelanggan'    => $totalPelanggan,
             'status_breakdown'   => $statuses,
+            'stok_menipis'       => StokBahan::whereColumn('tersedia', '<=', 'batas_menipis')->orderBy('tersedia')->get(['id', 'nama', 'tersedia', 'batas_menipis']),
             'pesanan_terbaru'    => PesananResource::collection($recentOrders),
         ], 'Data ringkasan statistik dashboard berhasil diambil.');
     }

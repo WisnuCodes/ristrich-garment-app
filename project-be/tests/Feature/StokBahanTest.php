@@ -121,4 +121,30 @@ class StokBahanTest extends TestCase
         $this->patchJson($status, $cancel)->assertOk();
         $this->assertDatabaseHas('stok_bahan', ['id' => $item->id, 'tersedia' => 24, 'versi' => 3]);
     }
+
+    public function test_admin_is_warned_once_when_stock_crosses_its_threshold(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $item = StokBahan::orderBy('id')->first();
+        $url = "/api/admin/stok-bahan/{$item->id}";
+
+        $this->actingAs($admin, 'sanctum');
+        $this->patchJson($url, ['tersedia' => 100, 'batas_menipis' => -1, 'versi' => 0])->assertUnprocessable();
+        $this->patchJson($url, ['tersedia' => 100, 'batas_menipis' => 80, 'versi' => 0])
+            ->assertOk()->assertJsonPath('data.batas_menipis', 80)->assertJsonPath('data.menipis', false);
+        $this->getJson('/api/admin/dashboard')->assertOk()->assertJsonCount(0, 'data.stok_menipis');
+
+        $orders = collect([1, 2, 3])->map(fn ($n) => Pemesanan::create([
+            'kode_resi' => "RG-2026-600{$n}", 'user_id' => User::factory()->create(['role' => 'pelanggan'])->id,
+            'kategori_pakaian' => 'Kemeja PDH', 'jenis_bahan' => $item->nama, 'warna_kain' => 'Navy', 'metode_pengiriman' => 'ambil',
+            'rincian_ukuran' => ['M' => 15], 'total_pcs' => 15, 'file_desain' => 'mockups/uji.png', 'status_pemesanan' => Pemesanan::PENDING,
+        ]));
+        $kabar = fn () => $admin->notifications()->where('data', 'like', '%menipis%')->count();
+        foreach ([[85, 0], [70, 1], [55, 1]] as $i => [$sisa, $jumlah]) {
+            $this->patchJson("/api/admin/pesanan/{$orders[$i]->id}/status", ['status_pemesanan' => 'Pesanan Diterima'])->assertOk();
+            $this->assertSame($sisa, $item->fresh()->tersedia);
+            $this->assertSame($jumlah, $kabar());
+        }
+        $this->getJson('/api/admin/dashboard')->assertJsonPath('data.stok_menipis.0.tersedia', 55);
+    }
 }

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import WarningAmber from '@mui/icons-material/WarningAmber';
 import Edit from '@mui/icons-material/EditOutlined';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
@@ -16,7 +18,7 @@ function StockRow({ item, refresh }) {
 
   function edit() {
     const values = Object.fromEntries(sizes.map(size => [size, item.ukuran?.[size] ?? '']));
-    setDraft({ values, version: item.versi });
+    setDraft({ values, batas: item.batas_menipis, version: item.versi });
     setMessage('');
   }
 
@@ -24,7 +26,7 @@ function StockRow({ item, refresh }) {
     event.preventDefault();
     setSaving(true);
     try {
-      await api.patch('/admin/stok-bahan/' + item.id, { ukuran: draft.values, versi: draft.version });
+      await api.patch('/admin/stok-bahan/' + item.id, { ukuran: draft.values, batas_menipis: draft.batas, versi: draft.version });
       setDraft(null);
       setMessage('Tersimpan');
     } catch (error) {
@@ -51,6 +53,12 @@ function StockRow({ item, refresh }) {
           <div>
             <h3 className="font-semibold">{item.nama}</h3>
             <p className="text-xs mt-1 text-slate-600">{item.ukuran ? 'Total' : 'Stok awal'} · {stockLabel(item.tersedia)}</p>
+            {item.menipis && (
+              <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-amber-900">
+                <WarningAmber sx={{ fontSize: 16 }} aria-hidden="true" />
+                {item.tersedia === 0 ? 'Perlu diisi ulang' : `Menipis, batas ${item.batas_menipis.toLocaleString('id-ID')} pcs`}
+              </p>
+            )}
             {message && <p role="status" className="text-xs mt-1 text-slate-700">{message}</p>}
           </div>
 
@@ -78,7 +86,14 @@ function StockRow({ item, refresh }) {
         <div className="row-start-1 justify-self-end xl:row-auto xl:col-start-3">{!draft && <AdminButton compact onClick={edit}><Edit /> Edit<span className="sr-only"> stok {item.nama}</span></AdminButton>}</div>
         {draft && (
           <div className="col-span-full flex flex-wrap items-center justify-end gap-2">
-            <strong className="w-full sm:w-auto sm:mr-auto">Total baru {total.toLocaleString('id-ID')} pcs</strong>
+            <label className="flex w-full items-center gap-2 sm:w-auto">
+              Ingatkan saat total sisa
+              <input type="number" min="0" max="10000000" step="1" required disabled={saving} aria-label={`Batas peringatan stok ${item.nama} dalam pcs`}
+                value={draft.batas} onChange={e => setDraft({ ...draft, batas: e.target.value })}
+                className="h-11 w-20 rounded-lg border border-slate-500 text-center font-mono" />
+              pcs
+            </label>
+            <strong className="w-full sm:w-auto sm:mr-auto sm:pl-4">Total baru {total.toLocaleString('id-ID')} pcs</strong>
             <AdminButton disabled={saving} onClick={() => { setDraft(null); setMessage(''); }}>Batal</AdminButton>
             <AdminButton type="submit" variant="primary" loading={saving}>Simpan</AdminButton>
           </div>
@@ -92,7 +107,10 @@ export default function StokPage() {
   const { items, failed, refresh } = useStokBahan();
   const { items: produk } = useProduk();
   const [search, setSearch] = useState('');
-  const filtered = items?.filter(item => item.nama.toLowerCase().includes(search.trim().toLowerCase()));
+  const [params, setParams] = useSearchParams();
+  const hanyaMenipis = params.get('menipis') === '1';
+  const jumlahMenipis = items?.filter(item => item.menipis).length || 0;
+  const filtered = items?.filter(item => (!hanyaMenipis || item.menipis) && item.nama.toLowerCase().includes(search.trim().toLowerCase()));
 
   const punyaProduk = (produk || []).map((p) => [p.nama_layanan, new Set(p.bahan?.map((b) => b.nama))]);
   const kelompok = [...punyaProduk, ['Bahan di luar daftar produk', null]].map(([nama, bahan]) => [
@@ -111,9 +129,20 @@ export default function StokPage() {
         <input type="search" aria-label="Cari bahan" placeholder="Cari bahan" value={search} onChange={e => setSearch(e.target.value)}
           className="w-full sm:w-64 min-h-11 rounded-lg border border-slate-500 px-3 text-sm" />
       </header>
+      {(jumlahMenipis > 0 || hanyaMenipis) && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm">
+          <p className="flex items-center gap-2 font-semibold text-slate-900">
+            <WarningAmber fontSize="small" className="text-amber-800" aria-hidden="true" />
+            {jumlahMenipis ? `${jumlahMenipis} bahan menipis atau habis` : 'Semua stok di atas batas peringatan'}
+          </p>
+          <AdminButton compact onClick={() => setParams(hanyaMenipis ? {} : { menipis: '1' }, { replace: true })}>
+            {hanyaMenipis ? 'Tampilkan semua bahan' : 'Lihat yang menipis'}
+          </AdminButton>
+        </div>
+      )}
       {failed && <p role="alert">Gagal memperbarui stok. <AdminButton onClick={refresh}>Coba lagi</AdminButton></p>}
       {!items && !failed && <p>Memuat stok...</p>}
-      {filtered?.length === 0 && <p>Bahan tidak ditemukan.</p>}
+      {filtered?.length === 0 && (search || !hanyaMenipis) && <p>Bahan tidak ditemukan.</p>}
       {produk && kelompok.map(([name, rows]) => {
         return rows?.length ? (
           <section key={name} className="mb-5 border border-slate-200 rounded-xl overflow-hidden">
