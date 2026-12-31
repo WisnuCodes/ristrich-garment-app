@@ -4,8 +4,6 @@ import MainLayout from "../components/templates/MainLayout";
 import SearchResiInput from "../components/molecules/SearchResiInput";
 import { catalogService } from "../services/trackingService";
 import {
-  KATEGORI_HARGA,
-  KATEGORI_OPTIONS,
   BORDIR_POSISI,
   hitungEstimasi,
   formatRupiah,
@@ -17,15 +15,8 @@ import ArrowBack from "@mui/icons-material/ArrowBack";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { waLink } from '../constants/kontak';
+import { useProduk } from '../hooks/useProduk';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
-
-const HERO_HARGA = [
-  { kategori: "Kemeja PDH & PDL Instansi", label: "Kemeja PDH / PDL" },
-  { kategori: "Polo Shirt Bordir Komputer", label: "Polo shirt bordir" },
-  { kategori: "Rompi Safety Lapangan & Wearpack", label: "Rompi & wearpack" },
-  { kategori: "Jaket Bomber, Parka & Hoodie", label: "Jaket & hoodie" },
-  { kategori: "Kaos Oblong & Sablon Distro", label: "Kaos sablon" },
-];
 
 const QTY_MIN = 24;
 const QTY_MAX = 1000;
@@ -120,17 +111,17 @@ const FAQ_LIST = [
   },
 ];
 
-function PriceList() {
+function PriceList({ produk }) {
   return (
     <div className="text-sm text-slate-600">
       <p>Harga awal per potong, sebelum bordir, sablon, dan aksesori.</p>
       <ul className="divide-y divide-slate-200 mt-2">
-        {HERO_HARGA.map(({ kategori, label }) => (
-          <li key={kategori}>
+        {produk.slice(0, 5).map(({ id, nama_layanan: kategori, harga_dasar: harga }) => (
+          <li key={id}>
             <Link to={`/pesan?kategori=${encodeURIComponent(kategori)}`}
               className="flex items-center justify-between gap-2 min-h-12 font-medium hover:underline">
-              {label}
-              <span className="tabular-nums font-bold text-slate-950">{formatRupiah(KATEGORI_HARGA[kategori].basePrice)}</span>
+              {kategori}
+              <span className="tabular-nums font-bold text-slate-950">{formatRupiah(harga)}</span>
             </Link>
           </li>
         ))}
@@ -139,7 +130,7 @@ function PriceList() {
   );
 }
 
-function HeroProjects({ projects, loading }) {
+function HeroProjects({ projects, loading, produk }) {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState([]);
   const photos = projects.filter(item => item.gambar_url && !failed.includes(item.id));
@@ -150,7 +141,7 @@ function HeroProjects({ projects, loading }) {
   if (!photo) return (
     <div className="p-5 sm:p-8 rounded-2xl bg-slate-50">
       <h2 className="text-xl font-bold mb-3">Harga dasar</h2>
-      <PriceList />
+      <PriceList produk={produk} />
     </div>
   );
 
@@ -193,10 +184,12 @@ export default function HomePage() {
   const [loadingData, setLoadingData] = useState(true);
 
   // Live Estimator State
-  const [calcKategori, setCalcKategori] = useState(KATEGORI_OPTIONS[0]);
-  const [calcBahan, setCalcBahan] = useState(
-    Object.keys(KATEGORI_HARGA[KATEGORI_OPTIONS[0]].bahan)[0],
-  );
+  const { items: produk, failed, refresh } = useProduk();
+  const berharga = (produk || []).filter((p) => p.harga_dasar);
+  const [calcKategori, setCalcKategori] = useState(null);
+  const [calcBahan, setCalcBahan] = useState(null);
+  const calcProduk = berharga.find((p) => p.nama_layanan === calcKategori) || berharga[0];
+  const bahanDipilih = calcBahan || calcProduk?.bahan?.[0]?.nama;
   const [calcBordir, setCalcBordir] = useState(["dada_kiri"]);
   const [calcQty, setCalcQty] = useState(50);
   const [calcQtyInput, setCalcQtyInput] = useState("50");
@@ -232,7 +225,7 @@ export default function HomePage() {
 
   const handleKategoriChange = (newKat) => {
     setCalcKategori(newKat);
-    setCalcBahan(Object.keys(KATEGORI_HARGA[newKat].bahan)[0]);
+    setCalcBahan(null);
   };
 
   const handleQtyInput = (raw) => {
@@ -244,8 +237,8 @@ export default function HomePage() {
   };
 
   const estimasi = hitungEstimasi({
-    kategori: calcKategori,
-    jenisBahan: calcBahan,
+    produk: calcProduk,
+    jenisBahan: bahanDipilih,
     bordir: calcBordir,
     jumlahEmblem: 0,
     sablonJenis: "tidak",
@@ -289,14 +282,14 @@ export default function HomePage() {
                   <summary className="inline-flex items-center min-h-11 cursor-pointer gap-1 hover:underline underline-offset-4">
                     Harga dasar <KeyboardArrowDownIcon fontSize="small" className="group-open:rotate-180" />
                   </summary>
-                  <PriceList />
+                  <PriceList produk={berharga} />
                 </details>
                 <a href="#estimasi" className="inline-flex gap-1.5 min-h-11 items-center hover:underline underline-offset-4">
                   <CalculateOutlined sx={{ fontSize: 18 }} /> Hitung estimasi
                 </a>
               </div>
             </div>
-            <HeroProjects projects={portofolioList} loading={loadingData} />
+            <HeroProjects projects={portofolioList} loading={loadingData} produk={berharga} />
           </section>
 
           <section aria-labelledby="tracking-title" className="grid md:grid-cols-[1fr_1.25fr] lg:grid-cols-2 items-center gap-4 lg:gap-12 xl:gap-16 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 lg:px-8">
@@ -405,6 +398,16 @@ export default function HomePage() {
             </p>
           </div>
 
+          {failed ? (
+            <p role="alert" className="mt-8 rounded-2xl bg-slate-100 p-6 text-sm text-slate-700">
+              Daftar harga belum bisa dimuat.{" "}
+              <button type="button" onClick={refresh} className="min-h-[44px] font-semibold text-slate-950 underline underline-offset-4">
+                Coba lagi
+              </button>
+            </p>
+          ) : !calcProduk ? (
+            <div aria-busy="true" className="mt-8 h-[36rem] rounded-2xl bg-slate-100" />
+          ) : (
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-12">
             <div className="space-y-8 min-w-0">
               <fieldset>
@@ -412,11 +415,11 @@ export default function HomePage() {
                   Jenis pakaian
                 </legend>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {KATEGORI_OPTIONS.map((kat) => (
+                  {berharga.map(({ id, nama_layanan: kat }) => (
                     <label
-                      key={kat}
+                      key={id}
                       className={`flex items-center min-h-[48px] px-3.5 py-2 rounded-lg text-sm font-semibold leading-snug cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber-600 ${
-                        calcKategori === kat
+                        calcProduk.nama_layanan === kat
                           ? "bg-slate-900 text-white"
                           : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                       }`}
@@ -425,7 +428,7 @@ export default function HomePage() {
                         type="radio"
                         name="calc-kategori"
                         value={kat}
-                        checked={calcKategori === kat}
+                        checked={calcProduk.nama_layanan === kat}
                         onChange={() => handleKategoriChange(kat)}
                         className="sr-only"
                       />
@@ -441,8 +444,8 @@ export default function HomePage() {
                     Bahan
                   </legend>
                   <div className="space-y-1">
-                    {Object.entries(KATEGORI_HARGA[calcKategori].bahan).map(
-                      ([nama, selisih]) => (
+                    {(calcProduk.bahan || []).map(
+                      ({ nama, selisih }) => (
                         <label
                           key={nama}
                           className="flex items-center gap-3 min-h-[44px] px-2 -mx-2 rounded-md cursor-pointer hover:bg-slate-50"
@@ -451,7 +454,7 @@ export default function HomePage() {
                             type="radio"
                             name="calc-bahan"
                             value={nama}
-                            checked={calcBahan === nama}
+                            checked={bahanDipilih === nama}
                             onChange={() => setCalcBahan(nama)}
                             className="w-4 h-4 accent-slate-900 cursor-pointer"
                           />
@@ -573,7 +576,7 @@ export default function HomePage() {
               </dl>
 
               <Link
-                to={`/pesan?kategori=${encodeURIComponent(calcKategori)}`}
+                to={`/pesan?kategori=${encodeURIComponent(calcProduk.nama_layanan)}`}
                 className="mt-6 flex items-center justify-center min-h-[48px] px-5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
               >
                 Pesan dengan pilihan ini
@@ -584,6 +587,7 @@ export default function HomePage() {
               </p>
             </aside>
           </div>
+          )}
         </section>
 
         <section

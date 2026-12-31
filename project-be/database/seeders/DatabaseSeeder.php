@@ -124,7 +124,10 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
+        $harga = require database_path('data/harga-awal.php');
         foreach ($layananList as $item) {
+            [$item['harga_dasar'], $bahan, $item['tambahan']] = $harga[$item['nama_layanan']];
+            $item['bahan'] = array_map(fn ($nama, $selisih) => compact('nama', 'selisih'), array_keys($bahan), $bahan);
             Layanan::firstOrCreate(['nama_layanan' => $item['nama_layanan']], $item);
         }
 

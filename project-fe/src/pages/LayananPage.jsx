@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import { catalogService } from '../services/trackingService';
-import { KATEGORI_HARGA, formatRupiah } from '../constants/orderOptions';
+import { formatRupiah } from '../constants/orderOptions';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { waLink } from '../constants/kontak';
 
@@ -51,7 +51,7 @@ const PANDUAN_BAHAN = [
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&auto=format&fit=crop&q=80';
 
 function LayananCard({ item }) {
-  const harga = KATEGORI_HARGA[item.nama_layanan]?.basePrice;
+  const harga = item.harga_dasar;
   const pesanHref = `/pesan?kategori=${encodeURIComponent(item.nama_layanan)}`;
 
   return (
