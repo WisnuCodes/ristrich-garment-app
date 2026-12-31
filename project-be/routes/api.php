@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\KontenController;
 use App\Http\Controllers\Api\Admin\PelangganController;
 use App\Http\Controllers\Api\Admin\PesananMasukController;
+use App\Http\Controllers\Api\AlamatController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\GaransiController;
@@ -97,6 +98,10 @@ Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1'])->prefix('
     Route::post('/{id}/garansi', [GaransiController::class, 'store'])->whereNumber('id');
     Route::post('/{id}/ulasan', [UlasanController::class, 'store'])->whereNumber('id');
 });
+
+Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1,alamat'])
+    ->apiResource('alamat', AlamatController::class)->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['alamat' => 'id']);
 
 // ========================================================
 // 4. RUTE ADMINISTRATOR (ROLE: ADMIN)

@@ -16,6 +16,7 @@ import {
 import { usePesananStore } from '../../stores/pesananStore';
 import { useAuthStore } from '../../stores/authStore';
 import { ALAMAT_WORKSHOP } from '../../constants/kontak';
+import { alamatService } from '../../services/alamatService';
 import { usePesanan } from '../../hooks/usePesanan';
 
 // Harus sama dengan aturan mimes file_desain di StorePesananRequest.
@@ -124,6 +125,27 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
     telepon: awal?.telepon_penerima || user?.phone_number || '',
     alamat: awal?.alamat_pengiriman || '',
   });
+  const [daftarAlamat, setDaftarAlamat] = useState([]);
+  const [alamatDipilih, setAlamatDipilih] = useState(null);
+  const [simpanAlamat, setSimpanAlamat] = useState(false);
+  const pakaiAlamat = (a) => {
+    setAlamatDipilih(a?.id ?? null);
+    setPenerima(a
+      ? { nama: a.nama_penerima, telepon: a.telepon, alamat: a.alamat }
+      : { nama: user?.name || '', telepon: user?.phone_number || '', alamat: '' });
+    clearError('kirim');
+  };
+  // Gagal memuat alamat tersimpan tidak menghalangi pesanan; alamat tetap bisa diketik.
+  useEffect(() => {
+    if (user?.role !== 'pelanggan') return;
+    alamatService.daftar().then(({ data }) => {
+      setDaftarAlamat(data);
+      const lama = awal?.alamat_pengiriman;
+      const cocok = data.find((a) => (lama ? a.alamat === lama && a.nama_penerima === awal.nama_penerima && a.telepon === awal.telepon_penerima : a.utama));
+      if (cocok) pakaiAlamat(cocok);
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const alamatLengkap = penerima.nama.trim() && /^\+?[0-9][0-9 -]{7,18}$/.test(penerima.telepon.trim()) && penerima.alamat.trim().length >= 15;
   const ubahPenerima = (key) => (e) => {
     setPenerima((prev) => ({ ...prev, [key]: e.target.value }));
@@ -264,6 +286,11 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
 
     try {
       const createdOrder = await submitOrder(formData, ubah ? awal.id : null);
+      if (metode === 'kirim' && !alamatDipilih && simpanAlamat) {
+        await alamatService.simpan({
+          label: `Alamat ${daftarAlamat.length + 1}`, nama_penerima: penerima.nama.trim(), telepon: penerima.telepon.trim(), alamat: penerima.alamat.trim(),
+        }).catch(() => {});
+      }
       resetDraft();
       onSuccess?.(createdOrder);
     } catch {
@@ -673,7 +700,24 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
                 />
               ))}
             </div>
-            {metode === 'kirim' && (
+            {metode === 'kirim' && daftarAlamat.length > 0 && (
+              <div role="radiogroup" aria-label="Alamat pengiriman" className="mt-4 space-y-2.5">
+                {[...daftarAlamat, null].map((a) => (
+                  <label key={a?.id ?? 'lain'} className={`${tileBase} flex items-start gap-3 ${alamatDipilih === (a?.id ?? null) ? tileOn : tileOff}`}>
+                    <input type="radio" name="alamat" checked={alamatDipilih === (a?.id ?? null)} onChange={() => pakaiAlamat(a)} className="mt-0.5 h-4 w-4 shrink-0 accent-slate-900" />
+                    {a ? (
+                      <span className="min-w-0 text-sm">
+                        <span className="font-semibold text-slate-900">{a.label}</span>
+                        {a.utama && <span className="ml-2 text-xs text-slate-600">Utama</span>}
+                        <span className="mt-1 block text-slate-800">{a.nama_penerima}, <span className="tabular-nums">{a.telepon}</span></span>
+                        <span className="block whitespace-pre-line text-slate-600 [overflow-wrap:anywhere]">{a.alamat}</span>
+                      </span>
+                    ) : <span className="text-sm font-semibold text-slate-900">Alamat lain</span>}
+                  </label>
+                ))}
+              </div>
+            )}
+            {metode === 'kirim' && !alamatDipilih && (
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className="text-sm font-medium text-slate-900">
                   <span className="block mb-1.5">Nama penerima</span>
@@ -687,6 +731,12 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
                   <span className="block mb-1.5">Alamat lengkap</span>
                   <textarea className={inputClass} rows={3} value={penerima.alamat} onChange={ubahPenerima('alamat')} maxLength={500} autoComplete="street-address" placeholder="Jalan, nomor, kelurahan, kecamatan, kota, kode pos" required />
                 </label>
+                {daftarAlamat.length < 10 && (
+                  <label className="sm:col-span-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-slate-800">
+                    <input type="checkbox" checked={simpanAlamat} onChange={(e) => setSimpanAlamat(e.target.checked)} className="h-4 w-4 accent-slate-900" />
+                    Simpan alamat ini untuk pesanan berikutnya
+                  </label>
+                )}
               </div>
             )}
             <FieldError>
