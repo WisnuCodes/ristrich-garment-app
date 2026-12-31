@@ -20,6 +20,7 @@ class Portofolio extends Model
         'bahan_terpakai',
         'deskripsi_singkat',
         'gambar',
+        'foto_desain',
     ];
 
     protected $casts = [
@@ -30,14 +31,20 @@ class Portofolio extends Model
 
     public function getGambarUrlAttribute(): ?string
     {
-        if (!$this->gambar) {
-            return null;
+        return self::alamatFoto($this->gambar);
+    }
+
+    public function getFotoDesainUrlAttribute(): ?string
+    {
+        return self::alamatFoto($this->foto_desain);
+    }
+
+    private static function alamatFoto(?string $berkas): ?string
+    {
+        if (!$berkas || str_starts_with($berkas, 'http://') || str_starts_with($berkas, 'https://')) {
+            return $berkas ?: null;
         }
 
-        if (str_starts_with($this->gambar, 'http://') || str_starts_with($this->gambar, 'https://')) {
-            return $this->gambar;
-        }
-
-        return asset('storage/' . ltrim($this->gambar, '/'));
+        return asset('storage/' . ltrim($berkas, '/'));
     }
 }

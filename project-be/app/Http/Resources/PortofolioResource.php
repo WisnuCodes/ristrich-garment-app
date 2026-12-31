@@ -25,6 +25,7 @@ class PortofolioResource extends JsonResource
             'deskripsi_singkat' => $this->deskripsi_singkat,
             'gambar'            => $this->gambar,
             'gambar_url'        => $this->gambar_url,
+            'foto_desain_url'   => $this->foto_desain_url,
             'created_at'        => $this->created_at?->toIso8601String(),
         ];
     }
