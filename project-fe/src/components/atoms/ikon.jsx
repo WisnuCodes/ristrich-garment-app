@@ -91,13 +91,16 @@ export const IkonPaket = ikon('Paket', 'M3.5 7.5L12 3.5l8.5 4v9l-8.5 4-8.5-4zM3.
 export const IkonTruk = ikon('Truk', `M4.8 17H2.5V6h11v11H9.2M13.5 9.5h4L21.5 13v4h-2.3M14.8 17h-1.3${bulat(7, 17, 2.2)}${bulat(17, 17, 2.2)}`);
 
 const PRODUK = [
-  [/polo/i, IkonPolo],
-  [/jersey|jersi/i, IkonJersey],
-  [/rompi/i, IkonRompi],
-  [/jaket|hoodie|parka|bomber|sweater|wearpack|coverall/i, IkonJaket],
-  [/kemeja|pdh|pdl/i, IkonKemeja],
-  [/kaos|kaus|t-?shirt/i, IkonKaos],
+  [/polo/i, IkonPolo, 'polo'],
+  [/jersey|jersi/i, IkonJersey, 'jersey'],
+  [/rompi/i, IkonRompi, 'rompi'],
+  [/jaket|hoodie|parka|bomber|sweater|wearpack|coverall/i, IkonJaket, 'jaket'],
+  [/kemeja|pdh|pdl/i, IkonKemeja, 'kemeja'],
+  [/kaos|kaus|t-?shirt/i, IkonKaos, 'kaos'],
 ];
+
+/** Jenis potongan dari nama produk, atau undefined kalau namanya tidak dikenal. */
+export const jenisProduk = (nama = '') => PRODUK.find(([pola]) => pola.test(nama))?.[2];
 
 /** Siluet sesuai nama produk. Produk baru dari admin yang tidak dikenal memakai gantungan baju. */
 export function IkonProduk({ nama = '', ...props }) {
