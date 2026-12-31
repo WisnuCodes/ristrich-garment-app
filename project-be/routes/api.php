@@ -28,7 +28,8 @@ use Illuminate\Support\Facades\Route;
 // ========================================================
 
 // Rate limiting ketat untuk mencegah serangan brute force pada login & registrasi (maks 10 percobaan/menit)
-Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
+// Awalan 'masuk' memisahkan hitungannya, jadi membuka halaman publik tidak menghabiskan jatah login.
+Route::prefix('auth')->middleware('throttle:10,1,masuk')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/lupa-sandi', [AuthController::class, 'lupaSandi']);
