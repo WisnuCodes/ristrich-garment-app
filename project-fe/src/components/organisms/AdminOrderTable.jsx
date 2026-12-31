@@ -20,7 +20,7 @@ import RincianPakaian from '../molecules/RincianPakaian';
 import DokumenPesanan from '../molecules/DokumenPesanan';
 import ModalConfirm from '../molecules/ModalConfirm';
 import { formatRupiah } from '../../constants/orderOptions';
-import { formatDateIndo, formatTanggal, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
+import { formatDateIndo, formatTanggal, hariJakarta, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
 
 const PRODUCTION_STAGES = [
@@ -31,7 +31,47 @@ const PRODUCTION_STAGES = [
 ];
 const STATUS_LIST = ['Semua', PENDING_ORDER, 'Pesanan Diterima', ...PRODUCTION_STAGES, 'Dibatalkan'];
 
-export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters, onFilter }) {
+const RENTANG = { semua: 'Semua tanggal', hari: 'Hari ini', pekan: '7 hari terakhir', bulan: 'Bulan ini', lalu: 'Bulan lalu', pilih: 'Pilih tanggal' };
+
+function rentangTanggal(jenis) {
+  const hariIni = hariJakarta();
+  const [tahun, bulan, hari] = hariIni.split('-').map(Number);
+  const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+  return {
+    semua: { dari: '', sampai: '' },
+    hari: { dari: hariIni, sampai: hariIni },
+    pekan: { dari: iso(tahun, bulan - 1, hari - 6), sampai: hariIni },
+    bulan: { dari: iso(tahun, bulan - 1, 1), sampai: hariIni },
+    lalu: { dari: iso(tahun, bulan - 2, 1), sampai: iso(tahun, bulan - 1, 0) },
+  }[jenis];
+}
+
+function FilterTanggal({ filters, onFilter }) {
+  const [jenis, setJenis] = useState('semua');
+  const dipakai = jenis === 'pilih' || filters.dari || filters.sampai ? jenis : 'semua';
+  const kelas = 'min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm text-slate-900';
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <label htmlFor="rentang" className="text-sm font-medium text-slate-700">Tanggal masuk</label>
+      <select id="rentang" value={dipakai} className={kelas}
+        onChange={(e) => {
+          setJenis(e.target.value);
+          if (e.target.value !== 'pilih') onFilter(rentangTanggal(e.target.value));
+        }}>
+        {Object.entries(RENTANG).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </select>
+      {dipakai === 'pilih' && (
+        <span className="flex flex-wrap items-center gap-2 text-sm">
+          <input type="date" aria-label="Dari tanggal" max={filters.sampai || undefined} value={filters.dari} onChange={(e) => onFilter({ dari: e.target.value })} className={kelas} />
+          sampai
+          <input type="date" aria-label="Sampai tanggal" min={filters.dari || undefined} value={filters.sampai} onChange={(e) => onFilter({ sampai: e.target.value })} className={kelas} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters, onFilter, total }) {
   const { status: activeStatus, search } = filters;
 
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -127,7 +167,8 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
   return (
     <div className="space-y-4" data-ui="admin-order-table">
       {/* Search & Status Filters */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200/90 flex flex-col xl:flex-row items-center justify-between gap-4" data-ui="search-filter-card">
+      <div className="bg-white p-4 rounded-xl border border-slate-200/90 space-y-4" data-ui="search-filter-card">
+        <div className="flex flex-col xl:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
           {STATUS_LIST.map((st) => (
             <button
@@ -156,6 +197,11 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
             className="w-full pl-11 pr-3 min-h-11 bg-white border border-slate-500 rounded-lg text-sm text-slate-900 focus:bg-white"
             data-ui="search-field"
           />
+        </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+          <FilterTanggal filters={filters} onFilter={onFilter} />
+          {total != null && <p role="status" className="text-sm text-slate-600"><strong className="tabular-nums text-slate-900">{total.toLocaleString('id-ID')}</strong> pesanan</p>}
         </div>
       </div>
 
