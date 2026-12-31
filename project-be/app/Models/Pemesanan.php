@@ -6,6 +6,7 @@ use App\Notifications\KabarPesanan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -85,6 +86,29 @@ class Pemesanan extends Model
     public function layanan(): BelongsTo
     {
         return $this->belongsTo(Layanan::class, 'kategori_pakaian', 'nama_layanan');
+    }
+
+    public function klaimGaransi(): HasMany
+    {
+        return $this->hasMany(KlaimGaransi::class)->latest('id');
+    }
+
+    /**
+     * Produksi selesai dan, untuk pesanan kirim, paketnya sudah berangkat.
+     */
+    public function sudahDiTangan(): bool
+    {
+        return $this->status_pemesanan === 'Selesai'
+            && ($this->metode_pengiriman !== 'kirim' || $this->dikirim_tanggal || $this->diterima_tanggal);
+    }
+
+    /**
+     * Satu klaim berjalan per pesanan. Klaim baru boleh setelah yang lama selesai atau ditolak.
+     */
+    public function bisaKlaim(): bool
+    {
+        return $this->sudahDiTangan()
+            && !$this->klaimGaransi->contains(fn ($k) => in_array($k->status, [KlaimGaransi::DIPERIKSA, KlaimGaransi::DISETUJUI], true));
     }
 
     /**
