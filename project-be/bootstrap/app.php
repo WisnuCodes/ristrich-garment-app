@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withBroadcasting(__DIR__.'/../routes/channels.php', ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum']])
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hosting meneruskan request lewat proxy. Tanpa ini alamat foto menjadi http dan semua pengunjung terbaca satu IP.
+        $middleware->trustProxies(at: '*');
+
         $middleware->api(prepend: [
             EnsureJsonResponse::class,
         ], append: [

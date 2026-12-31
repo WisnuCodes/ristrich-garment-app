@@ -32,6 +32,15 @@ class TrackingAndCatalogApiTest extends TestCase
             ->assertJsonPath('data.0.nama_layanan', 'Kemeja PDH Instansi');
     }
 
+    public function test_foto_memakai_https_di_belakang_proxy_hosting(): void
+    {
+        Layanan::create(['nama_layanan' => 'Kemeja', 'deskripsi' => 'Kemeja dinas', 'bahan_rekomendasi' => 'Drill', 'gambar' => 'layanan/kemeja.jpg']);
+
+        $gambar = $this->getJson('/api/layanan', ['X-Forwarded-Proto' => 'https'])->json('data.0.gambar_url');
+
+        $this->assertStringStartsWith('https://', $gambar);
+    }
+
     public function test_can_list_portofolio_and_filter_by_kategori(): void
     {
         Portofolio::create([
