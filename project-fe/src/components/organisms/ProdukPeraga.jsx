@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Kata from '../atoms/Kata';
+import TautanProduk from '../atoms/TautanProduk';
 import RupiahBergerak from '../atoms/RupiahBergerak';
 import { jenisProduk } from '../atoms/ikon';
 import { gayaKain } from '../molecules/AdeganLacak';
@@ -26,26 +27,26 @@ export default function ProdukPeraga({ item }) {
   })}`;
 
   return (
-    <article aria-labelledby={`${id}-nama`} style={jenis && gayaKain(warna)} className="peraga">
+    <article aria-labelledby={`${id}-nama`} style={jenis && gayaKain(warna)} data-produk className="peraga">
       <div className="peraga-panggung">
         {jenis ? (
-          <div className="peraga-goyang">
+          <div data-baju className="peraga-goyang">
             <Busana jenis={jenis} warna={warna} gantungan viewBox="20 0 360 400" preserveAspectRatio="xMidYMin meet" className="peraga-baju block h-full w-full" />
           </div>
         ) : item.gambar_url && !fotoRusak ? (
           <img src={item.gambar_url} alt={`Contoh ${item.nama_layanan}`} loading="lazy" onError={() => setFotoRusak(true)} className="h-full w-full object-contain" />
         ) : <p className="grid h-full place-items-center text-base">Foto belum tersedia</p>}
       </div>
-      {jenis && <div aria-hidden="true" className="peraga-lantai"><Tenunan anyaman={anyamanKain(bahan)} warna="var(--kain)" className="peraga-tenun" /></div>}
+      {jenis && <div aria-hidden="true" data-kain className="peraga-lantai"><Tenunan anyaman={anyamanKain(bahan)} warna="var(--kain)" className="peraga-tenun" /></div>}
 
       <div className="peraga-isi peraga-nama">
         <h2 id={`${id}-nama`} className="break-words font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-4xl 2xl:text-5xl">
-          <Link to={`/layanan/${item.id}`} className="decoration-amber-500 decoration-4 underline-offset-8 hover:underline"><Kata>{item.nama_layanan}</Kata></Link>
+          <TautanProduk item={item} bahan={bahan} warna={warna} className="decoration-amber-500 decoration-4 underline-offset-8 hover:underline"><Kata>{item.nama_layanan}</Kata></TautanProduk>
         </h2>
         {item.deskripsi && <p className="mt-4 line-clamp-3 max-w-lg text-base leading-relaxed">{item.deskripsi}</p>}
         {harga > 0 && (
           <p className="mt-6 whitespace-nowrap font-display text-4xl font-bold tracking-tight tabular-nums lg:text-5xl">
-            <RupiahBergerak nilai={harga} /><span className="text-lg font-semibold tracking-normal"> /pcs</span>
+            <span data-harga className="inline-block"><RupiahBergerak nilai={harga} /></span><span className="text-lg font-semibold tracking-normal"> /pcs</span>
           </p>
         )}
         <p className="mt-2 text-base font-semibold">
@@ -85,7 +86,7 @@ export default function ProdukPeraga({ item }) {
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <Link to={pesanHref} className="tombol tombol-primary tombol-lg">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Link>
-          <Link to={`/layanan/${item.id}`} className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4">Rincian harga</Link>
+          <TautanProduk item={item} bahan={bahan} warna={warna} className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4">Rincian harga</TautanProduk>
         </div>
       </div>
     </article>
