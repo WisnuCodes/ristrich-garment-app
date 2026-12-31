@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import PindahHalaman from '../../components/molecules/PindahHalaman';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import Badge from '../../components/atoms/Badge';
@@ -87,13 +88,7 @@ export default function UlasanPage() {
           {hasil.data.map((u) => <BarisUlasan key={u.id} awal={u} />)}
         </ul>
       )}
-      {hasil?.meta.last_page > 1 && (
-        <nav aria-label="Halaman ulasan" className="mt-4 flex flex-wrap items-center justify-end gap-3 text-sm">
-          <AdminButton disabled={page <= 1} onClick={() => setPage(page - 1)}>Sebelumnya</AdminButton>
-          <span>{page} / {hasil.meta.last_page}</span>
-          <AdminButton disabled={page >= hasil.meta.last_page} onClick={() => setPage(page + 1)}>Berikutnya</AdminButton>
-        </nav>
-      )}
+      <PindahHalaman label="Halaman ulasan" page={page} last={hasil?.meta.last_page || 1} onPage={setPage} />
     </AdminLayout>
   );
 }

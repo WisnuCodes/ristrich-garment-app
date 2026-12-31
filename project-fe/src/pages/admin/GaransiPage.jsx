@@ -4,6 +4,7 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
+import PindahHalaman from '../../components/molecules/PindahHalaman';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import RincianKlaim, { StatusKlaim } from '../../components/molecules/RincianKlaim';
@@ -140,13 +141,7 @@ export default function GaransiPage() {
           ))}
         </ul>
       )}
-      {hasil?.meta.last_page > 1 && (
-        <nav aria-label="Halaman klaim" className="mt-4 flex flex-wrap items-center justify-end gap-3 text-sm">
-          <AdminButton disabled={filter.page <= 1} onClick={() => setFilter({ ...filter, page: filter.page - 1 })}>Sebelumnya</AdminButton>
-          <span>{filter.page} / {hasil.meta.last_page}</span>
-          <AdminButton disabled={filter.page >= hasil.meta.last_page} onClick={() => setFilter({ ...filter, page: filter.page + 1 })}>Berikutnya</AdminButton>
-        </nav>
-      )}
+      <PindahHalaman label="Halaman klaim" page={filter.page} last={hasil?.meta.last_page || 1} onPage={(page) => setFilter({ ...filter, page })} />
       {buka && <DialogKlaim key={buka} id={buka} onClose={tutup} onSaved={tutup} />}
     </AdminLayout>
   );

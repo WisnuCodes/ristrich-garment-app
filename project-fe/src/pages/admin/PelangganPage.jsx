@@ -1,10 +1,11 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import AdminLayout from '../../components/templates/AdminLayout';
 import Spinner from '../../components/atoms/Spinner';
 import AdminButton from '../../components/atoms/AdminButton';
 import Input from '../../components/atoms/Input';
+import PindahHalaman from '../../components/molecules/PindahHalaman';
 import StatusBadge from '../../components/molecules/StatusBadge';
 import { pesananService } from '../../services/pesananService';
 import { formatDateIndo } from '../../utils/formatters';
@@ -22,7 +23,9 @@ export default function PelangganPage() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState({ search: '', page: 1 });
+  const [lastPage, setLastPage] = useState(1);
+  const [info, setInfo] = useState('');
 
   // Modals state
   const [modalCreateOpen, setModalCreateOpen] = useState(false);
@@ -51,31 +54,42 @@ export default function PelangganPage() {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [customerOrders, setCustomerOrders] = useState([]);
 
+  const permintaan = useRef(0);
   const fetchCustomers = useCallback(async () => {
+    const nomor = ++permintaan.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await pesananService.getPelanggan({ search });
+      const res = await pesananService.getPelanggan(filter);
+      if (permintaan.current !== nomor) return;
+      const last = res.meta?.last_page || 1;
+      setLastPage(last);
+      if (filter.page > last) {
+        setFilter((prev) => ({ ...prev, page: last }));
+        return;
+      }
       setCustomers(res.data || []);
       setLoading(false);
     } catch (err) {
+      if (permintaan.current !== nomor) return;
       setError(err.response?.data?.message || 'Gagal memuat daftar pelanggan.');
       setLoading(false);
     }
-  }, [search]);
+  }, [filter]);
 
   useEffect(() => {
     const delay = setTimeout(() => {
       fetchCustomers();
-    }, 300);
+    }, filter.search ? 300 : 0);
     return () => clearTimeout(delay);
-  }, [fetchCustomers]);
+  }, [fetchCustomers, filter.search]);
 
   const handleCreateCustomer = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await pesananService.createPelanggan(createForm);
+      const { message } = await pesananService.createPelanggan(createForm);
+      setInfo(message);
       setModalCreateOpen(false);
       setCreateForm({ name: '', email: '', phone_number: '', password: '' });
       setIsSubmitting(false);
@@ -138,11 +152,11 @@ export default function PelangganPage() {
     setLoadingDetail(true);
     try {
       const res = await pesananService.getPelangganDetail(cust.id);
-      setCustomerOrders(res.data?.pemesanan || []);
+      setCustomerOrders(res.data?.riwayat_pemesanan || []);
       setLoadingDetail(false);
     } catch (err) {
       setLoadingDetail(false);
-      setCustomerOrders([]);
+      setCustomerOrders(null);
     }
   };
 
@@ -159,8 +173,10 @@ export default function PelangganPage() {
           <div className="w-full sm:w-64">
             <Input
               placeholder="Cari nama, email, no HP..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              id="cari-pelanggan"
+              aria-label="Cari pelanggan"
+              value={filter.search}
+              onChange={(e) => setFilter({ search: e.target.value, page: 1 })}
               className="text-xs"
             />
           </div>
@@ -173,6 +189,8 @@ export default function PelangganPage() {
           </AdminButton>
         </div>
       </div>
+
+      {info && <p role="status" className="mb-4 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-800">{info}</p>}
 
       {/* Customer Table */}
       {loading ? (
@@ -190,7 +208,7 @@ export default function PelangganPage() {
             Tidak Ada Data Pelanggan
           </h3>
           <p className="text-2xs text-slate-400 mt-1">
-            Belum ada pelanggan yang terdaftar atau cocok dengan pencarian "{search}".
+            {filter.search ? `Tidak ada yang cocok dengan "${filter.search}".` : 'Belum ada pelanggan yang terdaftar.'}
           </p>
         </div>
       ) : (
@@ -268,6 +286,9 @@ export default function PelangganPage() {
         </div>
       )}
 
+      <PindahHalaman label="Halaman pelanggan" page={filter.page} last={lastPage} disabled={loading}
+        onPage={(page) => setFilter({ ...filter, page })} />
+
       {/* Modal Tambah Pelanggan */}
       <Dialog className="admin-dialog"
         open={modalCreateOpen}
@@ -305,9 +326,11 @@ export default function PelangganPage() {
                 required
               />
               <Input
-                label="Kata Sandi Awal (Opsional, Default: password123)"
+                label="Kata sandi awal (opsional)"
                 type="password"
                 placeholder="Minimal 8 karakter"
+                autoComplete="new-password"
+                helperText="Kosongkan agar pelanggan membuat sandinya sendiri lewat tautan di email."
                 value={createForm.password}
                 onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
               />
@@ -404,6 +427,11 @@ export default function PelangganPage() {
                 <div className="py-12 flex justify-center">
                   <Spinner size={28} label="Memuat riwayat pemesanan pelanggan..." />
                 </div>
+              ) : !customerOrders ? (
+                <p role="alert" className="py-8 text-center text-sm text-rose-800">
+                  Riwayat belum bisa dimuat.{' '}
+                  <AdminButton compact onClick={() => handleOpenDetail(selectedCustomer)}>Coba lagi</AdminButton>
+                </p>
               ) : customerOrders.length === 0 ? (
                 <div className="py-8 text-center text-slate-400 text-xs">
                   Pelanggan ini belum memiliki riwayat pemesanan yang tercatat.
@@ -423,7 +451,9 @@ export default function PelangganPage() {
                     <tbody data-ui="table-body" className="divide-y divide-slate-100">
                       {customerOrders.map((ord) => (
                         <tr key={ord.id}>
-                          <td className="py-2.5 px-3 font-bold text-slate-900">{ord.kode_resi}</td>
+                          <td className="py-2.5 px-3 font-bold text-slate-900">
+                            <Link to={`/admin/pesanan?cari=${ord.kode_resi}`} className="inline-flex min-h-9 items-center underline underline-offset-4">{ord.kode_resi}</Link>
+                          </td>
                           <td className="py-2.5 px-3 text-slate-700">{ord.kategori_busana || ord.kategori_pakaian}</td>
                           <td className="py-2.5 px-3 text-center font-bold text-slate-900 tabular-nums">{ord.total_pcs}</td>
                           <td className="py-2.5 px-3"><StatusBadge status={ord.status_pemesanan} /></td>
