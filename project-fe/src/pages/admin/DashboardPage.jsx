@@ -88,6 +88,25 @@ export default function DashboardPage() {
               })}
             </ul>
           </section>
+          {data.stok_menipis?.length > 0 && (
+            <section className="border border-amber-300 bg-amber-50 rounded-xl p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h2 className="text-lg font-semibold">Stok menipis</h2>
+                <AdminButton as={Link} to="/admin/stok?menipis=1" variant="link">
+                  Atur stok <ArrowForwardOutlinedIcon />
+                </AdminButton>
+              </div>
+              <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
+                {data.stok_menipis.slice(0, 6).map(({ id, nama, tersedia }) => (
+                  <li key={id} className="flex justify-between gap-3 border-t border-amber-200 py-2.5 text-sm">
+                    {nama}
+                    <strong className={`shrink-0 font-mono ${tersedia === 0 ? 'text-rose-800' : ''}`}>{tersedia === 0 ? 'Habis' : `${tersedia} pcs`}</strong>
+                  </li>
+                ))}
+              </ul>
+              {data.stok_menipis.length > 6 && <p className="mt-2 text-sm text-slate-700">Dan {data.stok_menipis.length - 6} bahan lain.</p>}
+            </section>
+          )}
           <section>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <h2 className="text-lg font-semibold">Pesanan terbaru</h2>

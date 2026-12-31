@@ -24,6 +24,7 @@ class StokBahanController extends Controller
             'tersedia' => ['required_without:ukuran', 'prohibits:ukuran', 'integer', 'min:0', 'max:10000000'],
             'ukuran' => ['required_without:tersedia', "array:$keys", "required_array_keys:$keys"],
             'ukuran.*' => ['required', 'integer', 'min:0', 'max:10000000'],
+            'batas_menipis' => ['sometimes', 'required', 'integer', 'min:0', 'max:10000000'],
             'versi' => ['required', 'integer', 'min:0'],
         ]);
 
@@ -36,6 +37,8 @@ class StokBahanController extends Controller
             $query->whereNull('ukuran');
             $changes = ['tersedia' => $input['tersedia']];
         }
+
+        $changes += array_intersect_key($input, ['batas_menipis' => true]);
 
         $updated = $query->increment('versi', 1, $changes);
         if (!$updated) {
