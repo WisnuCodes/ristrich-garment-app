@@ -3,7 +3,6 @@ import { IkonCek, IkonCekGanda, IkonFotoTambah, IkonJam, IkonKirim, IkonPanahBaw
 import { Link } from 'react-router-dom';
 import FotoPribadi from '../molecules/FotoPribadi';
 import Inisial from '../atoms/Inisial';
-import Spinner from '../atoms/Spinner';
 import { useChat } from '../../hooks/useChat';
 import { useMengetik } from '../../hooks/useMengetik';
 import { useKabarStore } from '../../stores/kabarStore';
@@ -80,6 +79,16 @@ export function SedangMengetik({ lainnya }) {
     <span role="status">
       {mengetik ? <span className="inline-flex items-center gap-2 font-semibold">Sedang mengetik <Menjahit /></span> : lainnya}
     </span>
+  );
+}
+
+/** Bentuk percakapan selama isinya dimuat. Baru terlihat kalau memuatnya lebih lama dari sekejap. */
+function KerangkaChat() {
+  return (
+    <div role="status" className="chat-kerangka">
+      <span className="sr-only">Memuat percakapan</span>
+      {['58%', '42%', '64%', '36%', '50%'].map((lebar, i) => <span key={lebar} data-saya={i % 2 || undefined} style={{ width: lebar }} />)}
+    </div>
   );
 }
 
@@ -256,7 +265,7 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
               <button type="button" onClick={muatAwal} className="mx-auto mt-2 block min-h-11 rounded-lg px-3 font-semibold text-slate-900 underline underline-offset-4">Coba lagi</button>
             </div>
           )}
-          {!pesan && !galat && <div className="grid h-full place-items-center"><Spinner size={24} label="Memuat percakapan..." /></div>}
+          {!pesan && !galat && <KerangkaChat />}
           {pesan?.length === 0 && antre.length === 0 && kosong}
           {adaLama && (
             <button type="button" onClick={ambilLama} disabled={memuatLama} className="mx-auto mb-4 block min-h-9 rounded-md border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60">
@@ -275,7 +284,7 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
                   {hariBaru && (
                     <p className={`text-center text-[13px] font-semibold text-slate-700 ${i ? 'pt-6' : ''}`}>{hari}</p>
                   )}
-                  <Baris saya={p.saya} awal={awal} akhir={akhir} nama={admin && p.saya && p.nama} tanda={tandaLawan(p.nama)} masuk={p.kunci || (!p.saya && p.id > idMuat.current)}>
+                  <Baris saya={p.saya} awal={awal} akhir={akhir} nama={admin && p.saya && p.nama} tanda={tandaLawan(p.nama)} masuk={(p.kunci || !p.saya) && p.id > idMuat.current}>
                     <Balon
                       admin={admin}
                       saya={p.saya}

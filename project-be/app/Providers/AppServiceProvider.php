@@ -14,7 +14,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Tanpa OPcache, "php artisan serve" membaca ulang seluruh Laravel di setiap request.
+        if ($this->app->isLocal() && $this->app->runningInConsole() && !extension_loaded('Zend OPcache')) {
+            $_SERVER['PHP_INI_SCAN_DIR'] = getenv('PHP_INI_SCAN_DIR').PATH_SEPARATOR.base_path('php');
+            putenv('PHP_INI_SCAN_DIR='.$_SERVER['PHP_INI_SCAN_DIR']);
+        }
     }
 
     /**

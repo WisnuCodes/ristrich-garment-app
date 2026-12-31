@@ -74,7 +74,7 @@ class ChatController extends Controller
         }
 
         return $this->successResponse([
-            'pelanggan'     => $pemilik->only(['id', 'name', 'phone_number', 'email']),
+            'pelanggan'     => $pemilik->only(['id', 'name', 'phone_number', 'email']) + ['total_pesanan' => $pemilik->pemesanan()->count()],
             'pesan'         => $pesan->map(fn (PesanChat $p) => $this->bentuk($p, $user)),
             'ada_lama'      => $adaLama,
             'dibaca_sampai' => $pemilik->chat()->where('dari_admin', $user->isAdmin())->whereNotNull('dibaca_pada')->max('id') ?? 0,

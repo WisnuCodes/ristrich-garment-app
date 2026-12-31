@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import api from '../services/api';
 
-const KOSONG = { notifikasi: [], belumDibaca: 0, chatBelumDibaca: 0, chatTerbuka: false, draf: {} };
+const KOSONG = { notifikasi: [], belumDibaca: 0, chatBelumDibaca: 0, chatTerbuka: false, draf: {}, ruang: {} };
 const baca = ({ data }) => ({
   notifikasi: data.notifikasi,
   belumDibaca: data.belum_dibaca,
@@ -15,6 +15,8 @@ export const useKabarStore = create((set) => ({
   mengetik: false,
   /** Naik satu setiap kali percakapan yang terbuka perlu mengambil pesan baru. */
   tikChat: 0,
+  /** Percakapan yang sudah dimuat, per alamat API, supaya langsung tampil saat dibuka lagi. */
+  ruang: {},
 
   muat: async () => {
     try {
