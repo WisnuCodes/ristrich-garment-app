@@ -199,6 +199,8 @@ fieldset {
 /* Hero satu layar: teks dan lacak di kiri, panggung kain dan pemilihnya di kanan. */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr); }
 .hero > :not(.hero-panggung) { padding-inline: 1rem; }
+/* Panggung pakaian memakai turunan warna kainnya. */
+.baju-panggung,
 .hero-panggung { background: color-mix(in oklab, var(--kain) 30%, #dde3ea); }
 .hero-panggung .busana-ukuran { stroke: #334155; }
 @media (min-width: 640px) { .hero > :not(.hero-panggung) { padding-inline: 1.5rem; } }
@@ -236,6 +238,54 @@ fieldset {
 .pilih-warna:has(:checked) > span { outline: 2px solid #020617; outline-offset: 3px; }
 :is(.pilih-jenis, .pilih-warna):has(:focus-visible) { outline: 2px solid #1d4ed8; outline-offset: 1px; }
 .pilih-warna:first-child { margin-left: -6px; }
+
+/* Pita meteran: bagian kuningnya tertarik sampai jumlah yang dipilih. */
+.pita { position: relative; height: 3.25rem; border-radius: 6px; background: #fff; }
+.pita-kain {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px 0 0 6px;
+  background:
+    repeating-linear-gradient(90deg, #0f172a 0 1.5px, transparent 1.5px 10%) 0 0 / 20% 1.1rem repeat-x,
+    repeating-linear-gradient(90deg, #0f172a 0 1px, transparent 1px 2%) 0 0 / 20% 0.6rem repeat-x,
+    #f59e0b;
+  clip-path: inset(0 calc((1 - var(--t)) * (100% - 1.5rem)) 0 0);
+}
+.pita input { @apply absolute inset-0 m-0 h-full w-full cursor-grab appearance-none bg-transparent outline-none; touch-action: pan-y; }
+.pita input:active { cursor: grabbing; }
+.pita input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5rem; height: 3.75rem; border: 0; border-radius: 5px; background: linear-gradient(#f59e0b, #f59e0b) 50% / 2px 1.25rem no-repeat #020617; }
+.pita input::-moz-range-thumb { width: 1.5rem; height: 3.75rem; border: 0; border-radius: 5px; background: linear-gradient(#f59e0b, #f59e0b) 50% / 2px 1.25rem no-repeat #020617; }
+.pita input:focus-visible::-webkit-slider-thumb { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.pita input:focus-visible::-moz-range-thumb { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+/* Angka diberi jarak setengah gagang, sama dengan jangkauan tengah gagangnya. */
+.pita-angka { position: relative; height: 3.25rem; margin: 0.75rem 0.75rem 0; font-size: 0.9375rem; }
+.pita-angka li { position: absolute; transform: translateX(-50%); text-align: center; }
+.pita-angka li:first-child { transform: translateX(-0.75rem); text-align: left; }
+.pita-angka li:last-child { transform: translateX(calc(-100% + 0.75rem)); text-align: right; }
+.pita-hemat { @apply mt-0.5 block rounded px-1.5 text-sm font-semibold tabular-nums text-slate-800; }
+[data-berlaku] > .pita-hemat { @apply bg-slate-950 text-amber-400; }
+
+/* Nota perkiraan harga keluar dari celah hitam di atasnya. */
+.nota-celah { position: relative; z-index: 1; display: block; height: 12px; margin-inline: -8px; border-radius: 6px; background: #020617; }
+.nota-jendela { overflow: clip; margin-top: -6px; }
+.nota-kertas {
+  padding: 2rem 1.5rem 2.25rem;
+  background: #fff;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.nota-baris { display: flex; align-items: baseline; gap: 0.5rem; padding-block: 0.3rem; }
+.nota-titik { flex: 1; min-width: 1rem; height: 3px; background: radial-gradient(circle, #64748b 1px, transparent 1.4px) 0 50% / 7px 3px repeat-x; }
+.nota-cap { padding: 0.3rem 0.75rem; border: 2px solid #065f46; border-radius: 4px; color: #065f46; font-weight: 700; font-variant-numeric: tabular-nums; transform: rotate(-3deg); }
+.baju-titik { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .baju-panggung { transition: background-color 420ms ease; }
+  .baju-titik circle:nth-child(2) { transition: r 180ms ease; }
+  .baju-titik:hover circle:nth-child(2) { r: 16px; }
+  .nota-baris { animation: nota-baris 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .nota-cap { animation: nota-cap 420ms cubic-bezier(0.16, 1, 0.3, 1) 160ms backwards; }
+}
+@keyframes nota-baris { from { opacity: 0; clip-path: inset(0 100% 0 0); margin-top: -1.9rem; } }
+@keyframes nota-cap { from { opacity: 0; transform: rotate(-9deg) scale(1.6); } }
 
 /* Rel gantungan produk. Pakaian tidak ikut berubah ukuran bersama panelnya, jadi pembukaan panel tetap mulus. */
 .rel { view-timeline: --rel-baju block; position: relative; container-type: inline-size; }
@@ -313,6 +363,7 @@ fieldset {
     .rel-datang,
     .bayar-awal,
     .bayar-akhir,
+    .nota-kertas,
     .penutup-baju { animation: linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
     .muncul { animation-name: muncul; animation-range: entry 0% cover 18%; }
     .muncul-samping { animation-name: muncul-samping; animation-timeline: --rel; }
@@ -320,6 +371,8 @@ fieldset {
     .rel-datang { transform-origin: 53% 1%; animation-name: rel-datang; animation-timeline: --rel-baju; animation-range: entry 0% cover calc(26% + var(--i) * 3%); }
     .bayar-awal { animation-name: bayar-awal; }
     .bayar-akhir { animation-name: bayar-akhir; }
+    .nota { view-timeline: --nota block; }
+    .nota-kertas { animation-name: nota-cetak; animation-timeline: --nota; animation-range: entry 0% entry 70%; }
     .penutup-baju { animation-name: penutup-baju; animation-range: entry 0% entry 100%; }
   }
 }
@@ -329,6 +382,7 @@ fieldset {
 @keyframes rel-datang { from { transform: translateX(160%) rotate(9deg); } 75% { transform: rotate(-5deg); } }
 @keyframes bayar-awal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes bayar-akhir { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes nota-cetak { from { transform: translateY(-88%); } }
 @keyframes penutup-baju { from { transform: translateY(45%); } }
 
 /* Pratinjau baju di formulir pesanan. */

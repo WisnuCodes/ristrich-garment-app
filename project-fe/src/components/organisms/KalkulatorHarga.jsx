@@ -1,231 +1,130 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IkonProduk } from '../atoms/ikon';
+import { IkonProduk, jenisProduk } from '../atoms/ikon';
 import RupiahBergerak from '../atoms/RupiahBergerak';
+import PitaJumlah from '../molecules/PitaJumlah';
 import PratinjauBaju from '../molecules/PratinjauBaju';
-import { BORDIR_POSISI, formatRupiah, hitungEstimasi } from '../../constants/orderOptions';
+import { BORDIR_POSISI, formatRupiah, getQtyDiscount, hitungEstimasi } from '../../constants/orderOptions';
 
-const QTY_MIN = 24;
-const QTY_MAX = 1000;
 const TANPA = [];
+const PILIHAN = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px] text-slate-900 transition-colors hover:bg-white/60 has-[:checked]:bg-white has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-700';
 
 /** Jenis dan warna pakaian dipilih bersama bagian lain di beranda, jadi keduanya datang dari halaman. */
-export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gagal, onUlang, pesanHref }) {
+export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gagal, onUlang }) {
   const [bahan, setBahan] = useState(null);
   const [bordir, setBordir] = useState(['dada_kiri']);
   const [jumlah, setJumlah] = useState(50);
-  const [jumlahKetik, setJumlahKetik] = useState('50');
   const bahanDipilih = produk?.bahan?.some((b) => b.nama === bahan) ? bahan : produk?.bahan?.[0]?.nama;
-
-  const ketikJumlah = (teks) => {
-    setJumlahKetik(teks);
-    const n = parseInt(teks, 10);
-    if (!Number.isNaN(n)) setJumlah(Math.min(QTY_MAX, Math.max(QTY_MIN, n)));
-  };
+  const alihBordir = (id) => setBordir((lama) => (lama.includes(id) ? lama.filter((x) => x !== id) : [...lama, id]));
 
   const estimasi = hitungEstimasi({
     produk, jenisBahan: bahanDipilih, bordir, jumlahEmblem: 0, sablonJenis: 'tidak', sablonPosisi: [], tambahan: [], totalPcs: jumlah,
   });
+  const pesanHref = produk && `/pesan?${new URLSearchParams({
+    kategori: produk.nama_layanan,
+    ...(bahanDipilih && { bahan: bahanDipilih }),
+    ...(bordir.length && { bordir: bordir.join() }),
+    // Produk yang tidak punya gambar tidak menampilkan warnanya di sini, jadi warnanya dipilih di formulir.
+    ...(jenisProduk(produk.nama_layanan) && { warna }),
+  })}`;
+  const hemat = -(estimasi?.rincian.find((r) => r.nilai < 0)?.nilai || 0) * jumlah;
 
   return (
-    <section id="estimasi" aria-labelledby="estimasi-title" className="scroll-mt-16 bg-slate-100 py-20 lg:py-28">
+    <section id="estimasi" aria-labelledby="estimasi-title" className="scroll-mt-16 overflow-clip bg-slate-100 py-20 text-slate-950 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="estimasi-title" className="muncul font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl">Hitung perkiraan harga</h2>
-        <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-700">
-          Tarifnya sama dengan formulir pesanan. Sablon, emblem, dan tambahan lain dipilih nanti di formulir.
-        </p>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-end xl:gap-12">
+          <h2 id="estimasi-title" className="muncul font-display text-3xl font-bold tracking-tight lg:text-5xl">Hitung perkiraan harga</h2>
+          <p className="muncul text-base leading-relaxed text-slate-800">
+            Tarifnya sama dengan formulir pesanan. Sablon dan tambahan lain dipilih nanti di formulir.
+          </p>
+        </div>
 
         {gagal ? (
-          <p role="alert" className="mt-8 rounded-lg bg-white p-6 text-sm text-slate-700">
-            Daftar harga belum bisa dimuat.{" "}
-            <button type="button" onClick={onUlang} className="min-h-[44px] font-semibold text-slate-950 underline underline-offset-4">
-              Coba lagi
-            </button>
+          <p role="alert" className="mt-10 rounded-lg bg-white p-6 text-base text-slate-800">
+            Daftar harga belum bisa dimuat.{' '}
+            <button type="button" onClick={onUlang} className="min-h-11 font-semibold text-slate-950 underline underline-offset-4">Coba lagi</button>
           </p>
         ) : !produk ? (
-          <div aria-busy="true" className="mt-8 h-[36rem] rounded-lg bg-white" />
+          <div aria-busy="true" className="mt-10 h-[40rem] rounded-lg bg-white" />
         ) : (
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-12">
-          <div className="space-y-8 min-w-0">
-            <fieldset>
-              <legend className="text-sm font-semibold text-slate-900 mb-3">
-                Jenis pakaian
-              </legend>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {daftar.map(({ id, nama_layanan: kat }) => (
-                  <label
-                    key={id}
-                    className={`flex items-center gap-2.5 min-h-[56px] px-3.5 py-2 rounded-lg text-sm font-semibold leading-snug cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber-600 ${
-                      produk.nama_layanan === kat
-                        ? "bg-slate-900 text-white"
-                        : "bg-white text-slate-700 hover:bg-slate-200"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="calc-kategori"
-                      value={kat}
-                      checked={produk.nama_layanan === kat}
-                      onChange={() => onKategori(kat)}
-                      className="sr-only"
-                    />
-                    <IkonProduk nama={kat} />
-                    {kat}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="grid gap-8 sm:grid-cols-2">
+          <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className="min-w-0">
               <fieldset>
-                <legend className="text-sm font-semibold text-slate-900 mb-3">
-                  Bahan
-                </legend>
-                <div className="space-y-1">
-                  {(produk.bahan || []).map(
-                    ({ nama, selisih }) => (
-                      <label
-                        key={nama}
-                        className="flex items-center gap-3 min-h-[44px] px-2 -mx-2 rounded-md cursor-pointer hover:bg-slate-200/60"
-                      >
-                        <input
-                          type="radio"
-                          name="calc-bahan"
-                          value={nama}
-                          checked={bahanDipilih === nama}
-                          onChange={() => setBahan(nama)}
-                          className="w-4 h-4 accent-slate-900 cursor-pointer"
-                        />
-                        <span className="flex-1 text-sm text-slate-800">
-                          {nama}
-                        </span>
-                        <span className="text-sm text-slate-600 tabular-nums">
-                          {selisih > 0 ? `+${formatRupiah(selisih)}` : "harga dasar"}
-                        </span>
-                      </label>
-                    ),
-                  )}
-                </div>
-              </fieldset>
-
-              <fieldset>
-                <legend className="text-sm font-semibold text-slate-900 mb-3">
-                  Bordir logo
-                </legend>
-                <div className="space-y-1">
-                  {BORDIR_POSISI.map((pos) => (
-                    <label
-                      key={pos.id}
-                      className="flex items-center gap-3 min-h-[44px] px-2 -mx-2 rounded-md cursor-pointer hover:bg-slate-200/60"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={bordir.includes(pos.id)}
-                        onChange={() =>
-                          setBordir((prev) =>
-                            prev.includes(pos.id)
-                              ? prev.filter((x) => x !== pos.id)
-                              : [...prev, pos.id],
-                          )
-                        }
-                        className="w-4 h-4 accent-slate-900 cursor-pointer"
-                      />
-                      <span className="flex-1 text-sm text-slate-800">
-                        {pos.label}
-                      </span>
-                      <span className="text-sm text-slate-600 tabular-nums">
-                        +{formatRupiah(pos.harga)}
-                      </span>
+                <legend className="sr-only">Jenis pakaian</legend>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {daftar.map(({ id, nama_layanan: nama }) => (
+                    <label key={id} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold leading-snug text-slate-900 transition-colors hover:bg-slate-200 has-[:checked]:bg-slate-950 has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700">
+                      <input type="radio" name="calc-kategori" value={nama} checked={produk.nama_layanan === nama} onChange={() => onKategori(nama)} className="peer sr-only" />
+                      <span className="peer-checked:text-amber-400"><IkonProduk nama={nama} /></span>
+                      {nama}
                     </label>
                   ))}
                 </div>
               </fieldset>
-            </div>
 
-            <div>
-              <div className="flex items-end justify-between gap-4 mb-3">
-                <label
-                  htmlFor="calc-qty"
-                  className="text-sm font-semibold text-slate-900"
-                >
-                  Jumlah pesanan
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="calc-qty"
-                    type="number"
-                    inputMode="numeric"
-                    min={QTY_MIN}
-                    max={QTY_MAX}
-                    value={jumlahKetik}
-                    onChange={(e) => ketikJumlah(e.target.value)}
-                    onBlur={() => setJumlahKetik(String(jumlah))}
-                    className="w-24 min-h-[44px] px-3 rounded-lg bg-white text-right text-base font-bold text-slate-950 tabular-nums focus:outline focus:outline-2 focus:outline-amber-600"
-                  />
-                  <span className="text-sm text-slate-600">pcs</span>
+              <div className="mt-8 grid gap-8 md:grid-cols-2">
+                <PratinjauBaju kategori={produk.nama_layanan} warna={warna} bordir={bordir} sablon={TANPA} tambahan={TANPA} onTitik={alihBordir} className="muncul self-start" />
+                <div className="space-y-6">
+                  <fieldset>
+                    <legend className="mb-2 text-base font-bold">Bahan</legend>
+                    {(produk.bahan || []).map(({ nama, selisih }) => (
+                      <label key={nama} className={PILIHAN}>
+                        <input type="radio" name="calc-bahan" value={nama} checked={bahanDipilih === nama} onChange={() => setBahan(nama)} className="h-4 w-4 accent-slate-950" />
+                        <span className="flex-1">{nama}</span>
+                        <span className="tabular-nums">{selisih > 0 ? `+${formatRupiah(selisih)}` : 'harga dasar'}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <fieldset>
+                    <legend className="mb-2 text-base font-bold">Bordir logo</legend>
+                    {BORDIR_POSISI.map((pos) => (
+                      <label key={pos.id} className={PILIHAN}>
+                        <input type="checkbox" checked={bordir.includes(pos.id)} onChange={() => alihBordir(pos.id)} className="h-4 w-4 accent-slate-950" />
+                        <span className="flex-1">{pos.label}</span>
+                        <span className="tabular-nums">+{formatRupiah(pos.harga)}</span>
+                      </label>
+                    ))}
+                  </fieldset>
                 </div>
               </div>
-              <input
-                type="range"
-                aria-label="Geser jumlah pesanan"
-                min={QTY_MIN}
-                max={QTY_MAX}
-                step={1}
-                value={jumlah}
-                onChange={(e) => ketikJumlah(e.target.value)}
-                className="w-full h-11 accent-slate-900 cursor-pointer"
-              />
-              <p className="text-sm text-slate-600 mt-1">
-                Potongan 4% mulai 50 pcs, 8% mulai 100 pcs, dan 12% mulai 200
-                pcs. Minimal {QTY_MIN} pcs per desain.
-              </p>
+
+              <div className="mt-10"><PitaJumlah jumlah={jumlah} onChange={setJumlah} /></div>
             </div>
+
+            <aside aria-labelledby="hasil-estimasi-title" className="nota mx-auto w-full max-w-md self-start xl:sticky xl:top-24">
+              <span aria-hidden="true" className="nota-celah" />
+              <div className="nota-jendela">
+                <div className="nota-kertas">
+                  <h3 id="hasil-estimasi-title" className="text-base font-bold leading-snug">{produk.nama_layanan}</h3>
+                  <dl className="mt-4 text-[15px]">
+                    {estimasi.rincian.map((r) => (
+                      <div key={r.label} className="nota-baris">
+                        <dt>{r.label}</dt>
+                        <span aria-hidden="true" className="nota-titik" />
+                        <dd className={`tabular-nums font-semibold ${r.nilai < 0 ? 'text-emerald-800' : ''}`}>{formatRupiah(r.nilai)}</dd>
+                      </div>
+                    ))}
+                    <div className="mt-5">
+                      <dt className="text-base font-semibold">Harga per pcs</dt>
+                      <dd className="font-display text-5xl font-bold leading-tight tracking-tight tabular-nums"><RupiahBergerak nilai={estimasi.hargaSatuan} /></dd>
+                    </div>
+                    <div className="-mx-6 mt-5 flex items-baseline justify-between gap-4 bg-slate-950 px-6 py-3.5 text-white">
+                      <dt className="font-semibold tabular-nums">{jumlah.toLocaleString('id-ID')} pcs</dt>
+                      <dd className="font-display text-xl font-bold tabular-nums"><RupiahBergerak nilai={estimasi.total} /></dd>
+                    </div>
+                  </dl>
+                  <div className="flex min-h-[4.5rem] items-center">
+                    {hemat > 0
+                      ? <p key={getQtyDiscount(jumlah)} className="nota-cap">Hemat {formatRupiah(hemat)}</p>
+                      : <p className="text-[15px] text-slate-800">Potongan harga mulai 50 pcs.</p>}
+                  </div>
+                  <Link to={pesanHref} className="tombol tombol-accent tombol-lg w-full whitespace-normal">Pesan dengan pilihan ini</Link>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-800">Ini perkiraan. Harga final dikirim admin setelah desain dan ukuran dicek.</p>
+                </div>
+              </div>
+              <p aria-live="polite" className="sr-only">{`Harga per pcs ${formatRupiah(estimasi.hargaSatuan)}, total ${formatRupiah(estimasi.total)}`}</p>
+            </aside>
           </div>
-
-          <aside
-            aria-labelledby="hasil-estimasi-title"
-            aria-live="polite"
-            className="self-start lg:sticky lg:top-24 rounded-lg bg-white p-5 sm:p-6"
-          >
-            <PratinjauBaju kategori={produk.nama_layanan} warna={warna} bordir={bordir} sablon={TANPA} tambahan={TANPA} className="mx-auto mb-5 max-w-[15rem]" />
-            <h3 id="hasil-estimasi-title" className="text-sm font-semibold text-slate-600">
-              Perkiraan per pcs
-            </h3>
-            <p className="text-4xl font-black text-slate-950 tracking-tight tabular-nums mt-1 font-display">
-              <RupiahBergerak nilai={estimasi.hargaSatuan} />
-            </p>
-
-            <dl className="mt-6 space-y-2.5 text-sm">
-              {estimasi.rincian.map((r) => (
-                <div key={r.label} className="flex justify-between gap-4">
-                  <dt className="text-slate-600">{r.label}</dt>
-                  <dd className={`tabular-nums font-semibold ${r.nilai < 0 ? "text-emerald-700" : "text-slate-900"}`}>
-                    {formatRupiah(r.nilai)}
-                  </dd>
-                </div>
-              ))}
-              <div className="flex justify-between gap-4 pt-4 mt-4 border-t-2 border-slate-200">
-                <dt className="font-semibold text-slate-900">
-                  Total <span className="tabular-nums">{jumlah}</span> pcs
-                </dt>
-                <dd className="text-lg font-black text-slate-950 tabular-nums">
-                  <RupiahBergerak nilai={estimasi.total} />
-                </dd>
-              </div>
-            </dl>
-
-            <Link
-              to={pesanHref}
-              className="tombol tombol-primary tombol-lg mt-6 w-full whitespace-normal"
-            >
-              Pesan dengan pilihan ini
-            </Link>
-            <p className="text-sm text-slate-600 mt-4 leading-relaxed">
-              Ini perkiraan. Harga final dikirim admin setelah desain dan
-              ukuran dicek.
-            </p>
-          </aside>
-        </div>
         )}
       </div>
     </section>

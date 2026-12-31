@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { jenisProduk } from '../atoms/ikon';
+import { gayaKain } from './AdeganLacak';
 import Busana from './Busana';
 
 function Logo({ x, y, w, h = w, tulisan }) {
@@ -14,8 +15,19 @@ function Logo({ x, y, w, h = w, tulisan }) {
   );
 }
 
+/** Titik kosong yang bisa diketuk. Pilihan yang sama ada di kotak centang, jadi pembaca layar melewatinya. */
+function Titik({ x, y, onClick }) {
+  return (
+    <g className="baju-titik" onClick={onClick}>
+      <circle cx={x} cy={y} r="27" fill="transparent" />
+      <circle cx={x} cy={y} r="13" fill="var(--kain)" stroke="var(--jahitan)" strokeWidth="2" strokeDasharray="4 3" />
+      <path d={`M${x - 5} ${y}h10M${x} ${y - 5}v10`} stroke="var(--jahitan)" strokeWidth="2.2" strokeLinecap="round" />
+    </g>
+  );
+}
+
 /** Gambaran letak dan warna, bukan mockup. Kiri dan kanan mengikuti orang yang memakainya. */
-export default function PratinjauBaju({ kategori, warna, bordir, sablon, tambahan, className = '' }) {
+export default function PratinjauBaju({ kategori, warna, bordir, sablon, tambahan, onTitik, className = '' }) {
   const adaDiBelakang = bordir.includes('punggung') || sablon.includes('belakang');
   const [belakang, setBelakang] = useState(adaDiBelakang);
   useEffect(() => setBelakang(adaDiBelakang), [adaDiBelakang]);
@@ -25,22 +37,29 @@ export default function PratinjauBaju({ kategori, warna, bordir, sablon, tambaha
 
   const [xLengan, yLengan] = jenis === 'jaket' || tambahan.includes('lengan_panjang') ? [122, 210] : [120, 176];
 
+  // Kiri pemakai ada di kanan gambar tampak depan, dan sebaliknya di tampak belakang.
+  const s = belakang ? -1 : 1;
+  const titik = [
+    ...(belakang ? [{ id: 'punggung', x: 200, y: 150, w: 112, h: 50, tulisan: 'Bordir' }] : [{ id: 'dada_kiri', x: 240, y: 136, w: 30 }, { id: 'dada_kanan', x: 160, y: 136, w: 30 }]),
+    ...(jenis === 'rompi' ? [] : [{ id: 'lengan_kiri', x: 200 + s * xLengan, y: yLengan, w: 24 }, { id: 'lengan_kanan', x: 200 - s * xLengan, y: yLengan, w: 24 }]),
+  ];
+
   return (
     <figure className={className}>
-      <div className="rounded-lg bg-slate-100 p-3">
+      <div className="baju-panggung rounded-lg p-3" style={gayaKain(warna)}>
         <Busana jenis={jenis} warna={warna} belakang={belakang} tambahan={tambahan} logo={false} viewBox="20 8 360 392" className="block w-full"
           label={`Gambaran ${kategori} tampak ${belakang ? 'belakang' : 'depan'}, warna ${warna || 'belum dipilih'}`}>
-          {!belakang && bordir.includes('dada_kiri') && <Logo x={240} y={136} w={30} />}
-          {!belakang && bordir.includes('dada_kanan') && <Logo x={160} y={136} w={30} />}
           {!belakang && sablon.includes('depan') && <Logo x={200} y={258} w={112} h={64} tulisan="Sablon" />}
-          {belakang && bordir.includes('punggung') && <Logo x={200} y={150} w={112} h={50} tulisan="Bordir" />}
           {belakang && sablon.includes('belakang') && <Logo x={200} y={250} w={120} h={72} tulisan="Sablon" />}
-          {jenis !== 'rompi' && [['lengan_kiri', belakang ? -1 : 1], ['lengan_kanan', belakang ? 1 : -1]].map(([id, s]) => (
-            (bordir.includes(id) || sablon.includes('lengan')) && <Logo key={id} x={200 + s * xLengan} y={yLengan} w={24} />
-          ))}
+          {titik.map(({ id, ...letak }) => {
+            if (!bordir.includes(id) && !(sablon.includes('lengan') && id.startsWith('lengan'))) {
+              return onTitik && <Titik key={id} {...letak} onClick={() => onTitik(id)} />;
+            }
+            return <g key={id} className={onTitik && 'cursor-pointer'} onClick={onTitik && (() => onTitik(id))}><Logo {...letak} /></g>;
+          })}
         </Busana>
       </div>
-      <figcaption className="mt-2 flex rounded-lg bg-slate-100 p-0.5 text-xs font-semibold">
+      <figcaption className="mt-2 flex rounded-lg bg-slate-200 p-0.5 text-xs font-semibold">
         {['Depan', 'Belakang'].map((sisi, i) => (
           <button key={sisi} type="button" aria-pressed={belakang === Boolean(i)} onClick={() => setBelakang(Boolean(i))}
             className="min-h-9 flex-1 rounded-md text-slate-700 hover:text-slate-950 aria-pressed:bg-white aria-pressed:text-slate-950">

@@ -204,7 +204,7 @@ export default function HomePage() {
 
       <Perakitan jenis={jenis} warna={warna} />
 
-      <KalkulatorHarga daftar={daftar} produk={produk} warna={warna} onKategori={setKategori} gagal={failed} onUlang={refresh} pesanHref={pesan} />
+      <KalkulatorHarga daftar={daftar} produk={produk} warna={warna} onKategori={setKategori} gagal={failed} onUlang={refresh} />
 
       {portofolio.length > 0 && (
         <section aria-labelledby="portofolio-title" className="bagian-foto overflow-clip bg-white py-20 lg:py-28">

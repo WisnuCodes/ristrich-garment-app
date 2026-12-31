@@ -109,7 +109,7 @@ function FieldError({ children }) {
 const idDari = (daftar, label = []) => daftar.filter((x) => label?.includes(x.label)).map((x) => x.id);
 
 /** `awal` mengisi formulir dari pesanan lama; `ubah` menyimpan ke pesanan itu, bukan membuat yang baru. */
-export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarna, awal = null, ubah = false }) {
+export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarna, initialBahan, initialBordir, awal = null, ubah = false }) {
   const fileInputRef = useRef(null);
   const { draftSizes, totalPcs, resetDraft, setSizes } = usePesananStore();
   const { submitOrder, loading, error, fieldErrors } = usePesanan();
@@ -117,13 +117,13 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   const produkAwal = produk.find((p) => p.nama_layanan === (awal?.kategori_pakaian || initialKategori));
   const detail = awal?.detail_produksi || {};
   const [kategori, setKategori] = useState(produkAwal?.nama_layanan || '');
-  const [jenisBahan, setJenisBahan] = useState((produkAwal && awal?.jenis_bahan) || produkAwal?.bahan?.[0]?.nama || '');
+  const [jenisBahan, setJenisBahan] = useState((produkAwal && awal?.jenis_bahan) || produkAwal?.bahan?.find((b) => b.nama === initialBahan)?.nama || produkAwal?.bahan?.[0]?.nama || '');
   const [bahanLain, setBahanLain] = useState(
     Boolean(produkAwal && awal && !produkAwal.bahan?.some((b) => b.nama === awal.jenis_bahan))
   );
   const [warnaUtama, setWarnaUtama] = useState(detail.warna_utama || FABRIC_COLORS.find((c) => c.name === initialWarna) || null);
   const [warnaKombinasi, setWarnaKombinasi] = useState(detail.warna_kombinasi || null);
-  const [bordir, setBordir] = useState(idDari(BORDIR_POSISI, detail.bordir));
+  const [bordir, setBordir] = useState(awal ? idDari(BORDIR_POSISI, detail.bordir) : BORDIR_POSISI.map((p) => p.id).filter((id) => initialBordir?.split(',').includes(id)));
   const [jumlahEmblem, setJumlahEmblem] = useState(detail.jumlah_emblem || 0);
   const [sablonJenis, setSablonJenis] = useState(idDari(SABLON_JENIS, [detail.sablon?.jenis])[0] || 'tidak');
   const [sablonPosisi, setSablonPosisi] = useState(idDari(SABLON_POSISI, detail.sablon?.posisi));
