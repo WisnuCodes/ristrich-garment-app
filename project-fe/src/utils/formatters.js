@@ -129,3 +129,8 @@ export function bacaGalat(err) {
 
 /** Tanggal hari ini di workshop, berbentuk YYYY-MM-DD. */
 export const hariJakarta = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+
+/** 'YYYY-MM' menjadi nama bulan, misalnya 'Januari 2026' atau 'Jan'. */
+export function namaBulan(bulan, bentuk = 'long') {
+  return formatTanggal(`${bulan}-01`, { month: bentuk, ...(bentuk === 'long' && { year: 'numeric' }) });
+}

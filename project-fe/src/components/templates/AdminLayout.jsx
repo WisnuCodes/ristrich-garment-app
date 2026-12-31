@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { IkonChat, IkonDasbor, IkonFoto, IkonKain, IkonKalender, IkonMenu, IkonNota, IkonOrang, IkonPanahKiri, IkonPerisai, IkonTutup, IkonUlasan } from '../atoms/ikon';
+import { IkonChat, IkonDasbor, IkonFoto, IkonGrafik, IkonKain, IkonKalender, IkonMenu, IkonNota, IkonOrang, IkonPanahKiri, IkonPerisai, IkonTutup, IkonUlasan } from '../atoms/ikon';
 import Drawer from '@mui/material/Drawer';
 import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
@@ -20,6 +20,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
     { key: 'dashboard', label: 'Dashboard', path: '/admin/dashboard', icon: <IkonDasbor fontSize="small" /> },
     { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <IkonNota fontSize="small" /> },
     { key: 'kalender', label: 'Kalender', path: '/admin/kalender', icon: <IkonKalender fontSize="small" /> },
+    { key: 'laporan', label: 'Laporan', path: '/admin/laporan', icon: <IkonGrafik fontSize="small" /> },
     { key: 'chat', label: 'Chat pelanggan', path: '/admin/chat', icon: <IkonChat fontSize="small" />, jumlah: chatBelumDibaca },
     { key: 'garansi', label: 'Garansi', path: '/admin/garansi', icon: <IkonPerisai fontSize="small" /> },
     { key: 'ulasan', label: 'Ulasan', path: '/admin/ulasan', icon: <IkonUlasan fontSize="small" /> },

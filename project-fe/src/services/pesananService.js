@@ -1,6 +1,6 @@
 import api from './api';
 
-function simpanBerkas(blob, nama) {
+export function simpanBerkas(blob, nama) {
   const href = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = href;
@@ -80,6 +80,11 @@ export const pesananService = {
   // Admin: dashboard metrics
   async getDashboardStats() {
     return await api.get('/admin/dashboard');
+  },
+
+  // Admin: penjualan per bulan dalam satu tahun
+  async getLaporan(tahun) {
+    return await api.get('/admin/laporan', { params: { tahun } });
   },
 
   // Admin: target selesai per bulan (YYYY-MM)

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\KalenderController;
 use App\Http\Controllers\Api\Admin\KontenController;
+use App\Http\Controllers\Api\Admin\LaporanController;
 use App\Http\Controllers\Api\Admin\PelangganController;
 use App\Http\Controllers\Api\Admin\PesananMasukController;
 use App\Http\Controllers\Api\AlamatController;
@@ -113,6 +114,7 @@ Route::middleware(['auth:sanctum', 'role:admin', 'throttle:120,1'])->prefix('adm
     // Ringkasan Statistik
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
+    Route::get('/laporan', [LaporanController::class, 'index']);
     Route::get('/kalender', [KalenderController::class, 'index']);
 
     // Manajemen Pesanan Masuk
