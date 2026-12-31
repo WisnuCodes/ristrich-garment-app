@@ -1,15 +1,23 @@
-import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import StockDirectory from '../molecules/StockDirectory';
 import { useStokBahan } from '../../hooks/useStokBahan';
 import Button from '../atoms/Button';
 import RupiahBergerak from '../atoms/RupiahBergerak';
-import { IkonBordir, IkonKain, IkonKancing, IkonLabel, IkonPaket, IkonProduk, IkonSablon, IkonTruk, jenisProduk } from '../atoms/ikon';
+import { IkonFotoTambah, IkonKurang, IkonPaket, IkonPerbesar, IkonProduk, IkonSudutBawah, IkonTambah, IkonTruk, jenisProduk } from '../atoms/ikon';
+import { gayaKain } from '../molecules/AdeganLacak';
+import BagianPesan from '../molecules/BagianPesan';
+import Busana from '../molecules/Busana';
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
 import LangkahPesan from '../molecules/LangkahPesan';
+import MeteranJumlah from '../molecules/MeteranJumlah';
 import Pemberitahuan from '../molecules/Pemberitahuan';
-import PratinjauBaju from '../molecules/PratinjauBaju';
+import Pilihan from '../molecules/Pilihan';
+import PratinjauBaju, { BajuBertitik } from '../molecules/PratinjauBaju';
+import RincianHarga from '../molecules/RincianHarga';
+import Tenunan, { anyamanKain } from '../molecules/Tenunan';
+import PanggungPesan from './PanggungPesan';
 import {
   BORDIR_POSISI,
   FABRIC_COLORS,
@@ -30,13 +38,14 @@ import { usePesanan } from '../../hooks/usePesanan';
 const EKSTENSI_DESAIN = ['jpg', 'jpeg', 'png', 'pdf', 'zip'];
 const MAKS_DESAIN_MB = 10;
 
-const LABEL_SALAH = {
-  kategori: 'Jenis pakaian',
-  bahan: 'Bahan kain',
-  warna: 'Warna utama',
-  ukuran: 'Jumlah per ukuran',
-  file: 'Berkas desain',
-  kirim: 'Pengiriman',
+/** Tulisan tombol di bilah harga, menunjuk isian pertama yang masih kosong. */
+const AJAKAN = {
+  kategori: 'Pilih pakaian',
+  bahan: 'Pilih bahan',
+  warna: 'Pilih warna',
+  ukuran: 'Isi jumlah',
+  file: 'Unggah desain',
+  kirim: 'Pilih pengiriman',
 };
 
 const SECTION_OF = {
@@ -70,40 +79,16 @@ function formatUkuranFile(bytes) {
     : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 }
 
-const tileBase =
-  'cursor-pointer rounded-md bg-white px-3.5 py-3 text-left transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-slate-900';
-const tileOn = 'ring-2 ring-slate-900';
-const tileOff = 'ring-1 ring-slate-200 hover:ring-slate-400';
+const LABEL = 'text-base font-semibold text-slate-950';
 
-function OptionTile({ type = 'checkbox', name, checked, onChange, label, hint, Ikon }) {
-  return (
-    <label className={`${tileBase} flex items-center gap-3 min-h-[48px] ${checked ? tileOn : tileOff}`}>
-      <input type={type} name={name} checked={checked} onChange={onChange} className="w-4 h-4 accent-slate-900 shrink-0" />
-      {Ikon && <Ikon fontSize="small" aria-hidden="true" className="text-slate-700" />}
-      <span className="flex-1 text-sm font-medium text-slate-900">{label}</span>
-      {hint && <span className="text-xs text-slate-600 tabular-nums shrink-0">{hint}</span>}
-    </label>
-  );
-}
-
-function Section({ id, title, desc, children }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-judul`} className="scroll-mt-44">
-      <h2 id={`${id}-judul`} className="text-xl font-bold text-slate-900 tracking-tight">
-        {title}
-      </h2>
-      {desc && <p className="mt-1 text-sm text-slate-600 max-w-prose">{desc}</p>}
-      <div className="mt-6 space-y-8">{children}</div>
-    </section>
-  );
-}
-
-const inputClass =
-  'block w-full rounded-md border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent';
+const keBagian = (id) => document.getElementById(id)?.scrollIntoView({
+  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  block: 'start',
+});
 
 function FieldError({ children }) {
   if (!children) return null;
-  return <p className="mt-2 text-sm font-medium text-rose-700">{children}</p>;
+  return <p role="alert" className="mt-3 text-sm font-semibold text-rose-700">{children}</p>;
 }
 
 /** Label pilihan yang tersimpan di pesanan, dikembalikan ke id di formulir. */
@@ -113,7 +98,7 @@ const idDari = (daftar, label = []) => daftar.filter((x) => label?.includes(x.la
 const idDariTautan = (daftar, teks) => daftar.map((x) => x.id).filter((id) => teks?.split(',').includes(id));
 
 /** `awal` mengisi formulir dari pesanan lama; `ubah` menyimpan ke pesanan itu, bukan membuat yang baru. */
-export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarna, initialBahan, initialBordir, initialSablon, initialPosisi, initialTambahan, awal = null, ubah = false }) {
+export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarna, initialBahan, initialBordir, initialSablon, initialPosisi, initialTambahan, awal = null, ubah = false, children }) {
   const fileInputRef = useRef(null);
   const { draftSizes, totalPcs, resetDraft, setSizes } = usePesananStore();
   const { submitOrder, loading, error, fieldErrors } = usePesanan();
@@ -130,6 +115,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   );
   const [warnaUtama, setWarnaUtama] = useState(detail.warna_utama || FABRIC_COLORS.find((c) => c.name === initialWarna) || null);
   const [warnaKombinasi, setWarnaKombinasi] = useState(detail.warna_kombinasi || null);
+  const [kombinasi, setKombinasi] = useState(Boolean(warnaKombinasi));
   const [bordir, setBordir] = useState(awal ? idDari(BORDIR_POSISI, detail.bordir) : idDariTautan(BORDIR_POSISI, initialBordir));
   const [jumlahEmblem, setJumlahEmblem] = useState(detail.jumlah_emblem || 0);
   const [sablonJenis, setSablonJenis] = useState((awal ? idDari(SABLON_JENIS, [detail.sablon?.jenis]) : idDariTautan(SABLON_JENIS, initialSablon))[0] || 'tidak');
@@ -140,6 +126,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   const [filePreview, setFilePreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState({});
+  const [lihatBaju, setLihatBaju] = useState(false);
+  const tutupBaju = useCallback(() => setLihatBaju(false), []);
   const user = useAuthStore((s) => s.user);
   const [metode, setMetode] = useState(awal?.metode_pengiriman || '');
   const [penerima, setPenerima] = useState({
@@ -269,7 +257,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
           : metode === 'kirim' && !alamatLengkap && 'Isi nama, nomor telepon yang benar, dan alamat lengkap penerima.',
       };
       setErrors(next);
-      document.getElementById(SECTION_OF[kekurangan[0]])?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      keBagian(SECTION_OF[kekurangan[0]]);
       return;
     }
 
@@ -317,56 +305,64 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
       onSuccess?.(createdOrder);
     } catch {
       refreshStock();
-      document.getElementById('ringkasan')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      keBagian('bagian-periksa');
     }
   };
 
   const pratinjau = { kategori, warna: warnaKain, bordir, sablon: sablonJenis === 'tidak' ? [] : sablonPosisi, tambahan };
+  const alihBordir = (id) => setBordir((prev) => toggleIn(prev, id));
+  const kurang = (id) => kekurangan.some((k) => SECTION_OF[k] === id);
+  const salah = (id) => kekurangan.some((k) => SECTION_OF[k] === id && errors[k]);
+  const adaLogo = bordir.length > 0 || jumlahEmblem > 0 || sablonJenis !== 'tidak' || tambahan.length > 0;
+
+  let lanjut = null;
+  if (insufficient) lanjut = remaining === 0 ? ['bagian-pakaian', 'Ganti bahan'] : ['bagian-ukuran', 'Kurangi jumlah'];
+  else if (kekurangan.length) {
+    const k = kekurangan[0];
+    let ajakan = AJAKAN[k];
+    if (k === 'ukuran' && totalPcs > 0) ajakan = `Tambah ${minimalOrder - totalPcs} pcs`;
+    if (k === 'kirim' && metode) ajakan = 'Lengkapi alamat';
+    lanjut = [SECTION_OF[k], ajakan];
+  }
+
+  const pekerjaan = [
+    ...BORDIR_POSISI.filter((p) => bordir.includes(p.id)).map((p) => `Bordir ${p.label.toLowerCase()}`),
+    jumlahEmblem > 0 && `${jumlahEmblem} emblem tempel`,
+    sablonJenis !== 'tidak' && [`Sablon ${SABLON_JENIS.find((s) => s.id === sablonJenis).label.toLowerCase()}`, ...SABLON_POSISI.filter((p) => sablonPosisi.includes(p.id)).map((p) => p.label.toLowerCase())].join(' '),
+    ...tambahanTersedia.filter((t) => tambahan.includes(t.id)).map((t) => t.label),
+  ].filter(Boolean).join(', ');
+  const tujuan = metode === 'ambil' ? `Ambil di workshop, ${ALAMAT_WORKSHOP}` : metode === 'kirim' && alamatLengkap && `${penerima.nama.trim()}, ${penerima.alamat.trim()}`;
+  const rangkuman = [
+    ['Pakaian', kategori, 'bagian-pakaian'],
+    ['Bahan', jenisBahan, 'bagian-pakaian'],
+    ['Warna', [warnaUtama, warnaKombinasi].filter(Boolean).map((w) => w.name).join(' + '), 'bagian-warna'],
+    ['Jumlah', totalPcs > 0 && `${totalPcs} pcs: ${ukuranTerisi.map(([s, n]) => `${s} ${n}`).join(', ')}`, 'bagian-ukuran'],
+    ['Logo dan tambahan', pekerjaan || 'Tanpa logo dan tambahan', 'bagian-logo'],
+    ['Desain', fileDesain?.name || (desainLama && `Dari ${awal.kode_resi}`), 'bagian-desain'],
+    ['Pengiriman', tujuan, 'bagian-kirim'],
+  ];
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-x-12 gap-y-14 items-start"
-    >
-      <div className="min-w-0 space-y-12">
-        <LangkahPesan
-          langkah={LANGKAH.map(([id, label]) => ({
-            id,
-            label,
-            lengkap: !kekurangan.some((k) => SECTION_OF[k] === id),
-            salah: kekurangan.some((k) => SECTION_OF[k] === id && errors[k]),
-          }))}
-        />
-        <Section
-          id="bagian-pakaian"
-          title="Pakaian dan bahan"
-          desc="Harga di kotak adalah harga dasar per pcs sebelum bahan, bordir, dan potongan kuantitas."
-        >
+    <form onSubmit={handleSubmit} noValidate className="pesan" style={gayaKain(warnaKain)}>
+      <div className="pesan-isi">
+        {children}
+        <LangkahPesan langkah={LANGKAH.map(([id, label]) => ({ id, label, lengkap: !kurang(id), salah: salah(id) }))} />
+
+        <BagianPesan id="bagian-pakaian" nomor={1} judul="Pakaian dan bahan" keterangan="Harga di bawah nama adalah harga dasar per pcs." lengkap={!kurang('bagian-pakaian')} salah={salah('bagian-pakaian')}>
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900 mb-3">
-              Jenis pakaian <span className="text-rose-600" aria-hidden="true">*</span>
-            </legend>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
-              {produk.map(({ id, nama_layanan: k, harga_dasar: harga }) => {
-                const on = kategori === k;
+            <legend className="sr-only">Jenis pakaian</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {produk.map(({ id, nama_layanan: nama, harga_dasar: harga }) => {
+                const jenis = jenisProduk(nama);
+                const dipilih = kategori === nama;
                 return (
-                  <label key={id} className={`${tileBase} flex items-start gap-3 ${on ? tileOn : tileOff}`}>
-                    <input
-                      type="radio"
-                      name="kategori"
-                      value={k}
-                      checked={on}
-                      onChange={() => handleKategoriChange(k)}
-                      className="sr-only"
-                    />
-                    <IkonProduk nama={k} sx={{ fontSize: 28 }} className={on ? 'text-slate-950' : 'text-slate-600'} />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-slate-900 leading-snug">{k}</span>
-                      <span className="mt-1 block text-xs text-slate-600 tabular-nums">
-                        {harga ? `mulai ${formatRupiah(harga)}` : 'Harga dikonfirmasi admin'}
-                      </span>
+                  <label key={id} className="pakaian-kartu">
+                    <input type="radio" name="kategori" value={nama} checked={dipilih} onChange={() => handleKategoriChange(nama)} className="sr-only" />
+                    <span className="pakaian-gambar">
+                      {jenis ? <Busana jenis={jenis} warna={warnaKain} tahap={dipilih ? 4 : 0} logo={false} gantungan viewBox="20 -8 360 408" /> : <IkonProduk nama={nama} sx={{ fontSize: 56 }} />}
                     </span>
+                    <span className="block text-[15px] font-semibold leading-snug">{nama}</span>
+                    <span className="mt-0.5 block text-sm tabular-nums">{harga ? formatRupiah(harga) : 'Harga dari admin'}</span>
                   </label>
                 );
               })}
@@ -376,47 +372,42 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
 
           <fieldset>
             <legend className="sr-only">Bahan kain</legend>
-            <div className="flex flex-wrap items-center justify-between gap-x-3 mb-2">
-              <span className="flex items-center gap-2 text-sm font-semibold"><IkonKain fontSize="small" aria-hidden="true" />Bahan kain <span aria-hidden="true" className="text-rose-700">*</span></span>
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <span aria-hidden="true" className={LABEL}>Bahan kain</span>
               <StockDirectory items={stock} failed={stockFailed} refresh={refreshStock} />
             </div>
             {!kategori ? (
-              <p className="text-sm text-slate-600">Daftar bahan muncul setelah jenis pakaian dipilih.</p>
+              <p className="text-[15px] text-slate-700">Pilih pakaian dulu, bahannya menyesuaikan.</p>
             ) : (
               <>
-                <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-                  <div className="hidden sm:grid grid-cols-[1fr_9rem] px-4 py-3 bg-slate-100 text-xs font-semibold text-slate-600">
-                    <span>Jenis bahan</span><span className="text-right">Tambahan per pcs</span>
-                  </div>
-                  {[...daftarBahan, {}].map(({ nama, selisih }) => {
-                    const selected = nama ? !bahanLain && jenisBahan === nama : bahanLain;
-                    const empty = nama && findStock(nama)?.tersedia === 0;
+                <div key={kategori} className="mt-1 grid gap-2 sm:grid-cols-2">
+                  {[...daftarBahan, {}].map(({ nama, selisih }, i) => {
+                    const habis = nama && findStock(nama)?.tersedia === 0;
                     return (
-                      <label key={nama || 'lain'} className={`grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_9rem] items-center gap-y-2 border-t border-slate-200 px-3 sm:px-4 py-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-slate-800 ${selected ? 'bg-amber-50' : 'hover:bg-slate-50'} ${empty ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
-                        <span className="flex items-center gap-3 text-sm font-medium pr-2">
-                          <input type="radio" name="bahan" disabled={Boolean(empty)} checked={selected}
-                            onChange={() => {
-                              setBahanLain(!nama);
-                              setJenisBahan(nama || '');
-                              clearError('bahan');
-                            }} className="shrink-0 w-4 h-4 accent-slate-900" />
-                          {nama || 'Bahan lain'}
+                      <label key={nama || 'lain'} className="bahan-kartu" style={{ '--i': i }}>
+                        <input type="radio" name="bahan" disabled={Boolean(habis)} checked={nama ? !bahanLain && jenisBahan === nama : bahanLain}
+                          onChange={() => {
+                            setBahanLain(!nama);
+                            setJenisBahan(nama || '');
+                            clearError('bahan');
+                          }} className="sr-only" />
+                        <span aria-hidden="true" className="bahan-kain">
+                          {nama ? <Tenunan anyaman={anyamanKain(nama)} warna="var(--kain)" className="h-full w-full" /> : <IkonTambah />}
                         </span>
-
-                        <span className="text-right text-xs tabular-nums text-slate-700">
-                          {empty ? 'Habis' : !nama ? 'Sesuai bahan' : selisih ? '+' + formatRupiah(selisih) : 'Harga dasar'}
+                        <span className="min-w-0 py-2 pr-3">
+                          <span className="block text-[15px] font-semibold leading-snug">{nama || 'Bahan lain'}</span>
+                          <span className="block text-sm tabular-nums">
+                            {habis ? 'Stok habis' : !nama ? 'Tulis sendiri namanya' : selisih ? `+${formatRupiah(selisih)}` : 'Harga dasar'}
+                          </span>
                         </span>
                       </label>
                     );
                   })}
                 </div>
                 {bahanLain && (
-                  <div className="mt-3 max-w-md">
-                    <label htmlFor="bahan-lain" className="block text-sm text-slate-700 mb-1.5">
-                      Nama bahan
-                    </label>
+                  <label className={`${LABEL} spek-muncul mt-4 block`}>
+                    Nama bahan
                     <input
-                      id="bahan-lain"
                       type="text"
                       value={jenisBahan}
                       maxLength={100}
@@ -426,240 +417,131 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
                         clearError('bahan');
                       }}
                       placeholder="Misal Japan Drill atau bahan dari Anda sendiri"
-                      className="w-full h-11 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                      className="pesan-input mt-1.5"
                     />
-                  </div>
+                  </label>
                 )}
               </>
             )}
-
             <FieldError>{errors.bahan || fieldErrors.jenis_bahan?.[0]}</FieldError>
           </fieldset>
+        </BagianPesan>
 
-          <div id="bagian-warna" className="scroll-mt-24 space-y-8">
-            <ColorPicker
-              label="Warna utama kain"
-              required
-              value={warnaUtama}
-              onChange={(c) => {
-                setWarnaUtama(c);
-                clearError('warna');
-              }}
-              error={errors.warna || fieldErrors.warna_kain?.[0]}
-            />
-            <ColorPicker
-              label="Warna kombinasi"
-              optional
-              value={warnaKombinasi}
-              onChange={setWarnaKombinasi}
-              onClear={() => setWarnaKombinasi(null)}
-            />
-            <PratinjauBaju {...pratinjau} className="w-full max-w-60 lg:hidden" />
-            <p className="text-sm text-slate-600 max-w-prose">
-              Warna di layar bisa sedikit berbeda dari kain asli. Admin mengirim foto contoh kain sebelum dipotong.
-            </p>
+        <BagianPesan id="bagian-warna" nomor={2} judul="Warna kain" keterangan="Admin mengirim foto contoh kain sebelum dipotong, karena warna di layar bisa sedikit berbeda." lengkap={!kurang('bagian-warna')} salah={salah('bagian-warna')}>
+          {jenisProduk(kategori) && (
+            <div aria-hidden="true" className="baju-panggung h-56 rounded-xl py-2 lg:hidden">
+              <BajuBertitik {...pratinjau} jenis={jenisProduk(kategori)} viewBox="20 8 360 392" className="h-full w-full" />
+            </div>
+          )}
+          <ColorPicker
+            label="Warna utama"
+            required
+            value={warnaUtama}
+            onChange={(c) => {
+              setWarnaUtama(c);
+              clearError('warna');
+            }}
+            error={errors.warna || fieldErrors.warna_kain?.[0]}
+          />
+          <div>
+            <label className="saklar">
+              <input type="checkbox" className="sr-only" checked={kombinasi} onChange={(e) => {
+                setKombinasi(e.target.checked);
+                if (!e.target.checked) setWarnaKombinasi(null);
+              }} />
+              <span aria-hidden="true" className="saklar-kancing" />
+              Tambah warna kombinasi
+            </label>
+            {kombinasi && <div className="spek-muncul mt-4"><ColorPicker label="Warna kombinasi" value={warnaKombinasi} onChange={setWarnaKombinasi} /></div>}
           </div>
-        </Section>
+        </BagianPesan>
 
-        <Section
-          id="bagian-ukuran"
-          title="Jumlah per ukuran"
-          desc="Isi jumlah yang Anda perlukan. Kosongkan ukuran yang tidak dipesan."
-        >
-          <SizeCounter fabric={jenisBahan} stock={selectedStock} stockMessage={stockMessage} error={!totalPcs && (errors.ukuran || fieldErrors.rincian_ukuran?.[0])} />
-        </Section>
+        <BagianPesan id="bagian-ukuran" nomor={3} judul="Jumlah per ukuran" keterangan="Angka di bawah ukuran adalah lebar dada kali panjang badan." lengkap={!kurang('bagian-ukuran') && !insufficient} salah={salah('bagian-ukuran') || (insufficient && remaining > 0)}>
+          <div>
+            <SizeCounter fabric={jenisBahan} stock={selectedStock} stockMessage={stockMessage} error={errors.ukuran || fieldErrors.rincian_ukuran?.[0]} />
+            <MeteranJumlah jumlah={totalPcs} minimal={minimalOrder} potongan={Boolean(layananDipilih?.harga_dasar)} />
+          </div>
+        </BagianPesan>
 
-        <Section
-          id="bagian-logo"
-          title="Bordir, sablon, dan tambahan"
-          desc="Semua opsi di sini boleh dikosongkan. Biaya dihitung per pcs dan tidak kena potongan kuantitas."
-        >
+        <BagianPesan id="bagian-logo" nomor={4} judul="Logo dan tambahan" keterangan="Boleh dilewati. Biayanya per pcs dan tidak kena potongan jumlah." lengkap={adaLogo}>
+          <PratinjauBaju {...pratinjau} onTitik={alihBordir} className="mx-auto w-full max-w-72 lg:hidden" />
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2"><IkonBordir fontSize="small" aria-hidden="true" />Titik bordir logo</legend>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {BORDIR_POSISI.map((p) => (
-                <OptionTile
-                  key={p.id}
-                  label={p.label}
-                  hint={`+${formatRupiah(p.harga)}`}
-                  checked={bordir.includes(p.id)}
-                  onChange={() => setBordir((prev) => toggleIn(prev, p.id))}
-                />
-              ))}
+            <legend className={LABEL}>Bordir logo</legend>
+            {kategori && <p className="mt-1 text-[15px] text-slate-700">Bisa juga ketuk titik di gambar baju.</p>}
+            <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+              {BORDIR_POSISI.map((p) => <Pilihan key={p.id} label={p.label} harga={`+${formatRupiah(p.harga)}`} checked={bordir.includes(p.id)} onChange={() => alihBordir(p.id)} />)}
             </div>
           </fieldset>
 
-          <div>
-            <label htmlFor="jumlah-emblem" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <IkonLabel fontSize="small" aria-hidden="true" />
-              Emblem tempel per pcs
-            </label>
-            <p className="mt-1 mb-3 text-sm text-slate-600 max-w-prose">
-              Emblem bordir terpisah yang dijahit ke pakaian, misalnya logo instansi atau bendera.{' '}
-              <span className="tabular-nums">{formatRupiah(HARGA_EMBLEM)}</span> per emblem, maksimal 6.
-            </p>
-            <div className="inline-flex items-center">
-              <button
-                type="button"
-                aria-label="Kurangi emblem"
-                onClick={() => setJumlahEmblem((n) => Math.max(0, n - 1))}
-                disabled={jumlahEmblem <= 0}
-                className="w-11 h-11 rounded-l-md bg-slate-200/80 text-lg font-bold text-slate-800 hover:bg-slate-300 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
-              >
-                −
-              </button>
-              <input
-                id="jumlah-emblem"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                max="6"
-                value={jumlahEmblem}
-                onChange={(e) => setJumlahEmblem(Math.min(6, Math.max(0, parseInt(e.target.value, 10) || 0)))}
-                className="w-14 h-11 text-center bg-white border-y border-slate-200 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-inset focus:ring-slate-900 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-              />
-              <button
-                type="button"
-                aria-label="Tambah emblem"
-                onClick={() => setJumlahEmblem((n) => Math.min(6, n + 1))}
-                disabled={jumlahEmblem >= 6}
-                className="w-11 h-11 rounded-r-md bg-slate-900 text-white text-lg font-bold hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-              >
-                +
-              </button>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="min-w-0 max-w-sm">
+              <label htmlFor="jumlah-emblem" className={LABEL}>Emblem tempel per pcs</label>
+              <p className="mt-1 text-[15px] leading-6 text-slate-700">
+                Dibordir terpisah lalu dijahit, misalnya bendera. {formatRupiah(HARGA_EMBLEM)} per emblem, maksimal 6.
+              </p>
+            </div>
+            <div className="ukuran-atur w-40">
+              <button type="button" aria-label="Kurangi emblem" onClick={() => setJumlahEmblem((n) => n - 1)} disabled={jumlahEmblem <= 0}><IkonKurang fontSize="small" /></button>
+              <input id="jumlah-emblem" type="number" inputMode="numeric" min="0" max="6" value={jumlahEmblem}
+                onChange={(e) => setJumlahEmblem(Math.min(6, Math.max(0, parseInt(e.target.value, 10) || 0)))} />
+              <button type="button" aria-label="Tambah emblem" onClick={() => setJumlahEmblem((n) => n + 1)} disabled={jumlahEmblem >= 6}><IkonTambah fontSize="small" /></button>
             </div>
           </div>
 
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2"><IkonSablon fontSize="small" aria-hidden="true" />Sablon</legend>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {SABLON_JENIS.map((sj) => {
-                const on = sablonJenis === sj.id;
-                return (
-                  <label key={sj.id} className={`${tileBase} block ${on ? tileOn : tileOff}`}>
-                    <input
-                      type="radio"
-                      name="sablon-jenis"
-                      value={sj.id}
-                      checked={on}
-                      onChange={() => {
-                        setSablonJenis(sj.id);
-                        if (sj.id === 'tidak') setSablonPosisi([]);
-                        else if (sablonPosisi.length === 0) setSablonPosisi(['depan']);
-                      }}
-                      className="sr-only"
-                    />
-                    <span className="block text-sm font-semibold text-slate-900">{sj.label}</span>
-                    <span className="mt-0.5 block text-xs text-slate-600 tabular-nums">
-                      {sj.harga ? `+${formatRupiah(sj.harga)} per titik` : 'tanpa biaya'}
-                    </span>
-                  </label>
-                );
-              })}
+            <legend className={LABEL}>Sablon</legend>
+            <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+              {SABLON_JENIS.map((sj) => (
+                <Pilihan key={sj.id} type="radio" name="sablon-jenis" label={sj.label} harga={sj.harga ? `+${formatRupiah(sj.harga)} per titik` : 'Tanpa biaya'} checked={sablonJenis === sj.id}
+                  onChange={() => {
+                    setSablonJenis(sj.id);
+                    if (sj.id === 'tidak') setSablonPosisi([]);
+                    else if (sablonPosisi.length === 0) setSablonPosisi(['depan']);
+                  }} />
+              ))}
             </div>
             {sablonJenis !== 'tidak' && (
-              <fieldset className="mt-4">
-                <legend className="text-sm text-slate-700 mb-2">Titik sablon</legend>
-                <div className="grid grid-cols-3 gap-2.5 max-w-md">
-                  {SABLON_POSISI.map((p) => (
-                    <OptionTile
-                      key={p.id}
-                      label={p.label}
-                      checked={sablonPosisi.includes(p.id)}
-                      onChange={() => setSablonPosisi((prev) => toggleIn(prev, p.id))}
-                    />
-                  ))}
+              <fieldset className="spek-muncul mt-4">
+                <legend className={LABEL}>Letak sablon</legend>
+                <div className="mt-2 grid grid-cols-3 gap-1.5">
+                  {SABLON_POSISI.map((p) => <Pilihan key={p.id} label={p.label} checked={sablonPosisi.includes(p.id)} onChange={() => setSablonPosisi((prev) => toggleIn(prev, p.id))} />)}
                 </div>
               </fieldset>
             )}
           </fieldset>
 
-          <fieldset>
-            <legend className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2"><IkonKancing fontSize="small" aria-hidden="true" />Tambahan</legend>
-            {!kategori ? (
-              <p className="text-sm text-slate-600">Opsi tambahan menyesuaikan jenis pakaian yang dipilih.</p>
-            ) : tambahanTersedia.length === 0 ? (
-              <p className="text-sm text-slate-600">Belum ada opsi tambahan untuk {kategori}.</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {tambahanTersedia.map((t) => (
-                  <OptionTile
-                    key={t.id}
-                    label={t.label}
-                    hint={`+${formatRupiah(t.harga)}`}
-                    checked={tambahan.includes(t.id)}
-                    onChange={() => setTambahan((prev) => toggleIn(prev, t.id))}
-                  />
-                ))}
+          {tambahanTersedia.length > 0 && (
+            <fieldset>
+              <legend className={LABEL}>Tambahan</legend>
+              <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                {tambahanTersedia.map((t) => <Pilihan key={t.id} label={t.label} harga={`+${formatRupiah(t.harga)}`} checked={tambahan.includes(t.id)} onChange={() => setTambahan((prev) => toggleIn(prev, t.id))} />)}
               </div>
-            )}
-          </fieldset>
-        </Section>
+            </fieldset>
+          )}
+        </BagianPesan>
 
-        <Section
-          id="bagian-desain"
-          title="Desain dan catatan"
-          desc="Mockup, file vektor, atau foto sketsa di kertas. Tim pola mencocokkan ukuran logo dari berkas ini."
-        >
+        <BagianPesan id="bagian-desain" nomor={5} judul="Desain dan catatan" keterangan="Tim pola mencocokkan ukuran logo dari berkas ini. Foto sketsa di kertas juga diterima." lengkap={!kurang('bagian-desain')} salah={salah('bagian-desain')}>
           <div>
-            <p id="desain-label" className="text-sm font-semibold text-slate-900 mb-3">
-              Berkas desain <span className="text-rose-600" aria-hidden="true">*</span>
-            </p>
-
-            {fileDesain ? (
-              <div className="flex items-center gap-4 rounded-md bg-white p-3 ring-1 ring-slate-200">
-                {filePreview ? (
-                  <img
-                    src={filePreview}
-                    alt={`Pratinjau ${fileDesain.name}`}
-                    className="w-16 h-16 rounded object-cover bg-slate-100 shrink-0"
-                  />
-                ) : (
-                  <span className="w-16 h-16 rounded bg-slate-100 shrink-0 flex items-center justify-center text-xs font-bold uppercase text-slate-600">
-                    {fileDesain.name.split('.').pop()}
-                  </span>
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-slate-900 truncate">{fileDesain.name}</p>
-                  <p className="text-xs text-slate-600 tabular-nums">{formatUkuranFile(fileDesain.size)}</p>
+            <p id="desain-label" className={LABEL}>Berkas desain<span className="text-rose-700" aria-hidden="true"> *</span></p>
+            {fileDesain || desainLama ? (
+              <div key={fileDesain?.name || 'lama'} className="unggah-berkas">
+                {filePreview
+                  ? <img src={filePreview} alt={`Pratinjau ${fileDesain.name}`} />
+                  : <span aria-hidden="true">{(fileDesain?.name || desainLama).split('.').pop()}</span>}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-semibold text-slate-950">{fileDesain ? fileDesain.name : `Desain ${awal.kode_resi}`}</p>
+                  <p className="text-sm tabular-nums text-slate-700">{fileDesain ? formatUkuranFile(fileDesain.size) : 'Berkas yang tersimpan dipakai lagi.'}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>Ganti</Button>
+                    {fileDesain && <Button variant="secondary" size="sm" onClick={hapusFile}>Hapus</Button>}
+                  </div>
                 </div>
-                <div className="flex shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="min-h-[44px] px-3 text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-950"
-                  >
-                    Ganti
-                  </button>
-                  <button
-                    type="button"
-                    onClick={hapusFile}
-                    className="min-h-[44px] px-3 text-sm font-semibold text-rose-700 underline underline-offset-2 hover:text-rose-900"
-                  >
-                    Hapus
-                  </button>
-                </div>
-              </div>
-            ) : desainLama ? (
-              <div className="flex items-center gap-4 rounded-md bg-white p-3 ring-1 ring-slate-200">
-                <span className="w-16 h-16 rounded bg-slate-100 shrink-0 flex items-center justify-center text-xs font-bold uppercase text-slate-600">
-                  {desainLama.split('.').pop()}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-slate-900">Desain {awal.kode_resi}</p>
-                  <p className="text-xs text-slate-600">Berkas yang tersimpan dipakai lagi.</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[44px] px-3 text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-950"
-                >
-                  Ganti
-                </button>
               </div>
             ) : (
               <label
                 htmlFor="file-desain"
+                data-seret={isDragging || undefined}
+                data-salah={Boolean(errors.file) || undefined}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setIsDragging(true);
@@ -670,21 +552,15 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
                   setIsDragging(false);
                   handleFileChange(e.dataTransfer.files?.[0]);
                 }}
-                className={`flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 rounded-md border-2 border-dashed px-5 py-6 cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-slate-900 ${
-                  isDragging
-                    ? 'border-slate-900 bg-amber-50'
-                    : errors.file
-                    ? 'border-rose-400 bg-white'
-                    : 'border-slate-300 bg-white hover:border-slate-500'
-                }`}
+                className="unggah"
               >
-                <span className="tombol tombol-primary tombol-md self-start sm:self-auto">
-                  Pilih berkas
+                <svg aria-hidden="true" className="unggah-tepi"><rect width="100%" height="100%" rx="8" /></svg>
+                <IkonFotoTambah aria-hidden="true" sx={{ fontSize: 40 }} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-semibold text-slate-950">{isDragging ? 'Lepas di sini' : 'Seret berkas ke sini'}</span>
+                  <span className="block text-sm leading-6 text-slate-700">JPG, PNG, PDF, atau ZIP, maksimal {MAKS_DESAIN_MB} MB. File CorelDRAW atau Illustrator dimasukkan ke ZIP dulu.</span>
                 </span>
-                <span className="text-sm text-slate-600">
-                  atau seret ke sini. JPG, PNG, PDF, atau ZIP, maksimal {MAKS_DESAIN_MB} MB.
-                  <span className="block text-xs mt-0.5">File CorelDRAW atau Illustrator? Masukkan ke ZIP dulu.</span>
-                </span>
+                <span className="tombol tombol-primary tombol-md">Pilih berkas</span>
               </label>
             )}
             <input
@@ -700,79 +576,73 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
           </div>
 
           <div>
-            <label htmlFor="catatan-pesanan" className="block text-sm font-semibold text-slate-900 mb-3">
-              Catatan untuk tim produksi <span className="font-normal text-slate-600">(opsional)</span>
-            </label>
+            <label htmlFor="catatan-pesanan" className={LABEL}>Catatan untuk tim produksi <span className="font-normal text-slate-700">(opsional)</span></label>
             <textarea
               id="catatan-pesanan"
-              rows={4}
+              rows={3}
               maxLength={2000}
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
-              placeholder="Misal: logo dada kiri 7 x 7 cm, bendera di lengan kanan, kancing warna senada."
-              className="block w-full rounded-md border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 resize-y focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+              placeholder="Misal logo dada kiri 7 x 7 cm, kancing warna senada."
+              className="pesan-input mt-2 resize-y"
             />
             <FieldError>{fieldErrors.catatan_pesanan?.[0]}</FieldError>
           </div>
-        </Section>
+        </BagianPesan>
 
-        <Section id="bagian-kirim" title="Pengiriman" desc="Ongkos kirim belum termasuk dalam perkiraan harga dan dikonfirmasi admin.">
+        <BagianPesan id="bagian-kirim" nomor={6} judul="Pengiriman" keterangan="Ongkos kirim belum termasuk perkiraan harga dan dikonfirmasi admin." lengkap={!kurang('bagian-kirim')} salah={salah('bagian-kirim')}>
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900 mb-3">
-              Cara menerima pesanan <span className="text-rose-600" aria-hidden="true">*</span>
-            </legend>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <legend className="sr-only">Cara menerima pesanan</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
               {[['ambil', 'Ambil di workshop', ALAMAT_WORKSHOP, IkonPaket], ['kirim', 'Kirim ke alamat', 'Lewat ekspedisi', IkonTruk]].map(([id, label, hint, Ikon]) => (
-                <OptionTile
-                  key={id}
-                  type="radio"
-                  name="metode"
-                  label={label}
-                  hint={hint}
-                  Ikon={Ikon}
-                  checked={metode === id}
-                  onChange={() => {
+                <label key={id} className="kirim-kartu" data-cara={id}>
+                  <input type="radio" name="metode" className="sr-only" checked={metode === id} onChange={() => {
                     setMetode(id);
                     clearError('kirim');
-                  }}
-                />
+                  }} />
+                  <Ikon aria-hidden="true" sx={{ fontSize: 32 }} />
+                  <span>
+                    <span className="block text-base font-semibold">{label}</span>
+                    <span className="block text-sm">{hint}</span>
+                  </span>
+                </label>
               ))}
             </div>
             {metode === 'kirim' && daftarAlamat.length > 0 && (
-              <div role="radiogroup" aria-label="Alamat pengiriman" className="mt-4 space-y-2.5">
+              <div role="radiogroup" aria-label="Alamat pengiriman" className="spek-muncul mt-4 grid gap-2">
                 {[...daftarAlamat, null].map((a) => (
-                  <label key={a?.id ?? 'lain'} className={`${tileBase} flex items-start gap-3 ${alamatDipilih === (a?.id ?? null) ? tileOn : tileOff}`}>
-                    <input type="radio" name="alamat" checked={alamatDipilih === (a?.id ?? null)} onChange={() => pakaiAlamat(a)} className="mt-0.5 h-4 w-4 shrink-0 accent-slate-900" />
+                  <label key={a?.id ?? 'lain'} className="alamat-pilih">
+                    <input type="radio" name="alamat" checked={alamatDipilih === (a?.id ?? null)} onChange={() => pakaiAlamat(a)} className="mt-1 h-4 w-4 shrink-0 accent-slate-950" />
                     {a ? (
-                      <span className="min-w-0 text-sm">
-                        <span className="font-semibold text-slate-900">{a.label}</span>
-                        {a.utama && <span className="ml-2 text-xs text-slate-600">Utama</span>}
-                        <span className="mt-1 block text-slate-800">{a.nama_penerima}, <span className="tabular-nums">{a.telepon}</span></span>
-                        <span className="block whitespace-pre-line text-slate-600 [overflow-wrap:anywhere]">{a.alamat}</span>
+                      <span className="min-w-0 text-[15px] leading-6">
+                        <span className="font-semibold text-slate-950">{a.label}{a.utama && ', alamat utama'}</span>
+                        <span className="block text-slate-800">{a.nama_penerima}, <span className="tabular-nums">{a.telepon}</span></span>
+                        <span className="block whitespace-pre-line text-slate-700 [overflow-wrap:anywhere]">{a.alamat}</span>
                       </span>
-                    ) : <span className="text-sm font-semibold text-slate-900">Alamat lain</span>}
+                    ) : <span className="text-[15px] font-semibold leading-6 text-slate-950">Alamat lain</span>}
                   </label>
                 ))}
               </div>
             )}
             {metode === 'kirim' && !alamatDipilih && (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="text-sm font-medium text-slate-900">
-                  <span className="block mb-1.5">Nama penerima</span>
-                  <input className={inputClass} value={penerima.nama} onChange={ubahPenerima('nama')} maxLength={100} autoComplete="name" required />
+              <div className="spek-muncul mt-5 grid gap-4 sm:grid-cols-2">
+                <label className={LABEL}>
+                  Nama penerima
+                  <input className="pesan-input mt-1.5" value={penerima.nama} onChange={ubahPenerima('nama')} maxLength={100} autoComplete="name" required />
                 </label>
-                <label className="text-sm font-medium text-slate-900">
-                  <span className="block mb-1.5">Nomor telepon</span>
-                  <input className={inputClass} type="tel" value={penerima.telepon} onChange={ubahPenerima('telepon')} maxLength={20} autoComplete="tel" required />
+                <label className={LABEL}>
+                  Nomor telepon
+                  <input className="pesan-input mt-1.5" type="tel" value={penerima.telepon} onChange={ubahPenerima('telepon')} maxLength={20} autoComplete="tel" required />
                 </label>
-                <label className="sm:col-span-2 text-sm font-medium text-slate-900">
-                  <span className="block mb-1.5">Alamat lengkap</span>
-                  <textarea className={inputClass} rows={3} value={penerima.alamat} onChange={ubahPenerima('alamat')} maxLength={500} autoComplete="street-address" placeholder="Jalan, nomor, kelurahan, kecamatan, kota, kode pos" required />
+                <label className={`${LABEL} sm:col-span-2`}>
+                  Alamat lengkap
+                  <textarea className="pesan-input mt-1.5" rows={3} value={penerima.alamat} onChange={ubahPenerima('alamat')} maxLength={500} autoComplete="street-address" placeholder="Jalan, nomor, kelurahan, kecamatan, kota, kode pos" required />
                 </label>
                 {daftarAlamat.length < 10 && (
-                  <label className="sm:col-span-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-slate-800">
-                    <input type="checkbox" checked={simpanAlamat} onChange={(e) => setSimpanAlamat(e.target.checked)} className="h-4 w-4 accent-slate-900" />
-                    Simpan alamat ini untuk pesanan berikutnya
+                  <label className="saklar sm:col-span-2">
+                    <input type="checkbox" className="sr-only" checked={simpanAlamat} onChange={(e) => setSimpanAlamat(e.target.checked)} />
+                    <span aria-hidden="true" className="saklar-kancing" />
+                    Simpan untuk pesanan berikutnya
                   </label>
                 )}
               </div>
@@ -781,176 +651,74 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
               {errors.kirim || ['metode_pengiriman', 'nama_penerima', 'telepon_penerima', 'alamat_pengiriman'].map((k) => fieldErrors[k]?.[0]).find(Boolean)}
             </FieldError>
           </fieldset>
-        </Section>
-      </div>
+        </BagianPesan>
 
-      <aside id="ringkasan" aria-labelledby="ringkasan-judul" className="lg:sticky lg:top-24 scroll-mt-24">
-        <div className="rounded-lg bg-white">
-          <div className="p-5">
-            <h2 id="ringkasan-judul" className="text-base font-bold text-slate-900">Ringkasan pesanan</h2>
-
-            <div className="mt-4 flex items-start gap-4 text-sm">
-              <PratinjauBaju {...pratinjau} className="hidden w-36 shrink-0 lg:block" />
-              <dl className="min-w-0 flex-1 space-y-2.5">
-                <div className="grid grid-cols-[5.5rem_1fr] gap-2 lg:grid-cols-1 lg:gap-0">
-                  <dt className="text-slate-600">Pakaian</dt>
-                  <dd className="text-slate-900 font-medium">{kategori || '–'}</dd>
-                </div>
-                <div className="grid grid-cols-[5.5rem_1fr] gap-2 lg:grid-cols-1 lg:gap-0">
-                  <dt className="text-slate-600">Bahan</dt>
-                  <dd className="text-slate-900 font-medium break-words">{jenisBahan || '–'}</dd>
-                </div>
-                <div className="grid grid-cols-[5.5rem_1fr] gap-2 lg:grid-cols-1 lg:gap-0">
-                  <dt className="text-slate-600">Warna</dt>
-                  <dd className="text-slate-900 font-medium">
-                    {warnaUtama ? (
-                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                        {[warnaUtama, warnaKombinasi].filter(Boolean).map((w, i) => (
-                          <span key={w.hex} className="inline-flex items-center gap-1.5">
-                            {i > 0 && <span className="text-slate-500">+</span>}
-                            <span aria-hidden="true" className="w-3.5 h-3.5 rounded-sm ring-1 ring-slate-300" style={{ backgroundColor: w.hex }} />
-                            {w.name}
-                          </span>
-                        ))}
-                      </span>
-                    ) : (
-                      '–'
-                    )}
+        <BagianPesan id="bagian-periksa" nomor={7} judul={ubah ? 'Periksa lalu simpan' : 'Periksa lalu kirim'} lengkap={!lanjut}>
+          <Pemberitahuan>{error}</Pemberitahuan>
+          <div>
+            <dl className="border-t-2 border-slate-950 text-[15px] leading-6">
+              {rangkuman.map(([nama, nilai, id]) => (
+                <div key={nama} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-slate-200 py-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-baseline">
+                  <dt className="text-slate-700">{nama}</dt>
+                  <dd className="col-start-1 font-semibold tabular-nums text-slate-950 [overflow-wrap:anywhere] sm:col-start-2">{nilai || <span className="text-rose-700">Belum diisi</span>}</dd>
+                  <dd className="col-start-2 row-span-2 row-start-1 self-center sm:col-start-3 sm:row-span-1 sm:self-baseline">
+                    <button type="button" onClick={() => keBagian(id)} aria-label={`${nilai ? 'Ubah' : 'Isi'} ${nama.toLowerCase()}`} className="-my-2.5 min-h-11 rounded px-1 font-semibold text-slate-950 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">{nilai ? 'Ubah' : 'Isi'}</button>
                   </dd>
                 </div>
-              </dl>
-            </div>
-            <dl className="mt-2.5 space-y-2.5 text-sm">
-              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
-                <dt className="text-slate-600">Jumlah</dt>
-                <dd className="text-slate-900 font-medium tabular-nums">
-                  {totalPcs > 0 ? (
-                    <>
-                      {totalPcs} pcs
-                      <span className="block text-xs font-normal text-slate-600">
-                        {ukuranTerisi.map(([s, n]) => `${s} ${n}`).join(', ')}
-                      </span>
-                    </>
-                  ) : (
-                    '–'
-                  )}
-                </dd>
-              </div>
-
+              ))}
               {layananDipilih && (
+                <div className="grid border-b border-slate-200 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-4">
+                  <dt className="text-slate-700">Pengerjaan</dt>
+                  <dd className="font-semibold tabular-nums text-slate-950">Sekitar {layananDipilih.estimasi_hari} hari kerja (Senin-Sabtu) setelah disetujui admin</dd>
+                </div>
+              )}
+            </dl>
+            {estimasi && (
+              <div className="mt-6 text-[15px] text-slate-800 xl:hidden">
+                <h3 className={LABEL}>Rincian per pcs</h3>
+                <RincianHarga baris={estimasi.rincian} />
+              </div>
+            )}
+            {estimasi && !estimasi.bahanKnown && jenisBahan && (
+              <p className="mt-4 text-[15px] font-semibold text-amber-900">Selisih harga untuk bahan "{jenisBahan}" dikonfirmasi admin.</p>
+            )}
+            <p className="mt-5 max-w-prose text-[15px] leading-6 text-slate-700">
+              {ubah
+                ? `Nomor pesanan tetap ${awal.kode_resi}. Admin diberi tahu bahwa rinciannya berubah.`
+                : 'Resi terbit setelah pesanan dikirim. Produksi dimulai setelah admin memeriksa desain, bahan, dan harga.'}
+              {!ubah && (
                 <>
-                  <div className="grid grid-cols-[5.5rem_1fr] gap-2">
-                    <dt className="text-slate-600">Minimal</dt>
-                    <dd className="text-slate-900 font-medium tabular-nums">
-                      {minimalOrder} pcs per desain
-                      {totalPcs > 0 && totalPcs < minimalOrder && (
-                        <span className="block text-xs text-rose-800">Kurang {minimalOrder - totalPcs} pcs</span>
-                      )}
-                    </dd>
-                  </div>
-                  <div className="grid grid-cols-[5.5rem_1fr] gap-2">
-                    <dt className="text-slate-600">Pengerjaan</dt>
-                    <dd className="text-slate-900 font-medium tabular-nums">
-                      Sekitar {layananDipilih.estimasi_hari} hari kerja
-                      <span className="block text-xs font-normal text-slate-600">
-                        Senin-Sabtu, dihitung setelah disetujui admin
-                      </span>
-                    </dd>
-                  </div>
+                  {' '}Dengan mengirim pesanan, Anda menyetujui{' '}
+                  <Link to="/syarat-layanan" target="_blank" className="font-semibold text-slate-950 underline underline-offset-2">Syarat layanan</Link> dan{' '}
+                  <Link to="/kebijakan-privasi" target="_blank" className="font-semibold text-slate-950 underline underline-offset-2">Kebijakan privasi</Link>.
                 </>
               )}
-              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
-                <dt className="text-slate-600">Desain</dt>
-                <dd className="text-slate-900 font-medium truncate">{fileDesain ? fileDesain.name : desainLama ? `Dari ${awal.kode_resi}` : '–'}</dd>
-              </div>
-            </dl>
+            </p>
           </div>
+        </BagianPesan>
+      </div>
 
-          <div className="bg-slate-100 p-5 rounded-b-lg" aria-live="polite">
-            {!estimasi ? (
-              <p className="text-sm text-slate-600">{kategori ? 'Harga produk ini dikonfirmasi admin setelah desain dicek.' : 'Perkiraan harga muncul setelah jenis pakaian dipilih.'}</p>
-            ) : (
+      <PanggungPesan {...pratinjau} bahan={!bahanLain && jenisBahan} estimasi={estimasi} onTitik={alihBordir} buka={lihatBaju} onTutup={tutupBaju}>
+        <div className="spek-bayar pesan-bayar">
+          {jenisProduk(kategori) && (
+            <button type="button" aria-expanded={lihatBaju} aria-controls="panggung-pesan" aria-label="Lihat gambar baju" onClick={() => setLihatBaju(!lihatBaju)} className="pesan-mini">
+              <BajuBertitik {...pratinjau} jenis={jenisProduk(kategori)} viewBox="30 30 340 366" className="h-full w-full" />
+              <span className="pesan-mini-ikon">{lihatBaju ? <IkonSudutBawah /> : <IkonPerbesar />}</span>
+            </button>
+          )}
+          <p className="min-w-0 flex-1 leading-tight">
+            {estimasi ? (
               <>
-                <dl className="space-y-1.5 text-sm">
-                  {estimasi.rincian.map((r) => (
-                    <div key={r.label} className="flex justify-between gap-3">
-                      <dt className="text-slate-600">{r.label}</dt>
-                      <dd className={`tabular-nums shrink-0 ${r.nilai < 0 ? 'text-emerald-800' : 'text-slate-900'}`}>
-                        {formatRupiah(r.nilai)}
-                      </dd>
-                    </div>
-                  ))}
-                  <div className="flex justify-between gap-3 pt-2 font-semibold">
-                    <dt className="text-slate-900">Per pcs</dt>
-                    <dd className="text-slate-900 tabular-nums"><RupiahBergerak nilai={estimasi.hargaSatuan} /></dd>
-                  </div>
-                </dl>
-                <div className="mt-4 flex items-end justify-between gap-3">
-                  <span className="text-sm text-slate-700">
-                    Perkiraan total
-                    {totalPcs > 0 && <span className="block text-xs text-slate-600 tabular-nums">{totalPcs} pcs</span>}
-                  </span>
-                  <span className="text-2xl font-black text-slate-950 tabular-nums tracking-tight">
-                    {totalPcs > 0 ? <RupiahBergerak nilai={estimasi.total} /> : '–'}
-                  </span>
-                </div>
-                {totalPcs === 0 && (
-                  <p className="mt-2 text-xs text-slate-600">Total dihitung setelah jumlah per ukuran diisi.</p>
-                )}
-                {!estimasi.bahanKnown && jenisBahan && (
-                  <p className="mt-2 text-xs text-amber-900">Selisih harga untuk bahan "{jenisBahan}" dikonfirmasi admin.</p>
-                )}
+                <span className="block whitespace-nowrap font-display text-lg font-bold tracking-tight tabular-nums sm:text-2xl xl:text-3xl"><RupiahBergerak nilai={totalPcs > 0 ? estimasi.total : estimasi.hargaSatuan} /></span>
+                <span className="mt-0.5 block text-[13px] tabular-nums text-slate-300 sm:text-sm">{totalPcs > 0 ? <>{totalPcs} pcs <span className="whitespace-nowrap">x {formatRupiah(estimasi.hargaSatuan)}</span></> : 'Perkiraan per pcs'}</span>
               </>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-4 space-y-3">
-          <Pemberitahuan>{error}</Pemberitahuan>
-
-          {kekurangan.length > 0 && (
-            <p className="text-sm text-slate-600">
-              Belum diisi:{' '}
-              {kekurangan.map((k, i) => (
-                <React.Fragment key={k}>
-                  {i > 0 && ', '}
-                  <a
-                    href={`#${SECTION_OF[k]}`}
-                    className={`underline underline-offset-2 hover:text-slate-950 ${errors[k] ? 'text-rose-700 font-medium' : ''}`}
-                  >
-                    {LABEL_SALAH[k].toLowerCase()}
-                  </a>
-                </React.Fragment>
-              ))}
-              .
-            </p>
-          )}
-
-          {insufficient && (
-            <p role="alert" className="text-sm text-rose-800">
-              {remaining === 0 ? 'Stok habis. ' : 'Jumlah melebihi stok. '}
-              <a className="underline font-semibold" href={remaining === 0 ? '#bagian-pakaian' : '#bagian-ukuran'}>
-                {remaining === 0 ? 'Ganti bahan' : 'Sesuaikan jumlah'}
-              </a>
-            </p>
-          )}
-          <Button disabled={insufficient} type="submit" variant="accent" size="lg" loading={loading} className="w-full">
-            {ubah ? 'Simpan perubahan' : 'Kirim pesanan'}
-          </Button>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            {ubah
-              ? `Nomor pesanan tetap ${awal.kode_resi}. Admin diberi tahu bahwa rinciannya berubah.`
-              : 'Resi terbit setelah pesanan dikirim. Produksi menunggu persetujuan admin setelah desain, bahan, dan harga diperiksa.'}
-            {!ubah && (
-              <span className="mt-1.5 block">
-                Dengan mengirim pesanan, Anda menyetujui{' '}
-                <Link to="/syarat-layanan" target="_blank" className="font-semibold text-slate-900 underline underline-offset-2">Syarat layanan</Link> dan{' '}
-                <Link to="/kebijakan-privasi" target="_blank" className="font-semibold text-slate-900 underline underline-offset-2">Kebijakan privasi</Link>.
-              </span>
-            )}
+            ) : <span className="text-sm text-slate-300">{kategori ? 'Harga produk ini dikonfirmasi admin.' : 'Harga muncul setelah pakaian dipilih.'}</span>}
           </p>
+          {lanjut
+            ? <Button key={lanjut[1]} variant="accent" size="lg" className="pesan-lanjut shrink-0" onClick={() => { setLihatBaju(false); keBagian(lanjut[0]); }}>{lanjut[1]}</Button>
+            : <Button key="kirim" type="submit" variant="accent" size="lg" loading={loading} className="pesan-lanjut shrink-0">{ubah ? 'Simpan perubahan' : 'Kirim pesanan'}</Button>}
         </div>
-      </aside>
+      </PanggungPesan>
     </form>
   );
 }

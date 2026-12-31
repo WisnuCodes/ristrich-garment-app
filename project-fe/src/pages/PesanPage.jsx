@@ -1,17 +1,21 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
+import Kata from '../components/atoms/Kata';
+import { IkonFotoTambah, IkonGantungan, IkonMeteran } from '../components/atoms/ikon';
 import OrderForm from '../components/organisms/OrderForm';
+import PanggungPesan from '../components/organisms/PanggungPesan';
 import Spinner from '../components/atoms/Spinner';
+import { gayaKain } from '../components/molecules/AdeganLacak';
 import { useProduk } from '../hooks/useProduk';
 import { pesananService } from '../services/pesananService';
 import { useAuthStore } from '../stores/authStore';
 
 const PERSIAPAN = [
-  { judul: 'Jenis pakaian dan bahan', isi: 'Kemeja PDH, kaos, polo, jaket, rompi, atau jersey. Bahan bisa dipilih dari daftar atau ditulis sendiri.' },
-  { judul: 'Jumlah per ukuran', isi: 'Siapkan jumlah pesanan untuk setiap ukuran dari S sampai 3XL.' },
-  { judul: 'Berkas desain', isi: 'JPG, PNG, PDF, atau ZIP sampai 10 MB. Foto sketsa di kertas juga diterima.' },
+  { Ikon: IkonGantungan, judul: 'Jenis pakaian dan bahan', isi: 'Kemeja PDH, kaos, polo, jaket, rompi, atau jersey. Bahannya dipilih dari daftar atau ditulis sendiri.' },
+  { Ikon: IkonMeteran, judul: 'Jumlah per ukuran', isi: 'Dari S sampai 3XL. Ukuran boleh campur dalam satu pesanan.' },
+  { Ikon: IkonFotoTambah, judul: 'Berkas desain', isi: 'JPG, PNG, PDF, atau ZIP sampai 10 MB. Foto sketsa di kertas juga diterima.' },
 ];
 
 export default function PesanPage() {
@@ -44,100 +48,95 @@ export default function PesanPage() {
     navigate(`/sukses?resi=${encodeURIComponent(pesananData?.kode_resi || '')}`);
   };
 
-  return (
-    <MainLayout activePage="/pesan">
-      <div className="pt-6 pb-20">
-        <header className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-12">
-          <div className="max-w-2xl">
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-display">
-              {judul}{awal && <span className="tabular-nums"> {awal.kode_resi}</span>}
-            </h1>
-            <p className="mt-3 text-base text-slate-600 leading-relaxed">
-              {ubah
-                ? 'Ganti yang perlu, lalu simpan. Nomor pesanan tetap sama.'
-                : idAwal
-                ? 'Rincian pesanan lama sudah terisi. Perkiraan harga memakai tarif yang berlaku sekarang.'
-                : 'Isi pakaian, jumlah per ukuran, dan unggah desainnya. Perkiraan harga di ringkasan ikut berubah setiap kali Anda mengganti pilihan.'}
-            </p>
-          </div>
+  const kepala = (
+    <header className="lg:pb-14">
+      <h1 className="kata-muat font-display text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 lg:text-[3.25rem]"><Kata>{judul}</Kata></h1>
+      {awal && <p className="mt-1 font-display text-xl font-bold tabular-nums text-slate-950">{awal.kode_resi}</p>}
+      <p className="mt-3 max-w-prose text-base leading-relaxed text-slate-800">
+        {ubah
+          ? 'Ganti yang perlu, lalu simpan. Nomor pesanan tetap sama.'
+          : idAwal
+          ? 'Rincian pesanan lama sudah terisi. Perkiraan harga memakai tarif yang berlaku sekarang.'
+          : 'Baju dan perkiraan harganya berubah setiap kali Anda mengganti pilihan.'}
+      </p>
+      {isAuthenticated && (
+        <p className="mt-3 text-[15px] leading-6 text-slate-700 [overflow-wrap:anywhere]">
+          Memesan sebagai <strong className="font-semibold text-slate-950">{user?.name}</strong>
+          {user?.phone_number
+            ? <>, <span className="tabular-nums">{user.phone_number}</span></>
+            : <>. <Link to="/akun" className="font-semibold text-slate-950 underline underline-offset-4">Tambahkan nomor WhatsApp</Link> supaya admin bisa menghubungi Anda.</>}
+        </p>
+      )}
+    </header>
+  );
 
-          {isAuthenticated && (
-            <p className="text-sm text-slate-600 lg:text-right">
-              Memesan sebagai <strong className="font-semibold text-slate-900">{user?.name}</strong>
-              <span className="block tabular-nums">
-                {user?.email}
-                {user?.phone_number ? `, ${user.phone_number}` : ''}
-              </span>
-              {!user?.phone_number && (
-                <span className="block text-amber-900">Nomor WhatsApp belum tercatat di akun ini.</span>
-              )}
-            </p>
-          )}
-        </header>
-
-        {isAuthenticated ? gagalAwal === 404 || (ubah && awal && !awal.bisa_ubah) ? (
-          <div className="max-w-xl rounded-lg bg-white p-8">
-            <h2 className="text-lg font-bold text-slate-900">
-              {gagalAwal ? 'Pesanan tidak ditemukan' : 'Pesanan ini tidak bisa diubah lagi'}
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              {gagalAwal
-                ? 'Mungkin sudah dihapus atau tercatat di akun lain.'
-                : 'Admin sudah memprosesnya. Untuk perubahan, hubungi admin lewat chat di detail pesanan.'}
-            </p>
-            <Button className="mt-5" size="lg" component={Link} to={gagalAwal ? '/riwayat' : `/riwayat?buka=${awal.id}`}>Buka Pesanan Saya</Button>
-          </div>
-        ) : failed ? (
-          <div role="alert" className="max-w-xl rounded-lg bg-white p-8">
-            <h2 className="text-lg font-bold text-slate-900">Formulir belum bisa dimuat</h2>
-            <p className="mt-1 text-sm text-slate-600">Biasanya karena koneksi ke server terputus sebentar.</p>
-            <Button className="mt-5" onClick={() => { refresh(); muatAwal(); }}>Muat ulang</Button>
-          </div>
-        ) : !produk || (idAwal && !awal) ? (
-          <div className="flex justify-center py-24"><Spinner size={32} label="Memuat formulir..." /></div>
-        ) : (
-          <OrderForm key={idAwal || 'baru'} produk={produk} awal={awal} ubah={Boolean(ubah)} onSuccess={handleSuccess} initialKategori={searchParams.get('kategori') || ''} initialWarna={searchParams.get('warna')} initialBahan={searchParams.get('bahan')} initialBordir={searchParams.get('bordir')}
-            initialSablon={searchParams.get('sablon')} initialPosisi={searchParams.get('posisi')} initialTambahan={searchParams.get('tambahan')} />
-        ) : (
-          <section aria-labelledby="masuk-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-10 lg:gap-16">
-            <div className="max-w-md">
-              <h2 id="masuk-judul" className="text-xl font-bold text-slate-900 tracking-tight">
-                Masuk dulu sebelum mengisi formulir
-              </h2>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Nomor resi dan berkas desain disimpan di akun Anda, jadi semua pesanan bisa dilihat lagi di
-                halaman Pesanan Saya. Daftar cukup dengan nama, email, dan nomor WhatsApp.
-              </p>
-              <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                <Link
-                  to={`/login?redirect=${redirect}`}
-                  className="tombol tombol-accent tombol-md"
-                >
-                  Masuk
-                </Link>
-                <Link
-                  to={`/register?redirect=${redirect}`}
-                  className="tombol tombol-primary tombol-md"
-                >
-                  Buat akun
-                </Link>
+  let isi;
+  if (!isAuthenticated) {
+    isi = (
+      <>
+        <h2 className="mt-8 font-display text-2xl font-bold tracking-tight lg:mt-0">Masuk dulu sebelum mengisi formulir</h2>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-slate-800">
+          Nomor resi dan berkas desain disimpan di akun Anda. Daftar cukup dengan nama, email, dan nomor WhatsApp.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link to={`/login?redirect=${redirect}`} className="tombol tombol-accent tombol-lg">Masuk</Link>
+          <Link to={`/register?redirect=${redirect}`} className="tombol tombol-secondary tombol-lg">Buat akun</Link>
+        </div>
+        <h2 className="mt-12 font-display text-2xl font-bold tracking-tight">Yang perlu disiapkan</h2>
+        <ul className="pesan-siap mt-5">
+          {PERSIAPAN.map(({ Ikon, judul: nama, isi: teks }) => (
+            <li key={nama} className="muncul">
+              <span aria-hidden="true" className="kabar-label"><Ikon /></span>
+              <div>
+                <h3 className="text-base font-semibold">{nama}</h3>
+                <p className="max-w-prose text-[15px] leading-6 text-slate-700">{teks}</p>
               </div>
-            </div>
-
-            <div className="rounded-lg bg-white p-6 sm:p-8">
-              <h3 className="text-base font-bold text-slate-900">Yang perlu disiapkan</h3>
-              <dl className="mt-5 space-y-5">
-                {PERSIAPAN.map((p) => (
-                  <div key={p.judul}>
-                    <dt className="text-sm font-semibold text-slate-900">{p.judul}</dt>
-                    <dd className="mt-1 text-sm text-slate-600 leading-relaxed">{p.isi}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </section>
-        )}
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  } else if (gagalAwal === 404 || (ubah && awal && !awal.bisa_ubah)) {
+    isi = (
+      <div className="mt-8 lg:mt-0">
+        <h2 className="font-display text-2xl font-bold tracking-tight">{gagalAwal ? 'Pesanan tidak ditemukan' : 'Pesanan ini tidak bisa diubah lagi'}</h2>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-slate-800">
+          {gagalAwal
+            ? 'Mungkin sudah dihapus atau tercatat di akun lain.'
+            : 'Admin sudah memprosesnya. Untuk perubahan, hubungi admin lewat chat di detail pesanan.'}
+        </p>
+        <Button className="mt-5" size="lg" component={Link} to={gagalAwal ? '/riwayat' : `/riwayat?buka=${awal.id}`}>Buka Pesanan Saya</Button>
       </div>
+    );
+  } else if (failed) {
+    isi = (
+      <div role="alert" className="mt-8 lg:mt-0">
+        <h2 className="font-display text-2xl font-bold tracking-tight">Formulir belum bisa dimuat</h2>
+        <p className="mt-2 text-base text-slate-800">Biasanya karena koneksi ke server terputus sebentar.</p>
+        <Button className="mt-5" size="lg" onClick={() => { refresh(); muatAwal(); }}>Muat ulang</Button>
+      </div>
+    );
+  } else if (!produk || (idAwal && !awal)) {
+    isi = <div className="grid min-h-[40svh] place-items-center"><Spinner size={32} label="Memuat formulir..." /></div>;
+  }
+
+  const kategori = searchParams.get('kategori') || '';
+  const warna = searchParams.get('warna');
+  const contoh = awal ? awal.warna_kain : warna || (isAuthenticated ? '' : 'Khaki');
+
+  return (
+    <MainLayout activePage="/pesan" fullWidth>
+      {isi ? (
+        <div className="pesan" style={gayaKain(contoh)}>
+          <div className="pesan-isi">{kepala}{isi}</div>
+          <PanggungPesan kategori={awal?.kategori_pakaian || kategori || (isAuthenticated ? '' : 'Kemeja')} warna={contoh} tampil={!isAuthenticated} />
+        </div>
+      ) : (
+        <OrderForm key={idAwal || 'baru'} produk={produk} awal={awal} ubah={Boolean(ubah)} onSuccess={handleSuccess} initialKategori={kategori} initialWarna={warna} initialBahan={searchParams.get('bahan')} initialBordir={searchParams.get('bordir')}
+          initialSablon={searchParams.get('sablon')} initialPosisi={searchParams.get('posisi')} initialTambahan={searchParams.get('tambahan')}>
+          {kepala}
+        </OrderForm>
+      )}
     </MainLayout>
   );
 }

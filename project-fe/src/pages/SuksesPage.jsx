@@ -1,7 +1,10 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { IkonBatal, IkonCek, IkonPanahKanan, IkonSalin, IkonTambah } from '../components/atoms/ikon';
+import Kata from '../components/atoms/Kata';
+import { IkonCek, IkonPanahKanan, IkonSalin } from '../components/atoms/ikon';
+import { gayaKain } from '../components/molecules/AdeganLacak';
 import LabelResi from '../components/molecules/LabelResi';
+import PanggungPesan from '../components/organisms/PanggungPesan';
 import MainLayout from '../components/templates/MainLayout';
 import { useTracking } from '../hooks/useTracking';
 import { PENDING_ORDER, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
@@ -31,84 +34,88 @@ function Receipt({ resi }) {
 
   const pending = data?.status_pemesanan === PENDING_ORDER;
   const cancelled = data?.status_pemesanan === 'Dibatalkan';
-  const heading = !resi ? 'Nomor resi tidak tersedia' : cancelled ? 'Pesanan dibatalkan' : pending ? 'Menunggu konfirmasi admin' : data?.status_pemesanan || 'Status pesanan';
+  let heading = 'Pesanan terkirim';
+  if (!resi) heading = 'Nomor resi tidak tersedia';
+  else if (error) heading = 'Status belum bisa dimuat';
+  else if (cancelled) heading = 'Pesanan dibatalkan';
+  else if (data && !pending) heading = data.status_pemesanan;
   const selesai = keteranganSelesai(data);
   const details = data && [
-    ['Tanggal masuk', data.tanggal_masuk && new Date(data.tanggal_masuk).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })],
-    [selesai?.label, selesai?.nilai],
-    ['Jenis pakaian', data.kategori_pakaian],
+    ['Pakaian', data.kategori_pakaian],
     ['Bahan', data.jenis_bahan],
-    ['Warna', data.warna_kain],
-    ['Pengiriman', keteranganPengiriman(data)],
+    ['Warna', data.warna_kain?.replace(/ \(#[0-9A-Fa-f]{6}\)/g, '')],
     ['Jumlah', data.total_pcs && data.total_pcs.toLocaleString('id-ID') + ' pcs'],
+    ['Pengiriman', keteranganPengiriman(data)],
+    [!pending && selesai?.label, selesai?.nilai],
+    ['Tanggal masuk', data.tanggal_masuk && new Date(data.tanggal_masuk).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })],
+  ];
+  const langkah = pending && [
+    ['Admin memeriksa pesanan', 'Desain, ketersediaan bahan, dan harga dicek dulu.'],
+    ['Anda dikabari', 'Persetujuan dan harga final muncul di notifikasi serta halaman Pesanan Saya.'],
+    ['Produksi dimulai', data.estimasi_hari ? `Sekitar ${data.estimasi_hari} hari kerja setelah disetujui.` : 'Setelah pesanan disetujui.'],
   ];
 
   return (
-    <section aria-labelledby="receipt-title" className="max-w-5xl mx-auto my-3 sm:my-10 lg:my-16">
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden grid lg:grid-cols-[1.45fr_1fr]">
-        <div className="p-5 sm:p-9 lg:p-10 min-w-0">
-          {cancelled ? (
-            <p className="flex items-center gap-2 text-sm font-semibold text-rose-800 mb-4">
-              <IkonBatal fontSize="small" /> Status pesanan
-            </p>
-          ) : data && (
-            <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800 mb-4">
-              <span className="grid place-items-center rounded-full bg-emerald-100 w-7 h-7"><IkonCek fontSize="small" /></span>
-              Pesanan tersimpan
-            </p>
-          )}
-          <h1 id="receipt-title" className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-slate-950" aria-live="polite">{heading}</h1>
-          <div className="mt-3 break-words text-sm leading-relaxed text-slate-600">
-            {!resi ? 'Buka riwayat pesanan untuk menemukan nomor resi Anda.'
-              : error ? 'Status belum bisa ditampilkan. Periksa nomor resi di riwayat pesanan atau coba lagi.'
-              : !data ? 'Memeriksa status pesanan…'
-              : pending ? 'Admin akan memeriksa desain dan ketersediaan bahan. Produksi dimulai setelah pesanan disetujui.'
-              : cancelled ? <><strong>Alasan pembatalan</strong><br />{data.alasan_batal || 'Hubungi admin untuk informasi lebih lanjut.'}</>
-              : 'Buka pelacakan untuk melihat perkembangan pesanan Anda.'}
-          </div>
-          {resi && (
-            <>
-              <LabelResi resi={resi}>
-                <button type="button" onClick={copyNumber} aria-live="polite"
-                  className="tombol tombol-md gap-2 border-slate-400 hover:bg-slate-700">
-                  {copyState === 'copied' ? <><IkonCek className="tombol-cek" /> Tersalin</> : <><IkonSalin sx={{ fontSize: 17 }} /> Salin resi</>}
-                </button>
-              </LabelResi>
-              {copyState === 'failed' && <p role="alert" className="mb-6 text-sm text-slate-700">Pilih nomor resi di atas dan salin secara manual.</p>}
-            </>
-          )}
-          <div className="flex flex-col sm:flex-row gap-3 text-sm font-semibold mt-6">
-            {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg gap-2">
-              Lacak pesanan <IkonPanahKanan fontSize="small" />
-            </Link>}
-            <Link to="/riwayat" className="tombol tombol-secondary tombol-lg">Riwayat pesanan</Link>
-          </div>
+    <section aria-labelledby="receipt-title" className="pesan" style={gayaKain(data?.warna_kain)}>
+      <div className="pesan-isi">
+        <h1 key={heading} id="receipt-title" className="kata-muat font-display text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 lg:text-[3.25rem]"><Kata>{heading}</Kata></h1>
+        <div aria-live="polite" className="mt-3 max-w-prose break-words text-base leading-relaxed text-slate-800">
+          {!resi ? 'Buka Pesanan Saya untuk menemukan nomor resi Anda.'
+            : error ? 'Pesanan Anda tetap tersimpan. Coba lagi, atau lihat statusnya di Pesanan Saya.'
+            : !data ? 'Memeriksa status pesanan…'
+            : pending ? 'Simpan nomor resi ini untuk melacak pesanan kapan saja.'
+            : cancelled ? <><strong className="font-semibold text-slate-950">Alasan pembatalan:</strong> {data.alasan_batal || 'Hubungi admin untuk informasi lebih lanjut.'}</>
+            : 'Buka pelacakan untuk melihat perkembangan pesanan Anda.'}
         </div>
-        {details ? (
-          <aside className="bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 p-5 sm:p-9 lg:p-10 min-w-0">
-            <h2 className="text-lg font-bold tracking-tight">Rincian pesanan</h2>
-            <dl className="mt-4 divide-y divide-slate-200 text-sm">
-              {details.map(([label, value]) => value && (
-                <div key={label} className="grid sm:grid-cols-[35%_1fr] gap-x-3 gap-y-1 py-3">
-                  <dt className="text-slate-600">{label}</dt>
-                  <dd className="font-semibold tabular-nums break-words sm:text-right">{value}</dd>
+        {resi && (
+          <div className="max-w-xl">
+            <LabelResi resi={resi}>
+              <button type="button" onClick={copyNumber} aria-live="polite" className="tombol tombol-md gap-2 border-slate-400 hover:bg-slate-700">
+                {copyState === 'copied' ? <><IkonCek className="tombol-cek" /> Tersalin</> : <><IkonSalin sx={{ fontSize: 17 }} /> Salin resi</>}
+              </button>
+            </LabelResi>
+            {copyState === 'failed' && <p role="alert" className="mb-6 text-[15px] text-slate-800">Pilih nomor resi di atas dan salin secara manual.</p>}
+          </div>
+        )}
+        <div className="mt-6 flex flex-wrap gap-3">
+          {error && <button type="button" className="tombol tombol-primary tombol-lg" onClick={() => trackOrder(resi)}>Coba lagi</button>}
+          {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg gap-2">Lacak pesanan <IkonPanahKanan fontSize="small" /></Link>}
+          <Link to="/riwayat" className="tombol tombol-secondary tombol-lg">Pesanan Saya</Link>
+        </div>
+
+        {langkah && (
+          <>
+            <h2 className="mt-12 font-display text-2xl font-bold tracking-tight">Setelah ini</h2>
+            <ol className="pesan-siap mt-5">
+              {langkah.map(([judul, isi], i) => (
+                <li key={judul} className="muncul">
+                  <span aria-hidden="true" className="pesan-nomor">{i + 1}</span>
+                  <div>
+                    <h3 className="text-base font-semibold">{judul}</h3>
+                    <p className="text-[15px] leading-6 text-slate-700">{isi}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+
+        {details && (
+          <>
+            <h2 className="mt-12 font-display text-2xl font-bold tracking-tight">Rincian pesanan</h2>
+            <dl className="mt-4 border-t-2 border-slate-950 text-[15px] leading-6">
+              {details.map(([label, value]) => label && value && (
+                <div key={label} className="grid gap-x-4 border-b border-slate-200 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                  <dt className="text-slate-700">{label}</dt>
+                  <dd className="break-words font-semibold tabular-nums text-slate-950">{value}</dd>
                 </div>
               ))}
             </dl>
-          </aside>
-        ) : (
-          <aside className="bg-slate-50 flex flex-col justify-center items-start gap-3 p-5 sm:p-9 text-sm text-slate-600">
-            <h2 className="text-lg text-slate-900 font-bold">Pelacakan pesanan</h2>
-            <p>Gunakan nomor resi untuk memeriksa keputusan admin dan tahap produksi.</p>
-            {error && <button className="underline min-h-11 font-semibold" onClick={() => trackOrder(resi)}>Coba lagi</button>}
-          </aside>
+          </>
         )}
+        <Link to="/pesan" className="mt-6 inline-flex min-h-11 items-center text-[15px] font-semibold text-slate-950 underline underline-offset-4">Buat pesanan baru</Link>
       </div>
-      <div className="flex justify-center mt-4">
-        <Link to="/pesan" className="inline-flex items-center gap-2 text-sm min-h-11 font-medium text-slate-600 hover:text-slate-950 hover:underline">
-          <IkonTambah fontSize="small" /> Buat pesanan baru
-        </Link>
-      </div>
+      <PanggungPesan kategori={data?.kategori_pakaian} warna={data?.warna_kain} bahan={data?.jenis_bahan} tampil />
     </section>
   );
 }
@@ -117,5 +124,5 @@ export default function SuksesPage() {
   const [params] = useSearchParams();
   const code = params.get('resi')?.trim().toUpperCase() || '';
   const resi = /^RG-\d{4}-\d{4}$/.test(code) ? code : '';
-  return <MainLayout><Receipt key={resi} resi={resi} /></MainLayout>;
+  return <MainLayout fullWidth><Receipt key={resi} resi={resi} /></MainLayout>;
 }
