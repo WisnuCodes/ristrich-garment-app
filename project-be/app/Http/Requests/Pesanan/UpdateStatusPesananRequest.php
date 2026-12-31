@@ -40,6 +40,7 @@ class UpdateStatusPesananRequest extends FormRequest
                 'after_or_equal:' . now('Asia/Jakarta')->toDateString(),
                 'before:2100-01-01',
             ],
+            'versi' => ['nullable', 'string'],
             'alasan_target' => ['nullable', 'string', 'min:5', 'max:300'],
         ];
     }

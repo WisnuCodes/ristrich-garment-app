@@ -90,6 +90,8 @@ Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1'])->prefix('
     Route::get('/', [PemesananController::class, 'index']);
     Route::post('/', [PemesananController::class, 'store']);
     Route::get('/{id}', [PemesananController::class, 'show']);
+    Route::post('/{id}', [PemesananController::class, 'update'])->whereNumber('id');
+    Route::post('/{id}/batal', [PemesananController::class, 'batal'])->whereNumber('id');
     Route::get('/{id}/desain', [PemesananController::class, 'desain']);
     Route::get('/{id}/dokumen/{jenis}', [PemesananController::class, 'dokumen']);
     Route::post('/{id}/garansi', [GaransiController::class, 'store'])->whereNumber('id');

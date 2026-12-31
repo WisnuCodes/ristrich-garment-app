@@ -9,6 +9,7 @@ import StatusBadge from '../molecules/StatusBadge';
 import BagianDetail, { DaftarRincian } from '../molecules/BagianDetail';
 import DokumenPesanan from '../molecules/DokumenPesanan';
 import RincianPakaian from '../molecules/RincianPakaian';
+import KelolaPesanan from './KelolaPesanan';
 import GaransiPesanan from './GaransiPesanan';
 import UlasanPesanan from './UlasanPesanan';
 import { formatRupiah } from '../../constants/orderOptions';
@@ -112,6 +113,7 @@ export default function DetailPesanan({ order, onClose, onSaved, onTanya }) {
   const hp = useMediaQuery('(max-width: 639px)');
   const selesai = keteranganSelesai(order);
   const batal = order.status_pemesanan === 'Dibatalkan';
+  const kelola = <KelolaPesanan order={order} onSaved={onSaved} onTanya={onTanya} />;
 
   return (
     <Dialog
@@ -134,7 +136,7 @@ export default function DetailPesanan({ order, onClose, onSaved, onTanya }) {
 
       <div tabIndex={0} role="group" aria-label="Isi detail pesanan" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 focus:outline-none sm:px-6">
         {batal && order.alasan_batal && (
-          <p className="mt-5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-900"><strong>Alasan dibatalkan:</strong> {order.alasan_batal}</p>
+          <p className="mt-5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-900"><strong>{order.dibatalkan_oleh === 'pelanggan' ? 'Anda membatalkan pesanan ini.' : 'Dibatalkan admin.'}</strong> Alasan: {order.alasan_batal}</p>
         )}
         <BagianDetail judul="Jadwal">
           <DaftarRincian baris={[
@@ -142,6 +144,7 @@ export default function DetailPesanan({ order, onClose, onSaved, onTanya }) {
             selesai && [selesai.label, selesai.nilai, selesai.catatan],
           ]} />
         </BagianDetail>
+        {order.bisa_batal && kelola}
         <BagianDetail judul="Pakaian"><RincianPakaian order={order} /></BagianDetail>
         {order.file_desain && <Desain order={order} />}
         {order.tagihan
@@ -153,6 +156,7 @@ export default function DetailPesanan({ order, onClose, onSaved, onTanya }) {
         <Pengiriman order={order} />
         <GaransiPesanan order={order} onSaved={onSaved} />
         <UlasanPesanan order={order} onSaved={onSaved} />
+        {!order.bisa_batal && kelola}
       </div>
 
       <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-200 bg-white px-5 py-3 sm:px-6">

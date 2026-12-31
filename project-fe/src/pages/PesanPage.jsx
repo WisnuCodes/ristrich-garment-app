@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
 import OrderForm from '../components/organisms/OrderForm';
 import Spinner from '../components/atoms/Spinner';
 import { useProduk } from '../hooks/useProduk';
+import { pesananService } from '../services/pesananService';
 import { useAuthStore } from '../stores/authStore';
 
 const PERSIAPAN = [
@@ -18,10 +19,28 @@ export default function PesanPage() {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuthStore();
-  const { items: produk, failed, refresh } = useProduk();
+  const { items: produk, failed: gagalProduk, refresh } = useProduk();
+  const ubah = searchParams.get('ubah');
+  const idAwal = ubah || searchParams.get('ulang');
+  const [pesananAwal, setPesananAwal] = useState(null);
+  const [gagalAwal, setGagalAwal] = useState(null);
+
+  const muatAwal = useCallback(() => {
+    setPesananAwal(null);
+    setGagalAwal(null);
+    if (idAwal && isAuthenticated) {
+      pesananService.getDetail(idAwal).then((res) => setPesananAwal(res.data)).catch((err) => setGagalAwal(err.response?.status || 'putus'));
+    }
+  }, [idAwal, isAuthenticated]);
+  useEffect(muatAwal, [muatAwal]);
+
+  const failed = gagalProduk || gagalAwal;
+  const awal = String(pesananAwal?.id) === idAwal ? pesananAwal : null;
+  const judul = ubah ? 'Ubah pesanan' : idAwal ? 'Pesan lagi' : 'Pesan seragam';
   const redirect = encodeURIComponent(pathname + search);
 
   const handleSuccess = (pesananData) => {
+    if (ubah) return navigate(`/riwayat?buka=${pesananData.id}`);
     navigate(`/sukses?resi=${encodeURIComponent(pesananData?.kode_resi || '')}`);
   };
 
@@ -31,11 +50,14 @@ export default function PesanPage() {
         <header className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-12">
           <div className="max-w-2xl">
             <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-display">
-              Pesan seragam
+              {judul}{awal && <span className="tabular-nums"> {awal.kode_resi}</span>}
             </h1>
             <p className="mt-3 text-base text-slate-600 leading-relaxed">
-              Isi pakaian, jumlah per ukuran, dan unggah desainnya. Perkiraan harga di ringkasan ikut berubah
-              setiap kali Anda mengganti pilihan.
+              {ubah
+                ? 'Ganti yang perlu, lalu simpan. Nomor pesanan tetap sama.'
+                : idAwal
+                ? 'Rincian pesanan lama sudah terisi. Perkiraan harga memakai tarif yang berlaku sekarang.'
+                : 'Isi pakaian, jumlah per ukuran, dan unggah desainnya. Perkiraan harga di ringkasan ikut berubah setiap kali Anda mengganti pilihan.'}
             </p>
           </div>
 
@@ -53,16 +75,28 @@ export default function PesanPage() {
           )}
         </header>
 
-        {isAuthenticated ? failed ? (
-          <div role="alert" className="max-w-xl rounded-lg bg-white p-8">
-            <h2 className="text-lg font-bold text-slate-900">Daftar produk belum bisa dimuat</h2>
-            <p className="mt-1 text-sm text-slate-600">Biasanya karena koneksi ke server terputus sebentar.</p>
-            <Button className="mt-5" onClick={refresh}>Muat ulang</Button>
+        {isAuthenticated ? gagalAwal === 404 || (ubah && awal && !awal.bisa_ubah) ? (
+          <div className="max-w-xl rounded-lg bg-white p-8">
+            <h2 className="text-lg font-bold text-slate-900">
+              {gagalAwal ? 'Pesanan tidak ditemukan' : 'Pesanan ini tidak bisa diubah lagi'}
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              {gagalAwal
+                ? 'Mungkin sudah dihapus atau tercatat di akun lain.'
+                : 'Admin sudah memprosesnya. Untuk perubahan, hubungi admin lewat chat di detail pesanan.'}
+            </p>
+            <Button className="mt-5" size="lg" component={Link} to={gagalAwal ? '/riwayat' : `/riwayat?buka=${awal.id}`}>Buka Pesanan Saya</Button>
           </div>
-        ) : !produk ? (
-          <div className="flex justify-center py-24"><Spinner size={32} label="Memuat produk..." /></div>
+        ) : failed ? (
+          <div role="alert" className="max-w-xl rounded-lg bg-white p-8">
+            <h2 className="text-lg font-bold text-slate-900">Formulir belum bisa dimuat</h2>
+            <p className="mt-1 text-sm text-slate-600">Biasanya karena koneksi ke server terputus sebentar.</p>
+            <Button className="mt-5" onClick={() => { refresh(); muatAwal(); }}>Muat ulang</Button>
+          </div>
+        ) : !produk || (idAwal && !awal) ? (
+          <div className="flex justify-center py-24"><Spinner size={32} label="Memuat formulir..." /></div>
         ) : (
-          <OrderForm produk={produk} onSuccess={handleSuccess} initialKategori={searchParams.get('kategori') || ''} />
+          <OrderForm key={idAwal || 'baru'} produk={produk} awal={awal} ubah={Boolean(ubah)} onSuccess={handleSuccess} initialKategori={searchParams.get('kategori') || ''} />
         ) : (
           <section aria-labelledby="masuk-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-10 lg:gap-16">
             <div className="max-w-md">

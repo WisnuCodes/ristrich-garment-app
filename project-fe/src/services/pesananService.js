@@ -19,6 +19,18 @@ export const pesananService = {
     });
   },
 
+  // Pelanggan: ubah pesanan yang belum dikonfirmasi
+  async ubahPesanan(id, formData) {
+    return await api.post(`/pemesanan/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+
+  // Pelanggan: batalkan pesanan yang belum dikonfirmasi
+  async batalkanPesanan(id, alasan) {
+    return await api.post(`/pemesanan/${id}/batal`, { alasan });
+  },
+
   // Pelanggan: ambil riwayat pesanan sendiri
   async getRiwayat(params = {}) {
     return await api.get('/pemesanan', { params });

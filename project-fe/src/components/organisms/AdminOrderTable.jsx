@@ -83,6 +83,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
     try {
       await pesananService.updateStatus(selectedOrder.id, {
         status_pemesanan: newStatus,
+        versi: selectedOrder.updated_at,
         alasan_batal: newStatus === 'Dibatalkan' ? alasanBatal.trim() : null,
         ...(aturTarget && target && (target !== targetLama || majuOtomatis) && {
           target_selesai: target,
@@ -94,6 +95,10 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
       setSelectedOrder(null);
       if (onOrderUpdated) onOrderUpdated();
     } catch (err) {
+      if (err.response?.status === 409) {
+        setModalOpen(false);
+        onOrderUpdated?.();
+      }
       alert(Object.values(err.response?.data?.errors || {})[0]?.[0] || err.response?.data?.message || 'Gagal memperbarui status pesanan.');
     } finally {
       setIsUpdating(false);
@@ -213,6 +218,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
 
                     <td className="py-3.5 px-4">
                       <StatusBadge status={order.status_pemesanan} />
+                      {order.dibatalkan_oleh === 'pelanggan' && <span className="mt-1 block text-xs text-slate-600">Oleh pelanggan</span>}
                       {order.tagihan && <span className="mt-1 block text-xs text-slate-600">{order.tagihan.status}</span>}
                     </td>
 
@@ -253,13 +259,13 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                         >
                           <VisibilityOutlinedIcon />
                         </AdminButton>
-                        <AdminButton
+                        {order.dibatalkan_oleh !== 'pelanggan' && <AdminButton
                           variant={order.status_pemesanan === PENDING_ORDER ? "primary" : "secondary"}
                           onClick={() => openStatusModal(order)}
                           compact
                         >
                           {order.status_pemesanan === PENDING_ORDER ? <><Check /> Konfirmasi</> : <><EditNoteIcon /> Ubah status</>}
-                        </AdminButton>
+                        </AdminButton>}
                         {order.bisa_dihapus && (
                           <AdminButton
                             type="button"
@@ -428,6 +434,14 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
         <DialogContent dividers sx={{ py: 0 }}>
           {detailOrder && (
             <>
+              {detailOrder.dibatalkan_oleh && (
+                <BagianDetail judul="Pembatalan">
+                  <DaftarRincian baris={[
+                    ['Oleh', detailOrder.dibatalkan_oleh === 'pelanggan' ? 'Pelanggan' : 'Admin'],
+                    ['Alasan', detailOrder.alasan_batal || 'Tidak dicatat'],
+                  ]} />
+                </BagianDetail>
+              )}
               <BagianDetail judul="Pemesan">
                 <DaftarRincian baris={[
                   ['Nama', detailOrder.pelanggan?.name],

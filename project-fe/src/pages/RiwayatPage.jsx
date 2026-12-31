@@ -205,7 +205,7 @@ export default function RiwayatPage() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 self-start md:self-center shrink-0">
+                <div className="flex flex-wrap items-center gap-2 self-start md:self-center shrink-0">
                   <Button
                     variant="outline"
                     size="sm"
@@ -215,6 +215,10 @@ export default function RiwayatPage() {
                     <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
                     <span>{order.bisa_ulas && !order.ulasan ? 'Detail dan ulasan' : 'Detail'}</span>
                   </Button>
+
+                  {['Selesai', 'Dibatalkan'].includes(order.status_pemesanan) && (
+                    <Button variant="outline" size="sm" component={Link} to={`/pesan?ulang=${order.id}`}>Pesan lagi</Button>
+                  )}
 
                   <Link to={`/lacak?resi=${encodeURIComponent(order.kode_resi)}`}>
                     <Button variant="accent" size="sm" className="gap-1 font-bold">

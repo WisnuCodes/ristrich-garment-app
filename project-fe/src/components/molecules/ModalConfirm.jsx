@@ -41,7 +41,7 @@ export function ModalConfirm({
         )}
         {children}
       </DialogContent>
-      <DialogActions sx={{ padding: '16px 24px' }}>
+      <DialogActions sx={{ padding: '16px 24px', flexWrap: 'wrap', gap: '8px', '& > :not(style) ~ :not(style)': { ml: 0 } }}>
         <Button variant="secondary" size="md" onClick={onClose} disabled={loading}>
           {cancelText}
         </Button>

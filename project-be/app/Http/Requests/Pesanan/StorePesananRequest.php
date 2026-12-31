@@ -5,6 +5,7 @@ namespace App\Http\Requests\Pesanan;
 use App\Models\Layanan;
 use App\Models\StokBahan;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePesananRequest extends FormRequest
 {
@@ -37,7 +38,9 @@ class StorePesananRequest extends FormRequest
             'warna_kain'       => ['required', 'string', 'max:150'],
             'rincian_ukuran' => ['required', 'array:' . implode(',', StokBahan::SIZES)],
             'rincian_ukuran.*' => ['nullable', 'integer', 'min:0', 'max:10000000'],
-            'file_desain'      => ['required', 'file', 'max:10240', 'mimes:jpg,jpeg,png,pdf,zip'],
+            // Mengubah pesanan atau memesan ulang boleh memakai desain yang sudah tersimpan.
+            'desain_dari'      => ['nullable', 'integer'],
+            'file_desain'      => [Rule::requiredIf(!$this->route('id') && !$this->filled('desain_dari')), 'file', 'max:10240', 'mimes:jpg,jpeg,png,pdf,zip'],
             'catatan_pesanan'  => ['nullable', 'string', 'max:2000'],
             'metode_pengiriman' => ['required', 'in:ambil,kirim'],
             'nama_penerima'     => ['exclude_unless:metode_pengiriman,kirim', 'required', 'string', 'max:100'],

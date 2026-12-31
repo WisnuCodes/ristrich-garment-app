@@ -26,6 +26,11 @@ export const usePesananStore = create((set, get) => ({
     });
   },
 
+  setSizes: (sizes) => {
+    const draftSizes = { ...initialSizes, ...sizes };
+    set({ draftSizes, totalPcs: calculateTotalPcs(draftSizes) });
+  },
+
   incrementSize: (size) => {
     const current = get().draftSizes[size] || 0;
     get().setSize(size, current + 1);
