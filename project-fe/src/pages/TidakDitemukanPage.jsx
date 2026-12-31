@@ -2,10 +2,12 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
+import { useJudul } from '../hooks/useJudul';
 import { useAuthStore } from '../stores/authStore';
 
 export default function TidakDitemukanPage() {
   const { pathname } = useLocation();
+  useJudul('Halaman tidak ditemukan');
   const admin = useAuthStore((s) => s.user?.role === 'admin');
   const tujuan = admin
     ? [['/admin/dashboard', 'Dashboard'], ['/admin/pesanan', 'Pesanan']]

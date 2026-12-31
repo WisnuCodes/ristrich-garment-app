@@ -35,11 +35,13 @@ import ChatPage from './pages/admin/ChatPage';
 import GaransiPage from './pages/admin/GaransiPage';
 import AdminUlasanPage from './pages/admin/UlasanPage';
 
+import { useJudulRute } from './hooks/useJudul';
 import { useKabarLangsung } from './hooks/useKabarLangsung';
 
 export default function App() {
   useKabarLangsung();
   const { pathname } = useLocation();
+  useJudulRute(pathname);
   const tombolKembali = useNavigationType() === 'POP';
 
   useEffect(() => {

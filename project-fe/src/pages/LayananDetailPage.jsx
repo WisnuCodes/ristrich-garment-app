@@ -12,14 +12,14 @@ import {
   formatRupiah,
 } from '../constants/orderOptions';
 import { IkonMeteran, IkonWhatsApp } from '../components/atoms/ikon';
+import BagikanTautan from '../components/molecules/BagikanTautan';
+import { useJudul } from '../hooks/useJudul';
 import { waLink } from '../constants/kontak';
 
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1200&auto=format&fit=crop&q=80';
 
-const btnPrimary =
-  'inline-flex items-center justify-center min-h-[44px] px-5 rounded-md bg-amber-500 text-sm font-bold text-slate-900 hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900';
-const btnSecondary =
-  'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md bg-white text-sm font-semibold text-slate-900 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900';
+const btnPrimary = 'tombol tombol-accent tombol-md';
+const btnSecondary = 'tombol tombol-secondary tombol-md gap-2';
 
 function PriceRow({ label, value, sub }) {
   return (
@@ -53,6 +53,8 @@ export default function LayananDetailPage() {
   const [allLayanan, setAllLayanan] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  useJudul(error === 'notfound' ? 'Produk tidak ditemukan' : layanan?.nama_layanan, layanan?.deskripsi);
 
   const loadData = useCallback(async (signal) => {
     setLoading(true);
@@ -204,6 +206,7 @@ export default function LayananDetailPage() {
               <p className="mt-3 text-xs text-slate-600">
                 Jenis pakaian di formulir pemesanan langsung terisi {nama}.
               </p>
+              <BagikanTautan jenis="produk" id={layanan.id} judul={nama} className="mt-3" />
             </div>
           </section>
         </div>

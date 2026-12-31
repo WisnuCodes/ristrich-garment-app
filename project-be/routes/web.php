@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TautanController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -10,6 +11,9 @@ Route::get('/', function () {
         'version' => '1.0.0',
     ]);
 });
+
+Route::get('/bagikan/{jenis}/{id}', [TautanController::class, 'bagikan'])
+    ->whereIn('jenis', ['portofolio', 'produk'])->whereNumber('id')->middleware('throttle:120,1');
 
 /**
  * Endpoint aman untuk melayani berkas publik storage (gambar katalog & mockup)
