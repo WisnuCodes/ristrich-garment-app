@@ -20,6 +20,7 @@ import RegisterPage from './pages/RegisterPage';
 import LupaSandiPage from './pages/LupaSandiPage';
 import AturSandiPage from './pages/AturSandiPage';
 import AkunPage from './pages/AkunPage';
+import UlasanPage from './pages/UlasanPage';
 
 // Admin Pages
 import DashboardPage from './pages/admin/DashboardPage';
@@ -29,6 +30,7 @@ import StokPage from './pages/admin/StokPage';
 import KontenPage from './pages/admin/KontenPage';
 import ChatPage from './pages/admin/ChatPage';
 import GaransiPage from './pages/admin/GaransiPage';
+import AdminUlasanPage from './pages/admin/UlasanPage';
 
 import { useKabarLangsung } from './hooks/useKabarLangsung';
 
@@ -44,6 +46,7 @@ export default function App() {
       <Route path="/layanan/:id" element={<LayananDetailPage />} />
       <Route path="/portofolio" element={<PortofolioPage />} />
       <Route path="/portofolio/:id" element={<PortofolioDetailPage />} />
+      <Route path="/ulasan" element={<UlasanPage />} />
       <Route path="/lacak" element={<LacakPage />} />
       <Route path="/sukses" element={<SuksesPage />} />
       <Route path="/pesan" element={<PesanPage />} />
@@ -150,6 +153,14 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['admin']}>
             <GaransiPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/ulasan"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminUlasanPage />
           </ProtectedRoute>
         }
       />

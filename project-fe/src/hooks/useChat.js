@@ -56,7 +56,10 @@ export function useChat(alamat) {
     if (!pesanLawan || pesanLawan <= ditandai.current || document.visibilityState !== 'visible') return;
     ditandai.current = pesanLawan;
     api.post(`${alamat}/dibaca`, { sampai: pesanLawan })
-      .then(() => useKabarStore.getState().muat())
+      .then(() => {
+        const { tersambung, muat } = useKabarStore.getState();
+        if (!tersambung) muat();
+      })
       .catch(() => { ditandai.current = 0; });
   }, [alamat, pesanLawan, tikChat]);
 

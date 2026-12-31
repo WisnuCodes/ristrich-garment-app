@@ -38,7 +38,7 @@ export function Navbar() {
   };
 
   const admin = user?.role === 'admin';
-  const action = 'inline-flex items-center justify-center min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors';
+  const action = 'inline-flex items-center justify-center min-h-11 rounded-lg px-4 xl:px-3 whitespace-nowrap text-sm font-semibold transition-colors';
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200"
@@ -69,8 +69,8 @@ export function Navbar() {
           <nav aria-label="Navigasi utama" className="flex flex-col xl:flex-row xl:mx-auto gap-1">
             {navLinks.map(({path, label}) => (
               <NavLink key={path} to={path} end={path === '/'}
-                className={({isActive}) => `relative flex items-center min-h-11 px-3 rounded-lg text-[13px] font-semibold transition-colors ${isActive
-                  ? 'text-slate-950 bg-slate-100 xl:bg-transparent xl:after:absolute xl:after:bottom-0 xl:after:inset-x-3 xl:after:h-[3px] xl:after:bg-amber-500'
+                className={({isActive}) => `relative flex items-center min-h-11 px-3 xl:px-2.5 rounded-lg whitespace-nowrap text-[13px] font-semibold transition-colors ${isActive
+                  ? 'text-slate-950 bg-slate-100 xl:bg-transparent xl:after:absolute xl:after:bottom-0 xl:after:inset-x-2.5 xl:after:h-[3px] xl:after:bg-amber-500'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}>
                 {label}
               </NavLink>

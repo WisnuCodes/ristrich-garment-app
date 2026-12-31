@@ -22,26 +22,28 @@ export function useKabarLangsung() {
     const koneksi = echo.connector.pusher.connection;
     const kanal = `pengguna.${id}`;
 
-    const catatSambungan = () => {
-      const tersambung = koneksi.state === 'connected';
-      if (tersambung && !useKabarStore.getState().tersambung) muatSemua();
-      useKabarStore.setState({ tersambung });
-    };
+    let sudahMuat = false;
+    const catatSambungan = () => useKabarStore.setState({ tersambung: koneksi.state === 'connected' });
     const saatTampil = () => document.visibilityState === 'visible' && muatSemua();
 
-    muat();
-    useKabarStore.setState({ tersambung: koneksi.state === 'connected' });
-    echo.private(kanal).listen('.KabarPribadi', ({ jenis }) => {
+    catatSambungan();
+    // Dimuat setelah kanal siap, juga setiap kali tersambung lagi, supaya tidak ada kabar yang terlewat di antaranya.
+    echo.private(kanal).subscribed(() => {
+      sudahMuat = true;
+      muatSemua();
+    }).listen('.KabarPribadi', ({ jenis }) => {
       muat();
       if (jenis === 'chat') segarkanChat();
     });
     koneksi.bind('state_change', catatSambungan);
     document.addEventListener('visibilitychange', saatTampil);
+    const muatTanpaKanal = setTimeout(() => !sudahMuat && muatSemua(), 2500);
     const cadangan = setInterval(() => {
       if (koneksi.state !== 'connected') saatTampil();
     }, JEDA_CADANGAN);
 
     return () => {
+      clearTimeout(muatTanpaKanal);
       clearInterval(cadangan);
       document.removeEventListener('visibilitychange', saatTampil);
       koneksi.unbind('state_change', catatSambungan);

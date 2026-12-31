@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\LayananController;
 use App\Http\Controllers\Api\PemesananController;
 use App\Http\Controllers\Api\PortofolioController;
 use App\Http\Controllers\Api\TrackingController;
+use App\Http\Controllers\Api\UlasanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,6 +41,7 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::get('/layanan/{id}', [LayananController::class, 'show']);
     Route::get('/portofolio', [PortofolioController::class, 'index']);
     Route::get('/portofolio/{id}', [PortofolioController::class, 'show']);
+    Route::get('/ulasan', [UlasanController::class, 'index']);
 
     // Pelacakan Resi Publik (Limit 60 req/menit untuk mencegah scraper resi otomatis)
     Route::get('/tracking/{kode_resi}', [TrackingController::class, 'track'])->middleware('throttle:60,1');
@@ -90,6 +92,7 @@ Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1'])->prefix('
     Route::get('/{id}/desain', [PemesananController::class, 'desain']);
     Route::get('/{id}/dokumen/{jenis}', [PemesananController::class, 'dokumen']);
     Route::post('/{id}/garansi', [GaransiController::class, 'store'])->whereNumber('id');
+    Route::post('/{id}/ulasan', [UlasanController::class, 'store'])->whereNumber('id');
 });
 
 // ========================================================
@@ -115,6 +118,8 @@ Route::middleware(['auth:sanctum', 'role:admin', 'throttle:120,1'])->prefix('adm
     Route::get('/garansi', [GaransiController::class, 'index']);
     Route::get('/garansi/{id}', [GaransiController::class, 'show'])->whereNumber('id');
     Route::patch('/garansi/{id}', [GaransiController::class, 'update'])->whereNumber('id');
+    Route::get('/ulasan', [UlasanController::class, 'daftarAdmin'])->name('admin.ulasan.index');
+    Route::patch('/ulasan/{id}', [UlasanController::class, 'update'])->whereNumber('id')->name('admin.ulasan.update');
     Route::get('/pelanggan', [PelangganController::class, 'index']);
     Route::post('/pelanggan', [PelangganController::class, 'store']);
     Route::get('/pelanggan/{id}', [PelangganController::class, 'show']);

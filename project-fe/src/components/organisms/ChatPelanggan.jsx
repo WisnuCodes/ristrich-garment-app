@@ -79,7 +79,7 @@ export default function ChatPelanggan() {
         <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-amber-500 text-sm font-black tracking-tighter text-slate-950">RG</span>
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-bold">Admin Ristrich Garment</h2>
-          <p className="text-xs leading-5 text-slate-300">Dibalas Senin sampai Sabtu, 08.00-17.00 WIB</p>
+          <p className="text-xs leading-5 text-slate-300">Dibalas Senin-Sabtu, 08.00-17.00 WIB</p>
         </div>
         <button type="button" onClick={tutupChat} aria-label="Tutup chat" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-slate-800">
           <Close />

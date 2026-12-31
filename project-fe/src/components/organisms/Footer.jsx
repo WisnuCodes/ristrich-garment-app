@@ -20,6 +20,7 @@ const PELANGGAN = [
   { to: '/lacak', label: 'Lacak resi' },
   { to: '/riwayat', label: 'Pesanan saya' },
   { to: '/portofolio', label: 'Portofolio' },
+  { to: '/ulasan', label: 'Ulasan pelanggan' },
   { to: '/profil', label: 'Profil workshop' },
 ];
 

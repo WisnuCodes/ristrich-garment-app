@@ -10,4 +10,9 @@ export const purnaJualService = {
   daftarGaransi: (params) => api.get('/admin/garansi', { params }),
   rincianGaransi: (id) => api.get(`/admin/garansi/${id}`),
   prosesGaransi: (id, data) => api.patch(`/admin/garansi/${id}`, data),
+
+  ulasanPublik: (params) => api.get('/ulasan', { params }),
+  simpanUlasan: (pesananId, data) => api.post(`/pemesanan/${pesananId}/ulasan`, data),
+  daftarUlasan: (params) => api.get('/admin/ulasan', { params }),
+  ubahUlasan: (id, data) => api.patch(`/admin/ulasan/${id}`, data),
 };
