@@ -143,6 +143,11 @@ export default function RegisterPage() {
           >
             Daftar Akun Sekarang
           </Button>
+          <p className="mt-3 text-center text-xs leading-relaxed text-slate-600">
+            Dengan mendaftar, Anda menyetujui{' '}
+            <Link to="/syarat-layanan" target="_blank" className="font-semibold text-slate-900 underline underline-offset-2">Syarat layanan</Link> dan{' '}
+            <Link to="/kebijakan-privasi" target="_blank" className="font-semibold text-slate-900 underline underline-offset-2">Kebijakan privasi</Link>.
+          </p>
         </div>
 
         <div className="text-center pt-2">

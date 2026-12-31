@@ -109,9 +109,15 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-16 flex flex-col sm:flex-row justify-between gap-2 text-sm text-slate-400">
-          <p>© {new Date().getFullYear()} CV Ristrich Garment</p>
-          <p className="tabular-nums">NIB 1289000451234</p>
+        <div className="mt-16 flex flex-col sm:flex-row justify-between gap-2 sm:pr-40 text-sm text-slate-400">
+          <p className="flex min-h-[44px] flex-wrap items-center gap-x-4">
+            © {new Date().getFullYear()} CV Ristrich Garment
+            <span className="tabular-nums">NIB 1289000451234</span>
+          </p>
+          <p className="flex flex-wrap gap-x-6">
+            <Link to="/syarat-layanan" className={linkClass}>Syarat layanan</Link>
+            <Link to="/kebijakan-privasi" className={linkClass}>Kebijakan privasi</Link>
+          </p>
         </div>
       </div>
     </footer>

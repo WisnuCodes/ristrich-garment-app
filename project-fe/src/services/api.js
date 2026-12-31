@@ -30,7 +30,7 @@ api.interceptors.response.use(
     const res = error.response;
     if (res) {
       const currentPath = window.location.pathname;
-      const isPublicPage = ['/login', '/register', '/lacak', '/', '/layanan', '/portofolio', '/profil'].some(p => currentPath === p);
+      const isPublicPage = ['/login', '/register', '/lacak', '/', '/layanan', '/portofolio', '/profil', '/syarat-layanan', '/kebijakan-privasi'].some(p => currentPath === p);
 
       if (res.status === 401 || res.status === 419) {
         // Token expired atau sesi invalid

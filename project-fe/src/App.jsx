@@ -1,5 +1,5 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 
 // Route Guards
 import { ProtectedRoute, GuestRoute } from './components/guards/RouteGuard';
@@ -21,6 +21,8 @@ import LupaSandiPage from './pages/LupaSandiPage';
 import AturSandiPage from './pages/AturSandiPage';
 import AkunPage from './pages/AkunPage';
 import UlasanPage from './pages/UlasanPage';
+import { PrivasiPage, SyaratPage } from './pages/KetentuanPage';
+import TidakDitemukanPage from './pages/TidakDitemukanPage';
 
 // Admin Pages
 import DashboardPage from './pages/admin/DashboardPage';
@@ -36,6 +38,13 @@ import { useKabarLangsung } from './hooks/useKabarLangsung';
 
 export default function App() {
   useKabarLangsung();
+  const { pathname } = useLocation();
+  const tombolKembali = useNavigationType() === 'POP';
+
+  useEffect(() => {
+    if (!tombolKembali) window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   return (
     <Routes>
@@ -50,6 +59,8 @@ export default function App() {
       <Route path="/lacak" element={<LacakPage />} />
       <Route path="/sukses" element={<SuksesPage />} />
       <Route path="/pesan" element={<PesanPage />} />
+      <Route path="/syarat-layanan" element={<SyaratPage />} />
+      <Route path="/kebijakan-privasi" element={<PrivasiPage />} />
 
       {/* 2. RUTE GUEST ONLY (Cegah akses jika pengguna sudah terautentikasi) */}
       <Route
@@ -167,7 +178,7 @@ export default function App() {
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
 
       {/* 5. FALLBACK / 404 NOT FOUND */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<TidakDitemukanPage />} />
     </Routes>
   );
 }

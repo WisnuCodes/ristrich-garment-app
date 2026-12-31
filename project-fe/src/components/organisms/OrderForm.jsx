@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import StockDirectory from '../molecules/StockDirectory';
 import { useStokBahan } from '../../hooks/useStokBahan';
 import Button from '../atoms/Button';
@@ -902,6 +903,13 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
             {ubah
               ? `Nomor pesanan tetap ${awal.kode_resi}. Admin diberi tahu bahwa rinciannya berubah.`
               : 'Resi terbit setelah pesanan dikirim. Produksi menunggu persetujuan admin setelah desain, bahan, dan harga diperiksa.'}
+            {!ubah && (
+              <span className="mt-1.5 block">
+                Dengan mengirim pesanan, Anda menyetujui{' '}
+                <Link to="/syarat-layanan" target="_blank" className="font-semibold text-slate-900 underline underline-offset-2">Syarat layanan</Link> dan{' '}
+                <Link to="/kebijakan-privasi" target="_blank" className="font-semibold text-slate-900 underline underline-offset-2">Kebijakan privasi</Link>.
+              </span>
+            )}
           </p>
         </div>
       </aside>
