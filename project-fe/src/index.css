@@ -158,6 +158,19 @@ fieldset {
 @keyframes baju-ganti { from { opacity: 0; transform: translateY(6px); } }
 @keyframes baju-logo { from { opacity: 0; transform: scale(1.35); } }
 
+/* Benang antar langkah di formulir pesanan. */
+.langkah-benang { clip-path: inset(-3px 100% -3px 0); }
+.langkah-benang[data-lengkap] { clip-path: inset(-3px 0 -3px 0); }
+.langkah-jarum { left: 100%; top: 0; opacity: 0; transform: translate(-22px, -21px) scaleX(-1); }
+@media (prefers-reduced-motion: no-preference) {
+  .langkah-benang { transition: clip-path 700ms cubic-bezier(0.4, 0, 0.2, 1); }
+  .langkah-jarum { animation: langkah-jarum 700ms cubic-bezier(0.4, 0, 0.2, 1); }
+}
+@keyframes langkah-jarum {
+  from { left: 0; opacity: 1; }
+  85% { opacity: 1; }
+}
+
 /* Foto portofolio membesar dari kartu ke halaman detail, lihat TautanPortofolio.jsx. */
 ::view-transition-group(foto-portofolio) {
   overflow: clip;
