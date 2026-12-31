@@ -133,29 +133,248 @@ fieldset {
 @keyframes tombol-jahit { to { stroke-dashoffset: -11; } }
 @keyframes tombol-cek { from { stroke-dashoffset: 24; } }
 
-/* Alur produksi: tiap ruas benang terjahit sesuai --p dari AlurJahit.jsx. */
-.alur-benang,
-.alur-jarum {
-  --ruas: clamp(0, var(--p) * var(--n) - var(--i), 1);
-  transition: clip-path 260ms ease-out, top 260ms ease-out, left 260ms ease-out;
+/* Busana: gambar pakaian besar. data-tahap 0 sketsa, 1 potong, 2 bordir, 3 jahit, 4 lolos QC. */
+.busana { --tepi: #0f172a; --lepas: 0; }
+.busana[data-tahap='1'],
+.busana[data-tahap='2'] { --lepas: 1; }
+.busana-kain { fill: var(--kain); stroke: var(--tepi); stroke-width: 2; stroke-linejoin: round; }
+.busana-lengan .busana-kain { fill: var(--kain-dua); }
+.busana-leher { fill: var(--kain); filter: brightness(0.55); }
+.busana-bayang { fill: #000; fill-opacity: 0.1; }
+.busana-garis { fill: none; stroke: var(--jahitan); stroke-width: 1.4; stroke-linejoin: round; stroke-opacity: 0.75; }
+.busana-jelujur { fill: none; stroke: var(--jahitan); stroke-width: 1.3; stroke-dasharray: 5 3.4; stroke-opacity: 0.85; }
+.busana-rusuk { fill: none; stroke: var(--jahitan); stroke-width: 24; stroke-dasharray: 1.4 5; stroke-opacity: 0.35; }
+.busana-tali { fill: none; stroke: var(--jahitan); stroke-width: 3.4; stroke-linecap: round; }
+.busana-pita { fill: none; stroke: #e5e7eb; stroke-width: 18; }
+.busana-pita-tepi { fill: none; stroke: #6b7280; stroke-width: 1; }
+.busana-kancing { fill: #f8fafc; stroke: var(--tepi); stroke-width: 1; }
+.busana-bagian,
+.busana-lengan { transform-box: view-box; }
+.busana-lengan { transform-origin: 106px 74px; transform: translate(calc(var(--lepas) * -26px), calc(var(--lepas) * 46px)) rotate(calc(var(--lepas) * 9deg)); }
+.busana-atas { transform: translateY(calc(var(--lepas) * -52px)); }
+.busana[data-tahap='0'] .busana-kain { fill: transparent; stroke: #cbd5e1; stroke-dasharray: 7 5; }
+.busana[data-tahap='0'] :is(.busana-bayang, .busana-tenun, .busana-leher, .busana-rinci, .busana-jelujur, .busana-atas > :not(.busana-kain)),
+.busana:is([data-tahap='1'], [data-tahap='2']) :is(.busana-leher, .busana-rinci) { opacity: 0; }
+.busana:is([data-tahap='0'], [data-tahap='1']) .busana-bordir { opacity: 0; transform: scale(1.5); }
+.busana-bordir { transform-box: fill-box; transform-origin: center; }
+.busana-jahit { clip-path: inset(0 0 0 0); }
+.busana:is([data-tahap='0'], [data-tahap='1'], [data-tahap='2']) .busana-jahit { clip-path: inset(0 0 100% 0); }
+
+.busana[data-kancing] .busana-kancing { fill: #f59e0b; r: 4.4px; }
+.busana-gelap { --tepi: #94a3b8; }
+.busana-ukuran text { font: 600 15px var(--font-poppins); fill: var(--huruf, #0f172a); stroke: none; }
+.busana-gelap { --huruf: #f8fafc; }
+.busana-label text { font: 600 13px var(--font-poppins); fill: #0f172a; }
+.busana-label { transform-box: view-box; transform-origin: 238px 62px; }
+.busana:not([data-tahap='4']) .busana-label { opacity: 0; transform: rotate(26deg); }
+.busana:is([data-tahap='1'], [data-tahap='2'], [data-tahap='3']) .busana-ukuran { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .busana-kain { transition: fill 420ms ease, stroke 420ms ease; }
+  .busana-lengan,
+  .busana-atas { transition: transform 900ms cubic-bezier(0.76, 0, 0.24, 1); }
+  .busana :is(.busana-bayang, .busana-tenun, .busana-leher, .busana-rinci, .busana-ukuran) { transition: opacity 420ms ease; }
+  .busana-bordir { transition: opacity 260ms ease 380ms, transform 520ms cubic-bezier(0.16, 1, 0.3, 1) 380ms; }
+  .busana-jahit { transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1) 650ms; }
+  .busana-label { transition: opacity 200ms ease 250ms, transform 1100ms cubic-bezier(0.34, 1.3, 0.5, 1) 250ms; }
+  .busana-rakit { animation: busana-ganti 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 }
-.alur-benang { clip-path: inset(-3px -3px calc(100% - var(--ruas) * 100%) -3px); }
-.alur-jarum { top: calc(var(--ruas) * 100%); left: 0; transform: translate(-1px, -21px); }
+@keyframes busana-ganti { from { opacity: 0; transform: translateY(14px); } }
+
+/* Benang di samping daftar tahap: terjahit sampai tahap yang sedang dibaca. */
+.rakit-jalur,
+.rakit-benang { position: absolute; left: 11px; top: 0; bottom: 0; border-left: 2px dashed #475569; }
+.rakit-tahap:first-child :is(.rakit-jalur, .rakit-benang) { top: 50%; }
+.rakit-tahap:last-child :is(.rakit-jalur, .rakit-benang) { bottom: 50%; }
+.rakit-benang { border-left: 3px dashed #f59e0b; background: #020617; clip-path: inset(0 -2px 100% -2px); }
+.rakit-tahap[data-lewat] .rakit-benang,
+.rakit-tahap:last-child[data-kini] .rakit-benang { clip-path: inset(0 -2px 0 -2px); }
+.rakit-tahap[data-kini]:not(:first-child, :last-child) .rakit-benang { clip-path: inset(0 -2px 50% -2px); }
+.rakit-jarum { left: 11px; top: 50%; transform: translate(-1px, -21px); }
+@media (prefers-reduced-motion: no-preference) {
+  .rakit-benang { transition: clip-path 600ms cubic-bezier(0.4, 0, 0.2, 1); }
+  .rakit-jarum { animation: rakit-jarum 600ms cubic-bezier(0.4, 0, 0.2, 1); }
+}
+@keyframes rakit-jarum { from { top: 20%; opacity: 0; } }
+
+/* Hero satu layar: teks dan lacak di kiri, panggung kain dan pemilihnya di kanan. */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+.hero > :not(.hero-panggung) { padding-inline: 1rem; }
+/* Panggung pakaian memakai turunan warna kainnya. */
+.baju-panggung,
+.hero-panggung { background: color-mix(in oklab, var(--kain) 30%, #dde3ea); }
+.hero-panggung .busana-ukuran { stroke: #334155; }
+@media (min-width: 640px) { .hero > :not(.hero-panggung) { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) {
-  .alur-benang { clip-path: inset(-3px calc(100% - var(--ruas) * 100%) -3px -3px); }
-  .alur-jarum { top: 0; left: calc(var(--ruas) * 100%); transform: translate(-22px, -21px) scaleX(-1); }
+  .hero { grid-template: minmax(0, 1fr) auto / 1fr 1fr; height: clamp(36rem, calc(100svh - 4.5rem), 54rem); }
+  .hero > .hero-teks,
+  .hero > .hero-lacak { grid-column: 1; padding-left: max(2rem, calc(100% - 38rem)); padding-right: 2rem; }
+  .hero > .hero-lacak { grid-row: 2; }
+  .hero > .hero-panggung,
+  .hero > .hero-pilih { grid-column: 2; }
+  .hero > .hero-panggung { grid-row: 1; }
+  .hero > .hero-pilih { grid-row: 2; padding-left: 2rem; padding-right: max(2rem, calc(100% - 38rem)); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .alur-benang { transition: none; }
+/* Contoh kain bertepi gerigi, seperti potongan dari gunting zigzag. */
+.contoh-kain-potongan {
+  --g: 8px;
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.14) 0 1px, transparent 1px 4px) var(--kain);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--g) 100%,
+    conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) 50% / 100% var(--g);
+  mask-composite: intersect;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-panggung,
+  .contoh-kain-potongan { transition: background-color 420ms ease; }
+  .hero-panggung { animation: hero-buka 1000ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+}
+@keyframes hero-buka { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+/* Pemilih jenis dan warna di hero. */
+.pilih-jenis,
+.pilih-warna { @apply grid h-11 w-11 cursor-pointer place-items-center rounded-lg; }
+.pilih-jenis { @apply text-slate-700 hover:bg-slate-200 has-[:checked]:bg-slate-950 has-[:checked]:text-amber-400; }
+.pilih-warna > span { @apply h-7 w-7 rounded border border-slate-400; transition: transform 160ms; }
+.pilih-warna:hover > span { transform: scale(1.12); }
+.pilih-warna:has(:checked) > span { outline: 2px solid #020617; outline-offset: 3px; }
+:is(.pilih-jenis, .pilih-warna):has(:focus-visible) { outline: 2px solid #1d4ed8; outline-offset: 1px; }
+.pilih-warna:first-child { margin-left: -6px; }
+
+/* Pita meteran: bagian kuningnya tertarik sampai jumlah yang dipilih. */
+.pita { position: relative; height: 3.25rem; border-radius: 6px; background: #fff; }
+.pita-kain {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px 0 0 6px;
+  background:
+    repeating-linear-gradient(90deg, #0f172a 0 1.5px, transparent 1.5px 10%) 0 0 / 20% 1.1rem repeat-x,
+    repeating-linear-gradient(90deg, #0f172a 0 1px, transparent 1px 2%) 0 0 / 20% 0.6rem repeat-x,
+    #f59e0b;
+  clip-path: inset(0 calc((1 - var(--t)) * (100% - 1.5rem)) 0 0);
+}
+.pita input { @apply absolute inset-0 m-0 h-full w-full cursor-grab appearance-none bg-transparent outline-none; touch-action: pan-y; }
+.pita input:active { cursor: grabbing; }
+.pita input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5rem; height: 3.75rem; border: 0; border-radius: 5px; background: linear-gradient(#f59e0b, #f59e0b) 50% / 2px 1.25rem no-repeat #020617; }
+.pita input::-moz-range-thumb { width: 1.5rem; height: 3.75rem; border: 0; border-radius: 5px; background: linear-gradient(#f59e0b, #f59e0b) 50% / 2px 1.25rem no-repeat #020617; }
+.pita input:focus-visible::-webkit-slider-thumb { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.pita input:focus-visible::-moz-range-thumb { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+/* Angka diberi jarak setengah gagang, sama dengan jangkauan tengah gagangnya. */
+.pita-angka { position: relative; height: 3.25rem; margin: 0.75rem 0.75rem 0; font-size: 0.9375rem; }
+.pita-angka li { position: absolute; transform: translateX(-50%); text-align: center; }
+.pita-angka li:first-child { transform: translateX(-0.75rem); text-align: left; }
+.pita-angka li:last-child { transform: translateX(calc(-100% + 0.75rem)); text-align: right; }
+.pita-hemat { @apply mt-0.5 block rounded px-1.5 text-sm font-semibold tabular-nums text-slate-800; }
+[data-berlaku] > .pita-hemat { @apply bg-slate-950 text-amber-400; }
+
+/* Nota perkiraan harga keluar dari celah hitam di atasnya. */
+.nota-celah { position: relative; z-index: 1; display: block; height: 12px; margin-inline: -8px; border-radius: 6px; background: #020617; }
+.nota-jendela { overflow: clip; margin-top: -6px; }
+.nota-kertas {
+  padding: 2rem 1.5rem 2.25rem;
+  background: #fff;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.nota-baris { display: flex; align-items: baseline; gap: 0.5rem; padding-block: 0.3rem; }
+.nota-titik { flex: 1; min-width: 1rem; height: 3px; background: radial-gradient(circle, #64748b 1px, transparent 1.4px) 0 50% / 7px 3px repeat-x; }
+.nota-cap { padding: 0.3rem 0.75rem; border: 2px solid #065f46; border-radius: 4px; color: #065f46; font-weight: 700; font-variant-numeric: tabular-nums; transform: rotate(-3deg); }
+.baju-titik { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .baju-panggung { transition: background-color 420ms ease; }
+  .baju-titik circle:nth-child(2) { transition: r 180ms ease; }
+  .baju-titik:hover circle:nth-child(2) { r: 16px; }
+  .nota-baris { animation: nota-baris 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .nota-cap { animation: nota-cap 420ms cubic-bezier(0.16, 1, 0.3, 1) 160ms backwards; }
+}
+@keyframes nota-baris { from { opacity: 0; clip-path: inset(0 100% 0 0); margin-top: -1.9rem; } }
+@keyframes nota-cap { from { opacity: 0; transform: rotate(-9deg) scale(1.6); } }
+
+/* Rel gantungan produk. Pakaian tidak ikut berubah ukuran bersama panelnya, jadi pembukaan panel tetap mulus. */
+.rel { view-timeline: --rel-baju block; position: relative; container-type: inline-size; }
+.rel::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 7px; background: #0f172a; transform-origin: 0 50%; }
+.rel-panel { position: relative; background: color-mix(in oklab, var(--kain) 13%, #eef1f5); }
+.rel-panel[data-buka] { background: color-mix(in oklab, var(--kain) 32%, #dde3ea); }
+.rel-tombol { @apply flex w-full items-center gap-4 px-4 py-3 text-left text-base sm:px-6; }
+.rel-tombol:focus-visible { outline: 2px solid #1d4ed8; outline-offset: -4px; }
+.rel-gantung { flex: none; width: 4.5rem; }
+.rel-panel[data-buka] .rel-gantung { width: 8.5rem; }
+.rel-goyang { display: block; transform-origin: 53% 1%; }
+.rel-rinci { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.rel-panel[data-buka] .rel-rinci { grid-template-rows: 1fr; visibility: visible; }
+.rel-isi { min-height: 0; overflow: clip; padding-inline: 1rem; }
+.rel-panel[data-buka] .rel-isi { padding-block: 0.5rem 1.5rem; }
+@media (min-width: 640px) { .rel-isi { padding-inline: 1.5rem; } }
+@media (min-width: 1280px) {
+  .rel { display: flex; height: 30rem; }
+  .rel-panel { flex: 1 1 0; min-width: 0; overflow: clip; }
+  .rel-panel[data-buka] { flex-grow: 3; }
+  .rel-panel h3 { height: 100%; }
+  .rel-tombol { position: relative; display: block; height: 100%; padding: 0; }
+  .rel-gantung,
+  .rel-panel[data-buka] .rel-gantung { position: absolute; left: 0; top: 0; width: calc(100cqw / (var(--n) + 2)); padding-inline: 0.5rem; transform-origin: 0 0; }
+  .rel-panel[data-buka] .rel-gantung { transform: translate(2%, 0) scale(1.42); }
+  .rel-nama { position: absolute; left: 0; bottom: 1.5rem; width: calc(100cqw / (var(--n) + 2)); padding-inline: 1.25rem; font-size: 0.9375rem; }
+  .rel-panel[data-buka] .rel-nama { opacity: 0; }
+  .rel-rinci { position: absolute; inset: 2.5rem auto auto calc(100cqw / (var(--n) + 2) * 1.46); width: calc(100cqw / (var(--n) + 2) * 1.46); display: block; }
+  .rel-isi,
+  .rel-panel[data-buka] .rel-isi { overflow: visible; padding: 0 1.25rem 0 0; }
+  .rel-rinci .rel-isi > * { opacity: 0; }
+  .rel-panel[data-buka] .rel-isi > * { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rel-panel { transition: flex-grow 700ms cubic-bezier(0.22, 1, 0.36, 1), background-color 420ms ease; }
+  .rel-gantung { transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .rel-nama { transition: opacity 200ms ease; }
+  .rel-rinci { transition: grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .rel-panel[data-buka] .rel-goyang { animation: rel-goyang 1500ms ease-in-out; }
+  @media (min-width: 1280px) {
+    .rel-panel[data-buka] .rel-isi > * { animation: rel-isi 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: calc(220ms + var(--u, 0) * 60ms); }
+    .rel-isi > :nth-child(2) { --u: 1; }
+    .rel-isi > :nth-child(3) { --u: 2; }
+    .rel-isi > :nth-child(4) { --u: 3; }
+    .rel-isi > :nth-child(5) { --u: 4; }
+  }
+}
+@keyframes rel-goyang {
+  18% { transform: rotate(-6deg); }
+  40% { transform: rotate(4deg); }
+  62% { transform: rotate(-2.2deg); }
+  82% { transform: rotate(1deg); }
+}
+@keyframes rel-isi { from { opacity: 0; transform: translateX(28px); } }
+
+.tanya { interpolate-size: allow-keywords; }
+.tanya summary { list-style: none; }
+.tanya summary::-webkit-details-marker { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .tanya::details-content { height: 0; overflow: clip; transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 280ms allow-discrete; }
+  .tanya[open]::details-content { height: auto; }
+}
+
+/* Bagian halaman masuk mengikuti guliran. Peramban tanpa scroll timeline langsung melihat isi jadinya. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .muncul,
+    .rel::before,
+    .rel-datang,
+    .nota-kertas,
+    .penutup-baju { animation: linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .muncul { animation-name: muncul; animation-range: entry 0% cover 18%; }
+    .rel::before { animation-name: rel-garis; animation-timeline: --rel-baju; animation-range: entry 0% cover 25%; }
+    .rel-datang { transform-origin: 53% 1%; animation-name: rel-datang; animation-timeline: --rel-baju; animation-range: entry 0% cover calc(26% + var(--i) * 3%); }
+    .nota { view-timeline: --nota block; }
+    .nota-kertas { animation-name: nota-cetak; animation-timeline: --nota; animation-range: entry 0% entry 70%; }
+    .penutup-baju { animation-name: penutup-baju; animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes muncul { from { opacity: 0; transform: translateY(28px); } }
+@keyframes rel-garis { from { transform: scaleX(0); } }
+@keyframes rel-datang { from { transform: translateX(160%) rotate(9deg); } 75% { transform: rotate(-5deg); } }
+@keyframes nota-cetak { from { transform: translateY(-88%); } }
+@keyframes penutup-baju { from { transform: translateY(45%); } }
 
 /* Pratinjau baju di formulir pesanan. */
 @media (prefers-reduced-motion: no-preference) {
-  .baju-kain { transition: fill 380ms ease; }
-  .baju-ganti { animation: baju-ganti 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .baju-logo { animation: baju-logo 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards; transform-box: fill-box; transform-origin: center; }
 }
-@keyframes baju-ganti { from { opacity: 0; transform: translateY(6px); } }
 @keyframes baju-logo { from { opacity: 0; transform: scale(1.35); } }
 
 /* Benang antar langkah di formulir pesanan. */
@@ -211,39 +430,20 @@ fieldset {
 ::view-transition-old(foto-portofolio),
 ::view-transition-new(foto-portofolio) { width: 100%; height: 100%; object-fit: cover; }
 
-/* Hero beranda: coretan kapur dan jahitan jelujur. Keadaan dasarnya sudah jadi,
+/* Hero beranda: coretan kapur. Keadaan dasarnya sudah jadi,
    jadi tanpa animasi (reduced motion) semuanya tetap tampil utuh. */
-.hero-stitch,
-.hero-stitch-path {
-  x: 14px;
-  y: 14px;
-  width: calc(100% - 28px);
-  height: calc(100% - 28px);
-  rx: 8px;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .hero-rise {
     animation: hero-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 90ms) backwards;
   }
-  .hero-photo {
-    animation: hero-photo 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-  .hero-coret,
-  .hero-stitch-path {
+  .hero-coret {
     stroke-dasharray: 1;
     animation: hero-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 600ms backwards;
-  }
-  .hero-stitch-path {
-    animation-duration: 2200ms;
   }
 }
 
 @keyframes hero-rise {
   from { opacity: 0; transform: translateY(24px); }
-}
-@keyframes hero-photo {
-  from { opacity: 0; transform: scale(1.06); }
 }
 /* opacity menyembunyikan titik ujung bulat sebelum garis mulai ditarik */
 @keyframes hero-draw {
@@ -416,3 +616,176 @@ fieldset {
   46%, 90% { transform: rotate(52deg); }
 }
 @keyframes adegan-tunggu { to { transform: rotate(-5deg); } }
+
+/* Pesanan terkirim di beranda. Foto baru digelar seperti kain dari sisi yang dituju (--arah 1 kanan, -1 kiri),
+   label gantungnya berayun dari paku. Tanpa animasi, foto dan label langsung berganti. */
+.kirim { view-timeline: --kirim block; }
+.kirim-foto { touch-action: pan-y; }
+.kirim-foto img { transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+.kirim-gantung,
+.kirim-ayun { transform-origin: 50% 6px; }
+.kirim-label {
+  background: radial-gradient(circle at 50% 30px, #0f172a 0 7px, #c89a63 7px 13px, #e6c79c 13.5px);
+  clip-path: polygon(3.5rem 0, calc(100% - 3.5rem) 0, 100% 2.75rem, 100% 100%, 0 100%, 0 2.75rem);
+}
+.kirim-jahit { display: none; }
+.kirim-deret { scrollbar-width: none; }
+.kirim-deret::-webkit-scrollbar { display: none; }
+.kirim-pilih { position: relative; color: #334155; }
+.kirim-pilih img { transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); }
+.kirim-pilih:hover { color: #020617; }
+.kirim-pilih[aria-current] { color: #020617; }
+.kirim-pilih::before {
+  content: '';
+  display: block;
+  margin-bottom: 0.75rem;
+  border-top: 3px dashed #f59e0b;
+  clip-path: inset(0 100% 0 0);
+}
+.kirim-pilih[aria-current]::before { clip-path: inset(0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kirim-foto:hover img { transform: scale(1.03); }
+  .kirim-pilih:not([aria-current]):hover img { transform: translateY(-4px); }
+  .kirim-pilih::before { transition: clip-path 600ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .kirim-foto[data-ganti] { animation: kirim-gelar 900ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+  .kirim-foto[data-ganti] img { animation: kirim-susul 900ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+  .kirim-lalu { animation: kirim-dorong 900ms cubic-bezier(0.76, 0, 0.24, 1) both; }
+  .kirim-jahit {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    pointer-events: none;
+    animation: kirim-jahit 900ms cubic-bezier(0.76, 0, 0.24, 1) both;
+  }
+  .kirim-jahit::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - var(--arah) * 50%);
+    border-left: 4px dashed #f59e0b;
+  }
+  .kirim-ayun[data-ganti] { animation: kirim-ayun 1500ms ease-out; }
+
+  @supports (animation-timeline: view()) {
+    .kirim-bingkai,
+    .kirim-gantung,
+    .kirim-deret li { animation: linear both; animation-timeline: --kirim; }
+    .kirim-bingkai { animation-name: kirim-buka; animation-range: entry 0vh entry 55vh; }
+    .kirim-gantung { animation-name: kirim-turun; animation-range: entry 25vh entry 80vh; }
+    .kirim-deret li { animation-name: kirim-naik; animation-range: entry calc(55vh + var(--i) * 2vh) entry calc(72vh + var(--i) * 2vh); }
+  }
+}
+@keyframes kirim-gelar { from { clip-path: inset(0 calc((1 - var(--arah)) * 50%) 0 calc((1 + var(--arah)) * 50%)); } to { clip-path: inset(0); } }
+@keyframes kirim-susul { from { transform: translateX(calc(var(--arah) * 18%)) scale(1.12); } }
+@keyframes kirim-dorong { to { transform: translateX(calc(var(--arah) * -18%)); } }
+@keyframes kirim-jahit {
+  from { transform: translateX(calc(var(--arah) * 100%)); }
+  92% { opacity: 1; }
+  to { transform: none; opacity: 0; }
+}
+@keyframes kirim-ayun {
+  0% { transform: none; }
+  18% { transform: rotate(calc(var(--arah) * 6deg)); }
+  40% { transform: rotate(calc(var(--arah) * -3.5deg)); }
+  62% { transform: rotate(calc(var(--arah) * 1.8deg)); }
+  82% { transform: rotate(calc(var(--arah) * -0.7deg)); }
+  100% { transform: none; }
+}
+@keyframes kirim-buka { from { clip-path: inset(14% 10% 0 10% round 0.5rem); } to { clip-path: inset(0 round 0.5rem); } }
+@keyframes kirim-turun { from { transform: translateY(-3rem) rotate(9deg); } 60% { transform: rotate(-4deg); } }
+@keyframes kirim-naik { from { opacity: 0; transform: translateY(24px); } }
+
+/* Map berkas pengadaan di beranda. Lembar yang tidak dipilih mengipas di dalam map, yang dipilih naik ke depan. */
+.berkas {
+  --lebar: 17rem;
+  --kipas: 0.6rem;
+  --muka: 9rem;
+  position: relative;
+  height: 27rem;
+  overflow: clip;
+  border-radius: 0.5rem;
+  background: #e2e8f0;
+  view-timeline: --berkas block;
+}
+@media (min-width: 640px) { .berkas { --lebar: 21rem; --kipas: 2.5rem; --muka: 11rem; height: 34rem; } }
+@media (min-width: 1280px) { .berkas { --kipas: 4.5rem; } }
+/* Di HP daftar langkahnya di bawah, jadi mapnya ikut turun supaya dokumennya tetap terlihat. */
+@media (max-width: 639px) and (min-height: 700px) { .berkas { position: sticky; top: 4.75rem; z-index: 2; } }
+.berkas-belakang,
+.berkas-depan { position: absolute; inset-inline: 0; bottom: 0; }
+.berkas-belakang {
+  height: calc(var(--muka) + 3.5rem);
+  background: #b45309;
+  clip-path: polygon(0 0, 34% 0, 40% 1.5rem, 100% 1.5rem, 100% 100%, 0 100%);
+}
+.berkas-lembar {
+  position: absolute;
+  bottom: calc(var(--muka) - 3.5rem);
+  left: calc(50% - var(--lebar) / 2);
+  width: var(--lebar);
+  transform: translate(calc(var(--i) * var(--kipas)), 9.5rem) rotate(calc(var(--i) * 4deg));
+}
+.berkas-lembar[data-aktif] { z-index: 1; transform: rotate(-1.5deg); }
+.berkas-kertas { height: 19rem; padding: 1rem 1.25rem; border: 1px solid #94a3b8; background: #ffffff; color: #020617; font-size: 0.8125rem; }
+@media (min-width: 640px) { .berkas-kertas { height: 22.5rem; padding: 1.5rem; font-size: 0.875rem; } }
+.berkas-cap {
+  width: fit-content;
+  margin: 1.25rem 0 0 auto;
+  padding: 0.3rem 0.75rem;
+  border: 2px solid #065f46;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #065f46;
+  font-weight: 700;
+  transform: rotate(-6deg);
+}
+.berkas-paraf { stroke-dasharray: 1; }
+.berkas-depan { z-index: 2; display: grid; grid-template-columns: 1fr 1fr; height: var(--muka); background: #f59e0b; color: #020617; }
+.berkas-bayar { position: relative; z-index: 0; display: flex; flex-direction: column; justify-content: center; padding-inline: 1rem; }
+@media (min-width: 640px) { .berkas-bayar { padding-inline: 2rem; } }
+.berkas-bayar + .berkas-bayar { border-left: 2px dashed #020617; }
+.berkas-bayar::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #020617; clip-path: inset(0 100% 0 0); }
+.berkas-bayar[data-bayar] { color: #ffffff; }
+.berkas-bayar[data-bayar]::before { clip-path: inset(0); }
+.berkas-bayar[data-bayar] + .berkas-bayar { border-color: #f59e0b; }
+
+.berkas-langkah { color: #475569; }
+.berkas-langkah:hover,
+.berkas-langkah[data-lewat],
+.berkas-langkah[data-kini] { color: #020617; }
+.berkas-langkah::before,
+.berkas-langkah::after { content: ''; position: absolute; }
+.berkas-langkah::before { left: 0; top: 1.05rem; z-index: 1; width: 1rem; height: 1rem; border: 2px solid #64748b; border-radius: 3px; background: #ffffff; }
+.berkas-langkah[data-lewat]::before { border-color: #020617; background: #020617; }
+.berkas-langkah[data-kini]::before { border-color: #020617; background: #f59e0b; }
+.berkas-langkah:not(:last-child)::after { left: calc(0.5rem - 1px); top: 2.05rem; bottom: -1.05rem; border-left: 2px dashed #cbd5e1; }
+.berkas-langkah[data-lewat]::after { border-color: #020617; }
+.berkas-isi { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.berkas-isi > p { min-height: 0; overflow: hidden; }
+.berkas-langkah[data-kini] .berkas-isi { grid-template-rows: 1fr; visibility: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .berkas-lembar { transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .berkas-lembar[data-aktif] { animation: berkas-tarik 750ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .berkas-bayar { transition: color 200ms 480ms; }
+  .berkas-bayar::before { transition: clip-path 700ms cubic-bezier(0.65, 0, 0.35, 1) 250ms; }
+  .berkas-isi { transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 420ms; }
+  .berkas-langkah::before { transition: background-color 250ms, border-color 250ms; }
+  .berkas-lembar[data-aktif] .berkas-cap { animation: berkas-cap 380ms cubic-bezier(0.16, 1, 0.3, 1) 620ms backwards; }
+  .berkas-lembar[data-aktif] .berkas-paraf { animation: hero-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 450ms backwards; }
+  .berkas-lembar[data-aktif] div + div > .berkas-paraf { animation-delay: 1100ms; }
+
+  @supports (animation-timeline: view()) {
+    .berkas-kertas,
+    .berkas-depan { animation: linear both; animation-timeline: --berkas; }
+    .berkas-kertas { animation-name: berkas-isi-map; animation-range: entry calc(35vh + var(--i) * 3vh) entry calc(68vh + var(--i) * 3vh); }
+    .berkas-depan { animation-name: berkas-muka; animation-range: entry 15vh entry 50vh; }
+  }
+}
+/* Lembar naik lurus dari dalam map dulu, baru condong. */
+@keyframes berkas-tarik { 45% { transform: translateY(1rem) rotate(1.5deg); } }
+@keyframes berkas-cap { from { opacity: 0; transform: rotate(-14deg) scale(1.7); } }
+@keyframes berkas-isi-map { from { transform: translateY(24rem); } }
+@keyframes berkas-muka { from { transform: translateY(60%); } }
