@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLayoutEffect, useState } from 'react';
+import { useNavigationType, useSearchParams } from 'react-router-dom';
 import Dialog from '@mui/material/Dialog';
-import { IkonPerbesar, IkonTutup } from '../atoms/ikon';
-import { useKartuBergeser } from '../../hooks/useKartuBergeser';
+import { IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
 import TautanPortofolio from '../atoms/TautanPortofolio';
 
 export function quantity(item) {
@@ -65,46 +64,66 @@ export function ProjectPhoto({ item }) {
   );
 }
 
-function Proyek({ item, besar }) {
+/** Panel berikutnya bisa menutupi panel yang mendapat fokus Tab, jadi panelnya digulir ke depan dulu. */
+const keDepan = (e) => e.currentTarget.matches(':focus-visible') && e.currentTarget.closest('li').scrollIntoView({ block: 'start' });
+
+function Proyek({ item, utama }) {
   return (
-    <li data-kartu-foto data-besar={besar || undefined} className="porto-proyek min-w-0">
-      <TautanPortofolio item={item} className="porto-tautan group rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
-        <span className="porto-foto relative block overflow-clip rounded-lg bg-slate-200">
-          <Foto item={item} loading={besar ? 'eager' : 'lazy'} />
+    <li data-kartu-foto className="porto-proyek">
+      <TautanPortofolio item={item} onFocus={keDepan} className="porto-panel group focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-amber-500">
+        <span className="porto-foto relative block overflow-clip bg-slate-300 text-slate-950">
+          <Foto item={item} loading={utama ? 'eager' : 'lazy'} />
           <span aria-hidden="true" className="porto-jahit" />
         </span>
         <div className="porto-isi">
-          {quantity(item) && <p className="porto-jumlah font-display font-bold leading-none tracking-tight tabular-nums">{quantity(item)}</p>}
-          <div className="min-w-0">
-            <h2 className="break-words font-display text-xl font-bold leading-snug tracking-tight decoration-amber-500 decoration-2 underline-offset-4 group-hover:underline lg:text-2xl">{item.judul}</h2>
-            <p className="mt-2 max-w-prose text-base leading-relaxed text-slate-700">{item.deskripsi_singkat}</p>
-          </div>
+          {quantity(item) && (
+            <p className="porto-jumlah font-display font-bold tracking-tight tabular-nums" style={{ '--i': 0 }}>
+              <span className="block">{item.jumlah_produksi.toLocaleString('id-ID')}<small> pcs</small></span>
+            </p>
+          )}
+          <h2 className="porto-muncul break-words font-display text-2xl font-bold leading-tight tracking-tight lg:text-4xl" style={{ '--i': 1 }}>{item.judul}</h2>
+          {item.deskripsi_singkat && <p className="porto-muncul line-clamp-3 max-w-prose text-base leading-relaxed lg:line-clamp-5 lg:text-lg" style={{ '--i': 2 }}>{item.deskripsi_singkat}</p>}
+          <p className="porto-muncul flex items-center gap-3 text-base font-semibold lg:text-lg" style={{ '--i': 3 }}>
+            Lihat detail proyek <IkonPanahKanan aria-hidden="true" className="porto-panah" />
+          </p>
         </div>
       </TautanPortofolio>
     </li>
   );
 }
 
-/** Galeri proyek. Tiap lima proyek diulang susunannya: satu lebar penuh, lalu dua baris berpasangan. */
+// Browser memulihkan gulir sebelum daftar termuat, jadi posisi saat proyek dibuka disimpan sendiri.
+let posisiDibuka = 0;
+
+/** Galeri proyek. Tiap proyek mengisi layar, tertahan selama isinya muncul, lalu ditutup proyek berikutnya. */
 export default function PortfolioGrid({ items }) {
   const [params, setParams] = useSearchParams();
   const categories = ['Semua', ...new Set(items.map((item) => item.kategori).filter(Boolean))];
   const selected = categories.includes(params.get('kategori')) ? params.get('kategori') : 'Semua';
   const visible = selected === 'Semua' ? items : items.filter((item) => item.kategori === selected);
-  const wadah = useKartuBergeser(visible);
+
+  const tombolKembali = useNavigationType() === 'POP';
+
+  useLayoutEffect(() => {
+    if (tombolKembali && posisiDibuka) window.scrollTo({ top: posisiDibuka, behavior: 'instant' });
+    posisiDibuka = 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>
-      <div role="group" aria-label="Saring jenis pakaian" className="porto-saring hero-rise" style={{ '--i': 2 }}>
-        {categories.map((cat) => (
-          <button key={cat} type="button" aria-pressed={cat === selected} onClick={() => setParams(cat === 'Semua' ? {} : { kategori: cat }, { replace: true, preventScrollReset: true })}>
-            {cat} <span className="text-base font-semibold tabular-nums tracking-normal">{cat === 'Semua' ? items.length : items.filter((item) => item.kategori === cat).length}</span>
-          </button>
-        ))}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div role="group" aria-label="Saring jenis pakaian" className="porto-saring hero-rise" style={{ '--i': 2 }}>
+          {categories.map((cat) => (
+            <button key={cat} type="button" aria-pressed={cat === selected} onClick={() => setParams(cat === 'Semua' ? {} : { kategori: cat }, { replace: true, preventScrollReset: true })}>
+              {cat} <span className="text-base font-semibold tabular-nums tracking-normal">{cat === 'Semua' ? items.length : items.filter((item) => item.kategori === cat).length}</span>
+            </button>
+          ))}
+        </div>
+        <p aria-live="polite" className="sr-only">{visible.length} proyek ditampilkan</p>
       </div>
-      <p aria-live="polite" className="sr-only">{visible.length} proyek ditampilkan</p>
-      <ul ref={wadah} className="porto relative mt-8 lg:mt-10">
-        {visible.map((item, i) => <Proyek key={item.id} item={item} besar={i % 5 === 0} />)}
+      <ul key={selected} onClickCapture={() => { posisiDibuka = window.scrollY; }} className="mt-8 lg:mt-10">
+        {visible.map((item, i) => <Proyek key={item.id} item={item} utama={i === 0} />)}
       </ul>
     </>
   );

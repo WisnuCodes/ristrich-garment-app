@@ -13,20 +13,22 @@ export default function PortofolioPage() {
 
   return (
     <MainLayout activePage="/portofolio" fullWidth>
-      <section aria-labelledby="porto-judul" className="overflow-clip bg-white pb-20 pt-10 text-slate-950 lg:pb-28 lg:pt-14">
+      <section aria-labelledby="porto-judul" className="overflow-clip bg-white pt-10 text-slate-950 lg:pt-14">
         <div className={WADAH}>
           <h1 id="porto-judul" className="hero-rise font-display text-4xl font-bold tracking-tight lg:text-7xl">Portofolio produksi</h1>
           <p className="hero-rise mt-3 min-h-14 max-w-2xl text-base leading-relaxed text-slate-800 lg:text-lg" style={{ '--i': 1 }}>
             {total > 0 && `${total.toLocaleString('id-ID')} pcs dari ${items.length} pesanan. `}Buka salah satu untuk melihat teknik, jumlah, dan perkiraan harganya.
           </p>
-          {loading ? (
-            <div aria-busy="true" aria-label="Memuat portofolio" className="mt-8 h-[34rem] rounded-lg bg-slate-100" />
-          ) : error ? (
-            <p role="alert" className="mt-8 rounded-lg bg-slate-100 p-6 text-base">
-              {error} <button type="button" onClick={refresh} className="min-h-11 font-semibold underline underline-offset-4">Coba lagi</button>
-            </p>
-          ) : items.length ? <PortfolioGrid items={items} /> : <p className="mt-8 rounded-lg bg-slate-100 p-6 text-base">Belum ada proyek yang ditampilkan.</p>}
         </div>
+        {loading ? (
+          <div aria-busy="true" aria-label="Memuat portofolio" className="mt-24 h-svh bg-slate-100" />
+        ) : items.length && !error ? <PortfolioGrid items={items} /> : (
+          <div className={`${WADAH} py-10`}>
+            <p role={error ? 'alert' : undefined} className="rounded-lg bg-slate-100 p-6 text-base">
+              {error || 'Belum ada proyek yang ditampilkan.'} {error && <button type="button" onClick={refresh} className="min-h-11 font-semibold underline underline-offset-4">Coba lagi</button>}
+            </p>
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="porto-ajakan" className="-mb-24 overflow-clip bg-amber-500 text-slate-950">
