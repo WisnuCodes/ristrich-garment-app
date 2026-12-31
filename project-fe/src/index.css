@@ -848,25 +848,15 @@ fieldset {
   .spek-isi { padding-top: 0; }
 }
 
-/* Rel gantungan di harga bertingkat. Makin penuh relnya, makin rapat dan makin menyerong bajunya. */
-.rak { --lebar: clamp(11rem, 24vw, 20rem); position: relative; height: calc(var(--lebar) * 1.12); container-type: inline-size; }
-.rak::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; background: #0f172a; }
-.rak-tempat { position: absolute; left: 0; top: 0; width: var(--lebar); transform: translateX(calc(var(--x) * (100cqw + 1rem) - 50% - 0.5rem)); }
-.rak-tempat[data-keluar] { transform: translateX(calc(100cqw + 4rem)); visibility: hidden; }
-.rak-baju { transform-origin: 53% 0; transform: perspective(70rem) rotateY(var(--putar)); }
-.rak-ayun { transform-origin: 53% 1%; }
+/* Rel gantungan di harga bertingkat, digambar di kanvas oleh RakBaju.jsx. */
+.rak { position: relative; height: clamp(22rem, 30vw, 27rem); touch-action: pan-y; }
+.rak-cetak { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: clip; }
+.rak-cetak * { animation: none !important; transition: none !important; }
 .jenjang { @apply block cursor-pointer rounded-lg bg-white p-5 hover:bg-slate-200 has-[:checked]:bg-slate-950 has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700; }
 .jenjang:has(:checked) .jenjang-harga { color: #fbbf24; }
 @media (prefers-reduced-motion: no-preference) {
-  .rak-tempat { transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--j) * 14ms), visibility 0s; }
-  .rak-tempat[data-keluar] { transition: transform 700ms cubic-bezier(0.5, 0, 0.75, 0), visibility 0s 700ms; }
-  .rak-baju { transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .rak-ayun { animation: rak-ayun-a 1700ms ease-out calc(var(--j) * 14ms); }
-  .rak-ayun[data-genap] { animation-name: rak-ayun-b; }
   .jenjang { transition: background-color 250ms, color 250ms; }
 }
-@keyframes rak-ayun-a { 22% { transform: rotate(7deg); } 48% { transform: rotate(-4deg); } 70% { transform: rotate(2deg); } 86% { transform: rotate(-0.8deg); } }
-@keyframes rak-ayun-b { 22% { transform: rotate(7deg); } 48% { transform: rotate(-4deg); } 70% { transform: rotate(2deg); } 86% { transform: rotate(-0.8deg); } }
 
 /* Pola bertingkat: kedua gambar memakai kotak yang sama, jadi garis bahunya tetap berimpit saat bajunya diskalakan. */
 .pola { position: relative; aspect-ratio: 1; }
