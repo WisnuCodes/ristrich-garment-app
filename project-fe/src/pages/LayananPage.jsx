@@ -4,6 +4,7 @@ import MainLayout from '../components/templates/MainLayout';
 import { catalogService } from '../services/trackingService';
 import { formatRupiah } from '../constants/orderOptions';
 import { IkonProduk, IkonWhatsApp } from '../components/atoms/ikon';
+import { useKartuBergeser } from '../hooks/useKartuBergeser';
 import { waLink } from '../constants/kontak';
 
 const FILTERS = [
@@ -171,6 +172,8 @@ export default function LayananPage() {
   const aktif = FILTERS.find((f) => f.label === filter);
   const hasil = layananList.filter((item) => cocokCari(item) && aktif.test(item.nama_layanan || ''));
 
+  const wadah = useKartuBergeser(hasil);
+
   const resetFilter = () => {
     setSearch('');
     setFilter(FILTERS[0].label);
@@ -289,7 +292,7 @@ export default function LayananPage() {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div ref={wadah} className="relative grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {hasil.map((item) => <LayananCard key={item.id} item={item} />)}
               </div>
             )}

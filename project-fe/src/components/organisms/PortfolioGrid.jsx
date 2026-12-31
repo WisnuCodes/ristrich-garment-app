@@ -2,6 +2,7 @@
 import { useSearchParams } from 'react-router-dom';
 import Dialog from '@mui/material/Dialog';
 import { IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
+import { useKartuBergeser } from '../../hooks/useKartuBergeser';
 import { usePortofolio } from '../../hooks/usePortofolio';
 import Spinner from '../atoms/Spinner';
 import TautanPortofolio from '../atoms/TautanPortofolio';
@@ -48,8 +49,10 @@ export function ProjectPhoto({ item, detail = false }) {
 }
 
 export function ProjectCards({ items }) {
+  const wadah = useKartuBergeser(items);
+
   return (
-    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div ref={wadah} className="relative grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {items.map(item => (
         <article key={item.id} data-ui="portfolio-card" data-kartu-foto className="min-w-0 bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col hover:border-slate-400 transition-colors">
           <ProjectPhoto item={item} />
