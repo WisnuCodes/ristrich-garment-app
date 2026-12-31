@@ -7,6 +7,7 @@ import RupiahBergerak from '../atoms/RupiahBergerak';
 import { IkonBordir, IkonKain, IkonKancing, IkonLabel, IkonPaket, IkonProduk, IkonSablon, IkonTruk } from '../atoms/ikon';
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
+import LangkahPesan from '../molecules/LangkahPesan';
 import PratinjauBaju from '../molecules/PratinjauBaju';
 import {
   BORDIR_POSISI,
@@ -45,6 +46,14 @@ const SECTION_OF = {
   kirim: 'bagian-kirim',
 };
 
+const LANGKAH = [
+  ['bagian-pakaian', 'Pakaian'],
+  ['bagian-warna', 'Warna'],
+  ['bagian-ukuran', 'Ukuran'],
+  ['bagian-desain', 'Desain'],
+  ['bagian-kirim', 'Kirim'],
+];
+
 function formatWarna(c) {
   return c ? `${c.name} (${c.hex})` : '';
 }
@@ -77,7 +86,7 @@ function OptionTile({ type = 'checkbox', name, checked, onChange, label, hint, I
 
 function Section({ id, title, desc, children }) {
   return (
-    <section id={id} aria-labelledby={`${id}-judul`} className="scroll-mt-24">
+    <section id={id} aria-labelledby={`${id}-judul`} className="scroll-mt-44">
       <h2 id={`${id}-judul`} className="text-xl font-bold text-slate-900 tracking-tight">
         {title}
       </h2>
@@ -312,7 +321,15 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
       noValidate
       className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-x-12 gap-y-14 items-start"
     >
-      <div className="space-y-16 min-w-0">
+      <div className="min-w-0 space-y-12">
+        <LangkahPesan
+          langkah={LANGKAH.map(([id, label]) => ({
+            id,
+            label,
+            lengkap: !kekurangan.some((k) => SECTION_OF[k] === id),
+            salah: kekurangan.some((k) => SECTION_OF[k] === id && errors[k]),
+          }))}
+        />
         <Section
           id="bagian-pakaian"
           title="Pakaian dan bahan"
