@@ -25,4 +25,19 @@ class TautanTest extends TestCase
         $this->get('/bagikan/produk/999')->assertNotFound();
         $this->get('/bagikan/pesanan/1')->assertNotFound();
     }
+
+    public function test_peta_situs_berisi_halaman_tetap_dan_portofolio(): void
+    {
+        config(['workshop.url_situs' => 'https://situs.test']);
+        $item = Portofolio::create([
+            'judul' => 'Uji', 'kategori' => 'Kaos', 'jumlah_produksi' => 30, 'deskripsi_singkat' => 'Uji.', 'gambar' => 'a.jpg',
+        ]);
+
+        $respons = $this->get('/sitemap.xml')->assertOk();
+        $this->assertStringContainsString('application/xml', $respons->headers->get('Content-Type'));
+        $alamat = array_map('strval', simplexml_load_string($respons->getContent())->xpath('//*[local-name()="loc"]'));
+        $this->assertContains('https://situs.test/', $alamat);
+        $this->assertContains("https://situs.test/portofolio/{$item->id}", $alamat);
+        $this->assertEmpty(preg_grep('/admin|akun|riwayat/', $alamat));
+    }
 }
