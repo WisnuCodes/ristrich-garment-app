@@ -30,7 +30,7 @@ function FormAlamat({ awal, pertama, onBatal, onSaved }) {
   };
 
   return (
-    <form onSubmit={simpan} className="space-y-4 rounded-xl border border-slate-300 bg-white p-4 sm:p-5">
+    <form onSubmit={simpan} className="akun-kartu space-y-4 sm:col-span-2">
       <h3 className="font-bold text-slate-900">{awal.id ? 'Ubah alamat' : 'Alamat baru'}</h3>
       <Input label="Nama alamat" placeholder="Contoh: Kantor, Rumah, Gudang" maxLength={30} autoFocus {...isian('label')} />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -80,26 +80,26 @@ export default function BukuAlamat() {
   });
 
   return (
-    <section className="grid gap-5 border-t border-slate-200 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
+    <section className="akun-bagian">
       <div>
-        <h2 className="font-display text-lg font-bold text-slate-900">Alamat pengiriman</h2>
-        <p className="mt-1 text-sm leading-relaxed text-slate-600">Tinggal dipilih saat memesan. Mengubahnya tidak mengubah pesanan yang sudah masuk.</p>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-slate-950">Alamat pengiriman</h2>
+        <p className="mt-1 max-w-sm leading-relaxed text-slate-600">Tinggal dipilih saat memesan. Mengubahnya tidak mengubah pesanan yang sudah masuk.</p>
       </div>
-      <div className="max-w-2xl space-y-3">
+      <div className="alamat-daftar">
         {!daftar && !status.gagal && <Spinner label="Memuat alamat..." />}
         {!daftar && status.gagal && <Button variant="secondary" size="lg" onClick={muat}>Muat ulang</Button>}
         {daftar?.length === 0 && !buka && <p className="text-sm text-slate-600">Belum ada alamat tersimpan.</p>}
         {daftar?.map((a) => buka?.id === a.id ? (
           <FormAlamat key={a.id} awal={a} onBatal={() => setBuka(null)} onSaved={terima} />
         ) : (
-          <article key={a.id} className="rounded-xl border border-slate-200 bg-white p-4 text-sm sm:p-5">
-            <h3 className="flex flex-wrap items-center gap-x-2 font-bold text-slate-900">
+          <article key={a.id} data-utama={a.utama || undefined} className="alamat">
+            <h3 className="flex flex-wrap items-center gap-x-3 font-display text-lg font-bold tracking-tight text-slate-950">
               {a.label}
-              {a.utama && <span className="rounded border border-slate-900 px-1.5 text-xs font-semibold leading-5">Utama</span>}
+              {a.utama && <span className="text-sm font-semibold tracking-normal text-amber-800">Alamat utama</span>}
             </h3>
             <p className="mt-1.5 text-slate-800">{a.nama_penerima}, <span className="tabular-nums">{a.telepon}</span></p>
             <p className="mt-0.5 whitespace-pre-line leading-relaxed text-slate-600 [overflow-wrap:anywhere]">{a.alamat}</p>
-            <div className="mt-2 flex flex-wrap gap-x-5">
+            <div className="mt-auto flex flex-wrap gap-x-5 pt-2">
               {[['Ubah', () => setBuka(a)], !a.utama && ['Jadikan utama', () => jalankan(alamatService.simpan({ ...a, utama: true }))], ['Hapus', () => setHapus(a)]]
                 .filter(Boolean).map(([label, aksi]) => (
                   <button key={label} type="button" onClick={aksi}

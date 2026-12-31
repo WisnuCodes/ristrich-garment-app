@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 
 export const Select = forwardRef(function Select(
   {
@@ -14,14 +14,15 @@ export const Select = forwardRef(function Select(
   },
   ref
 ) {
-  const selectId = id || props.name || Math.random().toString(36).substring(7);
+  const idBawaan = useId();
+  const selectId = id || idBawaan;
 
   return (
     <div className="w-full">
       {label && (
         <label
           htmlFor={selectId}
-          className="block text-xs font-semibold text-slate-700 mb-1.5"
+          className="block text-sm font-semibold text-slate-800 mb-1.5"
         >
           {label} {required && <span className="text-rose-500">*</span>}
         </label>
@@ -31,10 +32,10 @@ export const Select = forwardRef(function Select(
           ref={ref}
           id={selectId}
           required={required}
-          className={`block w-full appearance-none rounded-lg border text-sm transition-colors duration-150 py-2.5 pl-3.5 pr-10 bg-white focus:outline-none focus:ring-2 focus:ring-offset-1 ${
+          className={`block w-full appearance-none rounded-lg border min-h-11 text-sm transition-colors duration-150 py-2.5 pl-3.5 pr-10 bg-white focus:outline-none focus:ring-2 focus:ring-offset-1 ${
             error
               ? 'border-rose-400 text-rose-900 focus:border-rose-500 focus:ring-rose-200'
-              : 'border-slate-300 text-slate-900 focus:border-slate-800 focus:ring-slate-200 hover:border-slate-400'
+              : 'border-slate-400 text-slate-900 focus:border-slate-900 focus:ring-slate-300 hover:border-slate-600'
           } ${className}`}
           {...props}
         >

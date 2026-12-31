@@ -85,7 +85,7 @@ export default function ProdukDialog({ produk, onClose, onSaved }) {
             <Input label="Nama produk" placeholder="Contoh: Kemeja PDH & PDL Instansi" maxLength={100} required {...isian('nama_layanan')} />
             <Textarea label="Deskripsi" placeholder="Jenis jahitan, kegunaan, dan ciri produk" rows={3} required {...isian('deskripsi')} />
             <div>
-              <label htmlFor="produk-gambar" className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label htmlFor="produk-gambar" className="mb-1.5 block text-sm font-semibold text-slate-800">
                 Foto produk {baru && <span className="text-rose-500">*</span>}
               </label>
               <div className="flex flex-wrap items-center gap-3">

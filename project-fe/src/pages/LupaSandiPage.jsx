@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import AuthLayout from '../components/templates/AuthLayout';
+import { useState } from 'react';
+import AuthLayout, { TautanAkun } from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
@@ -28,8 +27,10 @@ export default function LupaSandiPage() {
 
   return (
     <AuthLayout
-      title="Lupa Kata Sandi"
-      subtitle="Isi email akun Anda. Kami kirim tautan untuk membuat kata sandi baru."
+      title={terkirim ? 'Cek email Anda' : 'Lupa kata sandi'}
+      subtitle="Kami kirim tautan ke email akun Anda untuk membuat kata sandi baru."
+      label={{ judul: terkirim ? 'Tautan terkirim' : 'Pesanan Anda', baris: email || 'Dijahit di Cimahi', terjahit: terkirim ? 1 : /\S@\S/.test(email) / 2 }}
+      bawah={<>Sudah ingat? <TautanAkun to="/login">Kembali masuk</TautanAkun></>}
     >
       {terkirim ? (
         <div className="space-y-4">
@@ -43,10 +44,10 @@ export default function LupaSandiPage() {
           </p>
         </div>
       ) : (
-        <form onSubmit={kirim} className="space-y-3.5">
+        <form onSubmit={kirim} className="space-y-4">
           <Pemberitahuan>{gagal}</Pemberitahuan>
           <Input
-            label="Alamat Email"
+            label="Alamat email"
             name="email"
             type="email"
             autoComplete="email"
@@ -56,17 +57,9 @@ export default function LupaSandiPage() {
             required
             autoFocus
           />
-          <div className="pt-2">
-            <Button type="submit" size="lg" loading={proses} className="w-full">
-              Kirim Tautan
-            </Button>
-          </div>
+          <Button type="submit" size="lg" loading={proses} className="w-full">Kirim tautan</Button>
         </form>
       )}
-      <p className="text-center pt-4 text-xs text-slate-500">
-        Sudah ingat?{' '}
-        <Link to="/login" className="text-slate-900 font-bold hover:underline">Kembali masuk</Link>
-      </p>
     </AuthLayout>
   );
 }

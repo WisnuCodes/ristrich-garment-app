@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import AuthLayout from '../components/templates/AuthLayout';
+import { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import AuthLayout, { TautanAkun } from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
@@ -35,14 +35,16 @@ export default function AturSandiPage() {
 
   return (
     <AuthLayout
-      title="Buat Kata Sandi Baru"
+      title="Kata sandi baru"
+      label={{ judul: 'Pesanan Anda', baris: email || 'Dijahit di Cimahi', terjahit: ((form.password.length >= 8) + (!!form.password && form.password === form.password_confirmation)) / 2 }}
+      bawah={<>Tautan tidak berlaku? <TautanAkun to="/lupa-sandi">Minta tautan baru</TautanAkun></>}
       subtitle={email ? `Untuk akun ${email}` : undefined}
     >
       {token && email ? (
-        <form onSubmit={simpan} className="space-y-3.5">
+        <form onSubmit={simpan} className="space-y-4">
           <Pemberitahuan>{galat.umum}</Pemberitahuan>
           <Input
-            label="Kata Sandi Baru"
+            label="Kata sandi baru"
             name="password"
             type="password"
             autoComplete="new-password"
@@ -55,7 +57,7 @@ export default function AturSandiPage() {
             autoFocus
           />
           <Input
-            label="Ulangi Kata Sandi Baru"
+            label="Ulangi kata sandi baru"
             name="password_confirmation"
             type="password"
             autoComplete="new-password"
@@ -63,19 +65,11 @@ export default function AturSandiPage() {
             onChange={ubah}
             required
           />
-          <div className="pt-2">
-            <Button type="submit" size="lg" loading={proses} className="w-full">
-              Simpan Kata Sandi
-            </Button>
-          </div>
+          <Button type="submit" size="lg" loading={proses} className="w-full">Simpan kata sandi</Button>
         </form>
       ) : (
         <Pemberitahuan>Tautan ini tidak lengkap. Buka lagi dari email, atau minta tautan baru.</Pemberitahuan>
       )}
-      <p className="text-center pt-4 text-xs text-slate-500">
-        Tautan tidak berlaku?{' '}
-        <Link to="/lupa-sandi" className="text-slate-900 font-bold hover:underline">Minta tautan baru</Link>
-      </p>
     </AuthLayout>
   );
 }

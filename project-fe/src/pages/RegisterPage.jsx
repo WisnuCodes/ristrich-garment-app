@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import AuthLayout from '../components/templates/AuthLayout';
+import AuthLayout, { TautanAkun } from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
 import { useAuth } from '../hooks/useAuth';
-import { IkonGalat } from '../components/atoms/ikon';
+import Pemberitahuan from '../components/molecules/Pemberitahuan';
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -62,105 +62,34 @@ export default function RegisterPage() {
     }
   };
 
+  const { name, email, phone_number, password, password_confirmation } = formData;
+  const terisi = [name.trim(), /\S@\S/.test(email), phone_number.trim(), password.length >= 8, password && password === password_confirmation].filter(Boolean).length;
+  const isian = (nama) => ({ name: nama, value: formData[nama], onChange: handleChange, error: fieldErrors[nama]?.[0], required: true });
+
   return (
     <AuthLayout
-      title="Daftar Akun Baru"
-      subtitle="Buat akun pelanggan untuk mengajukan pesanan seragam dan pelacakan resi."
-      maxWidth="max-w-md"
+      balik
+      foto="/foto/benang.webp"
+      title="Buat akun"
+      subtitle="Untuk memesan seragam dan memantau pengerjaannya."
+      label={{ judul: name.trim() || 'Nama Anda', baris: phone_number || email || 'Dijahit di Cimahi', terjahit: terisi / 5 }}
+      bawah={<>Sudah punya akun? <TautanAkun to={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'}>Masuk</TautanAkun></>}
     >
-      <form onSubmit={handleSubmit} className="space-y-2.5">
-        {generalError && (
-          <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
-            <IkonGalat sx={{ fontSize: 16, color: '#e11d48', mt: 0.2 }} />
-            <span>{generalError}</span>
-          </div>
-        )}
-
-        <Input
-          label="Nama Lengkap / Instansi"
-          name="name"
-          placeholder="Budi Santoso / PT Samudera"
-          value={formData.name}
-          onChange={handleChange}
-          error={fieldErrors.name?.[0]}
-          required
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <Input
-            label="Alamat Email"
-            name="email"
-            type="email"
-            placeholder="nama@instansi.com"
-            value={formData.email}
-            onChange={handleChange}
-            error={fieldErrors.email?.[0]}
-            required
-          />
-
-          <Input
-            label="Nomor WhatsApp"
-            name="phone_number"
-            placeholder="081234567890"
-            value={formData.phone_number}
-            onChange={handleChange}
-            error={fieldErrors.phone_number?.[0]}
-            required
-          />
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Pemberitahuan>{generalError}</Pemberitahuan>
+        <Input label="Nama lengkap atau instansi" autoComplete="name" placeholder="PT Samudera" maxLength={255} autoFocus {...isian('name')} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input label="Alamat email" type="email" autoComplete="email" placeholder="nama@instansi.com" {...isian('email')} />
+          <Input label="Nomor WhatsApp" type="tel" autoComplete="tel" placeholder="081234567890" maxLength={30} {...isian('phone_number')} />
+          <Input label="Kata sandi" type="password" autoComplete="new-password" minLength={8} helperText="Minimal 8 karakter." {...isian('password')} />
+          <Input label="Ulangi kata sandi" type="password" autoComplete="new-password" {...isian('password_confirmation')} />
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <Input
-            label="Kata Sandi (Min. 8 Karakter)"
-            name="password"
-            type="password"
-            placeholder="••••••••"
-            value={formData.password}
-            onChange={handleChange}
-            error={fieldErrors.password?.[0]}
-            required
-          />
-
-          <Input
-            label="Konfirmasi Kata Sandi"
-            name="password_confirmation"
-            type="password"
-            placeholder="••••••••"
-            value={formData.password_confirmation}
-            onChange={handleChange}
-            error={fieldErrors.password_confirmation?.[0]}
-            required
-          />
-        </div>
-
-        <div className="pt-2">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            loading={isLoading}
-            className="w-full"
-          >
-            Daftar Akun Sekarang
-          </Button>
-          <p className="mt-3 text-center text-xs leading-relaxed text-slate-600">
-            Dengan mendaftar, Anda menyetujui{' '}
-            <Link to="/syarat-layanan" target="_blank" className="font-semibold text-slate-900 underline underline-offset-2">Syarat layanan</Link> dan{' '}
-            <Link to="/kebijakan-privasi" target="_blank" className="font-semibold text-slate-900 underline underline-offset-2">Kebijakan privasi</Link>.
-          </p>
-        </div>
-
-        <div className="text-center pt-2">
-          <p className="text-xs text-slate-500">
-            Sudah memiliki akun?{' '}
-            <Link
-              to={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'}
-              className="text-slate-900 font-bold hover:underline"
-            >
-              Masuk di sini
-            </Link>
-          </p>
-        </div>
+        <Button type="submit" size="lg" loading={isLoading} className="w-full">Buat akun</Button>
+        <p className="text-sm leading-relaxed text-slate-600">
+          Dengan mendaftar, Anda menyetujui{' '}
+          <Link to="/syarat-layanan" target="_blank" className="font-semibold text-slate-900 underline underline-offset-4">Syarat layanan</Link> dan{' '}
+          <Link to="/kebijakan-privasi" target="_blank" className="font-semibold text-slate-900 underline underline-offset-4">Kebijakan privasi</Link>.
+        </p>
       </form>
     </AuthLayout>
   );

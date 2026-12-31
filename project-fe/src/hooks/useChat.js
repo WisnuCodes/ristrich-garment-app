@@ -6,7 +6,8 @@ import { bacaGalat } from '../utils/formatters';
 const AWAL = { pesan: null, pelanggan: null, adaLama: false, dibacaSampai: 0, galat: null };
 
 function gabung(lama, baru) {
-  const semua = new Map([...lama, ...baru].map((p) => [p.id, p]));
+  const semua = new Map(lama.map((p) => [p.id, p]));
+  baru.forEach((p) => semua.set(p.id, { ...semua.get(p.id), ...p }));
   return [...semua.values()].sort((a, b) => a.id - b.id);
 }
 
@@ -78,7 +79,7 @@ export function useChat(alamat) {
     try {
       const { data } = await api.post(alamat, form);
       setAntre((a) => a.filter((x) => x.kunci !== kunci));
-      setRuang((r) => ({ ...r, pesan: gabung(r.pesan || [], [data]) }));
+      setRuang((r) => ({ ...r, pesan: gabung(r.pesan || [], [{ ...data, kunci }]) }));
     } catch (err) {
       const galat = Object.values(bacaGalat(err))[0];
       setAntre((a) => a.map((x) => (x.kunci === kunci ? { ...x, galat } : x)));

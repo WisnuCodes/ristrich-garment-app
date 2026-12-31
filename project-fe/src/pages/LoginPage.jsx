@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import AuthLayout from '../components/templates/AuthLayout';
+import { useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import AuthLayout, { TautanAkun } from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
@@ -22,7 +22,7 @@ export default function LoginPage() {
     setLocalError(null);
 
     if (!email.trim() || !password.trim()) {
-      setLocalError('Harap isi alamat email dan password Anda.');
+      setLocalError('Isi alamat email dan kata sandi Anda.');
       return;
     }
 
@@ -42,67 +42,23 @@ export default function LoginPage() {
         setLocalError('Tidak dapat terhubung ke server. Periksa koneksi atau coba beberapa saat lagi.');
         return;
       }
-      setLocalError(err.response.data?.message || 'Email atau password yang Anda masukkan tidak valid.');
+      setLocalError(err.response.data?.message || 'Email atau kata sandi yang Anda masukkan tidak valid.');
     }
   };
 
   return (
     <AuthLayout
-      title="Masuk ke Akun"
-      subtitle="Akses portal pemesanan, pantau status produksi, dan kelola riwayat pesanan."
-      maxWidth="max-w-sm"
+      title="Masuk"
+      subtitle="Lihat tahap jahit, tagihan, dan pengiriman pesanan Anda."
+      label={{ judul: 'Pesanan Anda', baris: email || 'Dijahit di Cimahi', terjahit: (/\S@\S/.test(email) + !!password.trim()) / 2 }}
+      bawah={<>Belum punya akun? <TautanAkun to={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : '/register'}>Daftar</TautanAkun></>}
     >
-      <form onSubmit={handleSubmit} className="space-y-3.5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         {localError ? <Pemberitahuan>{localError}</Pemberitahuan> : <Pemberitahuan sukses>{state?.pesan}</Pemberitahuan>}
-
-        <Input
-          label="Alamat Email"
-          type="email"
-          placeholder="nama@instansi.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          autoFocus
-        />
-
-        <Input
-          label="Kata Sandi / Password"
-          type="password"
-          placeholder="••••••••"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-
-        <div className="text-right">
-          <Link to="/lupa-sandi" className="inline-block py-1 text-xs font-semibold text-slate-900 underline underline-offset-4">
-            Lupa kata sandi?
-          </Link>
-        </div>
-
-        <div className="pt-2">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            loading={isLoading}
-            className="w-full"
-          >
-            Masuk Sekarang
-          </Button>
-        </div>
-
-        <div className="text-center pt-3">
-          <p className="text-xs text-slate-500">
-            Belum memiliki akun pelanggan?{' '}
-            <Link
-              to={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : '/register'}
-              className="text-slate-900 font-bold hover:underline"
-            >
-              Daftar di sini
-            </Link>
-          </p>
-        </div>
+        <Input label="Alamat email" name="email" type="email" autoComplete="email" placeholder="nama@instansi.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+        <Input label="Kata sandi" name="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <p className="text-sm"><TautanAkun to="/lupa-sandi">Lupa kata sandi?</TautanAkun></p>
+        <Button type="submit" size="lg" loading={isLoading} className="w-full">Masuk</Button>
       </form>
     </AuthLayout>
   );
