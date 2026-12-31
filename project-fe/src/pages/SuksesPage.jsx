@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { IkonBatal, IkonCek, IkonPanahKanan, IkonSalin, IkonTambah } from '../components/atoms/ikon';
+import LabelResi from '../components/molecules/LabelResi';
 import MainLayout from '../components/templates/MainLayout';
 import { useTracking } from '../hooks/useTracking';
 import { PENDING_ORDER, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
@@ -66,19 +67,15 @@ function Receipt({ resi }) {
               : 'Buka pelacakan untuk melihat perkembangan pesanan Anda.'}
           </div>
           {resi && (
-            <div className="my-6 bg-slate-900 rounded-xl p-4 sm:p-5 text-white">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-slate-300 mb-1">Nomor resi</p>
-                  <code className="font-mono font-semibold text-xl sm:text-2xl select-all break-all">{resi}</code>
-                </div>
+            <>
+              <LabelResi resi={resi}>
                 <button type="button" onClick={copyNumber} aria-live="polite"
                   className="tombol tombol-md gap-2 border-slate-400 hover:bg-slate-700">
                   {copyState === 'copied' ? <><IkonCek className="tombol-cek" /> Tersalin</> : <><IkonSalin sx={{ fontSize: 17 }} /> Salin resi</>}
                 </button>
-              </div>
-              {copyState === 'failed' && <p role="alert" className="mt-3 text-sm">Pilih nomor resi di atas dan salin secara manual.</p>}
-            </div>
+              </LabelResi>
+              {copyState === 'failed' && <p role="alert" className="mb-6 text-sm text-slate-700">Pilih nomor resi di atas dan salin secara manual.</p>}
+            </>
           )}
           <div className="flex flex-col sm:flex-row gap-3 text-sm font-semibold mt-6">
             {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg gap-2">
