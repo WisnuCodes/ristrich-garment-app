@@ -5,6 +5,7 @@ import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import PermMediaOutlinedIcon from '@mui/icons-material/PermMediaOutlined';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
+import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
@@ -29,6 +30,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
   const menuItems = [
     { key: 'dashboard', label: 'Dashboard', path: '/admin/dashboard', icon: <DashboardOutlinedIcon fontSize="small" /> },
     { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
+    { key: 'kalender', label: 'Kalender', path: '/admin/kalender', icon: <CalendarMonthOutlined fontSize="small" /> },
     { key: 'chat', label: 'Chat pelanggan', path: '/admin/chat', icon: <ChatBubbleOutlineOutlined fontSize="small" />, jumlah: chatBelumDibaca },
     { key: 'garansi', label: 'Garansi', path: '/admin/garansi', icon: <VerifiedUserOutlined fontSize="small" /> },
     { key: 'ulasan', label: 'Ulasan', path: '/admin/ulasan', icon: <RateReviewOutlined fontSize="small" /> },
