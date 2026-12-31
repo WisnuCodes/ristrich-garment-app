@@ -6,11 +6,8 @@ import { gayaKain } from '../molecules/AdeganLacak';
 import Busana, { WARNA_JENIS } from '../molecules/Busana';
 import { FABRIC_COLORS, WARNA_POPULER, formatRupiah } from '../../constants/orderOptions';
 
-/**
- * Satu produk yang bahan dan warnanya bisa dicoba. Harga, gambar, dan tautan pesannya mengikuti pilihan itu.
- * `utama` dipakai di halaman detail, yang memuat isi tambahan lewat `children`.
- */
-export default function ProdukPeraga({ item, balik = false, utama = false, onBahan, children }) {
+/** Satu produk yang bahan dan warnanya bisa dicoba. Harga, gambar, dan tautan pesannya mengikuti pilihan itu. */
+export default function ProdukPeraga({ item, balik = false }) {
   const id = useId();
   const jenis = jenisProduk(item.nama_layanan);
   const daftarBahan = item.bahan || [];
@@ -20,7 +17,6 @@ export default function ProdukPeraga({ item, balik = false, utama = false, onBah
   const harga = item.harga_dasar && item.harga_dasar + (daftarBahan.find((b) => b.nama === bahan)?.selisih || 0);
   const adaFoto = item.gambar_url && !fotoRusak;
   const pilihanWarna = FABRIC_COLORS.filter((c) => WARNA_POPULER.includes(c.name) || c.name === WARNA_JENIS[jenis]);
-  const Judul = utama ? 'h1' : 'h2';
 
   const pesanHref = `/pesan?${new URLSearchParams({
     kategori: item.nama_layanan,
@@ -41,7 +37,7 @@ export default function ProdukPeraga({ item, balik = false, utama = false, onBah
         )}
         {adaFoto && (
           <div className="overflow-clip bg-slate-200">
-            <img src={item.gambar_url} alt={`Contoh ${item.nama_layanan}`} loading={utama ? 'eager' : 'lazy'} onError={() => setFotoRusak(true)}
+            <img src={item.gambar_url} alt={`Contoh ${item.nama_layanan}`} loading="lazy" onError={() => setFotoRusak(true)}
               className="peraga-foto h-full w-full object-cover" />
           </div>
         )}
@@ -49,12 +45,10 @@ export default function ProdukPeraga({ item, balik = false, utama = false, onBah
       </div>
 
       <div className="peraga-isi min-w-0 lg:col-span-5">
-        <Judul id={`${id}-nama`} className={`break-words font-display font-bold leading-[1.15] tracking-tight text-slate-950 ${utama ? 'text-3xl lg:text-5xl' : 'text-2xl lg:text-4xl'}`}>
-          {utama ? item.nama_layanan : (
-            <Link to={`/layanan/${item.id}`} className="decoration-amber-500 decoration-4 underline-offset-8 hover:underline">{item.nama_layanan}</Link>
-          )}
-        </Judul>
-        {item.deskripsi && <p className={`mt-3 max-w-lg text-base leading-relaxed text-slate-800 ${utama ? '' : 'line-clamp-3'}`}>{item.deskripsi}</p>}
+        <h2 id={`${id}-nama`} className="break-words font-display text-2xl font-bold leading-[1.15] tracking-tight text-slate-950 lg:text-4xl">
+          <Link to={`/layanan/${item.id}`} className="decoration-amber-500 decoration-4 underline-offset-8 hover:underline">{item.nama_layanan}</Link>
+        </h2>
+        {item.deskripsi && <p className="mt-3 line-clamp-3 max-w-lg text-base leading-relaxed text-slate-800">{item.deskripsi}</p>}
 
         {harga > 0 && (
           <p className="mt-5 font-display text-4xl font-bold tracking-tight tabular-nums text-slate-950 lg:text-5xl">
@@ -71,7 +65,7 @@ export default function ProdukPeraga({ item, balik = false, utama = false, onBah
             <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
               {daftarBahan.map((b) => (
                 <label key={b.nama} className="peraga-bahan">
-                  <input type="radio" name={`${id}-bahan`} className="sr-only" checked={b.nama === bahan} onChange={() => { setBahan(b.nama); onBahan?.(b.nama); }} />
+                  <input type="radio" name={`${id}-bahan`} className="sr-only" checked={b.nama === bahan} onChange={() => setBahan(b.nama)} />
                   <span className="block font-semibold leading-snug">{b.nama}</span>
                   <span className="block text-sm tabular-nums">{b.selisih > 0 ? `+${formatRupiah(b.selisih)}` : 'Harga dasar'}</span>
                 </label>
@@ -96,12 +90,9 @@ export default function ProdukPeraga({ item, balik = false, utama = false, onBah
 
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link to={pesanHref} className="tombol tombol-accent tombol-lg">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Link>
-          {!utama && (
-            <Link to={`/layanan/${item.id}`} className="inline-flex min-h-11 items-center text-base font-semibold text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950">
-              Rincian harga dan ukuran
-            </Link>
-          )}
-          {children}
+          <Link to={`/layanan/${item.id}`} className="inline-flex min-h-11 items-center text-base font-semibold text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950">
+            Rincian harga dan ukuran
+          </Link>
         </div>
       </div>
     </article>

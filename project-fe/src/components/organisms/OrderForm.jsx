@@ -108,8 +108,11 @@ function FieldError({ children }) {
 /** Label pilihan yang tersimpan di pesanan, dikembalikan ke id di formulir. */
 const idDari = (daftar, label = []) => daftar.filter((x) => label?.includes(x.label)).map((x) => x.id);
 
+/** Pilihan dari tautan "Pesan", dipisah koma. Id yang tidak dikenal diabaikan. */
+const idDariTautan = (daftar, teks) => daftar.map((x) => x.id).filter((id) => teks?.split(',').includes(id));
+
 /** `awal` mengisi formulir dari pesanan lama; `ubah` menyimpan ke pesanan itu, bukan membuat yang baru. */
-export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarna, initialBahan, initialBordir, awal = null, ubah = false }) {
+export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarna, initialBahan, initialBordir, initialSablon, initialPosisi, initialTambahan, awal = null, ubah = false }) {
   const fileInputRef = useRef(null);
   const { draftSizes, totalPcs, resetDraft, setSizes } = usePesananStore();
   const { submitOrder, loading, error, fieldErrors } = usePesanan();
@@ -126,11 +129,11 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   );
   const [warnaUtama, setWarnaUtama] = useState(detail.warna_utama || FABRIC_COLORS.find((c) => c.name === initialWarna) || null);
   const [warnaKombinasi, setWarnaKombinasi] = useState(detail.warna_kombinasi || null);
-  const [bordir, setBordir] = useState(awal ? idDari(BORDIR_POSISI, detail.bordir) : BORDIR_POSISI.map((p) => p.id).filter((id) => initialBordir?.split(',').includes(id)));
+  const [bordir, setBordir] = useState(awal ? idDari(BORDIR_POSISI, detail.bordir) : idDariTautan(BORDIR_POSISI, initialBordir));
   const [jumlahEmblem, setJumlahEmblem] = useState(detail.jumlah_emblem || 0);
-  const [sablonJenis, setSablonJenis] = useState(idDari(SABLON_JENIS, [detail.sablon?.jenis])[0] || 'tidak');
-  const [sablonPosisi, setSablonPosisi] = useState(idDari(SABLON_POSISI, detail.sablon?.posisi));
-  const [tambahan, setTambahan] = useState(idDari(tambahanProduk(produkAwal), detail.tambahan));
+  const [sablonJenis, setSablonJenis] = useState((awal ? idDari(SABLON_JENIS, [detail.sablon?.jenis]) : idDariTautan(SABLON_JENIS, initialSablon))[0] || 'tidak');
+  const [sablonPosisi, setSablonPosisi] = useState(awal ? idDari(SABLON_POSISI, detail.sablon?.posisi) : idDariTautan(SABLON_POSISI, initialPosisi));
+  const [tambahan, setTambahan] = useState(awal ? idDari(tambahanProduk(produkAwal), detail.tambahan) : idDariTautan(tambahanProduk(produkAwal), initialTambahan));
   const [catatan, setCatatan] = useState(awal?.catatan_pesanan || '');
   const [fileDesain, setFileDesain] = useState(null);
   const [filePreview, setFilePreview] = useState(null);

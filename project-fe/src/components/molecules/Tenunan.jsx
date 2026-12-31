@@ -29,6 +29,14 @@ const ANYAMAN = {
   </>],
 };
 
+/** Anyaman dari nama kainnya. Kain baru dari admin yang tidak dikenal tampil sebagai tenun polos. */
+export const anyamanKain = (nama = '') => [
+  [/ribstop|ripstop/i, 'ribstop'],
+  [/drill/i, 'drill'],
+  [/pique|lacoste|honeycomb|waffle/i, 'pique'],
+  [/combed|bamboo|supima|fleece|terry|dryfit|serena/i, 'rajut'],
+].find(([pola]) => pola.test(nama))?.[1] || 'polos';
+
 export default function Tenunan({ anyaman, warna, className = '' }) {
   const id = useId().replace(/:/g, '');
   const [ukuran, isi] = ANYAMAN[anyaman];
