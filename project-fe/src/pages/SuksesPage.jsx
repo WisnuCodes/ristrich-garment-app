@@ -73,18 +73,18 @@ function Receipt({ resi }) {
                   <code className="font-mono font-semibold text-xl sm:text-2xl select-all break-all">{resi}</code>
                 </div>
                 <button type="button" onClick={copyNumber} aria-live="polite"
-                  className="inline-flex items-center justify-center gap-2 min-h-11 px-3 rounded-lg text-sm font-medium border border-slate-400 hover:bg-slate-700 focus-visible:outline-amber-400">
-                  {copyState === 'copied' ? <><IkonCek fontSize="small" /> Tersalin</> : <><IkonSalin sx={{ fontSize: 17 }} /> Salin resi</>}
+                  className="tombol tombol-md gap-2 border-slate-400 hover:bg-slate-700">
+                  {copyState === 'copied' ? <><IkonCek className="tombol-cek" /> Tersalin</> : <><IkonSalin sx={{ fontSize: 17 }} /> Salin resi</>}
                 </button>
               </div>
               {copyState === 'failed' && <p role="alert" className="mt-3 text-sm">Pilih nomor resi di atas dan salin secara manual.</p>}
             </div>
           )}
           <div className="flex flex-col sm:flex-row gap-3 text-sm font-semibold mt-6">
-            {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="inline-flex items-center justify-center gap-3 rounded-lg min-h-12 px-4 bg-amber-500 text-slate-950 hover:bg-amber-400">
+            {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg gap-2">
               Lacak pesanan <IkonPanahKanan fontSize="small" />
             </Link>}
-            <Link to="/riwayat" className="inline-flex items-center justify-center rounded-lg min-h-12 px-4 border border-slate-500 hover:bg-slate-50">Riwayat pesanan</Link>
+            <Link to="/riwayat" className="tombol tombol-secondary tombol-lg">Riwayat pesanan</Link>
           </div>
         </div>
         {details ? (

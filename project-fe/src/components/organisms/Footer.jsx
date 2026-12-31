@@ -79,7 +79,7 @@ export function Footer() {
               href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pembuatan seragam')}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 min-h-[48px] px-5 rounded-lg bg-white hover:bg-amber-50 text-slate-950 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+              className="tombol tombol-terang tombol-lg mt-6 gap-2"
             >
               <IkonWhatsApp aria-hidden="true" sx={{ fontSize: 18, color: '#15803d' }} />
               Chat admin di WhatsApp

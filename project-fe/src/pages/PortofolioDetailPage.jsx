@@ -101,12 +101,12 @@ export default function PortofolioDetailPage() {
           </dl>
           <div className="flex flex-col sm:flex-row gap-3 text-sm font-semibold">
             <Link to={`/pesan?kategori=${encodeURIComponent(portofolio.kategori || '')}`}
-              className="flex flex-1 min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950">
+              className="tombol tombol-accent tombol-lg flex-1 gap-2">
               Pesan model serupa <IkonPanahKanan fontSize="small" />
             </Link>
             <a href={waLink('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + portofolio.judul)}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-slate-500 bg-white hover:bg-slate-100 px-5">
+              className="tombol tombol-secondary tombol-lg gap-2">
               <IkonWhatsApp fontSize="small" /> WhatsApp
             </a>
           </div>

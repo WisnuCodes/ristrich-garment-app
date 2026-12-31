@@ -648,7 +648,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
                     : 'border-slate-300 bg-white hover:border-slate-500'
                 }`}
               >
-                <span className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-md bg-slate-900 text-sm font-semibold text-white self-start sm:self-auto">
+                <span className="tombol tombol-primary tombol-md self-start sm:self-auto">
                   Pilih berkas
                 </span>
                 <span className="text-sm text-slate-600">
@@ -903,7 +903,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
               </a>
             </p>
           )}
-          <Button disabled={insufficient} type="submit" variant="accent" size="lg" loading={loading} className="w-full font-bold">
+          <Button disabled={insufficient} type="submit" variant="accent" size="lg" loading={loading} className="w-full">
             {ubah ? 'Simpan perubahan' : 'Kirim pesanan'}
           </Button>
           <p className="text-xs text-slate-600 leading-relaxed">

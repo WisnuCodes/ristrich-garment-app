@@ -64,7 +64,7 @@ export default function AturSandiPage() {
             required
           />
           <div className="pt-2">
-            <Button type="submit" loading={proses} className="w-full justify-center">
+            <Button type="submit" size="lg" loading={proses} className="w-full">
               Simpan Kata Sandi
             </Button>
           </div>

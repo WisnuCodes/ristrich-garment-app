@@ -159,7 +159,7 @@ export default function LacakPage() {
             href={waLink('Halo CV Ristrich Garment, saya ingin menanyakan status pesanan saya')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 bg-white hover:bg-amber-50 text-slate-900 rounded-lg text-sm font-bold transition-colors shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+            className="tombol tombol-terang tombol-md gap-2"
           >
             <IkonWhatsApp sx={{ fontSize: 18, color: '#15803d' }} aria-hidden="true" />
             <span>Tanya admin di WhatsApp</span>

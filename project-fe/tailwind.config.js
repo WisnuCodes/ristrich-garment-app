@@ -4,6 +4,8 @@ export default {
     "./pages/**/*.{html,js,jsx}",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  // Kelas ini dirangkai dari props di Button.jsx, jadi tidak terbaca pemindai Tailwind.
+  safelist: ['primary', 'accent', 'danger', 'secondary', 'outline', 'halus', 'halus-bahaya', 'ghost', 'sm', 'md', 'lg'].map((k) => `tombol-${k}`),
   theme: {
     extend: {
       colors: {

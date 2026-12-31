@@ -57,7 +57,7 @@ export default function LupaSandiPage() {
             autoFocus
           />
           <div className="pt-2">
-            <Button type="submit" loading={proses} className="w-full justify-center">
+            <Button type="submit" size="lg" loading={proses} className="w-full">
               Kirim Tautan
             </Button>
           </div>

@@ -91,12 +91,10 @@ export default function RiwayatPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link to="/pesan">
-            <Button variant="accent" size="sm" className="font-bold">
-              <IkonTambah sx={{ fontSize: 16, mr: 1 }} />
+          <Button variant="accent" size="md" component={Link} to="/pesan">
+              <IkonTambah />
               Buat Pesanan Baru
             </Button>
-          </Link>
         </div>
       </section>
 
@@ -132,11 +130,9 @@ export default function RiwayatPage() {
               Anda belum melakukan pemesanan konveksi atau tidak ada hasil yang cocok dengan kata kunci pencarian.
             </p>
             <div className="mt-4">
-              <Link to="/pesan">
-                <Button variant="accent" size="sm">
+              <Button variant="accent" size="md" component={Link} to="/pesan">
                   Kirim Pesanan Pertama
                 </Button>
-              </Link>
             </div>
           </div>
         ) : (
@@ -208,9 +204,8 @@ export default function RiwayatPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setSelectedOrder(order)}
-                    className="gap-1 text-slate-700"
                   >
-                    <IkonLihat sx={{ fontSize: 15 }} />
+                    <IkonLihat />
                     <span>{order.bisa_ulas && !order.ulasan ? 'Detail dan ulasan' : 'Detail'}</span>
                   </Button>
 
@@ -218,12 +213,10 @@ export default function RiwayatPage() {
                     <Button variant="outline" size="sm" component={Link} to={`/pesan?ulang=${order.id}`}>Pesan lagi</Button>
                   )}
 
-                  <Link to={`/lacak?resi=${encodeURIComponent(order.kode_resi)}`}>
-                    <Button variant="accent" size="sm" className="gap-1 font-bold">
-                      <IkonTruk sx={{ fontSize: 15 }} />
+                  <Button variant="accent" size="sm" component={Link} to={`/lacak?resi=${encodeURIComponent(order.kode_resi)}`}>
+                      <IkonTruk />
                       <span>Lacak Resi</span>
                     </Button>
-                  </Link>
                 </div>
               </div>
             ))}

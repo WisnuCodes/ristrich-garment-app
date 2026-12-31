@@ -77,13 +77,12 @@ export function SearchResiInput({
             variant={dark ? 'accent' : 'primary'}
             size="md"
             loading={loading}
-            className="shrink-0 rounded-lg px-4 min-h-[44px] font-bold"
           >
             Lacak Resi
           </Button>}
         </div>
         {banner && (
-          <button type="submit" disabled={loading} className="shrink-0 min-h-12 rounded-lg px-5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-white">
+          <button type="submit" disabled={loading} className="tombol tombol-accent tombol-lg">
             Lacak resi
           </button>
         )}
