@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { keDepan } from '../../utils/keDepan';
+import Kata from '../atoms/Kata';
 import RupiahBergerak from '../atoms/RupiahBergerak';
 import { jenisProduk } from '../atoms/ikon';
 import { gayaKain } from '../molecules/AdeganLacak';
@@ -7,7 +9,7 @@ import Busana, { WARNA_JENIS } from '../molecules/Busana';
 import { FABRIC_COLORS, WARNA_POPULER, formatRupiah } from '../../constants/orderOptions';
 
 /** Satu produk yang bahan dan warnanya bisa dicoba. Harga, gambar, dan tautan pesannya mengikuti pilihan itu. */
-export default function ProdukPeraga({ item, balik = false }) {
+export default function ProdukPeraga({ item }) {
   const id = useId();
   const jenis = jenisProduk(item.nama_layanan);
   const daftarBahan = item.bahan || [];
@@ -25,9 +27,8 @@ export default function ProdukPeraga({ item, balik = false }) {
   })}`;
 
   return (
-    <article aria-labelledby={`${id}-nama`} style={jenis && gayaKain(warna)}
-      className="peraga grid gap-6 lg:grid-cols-12 lg:gap-12">
-      <div className={`peraga-panggung grid overflow-clip rounded-lg lg:col-span-7 ${balik ? 'lg:order-2' : ''} ${jenis && adaFoto ? 'grid-cols-[3fr_2fr]' : ''}`}>
+    <article aria-labelledby={`${id}-nama`} style={jenis && gayaKain(warna)} onFocus={keDepan} className="peraga bg-white">
+      <div className={`peraga-panggung grid overflow-clip ${jenis && adaFoto ? 'grid-cols-[3fr_2fr]' : ''}`}>
         {jenis && (
           <div className="peraga-kain baju-panggung relative overflow-clip px-3 sm:px-8">
             <div className="peraga-goyang">
@@ -36,17 +37,17 @@ export default function ProdukPeraga({ item, balik = false }) {
           </div>
         )}
         {adaFoto && (
-          <div className="overflow-clip bg-slate-200">
+          <div className="peraga-bingkai relative overflow-clip bg-slate-200">
             <img src={item.gambar_url} alt={`Contoh ${item.nama_layanan}`} loading="lazy" onError={() => setFotoRusak(true)}
-              className="peraga-foto h-full w-full object-cover" />
+              className="peraga-foto absolute left-0 top-0 h-full w-full object-cover" />
           </div>
         )}
         {!jenis && !adaFoto && <p className="grid place-items-center bg-slate-100 text-base text-slate-700">Foto belum tersedia</p>}
       </div>
 
-      <div className="peraga-isi min-w-0 lg:col-span-5">
+      <div className="peraga-isi min-w-0">
         <h2 id={`${id}-nama`} className="break-words font-display text-2xl font-bold leading-[1.15] tracking-tight text-slate-950 lg:text-4xl">
-          <Link to={`/layanan/${item.id}`} className="decoration-amber-500 decoration-4 underline-offset-8 hover:underline">{item.nama_layanan}</Link>
+          <Link to={`/layanan/${item.id}`} className="decoration-amber-500 decoration-4 underline-offset-8 hover:underline"><Kata>{item.nama_layanan}</Kata></Link>
         </h2>
         {item.deskripsi && <p className="mt-3 line-clamp-3 max-w-lg text-base leading-relaxed text-slate-800">{item.deskripsi}</p>}
 

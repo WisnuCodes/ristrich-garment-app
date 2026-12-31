@@ -152,10 +152,11 @@ function buatRak(kanvas) {
 
   const susun = () => {
     if (!lebar || !jumlah) return;
-    baris = Math.ceil(jumlah / (lebar < 768 ? 13 : 25));
+    // Pesanan besar mendapat lebih banyak baju per rel, supaya bajunya mengisi rak dan tidak menjadi titik.
+    baris = Math.ceil(jumlah / Math.max(lebar < 768 ? 13 : 25, jumlah > 200 ? Math.round(Math.sqrt((jumlah * lebar) / tinggi)) : 0));
     for (let i = baju.length; i < jumlah; i += 1) {
       const { b, kolom } = letak(i);
-      baju.push({ x: lebar + tinggi * 0.5, y: b * (tinggi / baris), b, s: 1 / baris, putar: 0, a: 0, va: 0, tunda: kolom * 0.018 + (b % 8) * 0.05 });
+      baju.push({ x: lebar + tinggi * 0.5, y: b * (tinggi / baris), b, s: 1 / baris, putar: 0, a: 0, va: 0, tunda: Math.min(1, kolom * 0.018) + (b % 8) * 0.05 });
     }
     jalan();
   };
@@ -233,11 +234,11 @@ export default function RakBaju({ jumlah, jenis, warna, tambahan, logo, onMain }
   };
   const lepas = () => {
     rak.current.lepas();
-    onMain(false);
+    onMain?.(false);
   };
 
   return (
-    <div ref={wadah} aria-hidden="true" className="rak" onPointerEnter={() => onMain(true)} onPointerMove={gerak} onPointerLeave={lepas} onPointerCancel={lepas}>
+    <div ref={wadah} aria-hidden="true" className="rak" onPointerEnter={() => onMain?.(true)} onPointerMove={gerak} onPointerLeave={lepas} onPointerCancel={lepas}>
       <div key={kunci} ref={asal} className="rak-cetak">
         <Busana jenis={jenis} warna={warna} tambahan={tambahan} logo={logo} gantungan viewBox="20 0 360 400" />
       </div>
