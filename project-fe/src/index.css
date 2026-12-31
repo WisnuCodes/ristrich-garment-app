@@ -149,6 +149,15 @@ fieldset {
   .alur-benang { transition: none; }
 }
 
+/* Pratinjau baju di formulir pesanan. */
+@media (prefers-reduced-motion: no-preference) {
+  .baju-kain { transition: fill 380ms ease; }
+  .baju-ganti { animation: baju-ganti 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .baju-logo { animation: baju-logo 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes baju-ganti { from { opacity: 0; transform: translateY(6px); } }
+@keyframes baju-logo { from { opacity: 0; transform: scale(1.35); } }
+
 /* Hero beranda: coretan kapur dan jahitan jelujur. Keadaan dasarnya sudah jadi,
    jadi tanpa animasi (reduced motion) semuanya tetap tampil utuh. */
 .hero-stitch,

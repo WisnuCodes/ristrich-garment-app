@@ -22,11 +22,13 @@ const terang = (hex) => {
   return r * 0.299 + g * 0.587 + b * 0.114 > 110;
 };
 
+const warnaJahitan = (kain) => (terang(kain) ? '#1e293b' : '#cbd5e1');
+
 /** Baju di gambar memakai warna dan jenis pesanan pelanggan. */
-function gayaKain(warna = '') {
+export function gayaKain(warna = '') {
   const [utama = '#94a3b8', kedua = utama] =
     warna.match(/#[0-9A-Fa-f]{6}/g) || FABRIC_COLORS.filter((c) => warna.includes(c.name)).map((c) => c.hex);
-  return { '--kain': utama, '--kain-dua': kedua, '--jahitan': terang(utama) ? '#1e293b' : '#cbd5e1' };
+  return { '--kain': utama, '--kain-dua': kedua, '--jahitan': warnaJahitan(utama), '--jahitan-dua': warnaJahitan(kedua) };
 }
 
 function potongan(kategori = '') {

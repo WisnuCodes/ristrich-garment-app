@@ -6,6 +6,7 @@ import Button from '../atoms/Button';
 import { IkonBordir, IkonKain, IkonKancing, IkonLabel, IkonPaket, IkonProduk, IkonSablon, IkonTruk } from '../atoms/ikon';
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
+import PratinjauBaju from '../molecules/PratinjauBaju';
 import {
   BORDIR_POSISI,
   HARGA_EMBLEM,
@@ -302,6 +303,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
     }
   };
 
+  const pratinjau = { kategori, warna: warnaKain, bordir, sablon: sablonJenis === 'tidak' ? [] : sablonPosisi, tambahan };
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -425,6 +428,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
               onChange={setWarnaKombinasi}
               onClear={() => setWarnaKombinasi(null)}
             />
+            <PratinjauBaju {...pratinjau} className="w-full max-w-60 lg:hidden" />
             <p className="text-sm text-slate-600 max-w-prose">
               Warna di layar bisa sedikit berbeda dari kain asli. Admin mengirim foto contoh kain sebelum dipotong.
             </p>
@@ -759,33 +763,38 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
           <div className="p-5">
             <h2 id="ringkasan-judul" className="text-base font-bold text-slate-900">Ringkasan pesanan</h2>
 
-            <dl className="mt-4 space-y-2.5 text-sm">
-              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
-                <dt className="text-slate-600">Pakaian</dt>
-                <dd className="text-slate-900 font-medium">{kategori || '–'}</dd>
-              </div>
-              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
-                <dt className="text-slate-600">Bahan</dt>
-                <dd className="text-slate-900 font-medium break-words">{jenisBahan || '–'}</dd>
-              </div>
-              <div className="grid grid-cols-[5.5rem_1fr] gap-2">
-                <dt className="text-slate-600">Warna</dt>
-                <dd className="text-slate-900 font-medium">
-                  {warnaUtama ? (
-                    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                      {[warnaUtama, warnaKombinasi].filter(Boolean).map((w, i) => (
-                        <span key={w.hex} className="inline-flex items-center gap-1.5">
-                          {i > 0 && <span className="text-slate-500">+</span>}
-                          <span aria-hidden="true" className="w-3.5 h-3.5 rounded-sm ring-1 ring-slate-300" style={{ backgroundColor: w.hex }} />
-                          {w.name}
-                        </span>
-                      ))}
-                    </span>
-                  ) : (
-                    '–'
-                  )}
-                </dd>
-              </div>
+            <div className="mt-4 flex items-start gap-4 text-sm">
+              <PratinjauBaju {...pratinjau} className="hidden w-36 shrink-0 lg:block" />
+              <dl className="min-w-0 flex-1 space-y-2.5">
+                <div className="grid grid-cols-[5.5rem_1fr] gap-2 lg:grid-cols-1 lg:gap-0">
+                  <dt className="text-slate-600">Pakaian</dt>
+                  <dd className="text-slate-900 font-medium">{kategori || '–'}</dd>
+                </div>
+                <div className="grid grid-cols-[5.5rem_1fr] gap-2 lg:grid-cols-1 lg:gap-0">
+                  <dt className="text-slate-600">Bahan</dt>
+                  <dd className="text-slate-900 font-medium break-words">{jenisBahan || '–'}</dd>
+                </div>
+                <div className="grid grid-cols-[5.5rem_1fr] gap-2 lg:grid-cols-1 lg:gap-0">
+                  <dt className="text-slate-600">Warna</dt>
+                  <dd className="text-slate-900 font-medium">
+                    {warnaUtama ? (
+                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                        {[warnaUtama, warnaKombinasi].filter(Boolean).map((w, i) => (
+                          <span key={w.hex} className="inline-flex items-center gap-1.5">
+                            {i > 0 && <span className="text-slate-500">+</span>}
+                            <span aria-hidden="true" className="w-3.5 h-3.5 rounded-sm ring-1 ring-slate-300" style={{ backgroundColor: w.hex }} />
+                            {w.name}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      '–'
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <dl className="mt-2.5 space-y-2.5 text-sm">
               <div className="grid grid-cols-[5.5rem_1fr] gap-2">
                 <dt className="text-slate-600">Jumlah</dt>
                 <dd className="text-slate-900 font-medium tabular-nums">
