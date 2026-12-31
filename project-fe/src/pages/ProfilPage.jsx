@@ -1,239 +1,104 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
-import Button from '../components/atoms/Button';
-import { IkonGedung, IkonGunting, IkonLabel, IkonLokasi, IkonMesinJahit, IkonOrang, IkonPerisai, IkonSurat, IkonTelepon } from '../components/atoms/ikon';
-import { ALAMAT_WORKSHOP, EMAIL, WA_NOMOR } from '../constants/kontak';
+import Kata from '../components/atoms/Kata';
+import { IkonJam, IkonLokasi, IkonSurat, IkonWhatsApp } from '../components/atoms/ikon';
+import LabelJahit from '../components/molecules/LabelJahit';
+import DenahWorkshop from '../components/organisms/DenahWorkshop';
+import KapasitasBulanan from '../components/organisms/KapasitasBulanan';
+import PeriksaMutu from '../components/organisms/PeriksaMutu';
+import { ALAMAT_WORKSHOP, EMAIL, WA_NOMOR, waLink } from '../constants/kontak';
+import { useTerlihat } from '../hooks/useTerlihat';
+
+const JUDUL = 'muncul font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
+const TAUTAN = 'inline-flex min-h-11 items-center gap-2 text-base font-semibold text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950';
+const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
+const BILAH = 8;
+const KUNJUNGAN = waLink('Halo CV Ristrich Garment, saya ingin berkunjung ke workshop');
+
+const KONTAK = [
+  { Ikon: IkonLokasi, isi: ALAMAT_WORKSHOP },
+  { Ikon: IkonJam, isi: 'Senin sampai Sabtu, 08.00–17.00 WIB' },
+  { Ikon: IkonWhatsApp, isi: `+${WA_NOMOR}`, ke: KUNJUNGAN },
+  { Ikon: IkonSurat, isi: EMAIL, ke: `mailto:${EMAIL}` },
+];
 
 export default function ProfilPage() {
-  const machineryList = [
-    {
-      name: 'Mesin Bordir Komputer Tajima (12 Kepala)',
-      origin: 'Jepang',
-      capacity: 'Presisi tinggi hingga 1.000 jahitan/menit, mendukung benang metalik & gradasi.',
-      count: '2 Unit',
-    },
-    {
-      name: 'Mesin Jahit Single Needle Juki DDL-8700',
-      origin: 'Jepang',
-      capacity: 'Jahitan lurus rapat dan stabil untuk bahan katun, drill, hingga twill tebal.',
-      count: '24 Unit',
-    },
-    {
-      name: 'Mesin Obras High-Speed Pegasus 5 Benang',
-      origin: 'Jepang',
-      capacity: 'Tepi kain terkunci rapi dengan jahitan overlock anti-brodol.',
-      count: '8 Unit',
-    },
-    {
-      name: 'Mesin Potong Kain Otomatis (End-Cutter & Vertical Knife)',
-      origin: 'Taiwan',
-      capacity: 'Pemotongan presisi tumpukan kain hingga tebal 15 cm sesuai pola CAD.',
-      count: '3 Unit',
-    },
-    {
-      name: 'Mesin Sablon Presisi & Meja Rel Presisi Ekspor',
-      origin: 'Lokal Presisi',
-      capacity: 'Sablon plastisol, discharge, rubber dengan curing oven anti-retak.',
-      count: '1 Studio (12 Meja)',
-    },
-    {
-      name: 'Steam Station & Boiler Setrika Uap Industri',
-      origin: 'Korea',
-      capacity: 'Finishing pakaian bebas kerut dengan suhu uap terukur sebelum packing.',
-      count: '4 Station',
-    },
-  ];
+  const [label, terjahit] = useTerlihat();
 
   return (
-    <MainLayout activePage="/profil">
-      {/* Header */}
-      <section className="mb-12">
-        <div className="max-w-3xl">
-          <span className="text-2xs font-extrabold uppercase tracking-widest text-amber-700">
-            Profil & Spesifikasi Workshop
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1 font-display">
-            CV Ristrich Garment
-          </h1>
-          <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-            Perusahaan manufaktur konveksi busana dan garmen skala industri yang berdedikasi menghadirkan seragam berstandar mutu tinggi, presisi ukuran, dan transparansi proses produksi bagi instansi pemerintah, BUMN, korporasi swasta, dan organisasi di seluruh Indonesia.
+    <MainLayout activePage="/profil" fullWidth>
+      <section aria-labelledby="profil-judul" className="profil-hero bg-white text-slate-950">
+        <div className="profil-hero-teks">
+          <h1 id="profil-judul" className="kata-muat font-display text-[clamp(2rem,8.6vw,3.75rem)] font-bold leading-[1.08] tracking-tight lg:text-[clamp(2.5rem,4vw,4rem)]"><Kata>Dari gulungan kain sampai siap kirim, di satu workshop</Kata></h1>
+          <p className="hero-rise mt-6 max-w-lg text-base leading-relaxed text-slate-800 [--i:4] lg:text-lg">
+            CV Ristrich Garment adalah konveksi seragam di Cimahi. Lebih dari 35 orang memotong, membordir, menyablon, dan menjahit pesanan Anda.
           </p>
+          <div className="hero-rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 [--i:5]">
+            <a href={KUNJUNGAN} target="_blank" rel="noopener noreferrer" className="tombol tombol-accent tombol-lg lg:px-8">Atur kunjungan</a>
+            <a href="#workshop" className={TAUTAN}>Lihat isi workshop</a>
+          </div>
+        </div>
+        <div className="profil-foto" role="img" aria-label="Deretan gulungan benang warna-warni di tiang kayu">
+          {Array.from({ length: BILAH }, (_, i) => (
+            <div key={i} style={{ '--b': i }}><img src="/foto/benang.webp" alt="" width="1100" height="900" /></div>
+          ))}
         </div>
       </section>
 
-      {/* Legalitas & Nilai Inti */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
-          <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center mb-4">
-            <IkonGedung sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 uppercase font-display mb-1">
-            Entitas Bisnis Resmi
-          </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Berbadan hukum resmi CV dengan NIB dan NPWP lengkap, melayani transaksi formal faktur pajak dan pengadaan barang/jasa instansi.
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
-          <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center mb-4">
-            <IkonLabel sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 uppercase font-display mb-1">
-            3-Tier Quality Control
-          </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Setiap busana melewati inspeksi pra-potong bahan, verifikasi kerapian bordir/sablon, dan uji kelayakan jahitan akhir sebelum dipacking.
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
-          <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center mb-4">
-            <IkonOrang sx={{ fontSize: 20 }} />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 uppercase font-display mb-1">
-            Penjahit Berpengalaman
-          </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Dikelola oleh lebih dari 35 tenaga terampil ahli pola garmen, operator bordir komputer, dan penjahit busana profesional berpengalaman 10+ tahun.
-          </p>
-        </div>
-      </section>
-
-      {/* Mesin & Fasilitas Workshop */}
-      <section className="mb-16">
-        <div className="mb-6">
-          <span className="text-2xs font-extrabold uppercase tracking-widest text-amber-700">
-            Infrastruktur Teknis
-          </span>
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight mt-1 font-display">
-            Fasilitas Mesin & Peralatan Workshop
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Investasi pada mesin modern guna menjamin efisiensi waktu dan konsistensi kerapian produk.
-          </p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-3xs font-bold">
-                <tr>
-                  <th className="py-3 px-4">Nama Fasilitas & Mesin</th>
-                  <th className="py-3 px-4">Asal Teknologi</th>
-                  <th className="py-3 px-4">Spesifikasi & Kegunaan</th>
-                  <th className="py-3 px-4 text-right">Jumlah Unit</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {machineryList.map((m, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-slate-900">
-                      {m.name}
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-600">
-                      {m.origin}
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-600 max-w-md">
-                      {m.capacity}
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900">
-                      {m.count}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* Kapasitas Produksi Bulanan */}
-      <section className="mb-16">
-        <div className="mb-6">
-          <span className="text-2xs font-extrabold uppercase tracking-widest text-amber-700">
-            Volume & Skala Produksi
-          </span>
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight mt-1 font-display">
-            Estimasi Kapasitas Produksi Per Bulan
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 text-center shadow-xs">
-            <span className="text-3xs text-slate-400 uppercase tracking-wider block font-medium">Kemeja PDH / PDL</span>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono mt-2">4.500+</div>
-            <span className="text-3xs text-emerald-600 font-semibold mt-1 block">Pcs / Bulan</span>
-          </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 text-center shadow-xs">
-            <span className="text-3xs text-slate-400 uppercase tracking-wider block font-medium">Kaos Sablon Distro</span>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono mt-2">12.000+</div>
-            <span className="text-3xs text-emerald-600 font-semibold mt-1 block">Pcs / Bulan</span>
-          </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 text-center shadow-xs">
-            <span className="text-3xs text-slate-400 uppercase tracking-wider block font-medium">Polo Shirt Bordir</span>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono mt-2">6.000+</div>
-            <span className="text-3xs text-emerald-600 font-semibold mt-1 block">Pcs / Bulan</span>
-          </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 text-center shadow-xs">
-            <span className="text-3xs text-slate-400 uppercase tracking-wider block font-medium">Jaket & Rompi</span>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono mt-2">3.500+</div>
-            <span className="text-3xs text-emerald-600 font-semibold mt-1 block">Pcs / Bulan</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Alamat & Kontak Workshop */}
-      <section className="bg-white rounded-2xl border border-slate-200/90 p-8 sm:p-10 shadow-xs">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+      <section aria-labelledby="usaha-judul" className="overflow-clip bg-slate-100 py-20 lg:py-28">
+        <div className={`${WADAH} grid items-center gap-12 lg:grid-cols-2 lg:gap-20`}>
           <div>
-            <span className="text-2xs font-extrabold uppercase tracking-widest text-amber-700">
-              Lokasi & Kunjungan Workshop
-            </span>
-            <h3 className="text-xl font-bold text-slate-900 tracking-tight mt-1 font-display">
-              Workshop & Studio Produksi Pusat
-            </h3>
-            <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              Kami menyambut baik calon mitra instansi dan perusahaan yang ingin melakukan inspeksi langsung, melihat sampel bahan kain, serta memverifikasi alur kerja workshop kami.
+            <h2 id="usaha-judul" className={JUDUL}>Badan usaha yang bisa Anda periksa</h2>
+            <p className="muncul mt-5 max-w-xl text-base leading-relaxed text-slate-800 lg:text-lg">
+              Kami berbentuk CV, punya NIB dan NPWP, dan menerbitkan faktur pajak. Bagian pengadaan bisa memproses pesanan seperti pembelian resmi lainnya.
             </p>
+            <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-800 lg:text-lg">
+              Yang mengerjakan adalah ahli pola, operator bordir, dan penjahit dengan pengalaman lebih dari 10 tahun.
+            </p>
+          </div>
+          <div ref={label} className="profil-label"><LabelJahit judul="Ristrich Garment" baris="CV · NIB · NPWP · Cimahi" terjahit={terjahit ? 1 : 0} /></div>
+        </div>
+      </section>
 
-            <div className="mt-6 space-y-3 text-xs text-slate-700">
-              <div className="flex items-start gap-3">
-                <IkonLokasi sx={{ fontSize: 18, color: '#f59e0b', mt: 0.2 }} />
-                <span>{ALAMAT_WORKSHOP}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <IkonTelepon sx={{ fontSize: 18, color: '#f59e0b' }} />
-                <span className="font-mono">+{WA_NOMOR} (WhatsApp)</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <IkonSurat sx={{ fontSize: 18, color: '#f59e0b' }} />
-                <span className="font-mono">{EMAIL}</span>
-              </div>
+      <DenahWorkshop />
+
+      <section aria-labelledby="mutu-judul" className="overflow-clip bg-white pt-20 text-slate-950 lg:pt-28">
+        <div className={`${WADAH} pb-10 lg:pb-14`}><h2 id="mutu-judul" className={JUDUL}>Tiga kali diperiksa sebelum dikirim</h2></div>
+        <PeriksaMutu />
+      </section>
+
+      <section aria-labelledby="kapasitas-judul" className="overflow-clip bg-white py-20 lg:py-28">
+        <div className={WADAH}>
+          <h2 id="kapasitas-judul" className={JUDUL}>Yang bisa kami jahit dalam sebulan</h2>
+          <KapasitasBulanan />
+        </div>
+      </section>
+
+      <section aria-labelledby="kunjungan-judul" className="-mb-24 overflow-clip bg-amber-500 text-slate-950">
+        <div className="penutup grid">
+          <div className="penutup-teks self-center py-16 lg:py-24">
+            <h2 id="kunjungan-judul" className={JUDUL}>Datang dan lihat sendiri</h2>
+            <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">
+              Lihat contoh kain, mesin, dan cara kerja kami sebelum memesan banyak.
+            </p>
+            <ul className="muncul mt-6 space-y-1">
+              {KONTAK.map(({ Ikon, isi, ke }) => (
+                <li key={isi} className="flex min-h-11 items-center gap-3 text-base font-semibold">
+                  <Ikon sx={{ fontSize: 22 }} aria-hidden="true" />
+                  {ke ? <a href={ke} className="inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:decoration-white">{isi}</a> : isi}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href={KUNJUNGAN} target="_blank" rel="noopener noreferrer" className="tombol tombol-primary tombol-lg lg:px-8">Atur kunjungan</a>
+              <Link to="/pesan" className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 hover:decoration-white">Langsung pesan</Link>
             </div>
           </div>
-
-          <div className="flex flex-col items-center justify-center bg-slate-50 p-6 rounded-xl border border-slate-200 text-center">
-            <div className="w-12 h-12 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-bold mb-3">
-              <IkonGunting sx={{ fontSize: 24 }} />
-            </div>
-            <h4 className="text-sm font-bold text-slate-900">Konsultasi Desain & Sampel Bahan</h4>
-            <p className="text-2xs text-slate-500 mt-1 max-w-xs">
-              Butuh sampel kain fisik atau konsultasi ukuran sebelum memesan partai besar? Tim kami siap mengirimkan katalog swatch kain.
-            </p>
-            <div className="mt-4">
-              <Button variant="accent" component={Link} to="/pesan">
-                  Mulai Konsultasi Pesanan
-                </Button>
-            </div>
+          <div className="penutup-foto h-56 overflow-clip md:h-auto">
+            <img src="/foto/hero-1800.webp" srcSet="/foto/hero-900.webp 900w, /foto/hero-1800.webp 1800w" sizes="(min-width: 768px) 42vw, 100vw" alt="Gunting penjahit di antara pola karton" loading="lazy" className="h-full w-full object-cover" />
           </div>
         </div>
       </section>
     </MainLayout>
   );
 }
-
