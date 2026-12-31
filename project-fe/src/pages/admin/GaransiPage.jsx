@@ -108,7 +108,7 @@ export default function GaransiPage() {
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Klaim garansi</h1>
-          <p className="mt-1 text-sm text-slate-600">Periksa foto, lalu setujui atau tolak dengan penjelasan yang dibaca pelanggan.</p>
+          <p className="mt-1 text-sm text-slate-600">Periksa foto atau video buktinya, lalu setujui atau tolak dengan penjelasan yang dibaca pelanggan.</p>
         </div>
         <label className="w-full text-sm font-semibold text-slate-800 sm:w-56">
           Status

@@ -15,8 +15,11 @@ import DialogActions from '@mui/material/DialogActions';
 import AdminButton from '../atoms/AdminButton';
 import { PembayaranDialog, PengirimanDialog } from './AdministrasiDialog';
 import StatusBadge from '../molecules/StatusBadge';
+import BagianDetail, { DaftarRincian } from '../molecules/BagianDetail';
+import RincianPakaian from '../molecules/RincianPakaian';
 import DokumenPesanan from '../molecules/DokumenPesanan';
 import ModalConfirm from '../molecules/ModalConfirm';
+import { formatRupiah } from '../../constants/orderOptions';
 import { formatDateIndo, formatTanggal, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
 
@@ -412,111 +415,45 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
       <Dialog className="admin-dialog"
         open={!!detailOrder}
         onClose={() => setDetailOrder(null)}
-        PaperProps={{ sx: { borderRadius: '16px', maxWidth: '520px', width: '100%' } }}
+        aria-labelledby="detail-admin-judul"
+        PaperProps={{ sx: { borderRadius: '16px', maxWidth: '720px', width: '100%' } }}
       >
-        <DialogTitle sx={{ fontWeight: 800, fontSize: '1.125rem' }}>
-          Rincian Lengkap Pesanan
-        </DialogTitle>
-        <DialogContent>
+        {detailOrder && (
+          <DialogTitle id="detail-admin-judul" sx={{ fontWeight: 700, fontSize: '1.25rem' }}>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 tabular-nums">
+              {detailOrder.kode_resi} <StatusBadge status={detailOrder.status_pemesanan} />
+            </span>
+          </DialogTitle>
+        )}
+        <DialogContent dividers sx={{ py: 0 }}>
           {detailOrder && (
-            <div className="space-y-4 pt-2 text-xs">
-              <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl" data-ui="resi-card">
-                <div>
-                  <span className="text-2xs text-slate-400 font-bold uppercase">Resi</span>
-                  <p className="font-black text-sm text-slate-900 tabular-nums">{detailOrder.kode_resi}</p>
-                </div>
-                <StatusBadge status={detailOrder.status_pemesanan} />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <span className="text-slate-400 font-medium">Pemesan:</span>
-                  <p className="font-bold text-slate-900">{detailOrder.pelanggan?.name}</p>
-                  <p className="text-slate-500 text-2xs">{detailOrder.pelanggan?.phone_number}</p>
-                </div>
-                <div>
-                  <span className="text-slate-400 font-medium">Kategori:</span>
-                  <p className="font-bold text-slate-900">{detailOrder.kategori_pakaian}</p>
-                  <p className="text-slate-500 text-2xs">{detailOrder.jenis_bahan} - {detailOrder.warna_kain}</p>
-                </div>
-              </div>
-
-              {selesaiDetail && (
-                <div>
-                  <span className="text-slate-600">{selesaiDetail.label}</span>
-                  <p className="font-bold text-slate-900 tabular-nums">{selesaiDetail.nilai}</p>
-                  {selesaiDetail.catatan && <p className="text-slate-600 break-words">{selesaiDetail.catatan}</p>}
-                </div>
-              )}
-
-              <div>
-                <span className="text-slate-400 font-medium block mb-1.5">Distribusi Ukuran:</span>
-                <div className="grid grid-cols-5 gap-1.5 text-center">
-                  {Object.entries(detailOrder.rincian_ukuran || {}).map(([s, c]) => (
-                    <div key={s} className="bg-slate-100 rounded p-1.5">
-                      <span className="block text-2xs font-bold text-slate-500">{s}</span>
-                      <span className="block text-xs font-black text-slate-900">{c}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {detailOrder.detail_produksi && (
-                <div>
-                  <span className="text-slate-400 font-medium block mb-1.5">Detail Produksi:</span>
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                    {[detailOrder.detail_produksi.warna_utama, detailOrder.detail_produksi.warna_kombinasi]
-                      .filter(Boolean)
-                      .map((w, i) => (
-                        <React.Fragment key={i}>
-                          <dt className="text-slate-500">{i === 0 ? 'Warna utama' : 'Kombinasi'}</dt>
-                          <dd className="flex items-center gap-1.5 font-semibold text-slate-900">
-                            <span aria-hidden="true" className="w-3 h-3 rounded-sm border border-slate-300" style={{ backgroundColor: w.hex }} />
-                            {w.name} <span className="font-normal text-slate-500 tabular-nums">{w.hex}</span>
-                          </dd>
-                        </React.Fragment>
-                      ))}
-                    <dt className="text-slate-500">Bordir</dt>
-                    <dd className="font-semibold text-slate-900">{detailOrder.detail_produksi.bordir?.join(', ') || '-'}</dd>
-                    <dt className="text-slate-500">Emblem</dt>
-                    <dd className="font-semibold text-slate-900 tabular-nums">{detailOrder.detail_produksi.jumlah_emblem || 0} per pcs</dd>
-                    <dt className="text-slate-500">Sablon</dt>
-                    <dd className="font-semibold text-slate-900">
-                      {detailOrder.detail_produksi.sablon
-                        ? `${detailOrder.detail_produksi.sablon.jenis} (${detailOrder.detail_produksi.sablon.posisi?.join(', ') || '-'})`
-                        : '-'}
-                    </dd>
-                    <dt className="text-slate-500">Tambahan</dt>
-                    <dd className="font-semibold text-slate-900">{detailOrder.detail_produksi.tambahan?.join(', ') || '-'}</dd>
-                  </dl>
-                </div>
-              )}
-
+            <>
+              <BagianDetail judul="Pemesan">
+                <DaftarRincian baris={[
+                  ['Nama', detailOrder.pelanggan?.name],
+                  ['Telepon', detailOrder.pelanggan?.phone_number],
+                  ['Email', detailOrder.pelanggan?.email],
+                ]} />
+              </BagianDetail>
+              <BagianDetail judul="Jadwal">
+                <DaftarRincian baris={[
+                  ['Dipesan', formatTanggal(detailOrder.created_at)],
+                  selesaiDetail && [selesaiDetail.label, selesaiDetail.nilai, selesaiDetail.catatan],
+                ]} />
+              </BagianDetail>
+              <BagianDetail judul="Pakaian"><RincianPakaian order={detailOrder} /></BagianDetail>
               {detailOrder.estimasi_harga_satuan != null && (
-                <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                  <span className="text-slate-500">Perkiraan dari form</span>
-                  <span className="text-right">
-                    <span className="block font-black text-sm text-slate-900 tabular-nums">
-                      Rp {Number(detailOrder.estimasi_total || 0).toLocaleString('id-ID')}
-                    </span>
-                    <span className="block text-2xs text-slate-500 tabular-nums">
-                      Rp {Number(detailOrder.estimasi_harga_satuan).toLocaleString('id-ID')} / pcs
-                    </span>
-                  </span>
-                </div>
+                <BagianDetail judul="Perkiraan dari form">
+                  <DaftarRincian angka baris={[
+                    ['Per pcs', formatRupiah(detailOrder.estimasi_harga_satuan)],
+                    ['Total', formatRupiah(detailOrder.estimasi_total || 0)],
+                  ]} />
+                </BagianDetail>
               )}
-
-              <DokumenPesanan order={detailOrder} admin />
-
-              {detailOrder.catatan_pesanan && (
-                <div>
-                  <span className="text-slate-400 font-medium block">Catatan Pesanan:</span>
-                  <p className="text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 mt-1 italic">
-                    "{detailOrder.catatan_pesanan}"
-                  </p>
-                </div>
+              {Object.keys(detailOrder.dokumen || {}).length > 0 && (
+                <BagianDetail judul="Dokumen"><DokumenPesanan order={detailOrder} admin /></BagianDetail>
               )}
-            </div>
+            </>
           )}
         </DialogContent>
         <DialogActions sx={{ padding: '16px 24px' }}>

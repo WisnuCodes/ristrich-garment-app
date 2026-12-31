@@ -7,16 +7,18 @@ use App\Http\Resources\KlaimGaransiResource;
 use App\Models\KlaimGaransi;
 use App\Models\User;
 use App\Traits\ApiResponseTrait;
-use App\Traits\FileUploadTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class GaransiController extends Controller
 {
-    use ApiResponseTrait, FileUploadTrait;
+    use ApiResponseTrait;
+
+    private const TIPE_BUKTI = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm';
 
     /**
      * Pelanggan mengajukan klaim untuk pesanannya sendiri.
@@ -36,18 +38,30 @@ class GaransiController extends Controller
                 'masalah'    => ['required', Rule::in(KlaimGaransi::MASALAH)],
                 'jumlah_pcs' => ['required', 'integer', 'min:1', "max:{$pesanan->total_pcs}"],
                 'keterangan' => ['required', 'string', 'min:10', 'max:1000'],
-                'foto'       => ['required', 'array', 'min:1', 'max:4'],
-                'foto.*'     => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+                'foto'       => ['required', 'array', 'min:1', 'max:4', function ($kolom, $nilai, $gagal) {
+                    if (is_array($nilai) && count(array_filter($nilai, $this->video(...))) > 1) {
+                        $gagal('Hanya 1 video per klaim.');
+                    }
+                }],
+                'foto.*'     => ['file', 'mimetypes:' . self::TIPE_BUKTI, function ($kolom, $nilai, $gagal) {
+                    $maks = $this->video($nilai) ? 50 : 5;
+                    if ($nilai instanceof UploadedFile && $nilai->getSize() > $maks * 1024 * 1024) {
+                        $gagal($maks === 50 ? 'Video maksimal 50 MB.' : 'Foto maksimal 5 MB.');
+                    }
+                }],
             ], [
                 'masalah.*'    => 'Pilih masalah yang ditemukan.',
                 'jumlah_pcs.*' => "Isi jumlah pakaian bermasalah, 1 sampai {$pesanan->total_pcs} pcs.",
                 'keterangan.*' => 'Jelaskan masalahnya, 10 sampai 1000 karakter.',
-                'foto.*'       => 'Lampirkan 1 sampai 4 foto JPG, PNG, atau WebP, masing-masing maksimal 5 MB.',
+                'foto.required' => 'Foto atau video bukti wajib dilampirkan, minimal 1.',
+                'foto.max'      => 'Lampirkan paling banyak 4 berkas.',
+                'foto.*.file'      => 'Bukti harus foto JPG, PNG, WebP, atau video MP4, MOV, WebM.',
+                'foto.*.mimetypes' => 'Bukti harus foto JPG, PNG, WebP, atau video MP4, MOV, WebM.',
             ]);
 
             $klaim = $pesanan->klaimGaransi()->create([
                 ...$data,
-                'foto'   => array_map(fn ($f) => $this->uploadFile($f, 'garansi', 'local'), array_values($request->file('foto'))),
+                'foto'   => array_map(fn (UploadedFile $f) => $f->store('garansi', 'local'), array_values($request->file('foto'))),
                 'status' => KlaimGaransi::DIPERIKSA,
             ]);
             User::kabariAdmin(
@@ -58,6 +72,11 @@ class GaransiController extends Controller
 
             return $this->successResponse(new KlaimGaransiResource($klaim), 'Klaim garansi terkirim.', 201);
         });
+    }
+
+    private function video(mixed $berkas): bool
+    {
+        return $berkas instanceof UploadedFile && str_starts_with((string) $berkas->getMimeType(), 'video/');
     }
 
     public function foto(Request $request, int $id, int $urutan)

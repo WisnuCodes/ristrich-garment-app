@@ -25,8 +25,7 @@ export default function DokumenPesanan({ order, admin = false }) {
 
   return (
     <section aria-label="Dokumen pembayaran" className="text-sm">
-      <h3 className="font-bold text-slate-900">Dokumen</h3>
-      <ul className="mt-2 divide-y divide-slate-200 rounded-lg border border-slate-200">
+      <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
         {daftar.map(([jenis, nomor]) => (
           <li key={jenis}>
             <button

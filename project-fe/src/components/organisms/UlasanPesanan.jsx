@@ -7,6 +7,7 @@ import Button from '../atoms/Button';
 import Input from '../atoms/Input';
 import Textarea from '../atoms/Textarea';
 import { PilihBintang } from '../atoms/Bintang';
+import BagianDetail from '../molecules/BagianDetail';
 import Pemberitahuan from '../molecules/Pemberitahuan';
 import IsiUlasan from '../molecules/IsiUlasan';
 import { purnaJualService } from '../../services/purnaJualService';
@@ -70,19 +71,16 @@ export default function UlasanPesanan({ order, onSaved }) {
   if (!order.bisa_ulas && !order.ulasan) return null;
 
   return (
-    <section aria-labelledby="ulasan-judul" className="border-t border-slate-200 pt-4 text-sm">
-      <h3 id="ulasan-judul" className="font-bold text-slate-900">Ulasan Anda</h3>
-      <div className="mt-1.5">
-        {order.ulasan
-          ? <IsiUlasan ulasan={order.ulasan} />
-          : <p className="leading-6 text-slate-600">Ceritakan hasil jahitan dan pelayanan kami untuk pesanan ini.</p>}
-      </div>
+    <BagianDetail judul="Ulasan Anda">
+      {order.ulasan
+        ? <IsiUlasan ulasan={order.ulasan} />
+        : <p>Ceritakan hasil jahitan dan pelayanan kami untuk pesanan ini.</p>}
       {order.bisa_ulas && (
         <div className="mt-3">
-          <Button variant={order.ulasan ? 'outline' : 'primary'} onClick={() => setFormulir(true)}>{order.ulasan ? 'Ubah ulasan' : 'Tulis ulasan'}</Button>
+          <Button variant="secondary" onClick={() => setFormulir(true)}>{order.ulasan ? 'Ubah ulasan' : 'Tulis ulasan'}</Button>
         </div>
       )}
       {formulir && <FormUlasan order={order} onClose={() => setFormulir(false)} onSaved={() => { setFormulir(false); onSaved(); }} />}
-    </section>
+    </BagianDetail>
   );
 }

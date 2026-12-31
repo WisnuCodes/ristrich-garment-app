@@ -1,5 +1,6 @@
 import Badge from '../atoms/Badge';
 import FotoPribadi from './FotoPribadi';
+import VideoPribadi from './VideoPribadi';
 import { formatTanggal } from '../../utils/formatters';
 
 const WARNA = { 'Menunggu diperiksa': 'warning', Disetujui: 'primary', Selesai: 'success', Ditolak: 'danger' };
@@ -18,9 +19,10 @@ export default function RincianKlaim({ klaim, labelTanggapan = 'Tanggapan admin'
       </div>
       <p className="whitespace-pre-line leading-6 text-slate-700 [overflow-wrap:anywhere]">{klaim.keterangan}</p>
       <ul className="flex flex-wrap gap-2">
-        {Array.from({ length: klaim.jumlah_foto }, (_, i) => (
-          <li key={i}><FotoPribadi url={`/garansi/${klaim.id}/foto/${i}`} alt={`foto klaim ${i + 1}`} className="h-20 w-20" /></li>
-        ))}
+        {klaim.bukti.map((jenis, i) => {
+          const url = `/garansi/${klaim.id}/foto/${i}`;
+          return <li key={i}>{jenis === 'video' ? <VideoPribadi url={url} className="h-20 w-24" /> : <FotoPribadi url={url} alt={`foto bukti ${i + 1}`} className="h-20 w-20" />}</li>;
+        })}
       </ul>
       {klaim.tanggapan && (
         <div className="rounded-lg bg-slate-100 p-3">
