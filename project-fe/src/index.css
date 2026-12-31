@@ -210,7 +210,8 @@ fieldset {
   .hero-lacak { grid-column: 1 / -1; }
 }
 @media (min-width: 768px) {
-  .penutup { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .penutup,
+  .porto-lanjut { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .penutup-foto { position: relative; }
   .penutup-foto img { position: absolute; inset: 0; }
 }
@@ -409,8 +410,8 @@ fieldset {
 /* Foto portofolio membesar dari kartu ke halaman detail, lihat TautanPortofolio.jsx. */
 ::view-transition-group(foto-portofolio) {
   overflow: clip;
-  border-radius: 1rem;
-  animation-duration: 420ms;
+  border-radius: 0.5rem;
+  animation-duration: 560ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 ::view-transition-old(foto-portofolio),
@@ -923,3 +924,56 @@ fieldset {
 @keyframes spek-lensa { from { transform: scale(0.5); } }
 @keyframes spek-dekat { from { transform: scale(0.4); } }
 @keyframes sketsa { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Galeri portofolio. */
+.porto-saring { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1.5rem; }
+.porto-saring button { @apply relative min-h-11 font-display text-xl font-bold tracking-tight text-slate-600 hover:text-slate-950 aria-pressed:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 lg:min-h-14 lg:text-2xl; }
+.porto-saring button::after { content: ''; position: absolute; inset: auto 0 0; border-top: 3px dashed #f59e0b; clip-path: inset(0 100% 0 0); }
+.porto-saring button[aria-pressed='true']::after { clip-path: inset(0); }
+.porto { display: grid; gap: 3rem 1.5rem; }
+.porto-tautan { display: block; }
+.porto-foto { aspect-ratio: 3 / 2; }
+.porto-isi { display: grid; gap: 0.75rem; padding-top: 1.25rem; }
+.porto-jumlah { font-size: 2.25rem; }
+.porto-jahit { position: absolute; inset: 0.75rem; border: 3px dashed #f59e0b; border-radius: 4px; clip-path: inset(0 100% 0 0); }
+:is(.porto-tautan:hover, .porto-tautan:focus-visible) .porto-jahit { clip-path: inset(0); }
+@media (min-width: 768px) {
+  .porto { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: 5rem; }
+  .porto-proyek { grid-column: span 5; }
+  .porto-proyek:nth-child(5n + 1) { grid-column: 1 / -1; }
+  .porto-proyek:is(:nth-child(5n + 2), :nth-child(5n)) { grid-column: span 7; }
+  /* Proyek terakhir tanpa pasangan memakai lebar penuh. */
+  .porto-proyek:is(:nth-child(5n + 2), :nth-child(5n + 4)):last-child { grid-column: 1 / -1; }
+  .porto-proyek:not([data-besar]) .porto-foto { aspect-ratio: auto; height: clamp(18rem, 36vw, 31rem); }
+}
+@media (min-width: 1024px) {
+  .porto { gap: 6rem 2rem; }
+  .porto-jumlah { font-size: 3rem; }
+  .porto-proyek[data-besar] .porto-tautan { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2.5rem; align-items: end; }
+  .porto-proyek[data-besar] .porto-foto { aspect-ratio: auto; height: clamp(26rem, 62svh, 40rem); }
+  .porto-proyek[data-besar] .porto-isi { gap: 1.5rem; padding: 0; }
+  .porto-proyek[data-besar] .porto-jumlah { font-size: clamp(3.5rem, 5.4vw, 5rem); }
+}
+.porto-utama { height: clamp(20rem, 62svh, 40rem); }
+.porto-lensa { position: absolute; width: 11rem; height: 11rem; translate: -50% -50%; border-radius: 50%; border: 4px solid #fff; background-color: #e2e8f0; background-repeat: no-repeat; background-origin: border-box; pointer-events: none; }
+.porto-rak .rak { height: clamp(26rem, 74svh, 44rem); }
+.porto-lanjut { display: grid; }
+@media (prefers-reduced-motion: no-preference) {
+  .porto-saring button::after,
+  .porto-jahit { transition: clip-path 600ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .porto-foto img,
+  .porto-lanjut img { transition: scale 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+  :is(.porto-tautan, .porto-lanjut):hover img { scale: 1.04; }
+  .porto-panah { transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .porto-lanjut:hover .porto-panah { transform: translateX(1rem); }
+  .porto-lensa { animation: spek-lensa 320ms cubic-bezier(0.34, 1.3, 0.5, 1); }
+  .porto-proyek:first-child .porto-foto { animation: hero-buka 1000ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+  .porto-proyek:first-child .porto-foto img { animation: foto-mundur 1800ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  @supports (animation-timeline: view()) {
+    .porto-proyek:not(:first-child) { view-timeline: --proyek block; }
+    .porto-proyek:not(:first-child) :is(.porto-foto, .porto-foto img, .porto-isi > *) { animation: linear both; animation-timeline: --proyek; }
+    .porto-proyek:not(:first-child) .porto-foto { animation-name: butuh-buka; animation-range: entry 0vh entry 50vh; }
+    .porto-proyek:not(:first-child) .porto-foto img { animation-name: foto-mundur; animation-range: entry 0vh cover 60%; }
+    .porto-proyek:not(:first-child) .porto-isi > * { animation-name: muncul; animation-range: entry 45vh entry 70vh; }
+  }
+}
