@@ -5,6 +5,8 @@ import { ProjectPhoto, ProjectCards, quantity } from '../components/organisms/Po
 import Spinner from '../components/atoms/Spinner';
 import { catalogService } from '../services/trackingService';
 import { IkonPanahKanan, IkonPanahKiri, IkonWhatsApp } from '../components/atoms/ikon';
+import BagikanTautan from '../components/molecules/BagikanTautan';
+import { useJudul } from '../hooks/useJudul';
 import { waLink } from '../constants/kontak';
 
 export default function PortofolioDetailPage() {
@@ -16,6 +18,7 @@ export default function PortofolioDetailPage() {
   const [error, setError] = useState(null);
   const portofolio = [termuat, kiriman].find((item) => String(item?.id) === id);
   const relatedItems = semua.filter((item) => String(item.id) !== id).slice(0, 3);
+  useJudul(error ? 'Portofolio tidak ditemukan' : portofolio?.judul, portofolio?.deskripsi_singkat);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -107,6 +110,7 @@ export default function PortofolioDetailPage() {
               <IkonWhatsApp fontSize="small" /> WhatsApp
             </a>
           </div>
+          <BagikanTautan jenis="portofolio" id={portofolio.id} judul={portofolio.judul} className="mt-3" />
         </div>
       </section>
       {relatedItems.length > 0 && (

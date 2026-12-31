@@ -63,6 +63,7 @@ export const IkonLokasi = ikon('Lokasi', `M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 
 export const IkonTelepon = ikon('Telepon', 'M5 4h4l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2L20 15v4a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z');
 export const IkonSurat = ikon('Surat', 'M3.5 5.5h17v13h-17zM4 6.5l8 6.5 8-6.5');
 export const IkonGedung = ikon('Gedung', 'M3 20.5h18M5 20.5v-12l5 3v-3l5 3V4h4v16.5M9 16h1.5M14 16h1.5');
+export const IkonBagikan = ikon('Bagikan', `${bulat(18, 5.5, 2.5)}${bulat(6, 12, 2.5)}${bulat(18, 18.5, 2.5)}M8.2 10.8l7.6-4.2M8.2 13.2l7.6 4.1`);
 export const IkonSalin = ikon('Salin', 'M8.5 8.5H20V20H8.5zM15.5 8.5V4H4v11.5h4.5');
 export const IkonUlasan = ikon('Ulasan', 'M4 4.5h16V16h-9l-4.5 4v-4H4z', { isi: 'M12 6.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z' });
 export const IkonPerisai = ikon('Perisai', 'M12 3.5l7.5 2.7v5.3c0 4.6-3 7.6-7.5 9-4.5-1.4-7.5-4.4-7.5-9V6.2zM8.7 12l2.3 2.3 4.3-4.6');

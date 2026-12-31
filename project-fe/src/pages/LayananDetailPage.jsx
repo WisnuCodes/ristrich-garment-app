@@ -12,6 +12,8 @@ import {
   formatRupiah,
 } from '../constants/orderOptions';
 import { IkonMeteran, IkonWhatsApp } from '../components/atoms/ikon';
+import BagikanTautan from '../components/molecules/BagikanTautan';
+import { useJudul } from '../hooks/useJudul';
 import { waLink } from '../constants/kontak';
 
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1200&auto=format&fit=crop&q=80';
@@ -53,6 +55,8 @@ export default function LayananDetailPage() {
   const [allLayanan, setAllLayanan] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  useJudul(error === 'notfound' ? 'Produk tidak ditemukan' : layanan?.nama_layanan, layanan?.deskripsi);
 
   const loadData = useCallback(async (signal) => {
     setLoading(true);
@@ -204,6 +208,7 @@ export default function LayananDetailPage() {
               <p className="mt-3 text-xs text-slate-600">
                 Jenis pakaian di formulir pemesanan langsung terisi {nama}.
               </p>
+              <BagikanTautan jenis="produk" id={layanan.id} judul={nama} className="mt-3" />
             </div>
           </section>
         </div>
