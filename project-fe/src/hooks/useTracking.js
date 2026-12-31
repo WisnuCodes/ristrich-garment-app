@@ -34,6 +34,8 @@ export function useTracking() {
       setLoading(false);
       if (err.response?.status === 404) {
         setError(`Nomor resi ${cleanResi} tidak terdaftar. Periksa lagi huruf, angka tahun, dan tanda stripnya.`);
+      } else if (err.response?.status === 429) {
+        setError('Terlalu banyak pencarian dalam waktu singkat. Tunggu satu menit, lalu coba lagi.');
       } else {
         setError(err.response?.data?.message || 'Gagal menghubungi server pelacakan.');
       }

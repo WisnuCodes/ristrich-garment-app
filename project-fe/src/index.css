@@ -543,6 +543,7 @@ fieldset {
   [data-jeda='true'] .adegan * { animation-play-state: paused; }
 }
 
+@keyframes adegan-datang { from { transform: translateX(-620px); } }
 @keyframes adegan-putar { to { transform: rotate(360deg); } }
 @keyframes adegan-tulis {
   0% { stroke-dashoffset: 1; }
@@ -1132,3 +1133,67 @@ fieldset {
 @keyframes porto-susul { from { translate: 0 30%; } }
 @keyframes porto-pudar { to { opacity: 0; transform: translateY(-28px); } }
 @keyframes porto-mundur { to { transform: scale(0.92); } }
+
+/* Halaman lacak. Lima adegan menyatu menjadi satu ruang kerja; lapisan berwarnanya dibuka sampai tahap pesanan. */
+.jalur { position: relative; display: flex; --lebar: 72%; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; }
+.jalur-tahap { flex: 0 0 var(--lebar); display: flex; flex-direction: column; scroll-snap-align: center; }
+.jalur-warna { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); }
+/* Lebih satu piksel supaya sambungan antar-adegan tidak terlihat. */
+.jalur .adegan { width: calc(100% + 1px); max-width: none; }
+.jalur-tahap[data-nyala] .jalur-warna { clip-path: inset(0 -1px 0 0); }
+.jalur-teks { position: relative; flex: 1; padding: 1.25rem 1rem 1.75rem; @apply text-slate-600; }
+.jalur-tahap[data-nyala] .jalur-teks { @apply text-slate-950; }
+.jalur-tahap[data-kini] .jalur-teks { @apply bg-slate-950 text-white; }
+.jalur-teks::before { content: ''; position: absolute; inset: 0 0 auto; border-top: 3px dashed #d97706; clip-path: inset(0 100% 0 0); }
+.jalur-tahap[data-nyala] .jalur-teks::before { clip-path: inset(0); }
+/* Ujung jarum tepat di batas warna, benangnya tertinggal di belakang. Persen padding mengikuti lebar jalur, jadi setinggi adegannya. */
+.jalur-jarum { position: absolute; left: calc(var(--langkah) * var(--lebar)); top: 0; padding-top: calc(var(--lebar) * 0.92); pointer-events: none; opacity: 0; @apply text-slate-950; }
+.jalur-jarum > svg { position: absolute; right: -4px; bottom: 0; translate: 0 6px; transform: scaleX(-1); }
+@media (min-width: 640px) { .jalur { --lebar: 38%; } }
+@media (min-width: 1024px) {
+  .jalur { --lebar: 20%; overflow: clip; }
+  .jalur-teks { padding-inline: 1.5rem 1rem; }
+  .jalur-tahap:first-child .jalur-teks { padding-left: 2rem; }
+}
+.jalur-tahap:not([data-nyala]) .adegan * { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .jalur-warna,
+  .jalur-teks::before { transition: clip-path 300ms ease-out; }
+  .jalur-tahap[data-nyala] .jalur-warna,
+  .jalur-tahap[data-nyala] .jalur-teks::before { transition: clip-path 380ms linear calc(300ms + var(--i) * 380ms); }
+  .jalur-teks { transition: background-color 400ms ease, color 400ms ease; }
+  .jalur-tahap[data-kini] .jalur-teks { transition-delay: calc(500ms + var(--i) * 380ms); }
+  .jalur-jarum { opacity: 1; transition: left calc(var(--langkah) * 380ms) linear 300ms; }
+  @starting-style {
+    .jalur-tahap[data-nyala] .jalur-warna,
+    .jalur-tahap[data-nyala] .jalur-teks::before { clip-path: inset(0 100% 0 0); }
+    .jalur-jarum { left: 0; }
+  }
+  [data-mencari] .jalur-jarum > svg { animation: jalur-cari 1.6s ease-in-out infinite alternate; }
+}
+@keyframes jalur-cari { to { transform: translateX(100vw) scaleX(-1); } }
+
+.resi-besar { --besar: clamp(2.5rem, 11.6vw, 10rem); }
+.resi-besar > p { font-size: var(--besar); line-height: 1.1; padding-bottom: max(1.5rem, 0.25em); }
+.resi-benang { position: absolute; inset: auto 0 0; border-top: 4px dashed #f59e0b; }
+.resi-jarum.MuiSvgIcon-root { position: absolute; bottom: 0; left: 100%; font-size: max(1.5rem, 0.25em); translate: -85% 15%; transform: scaleX(-1); }
+.resi-arti { display: grid; gap: 1.5rem; }
+@media (min-width: 768px) { .resi-arti { grid-template-columns: calc(var(--besar) * 1.95) calc(var(--besar) * 3.05) 1fr; gap: 0; } .resi-arti > div { padding-right: 1.5rem; } }
+
+.kirim-tahap::before { content: ''; display: block; height: 6px; background: #cbd5e1; }
+.kirim-tahap[data-sudah]::before { background: #f59e0b; }
+.ukuran-batang { display: block; height: 0.75rem; border-radius: 2px; transform-origin: 0 50%; @apply bg-slate-950; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .resi-besar { view-timeline: --resi block; }
+    .resi-benang { animation: resi-jahit linear both; animation-timeline: --resi; animation-range: entry 40% cover 55%; }
+    .resi-jarum.MuiSvgIcon-root { animation: resi-jarum linear both; animation-timeline: --resi; animation-range: entry 40% cover 55%; }
+    .kirim-adegan { view-timeline: --kirim block; }
+    .kirim-adegan .adegan-datang { animation: adegan-datang cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: --kirim; animation-range: entry 10% cover 50%; }
+    .kirim-tahap::before { transform-origin: 0 50%; animation: ukuran-tumbuh cubic-bezier(0.65, 0, 0.35, 1) both; animation-timeline: view(); animation-range: entry 0% cover calc(10% + var(--i) * 5%); }
+    .ukuran-batang { animation: ukuran-tumbuh cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+  }
+}
+@keyframes resi-jahit { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes resi-jarum { from { left: 0; } }
+@keyframes ukuran-tumbuh { from { transform: scaleX(0); } }

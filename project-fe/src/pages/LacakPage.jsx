@@ -2,33 +2,82 @@ import React, { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import SearchResiInput from '../components/molecules/SearchResiInput';
+import JalurProduksi from '../components/organisms/JalurProduksi';
 import TrackingTimeline, { TAHAP_PRODUKSI } from '../components/organisms/TrackingTimeline';
 import { useTracking } from '../hooks/useTracking';
 import { useAuthStore } from '../stores/authStore';
-import { IkonWhatsApp } from '../components/atoms/ikon';
+import Kata from '../components/atoms/Kata';
+import { IkonJarum, IkonWhatsApp } from '../components/atoms/ikon';
 import { waLink } from '../constants/kontak';
+import { formatDateIndo, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
 
-const linkClass =
-  'inline-flex items-center min-h-[44px] text-sm font-semibold text-slate-900 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-900 transition-colors rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600';
+const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
+const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
+const BESAR = 'kata-muat font-display text-4xl font-bold tracking-tight lg:text-6xl lg:leading-[1.05]';
+const TAUTAN = 'inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 
-function LinkPesananSaya({ isAuthenticated }) {
+const BAGIAN_RESI = [
+  ['RG-', 'Ristrich Garment. Resi dari ekspedisi memakai nomor lain.'],
+  ['2026-', 'Tahun formulir pemesanan dikirim.'],
+  ['8812', 'Empat angka acak milik satu pesanan.'],
+];
+
+function LinkPesananSaya({ className }) {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   return isAuthenticated ? (
-    <Link to="/riwayat" className={linkClass}>Buka Pesanan Saya</Link>
+    <Link to="/riwayat" className={className}>Buka Pesanan Saya</Link>
   ) : (
-    <Link to="/login?redirect=%2Friwayat" className={linkClass}>Masuk untuk melihat resi Anda</Link>
+    <Link to="/login?redirect=%2Friwayat" className={className}>Masuk untuk melihat resi Anda</Link>
+  );
+}
+
+function Butir({ nama, children }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-sm">{nama}</dt>
+      <dd className="mt-0.5 break-words text-lg font-bold tabular-nums">{children}</dd>
+    </div>
+  );
+}
+
+function StatusPesanan({ data, liveNotification }) {
+  const selesai = keteranganSelesai(data);
+  const batal = data.status_pemesanan === 'Dibatalkan';
+  return (
+    <>
+      <h2 className={BESAR}><Kata>{data.status_pemesanan}</Kata></h2>
+      {liveNotification && (
+        <p role="status" className="hero-rise mt-3 inline-block rounded-lg bg-slate-950 px-4 py-2 text-base text-white">
+          Baru diperbarui: <strong>{liveNotification.status}</strong>, <span className="tabular-nums">{liveNotification.time} WIB</span>
+        </p>
+      )}
+      {batal && (
+        <p className="hero-rise mt-3 max-w-3xl text-lg font-semibold leading-relaxed">
+          {data.alasan_batal || 'Alasan pembatalan belum dicatat admin. Hubungi admin untuk penjelasan lebih lanjut.'}
+        </p>
+      )}
+      {data.status_step === 0 && !batal && (
+        <p className="hero-rise mt-3 max-w-3xl text-lg leading-relaxed">Admin akan memeriksa desain dan ketersediaan bahan sebelum produksi.</p>
+      )}
+      <dl className="hero-rise mt-5 grid grid-cols-2 gap-x-6 gap-y-4 lg:flex lg:flex-wrap lg:gap-x-14" style={{ '--i': 4 }}>
+        {selesai && <div className="col-span-2"><Butir nama={selesai.label}>{selesai.nilai}</Butir></div>}
+        {data.status_pemesanan === 'Selesai' && <div className="col-span-2"><Butir nama="Pengiriman">{keteranganPengiriman(data)}</Butir></div>}
+        <Butir nama="Atas nama">{data.pelanggan_nama}</Butir>
+        <Butir nama="Jumlah">{data.total_pcs} pcs</Butir>
+        <Butir nama="Pesanan masuk">{formatDateIndo(data.tanggal_masuk)}</Butir>
+      </dl>
+      {selesai?.catatan && <p className="mt-3 max-w-3xl break-words text-base font-semibold">{selesai.catatan}</p>}
+    </>
   );
 }
 
 export default function LacakPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const queryResi = searchParams.get('resi');
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const queryResi = searchParams.get('resi')?.trim();
   const { loading, data, error, trackOrder, searchedResi, wsConnected, liveNotification } = useTracking();
 
   useEffect(() => {
-    if (queryResi && queryResi.trim()) {
-      trackOrder(queryResi.trim());
-    }
+    if (queryResi) trackOrder(queryResi);
   }, [queryResi, trackOrder]);
 
   const handleSearch = (resi) => {
@@ -40,132 +89,121 @@ export default function LacakPage() {
     }
   };
 
+  const hasil = queryResi && !loading && !error ? data : null;
+  const gagal = queryResi && !loading && error;
+  let langkah = queryResi ? 0 : TAHAP_PRODUKSI.length;
+  if (hasil && hasil.status_pemesanan !== 'Dibatalkan') langkah = hasil.status_step;
+
   return (
-    <MainLayout activePage="/lacak">
-      <div className="max-w-5xl mx-auto pt-4 sm:pt-8 pb-16">
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end mb-8">
-          <div className="max-w-xl">
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight font-display">
-              Lacak pesanan konveksi
+    <MainLayout activePage="/lacak" fullWidth>
+      <section aria-labelledby="lacak-judul" className="overflow-clip bg-amber-500 text-slate-950">
+        <div className={`${WADAH} pb-8 pt-8 lg:pb-9 lg:pt-10`}>
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-10">
+            <h1 id="lacak-judul" className={queryResi ? 'font-display text-xl font-bold tracking-tight lg:text-2xl' : BESAR}>
+              {hasil ? `Pesanan ${hasil.kode_resi}` : queryResi ? 'Lacak pesanan konveksi' : <Kata>Lacak pesanan konveksi</Kata>}
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
-              Masukkan nomor resi untuk melihat pesanan Anda sedang di tahap mana, dari verifikasi
-              admin, potong dan jahit, sampai siap diambil.
-            </p>
-          </div>
-          <div>
-            <label htmlFor="cari-resi" className="block text-sm font-semibold text-slate-900 mb-2">
-              Nomor resi
-            </label>
-            <SearchResiInput
-              key={queryResi || 'kosong'}
-              inputId="cari-resi"
-              onSearch={handleSearch}
-              defaultValue={queryResi || ''}
-              loading={loading}
-              placeholder="RG-2026-0001"
-            />
-          </div>
-        </section>
-
-        <section aria-live="polite" aria-busy={loading} className="mb-12">
-          {loading ? (
-            <div className="bg-white rounded-2xl px-6 sm:px-8 py-8 min-h-[420px]">
-              <p className="sr-only">Mencari resi {searchedResi}...</p>
-              <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
-                <div className="h-9 w-56 rounded-md bg-slate-100" />
-                <div className="h-4 w-72 max-w-full rounded bg-slate-100 mt-3" />
-                <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-12">
-                  {TAHAP_PRODUKSI.map((t) => (
-                    <div key={t.label}>
-                      <div className="h-[18px] w-[18px] rounded-[4px] bg-slate-100" />
-                      <div className="h-4 w-28 rounded bg-slate-100 mt-5" />
-                      <div className="h-3 w-full rounded bg-slate-100 mt-3" />
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <div>
+              <label htmlFor="cari-resi" className="mb-2 block text-base font-semibold">Nomor resi</label>
+              <SearchResiInput
+                key={queryResi || 'kosong'}
+                inputId="cari-resi"
+                onSearch={handleSearch}
+                defaultValue={queryResi || ''}
+                loading={loading}
+                placeholder="RG-2026-8812"
+                besar
+              />
             </div>
-          ) : error ? (
-            <div className="bg-white rounded-2xl px-6 sm:px-8 py-8 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
-              <div className="max-w-xl">
-                <h2 className="text-xl font-extrabold text-slate-950 font-display">Resi belum bisa ditampilkan</h2>
-                <p className="text-sm text-slate-700 mt-2 leading-relaxed">{error}</p>
-                <p className="text-sm text-slate-500 mt-3 leading-relaxed">
-                  Format resi CV Ristrich: <span className="font-semibold text-slate-800 tabular-nums">RG-tahun-nomor</span>,
-                  misalnya <span className="font-semibold text-slate-800 tabular-nums">RG-2026-0001</span>.
-                  Resi yang benar selalu tercantum di halaman Pesanan Saya.
+          </div>
+
+          <div aria-live="polite" aria-busy={Boolean(loading)} className={queryResi ? 'mt-6 lg:min-h-36' : 'mt-4'}>
+            {!queryResi && (
+              <p className="hero-rise max-w-2xl text-base leading-relaxed lg:text-lg" style={{ '--i': 3 }}>
+                Masukkan nomor resi untuk melihat pesanan Anda sedang di tahap mana, dari verifikasi admin sampai siap diambil atau dikirim.
+              </p>
+            )}
+            {loading && <p className={BESAR}><Kata>{`Mencari ${searchedResi}`}</Kata></p>}
+            {gagal && (
+              <>
+                <h2 className={BESAR}><Kata>Resi belum bisa ditampilkan</Kata></h2>
+                <p className="hero-rise mt-3 max-w-3xl text-lg font-semibold leading-relaxed" style={{ '--i': 2 }}>{error}</p>
+                <p className="hero-rise mt-1 max-w-3xl text-base leading-relaxed" style={{ '--i': 3 }}>
+                  Format resi CV Ristrich: RG-tahun-nomor, misalnya <span className="font-semibold tabular-nums">RG-2026-8812</span>. Resi yang benar selalu tercantum di halaman Pesanan Saya.
                 </p>
-              </div>
-              <LinkPesananSaya isAuthenticated={isAuthenticated} />
-            </div>
-          ) : data ? (
-            <TrackingTimeline
-              data={data}
-              wsConnected={wsConnected}
-              liveNotification={liveNotification}
-              onRefresh={() => trackOrder(searchedResi)}
-            />
-          ) : (
-            <div className="bg-white rounded-2xl px-6 sm:px-8 py-8 grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-              <div>
-                <h2 className="text-xl font-extrabold text-slate-950 font-display leading-snug">
-                  Resi terbit begitu formulir pemesanan terkirim
-                </h2>
-                <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                  Nomor resi setiap pesanan tercantum di halaman Pesanan Saya. Resi bisa dibagikan ke
-                  rekan kantor, karena halaman ini hanya menampilkan nama depan dan inisial pemesan.
-                </p>
-                <div className="mt-2">
-                  <LinkPesananSaya isAuthenticated={isAuthenticated} />
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900 mb-4">Arti setiap status</h3>
-                <p className="mb-4 text-sm text-slate-600">Sebelum tahap pertama, pesanan menunggu konfirmasi admin. Gunakan resi untuk memeriksa keputusan admin.</p>
-                <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                  {TAHAP_PRODUKSI.map((t, i) => (
-                    <div key={t.label} className="flex gap-3">
-                      <span
-                        aria-hidden="true"
-                        className={`mt-1 shrink-0 w-3 h-3 rounded-[3px] ${i === TAHAP_PRODUKSI.length - 1 ? 'bg-amber-500' : 'bg-slate-900'}`}
-                      />
-                      <div>
-                        <dt className="text-sm font-bold text-slate-950">{t.label}</dt>
-                        <dd className="text-sm text-slate-600 mt-0.5 leading-relaxed">{t.description}</dd>
-                      </div>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-          )}
-        </section>
-
-        <section
-          aria-labelledby="bantuan-resi-title"
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-slate-900 text-white px-6 sm:px-8 py-6"
-        >
-          <div className="max-w-xl">
-            <h2 id="bantuan-resi-title" className="text-base font-bold font-display">
-              Resi hilang atau status lama tidak berubah?
-            </h2>
-            <p className="text-sm text-slate-300 mt-1 leading-relaxed">
-              Hubungi admin dengan menyebutkan nama pemesan dan tanggal pemesanan.
-            </p>
+                <LinkPesananSaya className={`${TAUTAN} mt-1 decoration-slate-950 focus-visible:outline-slate-950`} />
+              </>
+            )}
+            {hasil && <StatusPesanan data={hasil} liveNotification={liveNotification} />}
           </div>
-          <a
-            href={waLink('Halo CV Ristrich Garment, saya ingin menanyakan status pesanan saya')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="tombol tombol-terang tombol-md gap-2"
-          >
-            <IkonWhatsApp sx={{ fontSize: 18, color: '#15803d' }} aria-hidden="true" />
-            <span>Tanya admin di WhatsApp</span>
-          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="tahap-title" className="overflow-clip bg-white">
+        <h2 id="tahap-title" className="sr-only">Tahap produksi</h2>
+        <JalurProduksi
+          tahap={hasil?.timeline?.length ? hasil.timeline : TAHAP_PRODUKSI}
+          langkah={langkah}
+          hasil={Boolean(hasil)}
+          mencari={loading}
+          kategori={hasil?.kategori_pakaian || 'Kemeja'}
+          warna={hasil?.warna_kain || 'Biru Benhur (#1F4FA0)'}
+        />
+      </section>
+
+      {hasil && <TrackingTimeline data={hasil} wsConnected={wsConnected} onRefresh={() => trackOrder(searchedResi)} />}
+
+      {!queryResi && (
+        <section aria-labelledby="resi-arti" className="overflow-clip bg-slate-950 py-20 text-white lg:py-28">
+          <div className={WADAH}>
+            <h2 id="resi-arti" className={JUDUL}><Kata>Resi terbit begitu formulir pemesanan terkirim</Kata></h2>
+            <div className="resi-besar mt-12 lg:mt-16">
+              <p aria-label="Contoh resi RG-2026-8812" className="kata-gulir relative inline-block whitespace-nowrap font-display font-bold tabular-nums tracking-tight">
+                {BAGIAN_RESI.map(([teks], i) => (
+                  <span key={teks} aria-hidden="true" className="kata"><span style={{ '--k': i * 3 }}>{teks}</span></span>
+                ))}
+                <span aria-hidden="true" className="resi-benang" />
+                <IkonJarum aria-hidden="true" className="resi-jarum" />
+              </p>
+              <dl className="resi-arti mt-6">
+                {BAGIAN_RESI.map(([teks, arti]) => (
+                  <div key={teks} className="muncul">
+                    <dt className="font-display text-xl font-bold text-amber-400 tabular-nums">{teks.replace('-', '')}</dt>
+                    <dd className="mt-1 max-w-xs text-base leading-relaxed">{arti}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="mt-14 grid gap-x-12 gap-y-8 text-base leading-relaxed lg:mt-20 lg:grid-cols-3 lg:text-lg">
+              <p className="muncul">Sebelum tahap pertama, pesanan menunggu konfirmasi admin. Gunakan resi untuk memeriksa keputusan admin.</p>
+              <p className="muncul">Resi bisa dibagikan ke rekan kantor, karena halaman ini hanya menampilkan nama depan dan inisial pemesan.</p>
+              <div className="muncul">
+                <p>Nomor resi setiap pesanan tercantum di halaman Pesanan Saya.</p>
+                <LinkPesananSaya className={`${TAUTAN} mt-1 decoration-amber-500 hover:decoration-white focus-visible:outline-amber-400`} />
+              </div>
+            </div>
+          </div>
         </section>
-      </div>
+      )}
+
+      <section aria-labelledby="bantuan-resi-title" className="-mb-24 overflow-clip bg-white text-slate-950">
+        <div className="penutup grid">
+          <div className="penutup-teks self-center py-16 lg:py-24">
+            <h2 id="bantuan-resi-title" className={JUDUL}><Kata>Resi hilang atau status lama tidak berubah?</Kata></h2>
+            <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">Hubungi admin dengan menyebutkan nama pemesan dan tanggal pemesanan.</p>
+            <a
+              href={waLink('Halo CV Ristrich Garment, saya ingin menanyakan status pesanan saya')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tombol tombol-primary tombol-lg mt-7 gap-2"
+            >
+              <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Tanya admin di WhatsApp
+            </a>
+          </div>
+          <div className="penutup-foto paralaks h-56 overflow-clip md:h-auto">
+            <img src="/foto/jahitan.webp" alt="Jahitan benang kuning di atas kain denim" loading="lazy" className="h-full w-full object-cover" />
+          </div>
+        </div>
+      </section>
     </MainLayout>
   );
 }
