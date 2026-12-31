@@ -1,10 +1,8 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { IkonWhatsApp } from '../atoms/ikon';
+import { IkonJam, IkonLokasi, IkonSurat, IkonTelepon, IkonWhatsApp } from '../atoms/ikon';
+import LabelJahit from '../molecules/LabelJahit';
+import Tenunan from '../molecules/Tenunan';
 import { ALAMAT_WORKSHOP, EMAIL, TELEPON, waLink } from '../../constants/kontak';
-
-const linkClass =
-  'inline-flex items-center min-h-[44px] text-sm text-slate-300 hover:text-white hover:underline decoration-amber-500 decoration-2 underline-offset-4 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400';
 
 const PRODUK = [
   'Kemeja PDH & PDL instansi',
@@ -24,99 +22,72 @@ const PELANGGAN = [
   { to: '/profil', label: 'Tentang kami' },
 ];
 
+const KONTAK = [
+  { Ikon: IkonLokasi, nama: 'Alamat workshop', isi: ALAMAT_WORKSHOP },
+  { Ikon: IkonJam, nama: 'Jam kerja', isi: 'Senin sampai Sabtu, 08.00\u2060–\u206017.00 WIB' },
+  { Ikon: IkonTelepon, nama: 'Telepon', isi: TELEPON, ke: `tel:${TELEPON.replace(/\D/g, '')}` },
+  { Ikon: IkonSurat, nama: 'Email', isi: EMAIL, ke: `mailto:${EMAIL}` },
+];
+
+const Tautan = ({ to, children }) => <Link to={to} className="kaki-tautan"><span>{children}</span></Link>;
+
 export function Footer() {
   return (
-    <footer className="bg-slate-950 text-slate-400 mt-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="w-10 h-10 rounded-md bg-amber-500 text-slate-950 flex items-center justify-center font-black text-sm"
+    <footer className="kaki mt-24">
+      <Tenunan anyaman="drill" warna="#0f172a" className="kaki-kain" />
+      <div aria-hidden="true" className="kaki-jahitan" />
+      <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+        <div className="grid gap-x-12 gap-y-12 lg:grid-cols-12">
+          <div className="items-center gap-x-6 sm:grid sm:grid-cols-2 lg:col-span-4 lg:block xl:col-span-5">
+            <LabelJahit judul="Ristrich Garment" baris="Konveksi seragam di Cimahi" />
+            <div>
+              <p className="mt-8 max-w-sm text-base leading-relaxed text-slate-200 sm:mt-0 lg:mt-8">
+                Seragam kerja, polo bordir, wearpack, dan kaos sablon untuk instansi, perusahaan, dan komunitas.
+              </p>
+              <a
+                href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pembuatan seragam')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tombol tombol-terang tombol-lg mt-6 gap-2"
               >
-                RG
-              </span>
-              <span className="text-lg font-black tracking-tight text-white font-display">
-                CV Ristrich Garment
-              </span>
+                <IkonWhatsApp aria-hidden="true" sx={{ fontSize: 20, color: '#15803d' }} />
+                Chat admin di WhatsApp
+              </a>
             </div>
-            <p className="text-sm text-slate-400 leading-relaxed mt-4 max-w-md">
-              Konveksi seragam kerja, polo bordir, wearpack, dan kaos sablon untuk instansi,
-              perusahaan, dan komunitas.
-            </p>
-
-            <dl className="mt-8 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-1">
-              <div>
-                <dt className="text-slate-400">Alamat workshop</dt>
-                <dd className="text-slate-200 mt-0.5 leading-relaxed">
-                  {ALAMAT_WORKSHOP}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-400">Jam kerja</dt>
-                <dd className="text-slate-200 mt-0.5">Senin sampai Sabtu, 08.00-17.00 WIB</dd>
-              </div>
-              <div>
-                <dt className="text-slate-400">Telepon</dt>
-                <dd>
-                  <a href={`tel:${TELEPON.replace(/\D/g, '')}`} className={`${linkClass} tabular-nums text-slate-200`}>
-                    {TELEPON}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-400">Email</dt>
-                <dd>
-                  <a href={`mailto:${EMAIL}`} className={`${linkClass} text-slate-200`}>
-                    {EMAIL}
-                  </a>
-                </dd>
-              </div>
-            </dl>
-
-            <a
-              href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pembuatan seragam')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="tombol tombol-terang tombol-lg mt-6 gap-2"
-            >
-              <IkonWhatsApp aria-hidden="true" sx={{ fontSize: 18, color: '#15803d' }} />
-              Chat admin di WhatsApp
-            </a>
           </div>
 
-          <nav aria-label="Produk" className="lg:col-span-3 lg:col-start-7">
-            <h2 className="text-sm font-bold text-white font-display">Produk</h2>
-            <ul className="mt-2">
-              {PRODUK.map((label) => (
-                <li key={label}>
-                  <Link to="/layanan" className={linkClass}>{label}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Pelanggan" className="lg:col-span-3">
-            <h2 className="text-sm font-bold text-white font-display">Pelanggan</h2>
-            <ul className="mt-2">
-              {PELANGGAN.map((item) => (
-                <li key={item.to}>
-                  <Link to={item.to} className={linkClass}>{item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:col-span-8 xl:col-span-7 lg:grid-cols-[1.15fr_0.9fr_1.25fr] lg:gap-x-8">
+            <nav aria-labelledby="kaki-produk">
+              <h2 id="kaki-produk" className="kaki-judul">Produk</h2>
+              <ul>{PRODUK.map((label) => <li key={label}><Tautan to="/layanan">{label}</Tautan></li>)}</ul>
+            </nav>
+            <nav aria-labelledby="kaki-pelanggan">
+              <h2 id="kaki-pelanggan" className="kaki-judul">Pelanggan</h2>
+              <ul>{PELANGGAN.map(({ to, label }) => <li key={to}><Tautan to={to}>{label}</Tautan></li>)}</ul>
+            </nav>
+            <section aria-labelledby="kaki-workshop" className="col-span-2 lg:col-span-1">
+              <h2 id="kaki-workshop" className="kaki-judul">Workshop</h2>
+              <ul className="grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-1">
+                {KONTAK.map(({ Ikon, nama, isi, ke }) => (
+                  <li key={nama} className="flex min-h-11 items-start gap-3 py-2 text-base leading-7 text-slate-200">
+                    <Ikon aria-hidden="true" sx={{ fontSize: 20, mt: '4px', color: '#f59e0b' }} />
+                    <span className="sr-only">{nama}: </span>
+                    {ke ? <a href={ke} className="kaki-tautan -my-2"><span>{isi}</span></a> : isi}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </div>
 
-        <div className="mt-16 flex flex-col sm:flex-row justify-between gap-2 sm:pr-40 text-sm text-slate-400">
-          <p className="flex min-h-[44px] flex-wrap items-center gap-x-4">
-            © {new Date().getFullYear()} CV Ristrich Garment
+        <div className="kaki-dasar">
+          <p className="flex flex-wrap gap-x-5 gap-y-1 py-2">
+            <span>© {new Date().getFullYear()} CV Ristrich Garment</span>
             <span className="tabular-nums">NIB 1289000451234</span>
           </p>
           <p className="flex flex-wrap gap-x-6">
-            <Link to="/syarat-layanan" className={linkClass}>Syarat layanan</Link>
-            <Link to="/kebijakan-privasi" className={linkClass}>Kebijakan privasi</Link>
+            <Tautan to="/syarat-layanan">Syarat layanan</Tautan>
+            <Tautan to="/kebijakan-privasi">Kebijakan privasi</Tautan>
           </p>
         </div>
       </div>
