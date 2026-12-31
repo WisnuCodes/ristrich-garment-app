@@ -1,9 +1,10 @@
 ﻿import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import Dialog from '@mui/material/Dialog';
 import { IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
 import { usePortofolio } from '../../hooks/usePortofolio';
 import Spinner from '../atoms/Spinner';
+import TautanPortofolio from '../atoms/TautanPortofolio';
 
 export function quantity(item) {
   return item.jumlah_produksi > 0 ? item.jumlah_produksi.toLocaleString('id-ID') + ' pcs' : null;
@@ -21,7 +22,7 @@ export function ProjectPhoto({ item, detail = false }) {
 
   return (
     <>
-      <button type="button" aria-label={`Perbesar foto ${item.judul}`} onClick={() => setOpen(true)}
+      <button type="button" data-foto-utama={detail ? item.id : undefined} aria-label={`Perbesar foto ${item.judul}`} onClick={() => setOpen(true)}
         className={`group relative block w-full overflow-hidden bg-slate-100 cursor-zoom-in focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-amber-500 focus-visible:z-10 ${frame}`}>
         <img src={src} alt={item.judul} loading={detail ? 'eager' : 'lazy'} onError={() => setFailed(true)}
           className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
@@ -30,7 +31,7 @@ export function ProjectPhoto({ item, detail = false }) {
         </span>
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="lg" aria-label={item.judul}>
-        <div className="relative bg-slate-950 text-white overflow-auto">
+        <div data-kartu-foto className="relative bg-slate-950 text-white overflow-auto">
           <button aria-label="Tutup foto" onClick={() => setOpen(false)}
             className="absolute top-3 right-3 bg-slate-900 rounded-lg p-2.5 hover:bg-slate-700">
             <IkonTutup />
@@ -38,7 +39,7 @@ export function ProjectPhoto({ item, detail = false }) {
           <img src={src} alt={item.judul} className="w-full max-h-[72dvh] object-contain" />
           <div className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
             <strong>{item.judul}</strong>
-            {!detail && <Link className="text-amber-400 py-3 hover:underline" to={`/portofolio/${item.id}`}>Lihat detail</Link>}
+            {!detail && <TautanPortofolio item={item} className="text-amber-400 py-3 hover:underline">Lihat detail</TautanPortofolio>}
           </div>
         </div>
       </Dialog>
@@ -50,9 +51,9 @@ export function ProjectCards({ items }) {
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {items.map(item => (
-        <article key={item.id} data-ui="portfolio-card" className="min-w-0 bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col hover:border-slate-400 transition-colors">
+        <article key={item.id} data-ui="portfolio-card" data-kartu-foto className="min-w-0 bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col hover:border-slate-400 transition-colors">
           <ProjectPhoto item={item} />
-          <Link to={`/portofolio/${item.id}`} className="group flex flex-col flex-1 px-5 pt-5 focus-visible:outline-offset-[-4px]">
+          <TautanPortofolio item={item} className="group flex flex-col flex-1 px-5 pt-5 focus-visible:outline-offset-[-4px]">
             <div className="flex justify-between gap-3 items-center text-xs font-semibold">
               <span className="text-amber-800">{item.kategori}</span>
               <span className="font-mono tabular-nums text-slate-600">{quantity(item)}</span>
@@ -62,7 +63,7 @@ export function ProjectCards({ items }) {
             <span className="mt-auto border-t border-slate-200 flex items-center justify-between py-4 text-sm font-semibold">
               Lihat detail <IkonPanahKanan fontSize="small" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
             </span>
-          </Link>
+          </TautanPortofolio>
         </article>
       ))}
     </div>

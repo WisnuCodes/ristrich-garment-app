@@ -33,7 +33,7 @@ export function Navbar() {
   const utama = admin ? { label: 'Panel Admin', path: '/admin/dashboard' } : { label: 'Pesan Busana', path: '/pesan' };
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200"
+    <header className="[view-transition-name:navigasi] sticky top-0 z-40 bg-white border-b border-slate-200"
       onKeyDown={event => {
         if (event.key === 'Escape' && mobileOpen) {
           setMobileOpen(false);
