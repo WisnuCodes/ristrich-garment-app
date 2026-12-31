@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PesananResource;
 use App\Models\User;
+use App\Notifications\AturUlangSandi;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PelangganController extends Controller
 {
@@ -89,11 +92,23 @@ class PelangganController extends Controller
             'name'         => $validated['name'],
             'email'        => $validated['email'],
             'phone_number' => $validated['phone_number'],
-            'password'     => bcrypt($validated['password'] ?? 'password123'),
+            'password'     => $validated['password'] ?? Str::random(40),
             'role'         => 'pelanggan',
         ]);
 
-        return $this->successResponse($pelanggan, 'Data pelanggan berhasil didaftarkan.', 201);
+        if (!empty($validated['password'])) {
+            return $this->successResponse($pelanggan, 'Akun pelanggan dibuat dengan kata sandi yang Anda isi.', 201);
+        }
+
+        $terkirim = rescue(function () use ($pelanggan) {
+            $pelanggan->notify(new AturUlangSandi(Password::createToken($pelanggan), undangan: true));
+
+            return true;
+        }, false);
+
+        return $this->successResponse($pelanggan, $terkirim
+            ? "Akun dibuat. Tautan untuk membuat kata sandi dikirim ke {$pelanggan->email}."
+            : 'Akun dibuat, tetapi email undangan gagal terkirim. Minta pelanggan membuka "Lupa kata sandi" di halaman masuk.', 201);
     }
 
     /**

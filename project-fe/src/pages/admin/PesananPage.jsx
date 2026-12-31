@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminOrderTable from '../../components/organisms/AdminOrderTable';
 import AdminButton from '../../components/atoms/AdminButton';
+import PindahHalaman from '../../components/molecules/PindahHalaman';
 import { pesananService } from '../../services/pesananService';
 
 export default function PesananPage() {
@@ -64,13 +65,8 @@ export default function PesananPage() {
         onFilter={change => setFilters(prev => ({ ...prev, ...change, page: 1 }))}
         onOrderUpdated={refresh}
       />
-      {lastPage > 1 && (
-        <nav aria-label="Halaman pesanan" className="mt-4 flex flex-wrap items-center justify-end gap-3 text-sm">
-          <AdminButton disabled={loading || filters.page <= 1} onClick={() => setFilters({ ...filters, page: filters.page - 1 })}>Sebelumnya</AdminButton>
-          <span>{filters.page} / {lastPage}</span>
-          <AdminButton disabled={loading || filters.page >= lastPage} onClick={() => setFilters({ ...filters, page: filters.page + 1 })}>Berikutnya</AdminButton>
-        </nav>
-      )}
+      <PindahHalaman label="Halaman pesanan" page={filters.page} last={lastPage} disabled={loading}
+        onPage={page => setFilters({ ...filters, page })} />
     </AdminLayout>
   );
 }
