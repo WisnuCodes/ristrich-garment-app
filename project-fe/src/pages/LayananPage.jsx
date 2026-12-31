@@ -151,7 +151,7 @@ export default function LayananPage() {
       const res = await catalogService.getLayanan();
       if (!signal?.cancelled) setLayananList(res.data || []);
     } catch (err) {
-      if (!signal?.cancelled) setError(err.response?.data?.message || 'Katalog belum bisa dimuat.');
+      if (!signal?.cancelled) setError(err.response?.data?.message || 'Daftar produk belum bisa dimuat.');
     } finally {
       if (!signal?.cancelled) setLoading(false);
     }
@@ -183,7 +183,7 @@ export default function LayananPage() {
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl">
               <h1 id="katalog-judul" className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-display">
-                Katalog layanan
+                Produk &amp; Harga
               </h1>
               <p className="mt-3 text-base text-slate-600 leading-relaxed">
                 Jenis pakaian yang rutin kami jahit, lengkap dengan harga dasar, minimal order, dan bahan
@@ -252,23 +252,23 @@ export default function LayananPage() {
               </div>
             ) : error ? (
               <div className="rounded-lg bg-white p-8 max-w-xl">
-                <h2 className="text-lg font-bold text-slate-900">Katalog belum bisa dimuat</h2>
+                <h2 className="text-lg font-bold text-slate-900">Daftar produk belum bisa dimuat</h2>
                 <p className="mt-1 text-sm text-slate-600">{error} Biasanya karena koneksi ke server terputus sebentar.</p>
                 <button
                   type="button"
                   onClick={() => fetchLayanan()}
                   className="mt-5 inline-flex items-center min-h-[44px] px-4 rounded-md bg-slate-900 text-sm font-semibold text-white hover:bg-slate-700"
                 >
-                  Muat ulang katalog
+                  Muat ulang
                 </button>
               </div>
             ) : hasil.length === 0 ? (
               <div className="rounded-lg bg-white p-8 max-w-xl">
                 <h2 className="text-lg font-bold text-slate-900">
-                  {q ? `Tidak ada yang cocok dengan "${search.trim()}"` : 'Belum ada layanan di kategori ini'}
+                  {q ? `Tidak ada yang cocok dengan "${search.trim()}"` : 'Belum ada produk di kategori ini'}
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Coba kata lain, atau tulis kebutuhan Anda langsung di formulir pemesanan. Model di luar katalog
+                  Coba kata lain, atau tulis kebutuhan Anda langsung di formulir pemesanan. Model di luar daftar ini
                   tetap bisa dikerjakan.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -324,7 +324,7 @@ export default function LayananPage() {
         <section aria-labelledby="custom-judul" className="bg-slate-900 text-white rounded-lg px-6 py-10 sm:px-10 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-8 md:items-center">
           <div className="max-w-xl">
             <h2 id="custom-judul" className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Modelnya tidak ada di katalog?
+              Modelnya belum ada di daftar?
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
               Kirim foto contoh atau pola sendiri. Tambahan seperti scotchlite reflektor, furing, saku ekstra, dan

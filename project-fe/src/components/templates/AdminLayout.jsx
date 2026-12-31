@@ -1,11 +1,10 @@
-﻿import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import PermMediaOutlinedIcon from '@mui/icons-material/PermMediaOutlined';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
@@ -16,13 +15,14 @@ import Drawer from '@mui/material/Drawer';
 import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
 import Spinner from '../atoms/Spinner';
+import Inisial from '../atoms/Inisial';
 import Lonceng from '../organisms/Lonceng';
+import MenuAkun from '../organisms/MenuAkun';
 import Hitungan from '../atoms/Hitungan';
 import { useKabarStore } from '../../stores/kabarStore';
 
 export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashboard Administrator' }) {
-  const { user, isLoading, logout } = useAuth();
-  const navigate = useNavigate();
+  const { isLoading } = useAuth();
   const [open, setOpen] = React.useState(false);
   const chatBelumDibaca = useKabarStore((s) => s.chatBelumDibaca);
 
@@ -36,11 +36,6 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
     { key: 'pelanggan', label: 'Pelanggan', path: '/admin/pelanggan', icon: <PeopleAltOutlinedIcon fontSize="small" /> },
     { key: 'konten', label: 'Konten situs', path: '/admin/konten', icon: <PermMediaOutlinedIcon fontSize="small" /> },
   ];
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
 
   if (isLoading) {
     return (
@@ -67,15 +62,6 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
         <Link to="/" className="flex gap-3 items-center min-h-11 px-3 rounded-lg font-medium hover:bg-slate-100">
           <ArrowBackOutlinedIcon fontSize="small" /> Lihat situs
         </Link>
-        <div className="border-t border-slate-200 pt-2 mt-2">
-          <Link to="/akun" title="Ubah profil dan kata sandi" className="block rounded-lg px-3 py-2 hover:bg-slate-100">
-            <div className="truncate font-semibold">{user?.name || 'Administrator'}</div>
-            <div className="text-xs text-slate-600 break-all">{user?.email}</div>
-          </Link>
-        </div>
-        <button onClick={handleLogout} className="flex gap-3 items-center w-full min-h-11 mt-2 px-3 rounded-lg text-rose-800 hover:bg-rose-50 font-medium">
-          <LogoutOutlinedIcon fontSize="small" /> Keluar
-        </button>
       </div>
     </div>
   );
@@ -85,12 +71,14 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
       <header className="h-[48px] shrink-0 flex items-center pr-4 lg:pl-5">
         <button aria-label="Buka menu admin" aria-expanded={open} onClick={() => setOpen(true)} className="lg:hidden ml-1 w-11 h-11 rounded-lg hover:bg-slate-100"><Menu /></button>
         <div className="flex gap-2 items-center lg:w-[208px]">
-          <span className="grid place-items-center w-7 h-7 rounded-md bg-slate-950 text-amber-400 text-xs font-bold">RG</span>
+          <Inisial ukuran="kecil" />
           <span className="font-bold tracking-tight">Ristrich Garment</span>
         </div>
         <span className="hidden sm:block text-sm text-slate-600 sm:ml-5 lg:ml-0">{title}</span>
-        <span className="ml-auto mr-2 text-sm text-slate-600">Admin</span>
-        <Lonceng />
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <Lonceng />
+          <MenuAkun />
+        </div>
       </header>
       <div className="flex flex-1 min-h-0 pb-[8px] pr-[8px] pl-[8px] lg:pl-0">
         <aside className="hidden lg:block w-[228px] shrink-0">{navigation}</aside>

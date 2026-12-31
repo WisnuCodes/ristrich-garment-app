@@ -100,7 +100,7 @@ export default function KontenPage() {
       }
       setLoading(false);
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal memuat konten katalog.');
+      setError(err.response?.data?.message || 'Gagal memuat konten.');
       setLoading(false);
     }
   }, [activeTab]);
@@ -196,7 +196,7 @@ export default function KontenPage() {
   };
 
   const handleDeletePorto = async (id) => {
-    if (!window.confirm('Yakin ingin menghapus portofolio ini dari katalog publik?')) return;
+    if (!window.confirm('Yakin ingin menghapus portofolio ini dari situs?')) return;
     try {
       await catalogService.deletePortofolio(id);
       fetchData();
@@ -209,7 +209,7 @@ export default function KontenPage() {
   const handleCreateLayanan = async (e) => {
     e.preventDefault();
     if (!layananForm.gambar) {
-      alert('Harap pilih gambar banner layanan.');
+      alert('Harap pilih foto produk.');
       return;
     }
 
@@ -241,7 +241,7 @@ export default function KontenPage() {
       fetchData();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.response?.data?.message || 'Gagal menambahkan layanan.');
+      alert(err.response?.data?.message || 'Gagal menambahkan produk.');
     }
   };
 
@@ -287,17 +287,17 @@ export default function KontenPage() {
       fetchData();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.response?.data?.message || 'Gagal memperbarui data layanan.');
+      alert(err.response?.data?.message || 'Gagal memperbarui produk.');
     }
   };
 
   const handleDeleteLayanan = async (id) => {
-    if (!window.confirm('Yakin ingin menghapus layanan ini dari katalog publik?')) return;
+    if (!window.confirm('Yakin ingin menghapus produk ini dari situs?')) return;
     try {
       await catalogService.deleteLayanan(id);
       fetchData();
     } catch (err) {
-      alert('Gagal menghapus layanan.');
+      alert('Gagal menghapus produk.');
     }
   };
 
@@ -306,8 +306,8 @@ export default function KontenPage() {
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 mb-6 gap-4" data-ui="page-header">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Katalog dan portofolio</h1>
-          <p className="mt-1 text-sm text-slate-600">Atur layanan, spesifikasi produksi, dan foto proyek yang tampil di situs.</p>
+          <h1 className="text-2xl font-bold tracking-tight">Produk dan portofolio</h1>
+          <p className="mt-1 text-sm text-slate-600">Atur produk, spesifikasi produksi, dan foto proyek yang tampil di situs.</p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -325,7 +325,7 @@ export default function KontenPage() {
               onClick={() => setModalLayananOpen(true)}
             >
               <AddIcon />
-              Tambah layanan
+              Tambah produk
             </AdminButton>
           )}
         </div>
@@ -358,14 +358,14 @@ export default function KontenPage() {
           }`}
         >
           <LayersOutlinedIcon sx={{ fontSize: 19 }} />
-          <span>Katalog Layanan ({layanans.length})</span>
+          <span>Produk ({layanans.length})</span>
         </button>
       </div>
 
       {/* Main Content */}
       {loading ? (
         <div className="py-24 flex justify-center bg-white rounded-2xl border border-slate-200" data-ui="loading-state">
-          <Spinner size={36} label="Memuat data katalog..." />
+          <Spinner size={36} label="Memuat data..." />
         </div>
       ) : error ? (
         <div data-ui="feedback-state" className="bg-rose-50 border border-rose-200 text-rose-800 p-6 rounded-2xl text-xs text-center">
@@ -449,7 +449,7 @@ export default function KontenPage() {
         layanans.length === 0 ? (
           <div data-ui="feedback-state" className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
             <LayersOutlinedIcon sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
-            <h3 className="text-sm font-bold text-slate-800 mt-2">Belum Ada Layanan</h3>
+            <h3 className="text-sm font-bold text-slate-800 mt-2">Belum ada produk</h3>
             <p className="text-2xs text-slate-400 mt-1">Tambahkan paket konveksi baru untuk klien Anda.</p>
           </div>
         ) : (
@@ -731,12 +731,12 @@ export default function KontenPage() {
       >
         <form onSubmit={handleCreateLayanan}>
           <DialogTitle sx={{ px: 2, py: 1, fontWeight: 800, fontSize: '1.125rem' }}>
-            Tambah Layanan Konveksi Baru
+            Tambah produk baru
           </DialogTitle>
           <DialogContent sx={{ px: 2, py: 2 }}>
             <div className="space-y-3.5">
               <Input
-                label="Nama Layanan Busana"
+                label="Nama produk"
                 placeholder="Contoh: Kemeja PDH & PDL Instansi"
                 value={layananForm.nama_layanan}
                 onChange={(e) => setLayananForm({ ...layananForm, nama_layanan: e.target.value })}
@@ -786,7 +786,7 @@ export default function KontenPage() {
               </div>
 
               <Textarea
-                label="Deskripsi Lengkap Spesifikasi Layanan"
+                label="Deskripsi produk"
                 placeholder="Spesifikasi jahitan, minimal order, dan keunggulan pengerjaan..."
                 value={layananForm.deskripsi}
                 onChange={(e) => setLayananForm({ ...layananForm, deskripsi: e.target.value })}
@@ -796,7 +796,7 @@ export default function KontenPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Foto Banner Layanan (Format Gambar, Max 5MB) <span className="text-rose-500">*</span>
+                  Foto produk (JPG atau PNG, maksimal 5 MB) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="file"
@@ -813,7 +813,7 @@ export default function KontenPage() {
               Batal
             </AdminButton>
             <AdminButton type="submit" variant="primary" loading={isSubmitting}>
-              Simpan layanan
+              Simpan produk
             </AdminButton>
           </DialogActions>
         </form>
@@ -829,12 +829,12 @@ export default function KontenPage() {
       >
         <form onSubmit={handleUpdateLayanan}>
           <DialogTitle sx={{ px: 2, py: 1, fontWeight: 800, fontSize: '1.125rem' }}>
-            Edit Spesifikasi Teknis Layanan Konveksi
+            Ubah produk
           </DialogTitle>
           <DialogContent sx={{ px: 2, py: 2 }}>
             <div className="space-y-3.5">
               <Input
-                label="Nama Layanan Busana"
+                label="Nama produk"
                 placeholder="Contoh: Kemeja PDH & PDL Instansi"
                 value={editLayananForm.nama_layanan}
                 onChange={(e) => setEditLayananForm({ ...editLayananForm, nama_layanan: e.target.value })}
@@ -884,7 +884,7 @@ export default function KontenPage() {
               </div>
 
               <Textarea
-                label="Deskripsi Lengkap Spesifikasi Layanan"
+                label="Deskripsi produk"
                 placeholder="Spesifikasi jahitan, minimal order, dan keunggulan pengerjaan..."
                 value={editLayananForm.deskripsi}
                 onChange={(e) => setEditLayananForm({ ...editLayananForm, deskripsi: e.target.value })}

@@ -62,7 +62,7 @@ export default function PortofolioDetailPage() {
         <div data-ui="error-state" className="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-xl mx-auto my-12 space-y-4">
           <div className="text-sm font-bold text-slate-900 font-display">Portofolio Tidak Ditemukan</div>
           <p className="text-xs text-slate-600 leading-relaxed">
-            {error || 'Dokumentasi portofolio yang Anda cari tidak tersedia di katalog.'}
+            {error || 'Dokumentasi portofolio yang Anda cari tidak tersedia.'}
           </p>
           <div className="pt-2">
             <Link to="/portofolio">

@@ -95,11 +95,11 @@ export default function LayananDetailPage() {
       <MainLayout activePage="/layanan">
         <div className="pt-6 pb-4 max-w-xl">
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            {notFound ? 'Layanan ini tidak ada di katalog' : 'Detail layanan belum bisa dimuat'}
+            {notFound ? 'Produk ini tidak ditemukan' : 'Detail produk belum bisa dimuat'}
           </h1>
           <p className="mt-2 text-sm text-slate-600 leading-relaxed">
             {notFound
-              ? 'Mungkin sudah dihapus atau tautannya salah ketik. Daftar lengkapnya ada di katalog.'
+              ? 'Mungkin sudah dihapus atau tautannya salah ketik. Daftar lengkapnya ada di Produk & Harga.'
               : 'Koneksi ke server terputus. Coba muat ulang beberapa saat lagi.'}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -109,7 +109,7 @@ export default function LayananDetailPage() {
               </button>
             )}
             <Link to="/layanan" className={notFound ? btnPrimary : btnSecondary}>
-              Buka katalog
+              Lihat semua produk
             </Link>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function LayananDetailPage() {
             <ol className="flex flex-wrap items-center gap-x-2 text-sm text-slate-600">
               <li><Link to="/" className="inline-flex min-h-[44px] items-center hover:text-slate-950 hover:underline underline-offset-4">Beranda</Link></li>
               <li aria-hidden="true">/</li>
-              <li><Link to="/layanan" className="inline-flex min-h-[44px] items-center hover:text-slate-950 hover:underline underline-offset-4">Katalog</Link></li>
+              <li><Link to="/layanan" className="inline-flex min-h-[44px] items-center hover:text-slate-950 hover:underline underline-offset-4">Produk &amp; Harga</Link></li>
               <li aria-hidden="true">/</li>
               <li aria-current="page" className="font-semibold text-slate-900">{nama}</li>
             </ol>
@@ -314,9 +314,9 @@ export default function LayananDetailPage() {
         {relatedItems.length > 0 && (
           <section aria-labelledby="lain-judul">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 id="lain-judul" className="text-2xl font-bold text-slate-900 tracking-tight">Layanan lain</h2>
+              <h2 id="lain-judul" className="text-2xl font-bold text-slate-900 tracking-tight">Produk lain</h2>
               <Link to="/layanan" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-950">
-                Semua layanan
+                Semua produk
               </Link>
             </div>
             <ul className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">

@@ -281,7 +281,7 @@ export default function HomePage() {
                   Mulai pesan
                 </Link>
                 <Link to="/layanan" className="inline-flex items-center justify-center min-h-12 px-5 lg:px-7 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-[0.98] transition">
-                  Lihat katalog
+                  Lihat produk
                 </Link>
               </div>
               <div className="hero-rise [--i:4] mt-3 flex flex-wrap items-center gap-x-5 text-sm font-medium text-slate-700">
