@@ -22,7 +22,7 @@ const terang = (hex) => {
   return r * 0.299 + g * 0.587 + b * 0.114 > 110;
 };
 
-const warnaJahitan = (kain) => (terang(kain) ? '#1e293b' : '#cbd5e1');
+export const warnaJahitan = (kain) => (terang(kain) ? '#1e293b' : '#cbd5e1');
 
 /** Baju di gambar memakai warna dan jenis pesanan pelanggan. */
 export function gayaKain(warna = '') {

@@ -5,7 +5,9 @@ import RupiahBergerak from '../atoms/RupiahBergerak';
 import { IkonWhatsApp, jenisProduk } from '../atoms/ikon';
 import { gayaKain } from '../molecules/AdeganLacak';
 import BagikanTautan from '../molecules/BagikanTautan';
+import Pilihan from '../molecules/Pilihan';
 import { BajuBertitik } from '../molecules/PratinjauBaju';
+import RincianHarga from '../molecules/RincianHarga';
 import Tenunan, { anyamanKain } from '../molecules/Tenunan';
 import {
   BORDIR_POSISI, FABRIC_COLORS, HARGA_EMBLEM, SABLON_JENIS, SABLON_POSISI, formatRupiah, hitungEstimasi, tambahanProduk,
@@ -22,30 +24,6 @@ function Kelompok({ judul, keterangan, children }) {
       {keterangan && <p className="mt-1 text-base text-slate-700">{keterangan}</p>}
       <div className="mt-3 grid gap-1.5 sm:grid-cols-2">{children}</div>
     </fieldset>
-  );
-}
-
-function Pilihan({ type = 'checkbox', name, checked, onChange, label, harga }) {
-  return (
-    <label className="peraga-bahan">
-      <input type={type} name={name} className="sr-only" checked={checked} onChange={onChange} />
-      <span className="block font-semibold leading-snug">{label}</span>
-      {harga && <span className="block text-sm tabular-nums">{harga}</span>}
-    </label>
-  );
-}
-
-function Rincian({ baris }) {
-  return (
-    <dl className="mt-3 space-y-2">
-      {baris.map((r) => (
-        <div key={r.label} className="spek-muncul flex items-baseline gap-2">
-          <dt className="min-w-0">{r.label}</dt>
-          <span aria-hidden="true" className="nota-titik" />
-          <dd className="shrink-0 font-bold tabular-nums text-slate-950">{formatRupiah(r.nilai)}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 
@@ -97,7 +75,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
           {jenis && sisi !== 'Foto' && estimasi && (
             <section aria-labelledby="label-judul" data-ayun={estimasi.rincian.length % 2} className="spek-label">
               <h2 id="label-judul" className="font-display text-lg font-bold">Rincian per pcs</h2>
-              <Rincian baris={estimasi.rincian} />
+              <RincianHarga baris={estimasi.rincian} />
             </section>
           )}
           {jenis && (
@@ -190,7 +168,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
           <div className="mt-9">
             <div className="spek-rincian-hp">
               <h2 id="rincian-judul" className="font-display text-xl font-bold tracking-tight text-slate-950">Rincian per pcs</h2>
-              <Rincian baris={estimasi.rincian} />
+              <RincianHarga baris={estimasi.rincian} />
             </div>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-700">
               Emblem tempel {formatRupiah(HARGA_EMBLEM)} per buah, jumlahnya diisi di formulir. Ini perkiraan, harga final dikirim admin setelah desain dicek.
