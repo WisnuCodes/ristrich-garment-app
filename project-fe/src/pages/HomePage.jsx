@@ -8,7 +8,8 @@ import {
   hitungEstimasi,
   formatRupiah,
 } from "../constants/orderOptions";
-import { IkonHitung, IkonNota, IkonPanahKanan, IkonPanahKiri, IkonProduk, IkonSudutBawah, IkonWhatsApp } from "../components/atoms/ikon";
+import AlurJahit from "../components/molecules/AlurJahit";
+import { IkonBordir, IkonGunting, IkonHitung, IkonKain, IkonMesinJahit, IkonNota, IkonPanahKanan, IkonPanahKiri, IkonProduk, IkonSetrika, IkonSudutBawah, IkonWhatsApp } from "../components/atoms/ikon";
 import { waLink } from '../constants/kontak';
 import { useProduk } from '../hooks/useProduk';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
@@ -53,33 +54,39 @@ const PENGADAAN = [
 const PRODUCTION_STAGES = [
   {
     title: "Konsultasi & Sampel",
+    Ikon: IkonKain,
     tool: "Nagata, Taipan, Lacoste",
     desc: "Gramasi kain dan fitting ukuran SNI ditentukan bersama, lalu 1 pcs sampel fisik dibuat untuk disetujui sebelum kain dipotong.",
     spec: "Sampel gratis untuk 100+ pcs",
   },
   {
     title: "Pola & Potong",
+    Ikon: IkonGunting,
     tool: "CAD Optitex, pisau potong elektrik",
     desc: "Pola didigitalkan agar bentangan kain efisien, kemudian kain dipotong bertumpuk dengan pisau elektrik.",
     spec: "Toleransi ±0,5 cm",
   },
   {
     title: "Bordir & Sablon",
+    Ikon: IkonBordir,
     tool: "Tajima 12 kepala",
     desc: "Logo instansi dibordir serentak di 12 kepala mesin agar kerapatan benang sama di setiap potong.",
     spec: "1.000 tusukan per menit",
   },
   {
     title: "Jahit & Rakit",
+    Ikon: IkonMesinJahit,
     tool: "Juki DDL-9000",
     desc: "Jahitan rantai di pundak, obras 5 benang anti-jebol, dan bartack penguat di titik yang paling sering tertarik.",
     spec: "Obras 5 benang",
   },
   {
     title: "QC Akhir",
+    Ikon: IkonSetrika,
     tool: "Setrika uap Stirovap",
     desc: "Ukuran dan jahitan diperiksa di 5 titik, sisa benang dibersihkan, lalu pakaian disetrika uap. Status resi berubah menjadi Selesai.",
     spec: "Cek status resi",
+    tautan: "/lacak",
   },
 ];
 
@@ -325,54 +332,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <ol className="grid grid-cols-1 lg:grid-cols-5 gap-y-10 lg:gap-x-8">
-            {PRODUCTION_STAGES.map((stage, idx) => {
-              const isLast = idx === PRODUCTION_STAGES.length - 1;
-              return (
-                <li
-                  key={stage.title}
-                  data-ui="pipeline-step"
-                  className="relative flex flex-col pl-8 lg:pl-0 lg:pt-9 max-w-xl"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute bg-slate-200 left-[5px] top-1 -bottom-10 w-1 lg:left-0 lg:top-[5px] lg:bottom-auto lg:w-auto lg:h-1 ${
-                      isLast ? "hidden lg:block lg:right-0" : "lg:-right-8"
-                    }`}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-0 top-[3px] lg:top-0 w-3.5 h-3.5 rounded-[3px] ${
-                      isLast ? "bg-amber-500" : "bg-slate-900"
-                    }`}
-                  />
-                  <h3 className="text-base font-bold text-slate-950 font-display leading-snug">
-                    {stage.title}
-                  </h3>
-                  <p className="text-xs font-medium text-slate-500 mt-1">
-                    {stage.tool}
-                  </p>
-                  <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-                    {stage.desc}
-                  </p>
-                  <div className="mt-auto pt-4">
-                    {isLast ? (
-                      <Link
-                        to="/lacak"
-                        className="inline-flex items-center min-h-[44px] text-sm font-semibold text-slate-900 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-900 transition-colors rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
-                      >
-                        {stage.spec}
-                      </Link>
-                    ) : (
-                      <p className="flex items-center min-h-[44px] text-sm font-semibold text-slate-900 tabular-nums">
-                        {stage.spec}
-                      </p>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <AlurJahit tahapan={PRODUCTION_STAGES} />
         </section>
 
         <section
@@ -573,7 +533,7 @@ export default function HomePage() {
 
               <Link
                 to={`/pesan?kategori=${encodeURIComponent(calcProduk.nama_layanan)}`}
-                className="tombol tombol-primary tombol-lg mt-6 w-full"
+                className="tombol tombol-primary tombol-lg mt-6 w-full whitespace-normal"
               >
                 Pesan dengan pilihan ini
               </Link>
