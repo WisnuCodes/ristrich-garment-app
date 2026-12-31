@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import AddPhotoAlternateOutlined from '@mui/icons-material/AddPhotoAlternateOutlined';
-import Close from '@mui/icons-material/Close';
-import VideocamOutlined from '@mui/icons-material/VideocamOutlined';
+import { IkonFotoTambah, IkonTutup, IkonVideo } from '../atoms/ikon';
 import { MAKS_BUKTI, MAKS_VIDEO_MB, TIPE_VIDEO, FORMAT_BUKTI } from '../../constants/garansi';
 import { kecilkanFoto } from '../../utils/foto';
 
@@ -41,7 +39,7 @@ export default function PilihBukti({ berkas, onChange, error }) {
       <input ref={input} type="file" accept={`image/*,${TIPE_VIDEO.join(',')}`} multiple className="hidden" onChange={tambah} />
       {berkas.length === 0 ? (
         <button type="button" onClick={() => input.current.click()} className={`flex min-h-[88px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 ${pesan.length ? 'border-rose-600' : 'border-slate-500'}`}>
-          <span aria-hidden="true" className="flex gap-2 text-slate-600"><AddPhotoAlternateOutlined /><VideocamOutlined /></span>
+          <span aria-hidden="true" className="flex gap-2 text-slate-600"><IkonFotoTambah /><IkonVideo /></span>
           Tambah foto atau video
         </button>
       ) : (
@@ -58,14 +56,14 @@ export default function PilihBukti({ berkas, onChange, error }) {
                 onClick={() => { setTolak(null); onChange(berkas.filter((_, n) => n !== i)); }}
                 className="absolute right-0 top-0 grid h-8 w-8 place-items-center rounded-bl-lg bg-slate-950 text-white hover:bg-slate-700"
               >
-                <Close sx={{ fontSize: 16 }} />
+                <IkonTutup sx={{ fontSize: 16 }} />
               </button>
             </li>
           ))}
           {berkas.length < MAKS_BUKTI && (
             <li>
               <button type="button" onClick={() => input.current.click()} className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-500 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                <AddPhotoAlternateOutlined fontSize="small" /> Tambah
+                <IkonFotoTambah fontSize="small" /> Tambah
               </button>
             </li>
           )}

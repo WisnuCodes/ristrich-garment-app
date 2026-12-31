@@ -1,5 +1,5 @@
 ﻿import { Link } from 'react-router-dom';
-import ArrowForward from '@mui/icons-material/ArrowForward';
+import { IkonPanahKanan } from '../components/atoms/ikon';
 import MainLayout from '../components/templates/MainLayout';
 import PortfolioGrid from '../components/organisms/PortfolioGrid';
 
@@ -19,7 +19,7 @@ export default function PortofolioPage() {
           <p className="text-sm text-slate-300 mt-2">Kirim desain dan rincian ukuran melalui formulir pemesanan.</p>
         </div>
         <Link to="/pesan" className="inline-flex justify-center items-center gap-3 rounded-lg px-5 min-h-12 bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">
-          Buat pesanan <ArrowForward fontSize="small" />
+          Buat pesanan <IkonPanahKanan fontSize="small" />
         </Link>
       </section>
     </MainLayout>

@@ -11,7 +11,7 @@ import {
   POTONGAN_KUANTITAS,
   formatRupiah,
 } from '../constants/orderOptions';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { IkonMeteran, IkonWhatsApp } from '../components/atoms/ikon';
 import { waLink } from '../constants/kontak';
 
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1200&auto=format&fit=crop&q=80';
@@ -197,7 +197,7 @@ export default function LayananDetailPage() {
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
                 <Link to={pesanHref} className={btnPrimary}>Pesan {namaPendek}</Link>
                 <a href={waHref} target="_blank" rel="noopener noreferrer" className={btnSecondary}>
-                  <WhatsAppIcon sx={{ fontSize: 18 }} aria-hidden="true" />
+                  <IkonWhatsApp sx={{ fontSize: 18 }} aria-hidden="true" />
                   Tanya via WhatsApp
                 </a>
               </div>
@@ -278,7 +278,7 @@ export default function LayananDetailPage() {
 
         <section aria-labelledby="ukuran-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-14">
           <div>
-            <h2 id="ukuran-judul" className="text-2xl font-bold text-slate-900 tracking-tight">Tabel ukuran</h2>
+            <h2 id="ukuran-judul" className="flex items-center gap-2.5 text-2xl font-bold text-slate-900 tracking-tight"><IkonMeteran fontSize="medium" aria-hidden="true" />Tabel ukuran</h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-sm">
               Lebar dada diukur dari ketiak ke ketiak saat pakaian diletakkan rata, panjang badan dari bahu
               tertinggi sampai ujung bawah. Toleransi jahit ±0,5 cm. Ukuran di luar tabel bisa ditulis di catatan pesanan.

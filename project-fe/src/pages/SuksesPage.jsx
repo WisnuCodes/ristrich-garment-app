@@ -1,10 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import ArrowForward from '@mui/icons-material/ArrowForward';
-import ContentCopy from '@mui/icons-material/ContentCopyOutlined';
-import CancelOutlined from '@mui/icons-material/CancelOutlined';
-import Check from '@mui/icons-material/Check';
-import Add from '@mui/icons-material/Add';
+import { IkonBatal, IkonCek, IkonPanahKanan, IkonSalin, IkonTambah } from '../components/atoms/ikon';
 import MainLayout from '../components/templates/MainLayout';
 import { useTracking } from '../hooks/useTracking';
 import { PENDING_ORDER, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
@@ -52,11 +48,11 @@ function Receipt({ resi }) {
         <div className="p-5 sm:p-9 lg:p-10 min-w-0">
           {cancelled ? (
             <p className="flex items-center gap-2 text-sm font-semibold text-rose-800 mb-4">
-              <CancelOutlined fontSize="small" /> Status pesanan
+              <IkonBatal fontSize="small" /> Status pesanan
             </p>
           ) : data && (
             <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800 mb-4">
-              <span className="grid place-items-center rounded-full bg-emerald-100 w-7 h-7"><Check fontSize="small" /></span>
+              <span className="grid place-items-center rounded-full bg-emerald-100 w-7 h-7"><IkonCek fontSize="small" /></span>
               Pesanan tersimpan
             </p>
           )}
@@ -78,7 +74,7 @@ function Receipt({ resi }) {
                 </div>
                 <button type="button" onClick={copyNumber} aria-live="polite"
                   className="inline-flex items-center justify-center gap-2 min-h-11 px-3 rounded-lg text-sm font-medium border border-slate-400 hover:bg-slate-700 focus-visible:outline-amber-400">
-                  {copyState === 'copied' ? <><Check fontSize="small" /> Tersalin</> : <><ContentCopy sx={{ fontSize: 17 }} /> Salin resi</>}
+                  {copyState === 'copied' ? <><IkonCek fontSize="small" /> Tersalin</> : <><IkonSalin sx={{ fontSize: 17 }} /> Salin resi</>}
                 </button>
               </div>
               {copyState === 'failed' && <p role="alert" className="mt-3 text-sm">Pilih nomor resi di atas dan salin secara manual.</p>}
@@ -86,7 +82,7 @@ function Receipt({ resi }) {
           )}
           <div className="flex flex-col sm:flex-row gap-3 text-sm font-semibold mt-6">
             {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="inline-flex items-center justify-center gap-3 rounded-lg min-h-12 px-4 bg-amber-500 text-slate-950 hover:bg-amber-400">
-              Lacak pesanan <ArrowForward fontSize="small" />
+              Lacak pesanan <IkonPanahKanan fontSize="small" />
             </Link>}
             <Link to="/riwayat" className="inline-flex items-center justify-center rounded-lg min-h-12 px-4 border border-slate-500 hover:bg-slate-50">Riwayat pesanan</Link>
           </div>
@@ -113,7 +109,7 @@ function Receipt({ resi }) {
       </div>
       <div className="flex justify-center mt-4">
         <Link to="/pesan" className="inline-flex items-center gap-2 text-sm min-h-11 font-medium text-slate-600 hover:text-slate-950 hover:underline">
-          <Add fontSize="small" /> Buat pesanan baru
+          <IkonTambah fontSize="small" /> Buat pesanan baru
         </Link>
       </div>
     </section>

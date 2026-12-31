@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import { catalogService } from '../services/trackingService';
 import { formatRupiah } from '../constants/orderOptions';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { IkonProduk, IkonWhatsApp } from '../components/atoms/ikon';
 import { waLink } from '../constants/kontak';
 
 const FILTERS = [
@@ -236,6 +236,7 @@ export default function LayananPage() {
                     on ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'
                   }`}
                 >
+                  {f.label !== 'Semua' && <IkonProduk nama={f.label} fontSize="small" />}
                   {f.label}
                   {!loading && (
                     <span className={`tabular-nums text-xs ${on ? 'text-slate-300' : 'text-slate-500'}`}>{jumlah}</span>
@@ -344,7 +345,7 @@ export default function LayananPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md bg-white text-sm font-semibold text-slate-900 hover:bg-slate-100"
             >
-              <WhatsAppIcon sx={{ fontSize: 18 }} aria-hidden="true" />
+              <IkonWhatsApp sx={{ fontSize: 18 }} aria-hidden="true" />
               Tanya via WhatsApp
             </a>
           </div>

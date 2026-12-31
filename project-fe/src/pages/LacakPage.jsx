@@ -5,7 +5,7 @@ import SearchResiInput from '../components/molecules/SearchResiInput';
 import TrackingTimeline, { TAHAP_PRODUKSI } from '../components/organisms/TrackingTimeline';
 import { useTracking } from '../hooks/useTracking';
 import { useAuthStore } from '../stores/authStore';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { IkonWhatsApp } from '../components/atoms/ikon';
 import { waLink } from '../constants/kontak';
 
 const linkClass =
@@ -161,7 +161,7 @@ export default function LacakPage() {
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 bg-white hover:bg-amber-50 text-slate-900 rounded-lg text-sm font-bold transition-colors shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
           >
-            <WhatsAppIcon sx={{ fontSize: 18, color: '#15803d' }} aria-hidden="true" />
+            <IkonWhatsApp sx={{ fontSize: 18, color: '#15803d' }} aria-hidden="true" />
             <span>Tanya admin di WhatsApp</span>
           </a>
         </section>

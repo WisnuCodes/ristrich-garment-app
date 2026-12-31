@@ -4,9 +4,7 @@ import MainLayout from '../components/templates/MainLayout';
 import { ProjectPhoto, ProjectCards, quantity } from '../components/organisms/PortfolioGrid';
 import Spinner from '../components/atoms/Spinner';
 import { catalogService } from '../services/trackingService';
-import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { IkonPanahKanan, IkonPanahKiri, IkonWhatsApp } from '../components/atoms/ikon';
 import { waLink } from '../constants/kontak';
 
 export default function PortofolioDetailPage() {
@@ -67,7 +65,7 @@ export default function PortofolioDetailPage() {
           <div className="pt-2">
             <Link to="/portofolio">
               <span className="inline-flex items-center p-3 text-sm font-semibold">
-                <ArrowBackOutlinedIcon sx={{ fontSize: 14, mr: 1 }} />
+                <IkonPanahKiri sx={{ fontSize: 14, mr: 1 }} />
                 Kembali ke Galeri Portofolio
               </span>
             </Link>
@@ -80,7 +78,7 @@ export default function PortofolioDetailPage() {
   return (
     <MainLayout activePage="/portofolio">
       <Link to="/portofolio" className="inline-flex items-center gap-2 min-h-11 mb-4 text-sm font-medium text-slate-600 hover:text-slate-950">
-        <ArrowBackOutlinedIcon fontSize="small" /> Kembali ke portofolio
+        <IkonPanahKiri fontSize="small" /> Kembali ke portofolio
       </Link>
       <section className="grid lg:grid-cols-[1.15fr_1fr] items-start gap-6 lg:gap-10 mb-12" data-ui="porto-showcase">
         <ProjectPhoto key={id} item={portofolio} detail />
@@ -104,12 +102,12 @@ export default function PortofolioDetailPage() {
           <div className="flex flex-col sm:flex-row gap-3 text-sm font-semibold">
             <Link to={`/pesan?kategori=${encodeURIComponent(portofolio.kategori || '')}`}
               className="flex flex-1 min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950">
-              Pesan model serupa <ArrowForwardOutlinedIcon fontSize="small" />
+              Pesan model serupa <IkonPanahKanan fontSize="small" />
             </Link>
             <a href={waLink('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + portofolio.judul)}
               target="_blank" rel="noopener noreferrer"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-slate-500 bg-white hover:bg-slate-100 px-5">
-              <WhatsAppIcon fontSize="small" /> WhatsApp
+              <IkonWhatsApp fontSize="small" /> WhatsApp
             </a>
           </div>
         </div>

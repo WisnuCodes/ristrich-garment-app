@@ -1,5 +1,5 @@
 ﻿import CircularProgress from '@mui/material/CircularProgress';
-import Check from '@mui/icons-material/Check';
+import { IkonCek } from './ikon';
 
 const styles = {
   primary: 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:bg-amber-600',
@@ -25,7 +25,7 @@ export default function AdminButton({
       className={`admin-action inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-semibold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${size} ${padding} ${styles[variant]}`}
     >
       {loading ? <><CircularProgress size={16} color="inherit" /> Menyimpan...</> : (
-        <>{type === 'submit' && <Check />}{children}</>
+        <>{type === 'submit' && <IkonCek />}{children}</>
       )}
     </Element>
   );

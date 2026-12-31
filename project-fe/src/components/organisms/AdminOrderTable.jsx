@@ -1,13 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import DownloadIcon from '@mui/icons-material/Download';
-import EditNoteIcon from '@mui/icons-material/EditNote';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import PaymentsOutlined from '@mui/icons-material/PaymentsOutlined';
-import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
-import Check from '@mui/icons-material/Check';
-import SearchIcon from '@mui/icons-material/Search';
+import { IkonCari, IkonCek, IkonHapus, IkonLihat, IkonTruk, IkonUang, IkonUbahStatus, IkonUnduh } from '../atoms/ikon';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -188,7 +181,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
 
         {/* Search Bar */}
         <div className="relative w-full xl:w-64 shrink-0">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" />
+          <IkonCari className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" />
           <input
             type="text"
             aria-label="Cari pesanan" placeholder="Cari resi, nama, bahan..."
@@ -276,7 +269,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                             compact variant="subtle"
                             title="Unduh desain" aria-label={"Unduh desain " + order.kode_resi}
                           >
-                            <DownloadIcon />
+                            <IkonUnduh />
                           </AdminButton>
                         )}
                         {order.status_pemesanan !== 'Dibatalkan' && (
@@ -286,14 +279,14 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                               compact variant="subtle"
                               title="Pembayaran" aria-label={"Pembayaran " + order.kode_resi}
                             >
-                              <PaymentsOutlined />
+                              <IkonUang />
                             </AdminButton>
                             <AdminButton
                               onClick={() => setAdministrasi({ order, Form: PengirimanDialog })}
                               compact variant="subtle"
                               title="Pengiriman" aria-label={"Pengiriman " + order.kode_resi}
                             >
-                              <LocalShippingOutlined />
+                              <IkonTruk />
                             </AdminButton>
                           </>
                         )}
@@ -303,14 +296,14 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                           compact variant="subtle"
                           title="Lihat detail" aria-label={"Lihat detail " + order.kode_resi}
                         >
-                          <VisibilityOutlinedIcon />
+                          <IkonLihat />
                         </AdminButton>
                         {order.dibatalkan_oleh !== 'pelanggan' && <AdminButton
                           variant={order.status_pemesanan === PENDING_ORDER ? "primary" : "secondary"}
                           onClick={() => openStatusModal(order)}
                           compact
                         >
-                          {order.status_pemesanan === PENDING_ORDER ? <><Check /> Konfirmasi</> : <><EditNoteIcon /> Ubah status</>}
+                          {order.status_pemesanan === PENDING_ORDER ? <><IkonCek /> Konfirmasi</> : <><IkonUbahStatus /> Ubah status</>}
                         </AdminButton>}
                         {order.bisa_dihapus && (
                           <AdminButton
@@ -319,7 +312,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                             compact variant="danger"
                             title="Hapus pesanan" aria-label={"Hapus pesanan " + order.kode_resi}
                           >
-                            <DeleteOutlineOutlinedIcon />
+                            <IkonHapus />
                           </AdminButton>
                         )}
                       </div>
@@ -432,7 +425,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
             Batal
           </AdminButton>
           <AdminButton variant={newStatus === 'Dibatalkan' ? 'danger' : 'primary'} disabled={!newStatus} onClick={handleUpdateStatus} loading={isUpdating}>
-            <Check /> {pending ? (newStatus === 'Dibatalkan' ? 'Tolak pesanan' : 'Konfirmasi') : 'Simpan perubahan'}
+            <IkonCek /> {pending ? (newStatus === 'Dibatalkan' ? 'Tolak pesanan' : 'Konfirmasi') : 'Simpan perubahan'}
           </AdminButton>
         </DialogActions>
       </Dialog>

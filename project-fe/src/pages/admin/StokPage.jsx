@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import WarningAmber from '@mui/icons-material/WarningAmber';
-import Edit from '@mui/icons-material/EditOutlined';
+import { IkonPeringatan, IkonProduk, IkonUbah } from '../../components/atoms/ikon';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import { SIZE_CHART } from '../../constants/orderOptions';
@@ -55,7 +54,7 @@ function StockRow({ item, refresh }) {
             <p className="text-xs mt-1 text-slate-600">{item.ukuran ? 'Total' : 'Stok awal'} · {stockLabel(item.tersedia)}</p>
             {item.menipis && (
               <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-amber-900">
-                <WarningAmber sx={{ fontSize: 16 }} aria-hidden="true" />
+                <IkonPeringatan sx={{ fontSize: 16 }} aria-hidden="true" />
                 {item.tersedia === 0 ? 'Perlu diisi ulang' : `Menipis, batas ${item.batas_menipis.toLocaleString('id-ID')} pcs`}
               </p>
             )}
@@ -83,7 +82,7 @@ function StockRow({ item, refresh }) {
             );
           })}
         </div>
-        <div className="row-start-1 justify-self-end xl:row-auto xl:col-start-3">{!draft && <AdminButton compact onClick={edit}><Edit /> Edit<span className="sr-only"> stok {item.nama}</span></AdminButton>}</div>
+        <div className="row-start-1 justify-self-end xl:row-auto xl:col-start-3">{!draft && <AdminButton compact onClick={edit}><IkonUbah /> Edit<span className="sr-only"> stok {item.nama}</span></AdminButton>}</div>
         {draft && (
           <div className="col-span-full flex flex-wrap items-center justify-end gap-2">
             <label className="flex w-full items-center gap-2 sm:w-auto">
@@ -132,7 +131,7 @@ export default function StokPage() {
       {(jumlahMenipis > 0 || hanyaMenipis) && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm">
           <p className="flex items-center gap-2 font-semibold text-slate-900">
-            <WarningAmber fontSize="small" className="text-amber-800" aria-hidden="true" />
+            <IkonPeringatan fontSize="small" className="text-amber-800" aria-hidden="true" />
             {jumlahMenipis ? `${jumlahMenipis} bahan menipis atau habis` : 'Semua stok di atas batas peringatan'}
           </p>
           <AdminButton compact onClick={() => setParams(hanyaMenipis ? {} : { menipis: '1' }, { replace: true })}>
@@ -146,7 +145,7 @@ export default function StokPage() {
       {produk && kelompok.map(([name, rows]) => {
         return rows?.length ? (
           <section key={name} className="mb-5 border border-slate-200 rounded-xl overflow-hidden">
-            <h2 className="bg-slate-50 px-4 py-3 font-semibold">{name}</h2>
+            <h2 className="flex items-center gap-2.5 bg-slate-50 px-4 py-3 font-semibold"><IkonProduk nama={name} />{name}</h2>
             <ul className="divide-y divide-slate-200">
               {rows.map(item => <StockRow key={item.id} item={item} refresh={refresh} />)}
             </ul>

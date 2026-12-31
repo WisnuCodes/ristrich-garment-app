@@ -1,11 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import AddPhotoAlternateOutlined from '@mui/icons-material/AddPhotoAlternateOutlined';
-import SendOutlined from '@mui/icons-material/SendOutlined';
-import Close from '@mui/icons-material/Close';
-import ArrowDownward from '@mui/icons-material/ArrowDownward';
-import Done from '@mui/icons-material/Done';
-import DoneAll from '@mui/icons-material/DoneAll';
-import Schedule from '@mui/icons-material/Schedule';
+import { IkonCek, IkonCekGanda, IkonFotoTambah, IkonJam, IkonKirim, IkonPanahBawah, IkonTutup } from '../atoms/ikon';
 import FotoPribadi from '../molecules/FotoPribadi';
 import Inisial from '../atoms/Inisial';
 import Spinner from '../atoms/Spinner';
@@ -25,9 +19,9 @@ function labelHari(waktu) {
 }
 
 const PILIHAN_IKON = {
-  dibaca: [DoneAll, 'Dibaca', 'text-amber-400'],
-  terkirim: [Done, 'Terkirim', 'text-slate-300'],
-  mengirim: [Schedule, 'Mengirim', 'text-slate-300'],
+  dibaca: [IkonCekGanda, 'Dibaca', 'text-amber-400'],
+  terkirim: [IkonCek, 'Terkirim', 'text-slate-300'],
+  mengirim: [IkonJam, 'Mengirim', 'text-slate-300'],
 };
 
 function Balon({ saya, akhir, foto, isi, jam, waktu, status }) {
@@ -130,7 +124,7 @@ function Penulis({ alamat, admin, kirim, fokus }) {
           <div className="flex items-center gap-3 p-2 pb-0">
             <img src={pratinjau} alt="Foto yang akan dikirim" className="h-16 w-16 rounded-lg border border-slate-200 object-cover" />
             <button type="button" onClick={() => setFoto(null)} className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-100">
-              <Close sx={{ fontSize: 16 }} /> Hapus foto
+              <IkonTutup sx={{ fontSize: 16 }} /> Hapus foto
             </button>
           </div>
         )}
@@ -147,7 +141,7 @@ function Penulis({ alamat, admin, kirim, fokus }) {
             }}
           />
           <button type="button" onClick={() => pilih.current.click()} aria-label="Lampirkan foto" title="Lampirkan foto" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-            <AddPhotoAlternateOutlined />
+            <IkonFotoTambah />
           </button>
           <textarea
             ref={kotak}
@@ -164,7 +158,7 @@ function Penulis({ alamat, admin, kirim, fokus }) {
             className="min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1 py-[11px] text-base leading-[22px] text-slate-900 placeholder:text-slate-500 focus:outline-none sm:text-sm sm:leading-[22px]"
           />
           <button type="submit" disabled={!bisaKirim} aria-label="Kirim pesan" title="Kirim pesan" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-amber-500 text-slate-950 transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
-            <SendOutlined fontSize="small" />
+            <IkonKirim fontSize="small" />
           </button>
         </div>
       </div>
@@ -306,7 +300,7 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
         </div>
         {adaBaru && (
           <button type="button" onClick={keBawah} className="absolute bottom-3 left-1/2 inline-flex min-h-9 -translate-x-1/2 items-center gap-1 rounded-md bg-slate-900 px-3 text-[13px] font-semibold text-white hover:bg-slate-700">
-            <ArrowDownward sx={{ fontSize: 16 }} /> Pesan baru
+            <IkonPanahBawah sx={{ fontSize: 16 }} /> Pesan baru
           </button>
         )}
       </div>

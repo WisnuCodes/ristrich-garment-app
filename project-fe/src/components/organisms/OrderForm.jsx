@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import StockDirectory from '../molecules/StockDirectory';
 import { useStokBahan } from '../../hooks/useStokBahan';
 import Button from '../atoms/Button';
+import { IkonBordir, IkonKain, IkonKancing, IkonLabel, IkonPaket, IkonProduk, IkonSablon, IkonTruk } from '../atoms/ikon';
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
 import {
@@ -61,10 +62,11 @@ const tileBase =
 const tileOn = 'ring-2 ring-slate-900';
 const tileOff = 'ring-1 ring-slate-200 hover:ring-slate-400';
 
-function OptionTile({ type = 'checkbox', name, checked, onChange, label, hint }) {
+function OptionTile({ type = 'checkbox', name, checked, onChange, label, hint, Ikon }) {
   return (
     <label className={`${tileBase} flex items-center gap-3 min-h-[48px] ${checked ? tileOn : tileOff}`}>
       <input type={type} name={name} checked={checked} onChange={onChange} className="w-4 h-4 accent-slate-900 shrink-0" />
+      {Ikon && <Ikon fontSize="small" aria-hidden="true" className="text-slate-700" />}
       <span className="flex-1 text-sm font-medium text-slate-900">{label}</span>
       {hint && <span className="text-xs text-slate-600 tabular-nums shrink-0">{hint}</span>}
     </label>
@@ -320,7 +322,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
               {produk.map(({ id, nama_layanan: k, harga_dasar: harga }) => {
                 const on = kategori === k;
                 return (
-                  <label key={id} className={`${tileBase} block ${on ? tileOn : tileOff}`}>
+                  <label key={id} className={`${tileBase} flex items-start gap-3 ${on ? tileOn : tileOff}`}>
                     <input
                       type="radio"
                       name="kategori"
@@ -329,9 +331,12 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
                       onChange={() => handleKategoriChange(k)}
                       className="sr-only"
                     />
-                    <span className="block text-sm font-semibold text-slate-900 leading-snug">{k}</span>
-                    <span className="mt-1 block text-xs text-slate-600 tabular-nums">
-                      {harga ? `mulai ${formatRupiah(harga)}` : 'Harga dikonfirmasi admin'}
+                    <IkonProduk nama={k} sx={{ fontSize: 28 }} className={on ? 'text-slate-950' : 'text-slate-600'} />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-slate-900 leading-snug">{k}</span>
+                      <span className="mt-1 block text-xs text-slate-600 tabular-nums">
+                        {harga ? `mulai ${formatRupiah(harga)}` : 'Harga dikonfirmasi admin'}
+                      </span>
                     </span>
                   </label>
                 );
@@ -343,7 +348,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
           <fieldset>
             <legend className="sr-only">Bahan kain</legend>
             <div className="flex flex-wrap items-center justify-between gap-x-3 mb-2">
-              <span className="text-sm font-semibold">Bahan kain <span aria-hidden="true" className="text-rose-700">*</span></span>
+              <span className="flex items-center gap-2 text-sm font-semibold"><IkonKain fontSize="small" aria-hidden="true" />Bahan kain <span aria-hidden="true" className="text-rose-700">*</span></span>
               <StockDirectory items={stock} failed={stockFailed} refresh={refreshStock} />
             </div>
             {!kategori ? (
@@ -440,7 +445,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
           desc="Semua opsi di sini boleh dikosongkan. Biaya dihitung per pcs dan tidak kena potongan kuantitas."
         >
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900 mb-3">Titik bordir logo</legend>
+            <legend className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2"><IkonBordir fontSize="small" aria-hidden="true" />Titik bordir logo</legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {BORDIR_POSISI.map((p) => (
                 <OptionTile
@@ -455,7 +460,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
           </fieldset>
 
           <div>
-            <label htmlFor="jumlah-emblem" className="block text-sm font-semibold text-slate-900">
+            <label htmlFor="jumlah-emblem" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <IkonLabel fontSize="small" aria-hidden="true" />
               Emblem tempel per pcs
             </label>
             <p className="mt-1 mb-3 text-sm text-slate-600 max-w-prose">
@@ -495,7 +501,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
           </div>
 
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900 mb-3">Sablon</legend>
+            <legend className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2"><IkonSablon fontSize="small" aria-hidden="true" />Sablon</legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {SABLON_JENIS.map((sj) => {
                 const on = sablonJenis === sj.id;
@@ -539,7 +545,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
           </fieldset>
 
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900 mb-3">Tambahan</legend>
+            <legend className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2"><IkonKancing fontSize="small" aria-hidden="true" />Tambahan</legend>
             {!kategori ? (
               <p className="text-sm text-slate-600">Opsi tambahan menyesuaikan jenis pakaian yang dipilih.</p>
             ) : tambahanTersedia.length === 0 ? (
@@ -686,13 +692,14 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
               Cara menerima pesanan <span className="text-rose-600" aria-hidden="true">*</span>
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {[['ambil', 'Ambil di workshop', ALAMAT_WORKSHOP], ['kirim', 'Kirim ke alamat', 'Lewat ekspedisi']].map(([id, label, hint]) => (
+              {[['ambil', 'Ambil di workshop', ALAMAT_WORKSHOP, IkonPaket], ['kirim', 'Kirim ke alamat', 'Lewat ekspedisi', IkonTruk]].map(([id, label, hint, Ikon]) => (
                 <OptionTile
                   key={id}
                   type="radio"
                   name="metode"
                   label={label}
                   hint={hint}
+                  Ikon={Ikon}
                   checked={metode === id}
                   onChange={() => {
                     setMetode(id);

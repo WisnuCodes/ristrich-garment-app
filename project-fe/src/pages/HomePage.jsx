@@ -8,12 +8,7 @@ import {
   hitungEstimasi,
   formatRupiah,
 } from "../constants/orderOptions";
-import CalculateOutlined from "@mui/icons-material/CalculateOutlined";
-import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
-import ArrowForward from "@mui/icons-material/ArrowForward";
-import ArrowBack from "@mui/icons-material/ArrowBack";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { IkonHitung, IkonNota, IkonPanahKanan, IkonPanahKiri, IkonProduk, IkonSudutBawah, IkonWhatsApp } from "../components/atoms/ikon";
 import { waLink } from '../constants/kontak';
 import { useProduk } from '../hooks/useProduk';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
@@ -169,9 +164,9 @@ function HeroProjects({ projects, loading, produk }) {
           <div className="flex shrink-0 items-center gap-2">
             <span className="mr-1 text-sm text-slate-600 tabular-nums">{current + 1}/{photos.length}</span>
             <button type="button" aria-label="Proyek sebelumnya" onClick={() => setIndex(current + photos.length - 1)}
-              className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 transition"><ArrowBack fontSize="small" /></button>
+              className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 transition"><IkonPanahKiri fontSize="small" /></button>
             <button type="button" aria-label="Proyek berikutnya" onClick={() => setIndex(current + 1)}
-              className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 transition"><ArrowForward fontSize="small" /></button>
+              className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 transition"><IkonPanahKanan fontSize="small" /></button>
           </div>
         )}
       </figcaption>
@@ -280,12 +275,12 @@ export default function HomePage() {
               <div className="hero-rise [--i:4] mt-3 flex flex-wrap items-center gap-x-5 text-sm font-medium text-slate-700">
                 <details className="group leading-none open:w-full">
                   <summary className="inline-flex items-center min-h-11 cursor-pointer gap-1 hover:underline underline-offset-4">
-                    Harga dasar <KeyboardArrowDownIcon fontSize="small" className="group-open:rotate-180" />
+                    Harga dasar <IkonSudutBawah fontSize="small" className="group-open:rotate-180" />
                   </summary>
                   <PriceList produk={berharga} />
                 </details>
                 <a href="#estimasi" className="inline-flex gap-1.5 min-h-11 items-center hover:underline underline-offset-4">
-                  <CalculateOutlined sx={{ fontSize: 18 }} /> Hitung estimasi
+                  <IkonHitung sx={{ fontSize: 18 }} /> Hitung estimasi
                 </a>
               </div>
             </div>
@@ -294,7 +289,7 @@ export default function HomePage() {
 
           <section aria-labelledby="tracking-title" className="grid md:grid-cols-[1fr_1.25fr] lg:grid-cols-2 items-center gap-4 lg:gap-12 xl:gap-16 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 lg:px-8">
             <div className="flex items-center gap-4">
-              <ReceiptLongOutlined aria-hidden="true" className="text-amber-400" sx={{ fontSize: 32, display: { xs: "none", lg: "block" } }} />
+              <IkonNota aria-hidden="true" className="text-amber-400" sx={{ fontSize: 32, display: { xs: "none", lg: "block" } }} />
               <div>
                 <h2 id="tracking-title" className="text-lg lg:text-xl font-bold tracking-tight">Lacak pesanan</h2>
                 <p className="mt-1 text-sm text-slate-200">Cek konfirmasi admin dan perkembangan produksi.</p>
@@ -418,7 +413,7 @@ export default function HomePage() {
                   {berharga.map(({ id, nama_layanan: kat }) => (
                     <label
                       key={id}
-                      className={`flex items-center min-h-[48px] px-3.5 py-2 rounded-lg text-sm font-semibold leading-snug cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber-600 ${
+                      className={`flex items-center gap-2.5 min-h-[56px] px-3.5 py-2 rounded-lg text-sm font-semibold leading-snug cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-amber-600 ${
                         calcProduk.nama_layanan === kat
                           ? "bg-slate-900 text-white"
                           : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -432,6 +427,7 @@ export default function HomePage() {
                         onChange={() => handleKategoriChange(kat)}
                         className="sr-only"
                       />
+                      <IkonProduk nama={kat} />
                       {kat}
                     </label>
                   ))}
@@ -762,7 +758,7 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="mt-2 inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-slate-900 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-900 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
             >
-              <WhatsAppIcon sx={{ fontSize: 18, color: "#15803d" }} aria-hidden="true" />
+              <IkonWhatsApp sx={{ fontSize: 18, color: "#15803d" }} aria-hidden="true" />
               Tanya admin di WhatsApp
             </a>
           </div>
@@ -785,7 +781,7 @@ export default function HomePage() {
                       className="w-full text-left min-h-[56px] px-5 py-4 flex items-center justify-between gap-4 text-sm sm:text-base font-semibold text-slate-950 cursor-pointer rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
                     >
                       <span>{faq.q}</span>
-                      <KeyboardArrowDownIcon
+                      <IkonSudutBawah
                         aria-hidden="true"
                         sx={{ fontSize: 22 }}
                         className={`shrink-0 text-slate-500 transition-transform duration-200 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Dialog from '@mui/material/Dialog';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import Close from '@mui/icons-material/Close';
+import { IkonTutup } from '../atoms/ikon';
 import Badge from '../atoms/Badge';
 import Button from '../atoms/Button';
 import StatusBadge from '../molecules/StatusBadge';
@@ -131,7 +131,7 @@ export default function DetailPesanan({ order, onClose, onSaved, onTanya }) {
           </div>
           <p className="mt-1 text-sm text-slate-600">{order.kategori_pakaian}, {order.total_pcs} pcs</p>
         </div>
-        <button type="button" onClick={onClose} aria-label="Tutup detail pesanan" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-700 hover:bg-slate-100"><Close /></button>
+        <button type="button" onClick={onClose} aria-label="Tutup detail pesanan" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-700 hover:bg-slate-100"><IkonTutup /></button>
       </header>
 
       <div tabIndex={0} role="group" aria-label="Isi detail pesanan" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 focus:outline-none sm:px-6">

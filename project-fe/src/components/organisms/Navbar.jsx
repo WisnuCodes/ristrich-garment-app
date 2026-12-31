@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import MenuIcon from '@mui/icons-material/Menu';
-import CloseIcon from '@mui/icons-material/Close';
+import { IkonMenu, IkonTutup } from '../atoms/ikon';
 import Inisial from '../atoms/Inisial';
 import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';
@@ -91,7 +90,7 @@ export function Navbar() {
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
             onClick={() => setMobileOpen(!mobileOpen)}
             className="grid h-11 w-11 place-items-center rounded-lg text-slate-800 hover:bg-slate-100 xl:hidden">
-            {mobileOpen ? <CloseIcon /> : <MenuIcon />}
+            {mobileOpen ? <IkonTutup /> : <IkonMenu />}
           </button>
         </div>
       </div>

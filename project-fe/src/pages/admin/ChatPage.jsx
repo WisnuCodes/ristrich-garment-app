@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import ArrowBack from '@mui/icons-material/ArrowBack';
-import ForumOutlined from '@mui/icons-material/ForumOutlined';
+import { IkonChatGanda, IkonPanahKiri } from '../../components/atoms/ikon';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import Hitungan from '../../components/atoms/Hitungan';
@@ -50,7 +49,7 @@ function KepalaRuang({ id, nama }) {
 
   return (
     <header className="flex min-h-16 shrink-0 items-center gap-2 border-b border-slate-200 px-3 py-2 lg:px-4">
-      <Link to="/admin/chat" aria-label="Kembali ke daftar chat" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-slate-100 lg:hidden"><ArrowBack /></Link>
+      <Link to="/admin/chat" aria-label="Kembali ke daftar chat" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-slate-100 lg:hidden"><IkonPanahKiri /></Link>
       <Inisial nama={pelanggan?.name || nama || 'Pelanggan'} className="hidden sm:grid" />
       <div className="ml-1 min-w-0 flex-1">
         <h2 className="truncate text-base font-bold text-slate-900">{pelanggan?.name || nama || 'Pelanggan'}</h2>
@@ -132,7 +131,7 @@ export default function ChatPage() {
             </>
           ) : (
             <div className="m-auto max-w-xs px-6 text-center text-sm leading-6 text-slate-600">
-              <ForumOutlined className="mb-2 text-slate-500" />
+              <IkonChatGanda className="mb-2 text-slate-500" />
               <p className="font-bold text-slate-900">Pilih percakapan</p>
               <p>Isi chat pelanggan yang dipilih di daftar kiri tampil di sini.</p>
             </div>

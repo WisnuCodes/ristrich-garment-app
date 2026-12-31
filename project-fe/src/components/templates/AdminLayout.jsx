@@ -1,17 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
-import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
-import PermMediaOutlinedIcon from '@mui/icons-material/PermMediaOutlined';
-import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
-import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
-import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined';
-import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
-import Inventory from '@mui/icons-material/Inventory2Outlined';
-import Menu from '@mui/icons-material/Menu';
-import Close from '@mui/icons-material/Close';
+import { IkonChat, IkonDasbor, IkonFoto, IkonKain, IkonKalender, IkonMenu, IkonNota, IkonOrang, IkonPanahKiri, IkonPerisai, IkonTutup, IkonUlasan } from '../atoms/ikon';
 import Drawer from '@mui/material/Drawer';
 import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
@@ -28,15 +17,15 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
   const chatBelumDibaca = useKabarStore((s) => s.chatBelumDibaca);
 
   const menuItems = [
-    { key: 'dashboard', label: 'Dashboard', path: '/admin/dashboard', icon: <DashboardOutlinedIcon fontSize="small" /> },
-    { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
-    { key: 'kalender', label: 'Kalender', path: '/admin/kalender', icon: <CalendarMonthOutlined fontSize="small" /> },
-    { key: 'chat', label: 'Chat pelanggan', path: '/admin/chat', icon: <ChatBubbleOutlineOutlined fontSize="small" />, jumlah: chatBelumDibaca },
-    { key: 'garansi', label: 'Garansi', path: '/admin/garansi', icon: <VerifiedUserOutlined fontSize="small" /> },
-    { key: 'ulasan', label: 'Ulasan', path: '/admin/ulasan', icon: <RateReviewOutlined fontSize="small" /> },
-    { key: 'stok', label: 'Stok bahan', path: '/admin/stok', icon: <Inventory fontSize="small" /> },
-    { key: 'pelanggan', label: 'Pelanggan', path: '/admin/pelanggan', icon: <PeopleAltOutlinedIcon fontSize="small" /> },
-    { key: 'konten', label: 'Konten situs', path: '/admin/konten', icon: <PermMediaOutlinedIcon fontSize="small" /> },
+    { key: 'dashboard', label: 'Dashboard', path: '/admin/dashboard', icon: <IkonDasbor fontSize="small" /> },
+    { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <IkonNota fontSize="small" /> },
+    { key: 'kalender', label: 'Kalender', path: '/admin/kalender', icon: <IkonKalender fontSize="small" /> },
+    { key: 'chat', label: 'Chat pelanggan', path: '/admin/chat', icon: <IkonChat fontSize="small" />, jumlah: chatBelumDibaca },
+    { key: 'garansi', label: 'Garansi', path: '/admin/garansi', icon: <IkonPerisai fontSize="small" /> },
+    { key: 'ulasan', label: 'Ulasan', path: '/admin/ulasan', icon: <IkonUlasan fontSize="small" /> },
+    { key: 'stok', label: 'Stok bahan', path: '/admin/stok', icon: <IkonKain fontSize="small" /> },
+    { key: 'pelanggan', label: 'Pelanggan', path: '/admin/pelanggan', icon: <IkonOrang fontSize="small" /> },
+    { key: 'konten', label: 'Konten situs', path: '/admin/konten', icon: <IkonFoto fontSize="small" /> },
   ];
 
   if (isLoading) {
@@ -62,7 +51,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
       </nav>
       <div className="mt-auto pt-8 text-sm">
         <Link to="/" className="flex gap-3 items-center min-h-11 px-3 rounded-lg font-medium hover:bg-slate-100">
-          <ArrowBackOutlinedIcon fontSize="small" /> Lihat situs
+          <IkonPanahKiri fontSize="small" /> Lihat situs
         </Link>
       </div>
     </div>
@@ -71,7 +60,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
   return (
     <div className="admin-frame h-[100dvh] overflow-hidden bg-[#f9fbfc] text-slate-900 flex flex-col">
       <header className="h-[48px] shrink-0 flex items-center pr-4 lg:pl-5">
-        <button aria-label="Buka menu admin" aria-expanded={open} onClick={() => setOpen(true)} className="lg:hidden ml-1 w-11 h-11 rounded-lg hover:bg-slate-100"><Menu /></button>
+        <button aria-label="Buka menu admin" aria-expanded={open} onClick={() => setOpen(true)} className="lg:hidden ml-1 w-11 h-11 rounded-lg hover:bg-slate-100"><IkonMenu /></button>
         <div className="flex gap-2 items-center lg:w-[208px]">
           <Inisial ukuran="kecil" />
           <span className="font-bold tracking-tight">Ristrich Garment</span>
@@ -87,7 +76,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
         <Drawer open={open} onClose={() => setOpen(false)}>
           <div className="admin-frame w-[260px] max-w-[90vw] h-full flex flex-col bg-[#f9fbfc]">
             <div className="flex items-center justify-between pl-6 font-semibold">Menu admin
-              <button aria-label="Tutup menu" onClick={() => setOpen(false)} className="w-11 h-11 rounded-lg hover:bg-slate-100"><Close /></button>
+              <button aria-label="Tutup menu" onClick={() => setOpen(false)} className="w-11 h-11 rounded-lg hover:bg-slate-100"><IkonTutup /></button>
             </div>
             {navigation}
           </div>

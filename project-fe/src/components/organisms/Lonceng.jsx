@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Popover from '@mui/material/Popover';
-import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined';
+import { IkonLonceng } from '../atoms/ikon';
 import Hitungan from '../atoms/Hitungan';
 import { useAuthStore } from '../../stores/authStore';
 import { useKabarStore } from '../../stores/kabarStore';
@@ -53,7 +53,7 @@ export default function Lonceng() {
         aria-label={jumlah ? `Notifikasi, ${jumlah} belum dibaca` : 'Notifikasi'}
         className="relative grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-700 hover:bg-slate-100 hover:text-slate-950"
       >
-        <NotificationsNoneOutlined />
+        <IkonLonceng />
         <Hitungan jumlah={jumlah} className="absolute right-0 top-0.5 ring-2 ring-white" />
       </button>
       <Popover

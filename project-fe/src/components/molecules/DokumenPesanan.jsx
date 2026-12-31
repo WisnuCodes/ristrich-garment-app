@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import DownloadIcon from '@mui/icons-material/Download';
+import { IkonUnduh } from '../atoms/ikon';
 import CircularProgress from '@mui/material/CircularProgress';
 import { pesananService } from '../../services/pesananService';
 
@@ -40,7 +40,7 @@ export default function DokumenPesanan({ order, admin = false }) {
                 <span className="block break-all text-xs text-slate-600 tabular-nums">{nomor}</span>
               </span>
               <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-slate-700">
-                {proses === jenis ? <CircularProgress size={16} color="inherit" /> : <DownloadIcon sx={{ fontSize: 18 }} />}
+                {proses === jenis ? <CircularProgress size={16} color="inherit" /> : <IkonUnduh sx={{ fontSize: 18 }} />}
                 PDF
               </span>
             </button>
