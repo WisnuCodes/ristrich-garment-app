@@ -130,5 +130,18 @@ class AuthApiTest extends TestCase
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
+
+    public function test_membuka_halaman_publik_tidak_menghabiskan_jatah_login(): void
+    {
+        for ($i = 0; $i < 11; $i++) {
+            $this->getJson('/api/layanan')->assertOk();
+        }
+
+        $salah = ['email' => 'bukan@contoh.id', 'password' => 'salah1234'];
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertNotSame(429, $this->postJson('/api/auth/login', $salah)->status());
+        }
+        $this->postJson('/api/auth/login', $salah)->assertStatus(429);
+    }
 }
 

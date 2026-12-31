@@ -21,7 +21,9 @@ export const useAuthStore = create((set, get) => ({
       if (res?.data) {
         set({ user: res.data, isAuthenticated: true });
       }
-    } catch {
+    } catch (err) {
+      // Server lambat atau sibuk bukan berarti sesinya habis.
+      if (![401, 419].includes(err.response?.status)) return;
       storage.clearAuth();
       set({ user: null, token: null, isAuthenticated: false });
     }
