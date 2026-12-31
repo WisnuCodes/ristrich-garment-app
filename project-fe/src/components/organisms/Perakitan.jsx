@@ -53,7 +53,7 @@ export default function Perakitan({ jenis, warna }) {
           Lima tahap sampai siap kirim
         </h2>
         <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-300">
-          Semua dikerjakan di satu workshop di Cimahi, dan tiap tahapnya bisa Anda pantau lewat nomor resi.
+          Semua dikerjakan di satu workshop di Cimahi, dan tiap tahapnya bisa Anda pantau lewat nomor resi. Baju di gambar mengikuti pilihan Anda.
         </p>
         <div className="mt-8 lg:mt-0 lg:grid lg:grid-cols-2 lg:gap-16">
           <div className="sticky top-16 z-10 -mx-4 h-[42svh] bg-slate-950 px-4 py-4 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[calc(100svh-4.5rem)] lg:py-12 xl:top-[72px]">

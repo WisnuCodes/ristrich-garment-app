@@ -108,14 +108,17 @@ export default function HomePage() {
       </section>
 
       {daftar.length > 0 && (
-        <section aria-labelledby="kebutuhan-title" className="overflow-clip bg-white py-20 text-slate-950 lg:py-28">
-          <div className={WADAH}>
-            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pb-10 lg:pb-12">
+        <section aria-labelledby="kebutuhan-title" className="overflow-clip bg-white pt-20 text-slate-950 lg:pt-28">
+          <div className={`${WADAH} pb-10 lg:pb-12`}>
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
               <h2 id="kebutuhan-title" className={JUDUL}>Siapa yang akan memakainya?</h2>
               <Link to="/layanan" className={TAUTAN}>Semua produk dan harga</Link>
             </div>
-            <KebutuhanSeragam daftar={daftar} />
+            <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-700 lg:text-lg">
+              Pilih satu. Baju yang dijahit dan hitungan harga di bawah ikut menyesuaikan.
+            </p>
           </div>
+          <KebutuhanSeragam daftar={daftar} produk={produk} onPilih={setKategori} />
         </section>
       )}
 
