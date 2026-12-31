@@ -7,6 +7,7 @@ use App\Http\Requests\Pesanan\StorePesananRequest;
 use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
+use App\Models\User;
 use App\Traits\ApiResponseTrait;
 use App\Traits\DokumenPesananTrait;
 use App\Traits\FileUploadTrait;
@@ -77,6 +78,11 @@ class PemesananController extends Controller
 
         $pesanan->load('user');
         broadcast(new \App\Events\OrderStatusUpdated($pesanan));
+        User::kabariAdmin(
+            "Pesanan baru {$kodeResi}",
+            "{$user->name} memesan {$totalPcs} pcs {$pesanan->kategori_pakaian}.",
+            '/admin/pesanan?cari=' . urlencode($kodeResi)
+        );
 
         return $this->successResponse(
             new PesananResource($pesanan),

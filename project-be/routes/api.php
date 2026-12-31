@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\KontenController;
 use App\Http\Controllers\Api\Admin\PelangganController;
 use App\Http\Controllers\Api\Admin\PesananMasukController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KabarController;
 use App\Http\Controllers\Api\StokBahanController;
 use App\Http\Controllers\Api\LayananController;
 use App\Http\Controllers\Api\PemesananController;
@@ -49,9 +50,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stok-bahan', [StokBahanController::class, 'index']);
     Route::prefix('auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
-        Route::put('/profil', [AuthController::class, 'ubahProfil'])->middleware('throttle:10,1');
-        Route::put('/sandi', [AuthController::class, 'ubahSandi'])->middleware('throttle:10,1');
+        Route::put('/profil', [AuthController::class, 'ubahProfil'])->middleware('throttle:10,1,akun');
+        Route::put('/sandi', [AuthController::class, 'ubahSandi'])->middleware('throttle:10,1,akun');
         Route::post('/logout', [AuthController::class, 'logout']);
+    });
+
+    // Awalan 'kabar' memisahkan hitungannya, jadi lonceng tidak menghabiskan jatah rute lain.
+    Route::middleware('throttle:120,1,kabar')->prefix('kabar')->group(function () {
+        Route::get('/', [KabarController::class, 'index']);
+        Route::post('/dibaca', [KabarController::class, 'dibaca']);
     });
 });
 

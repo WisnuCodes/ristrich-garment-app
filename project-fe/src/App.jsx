@@ -28,7 +28,11 @@ import PelangganPage from './pages/admin/PelangganPage';
 import StokPage from './pages/admin/StokPage';
 import KontenPage from './pages/admin/KontenPage';
 
+import { useKabarLangsung } from './hooks/useKabarLangsung';
+
 export default function App() {
+  useKabarLangsung();
+
   return (
     <Routes>
       {/* 1. RUTE INFORMASI PUBLIK (Bebas diakses tanpa login) */}

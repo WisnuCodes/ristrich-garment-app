@@ -1,5 +1,6 @@
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
+import api from './api';
 
 window.Pusher = Pusher;
 
@@ -18,6 +19,14 @@ export const echo = new Echo({
   forceTLS: isTLS,
   enabledTransports: ['ws', 'wss'],
   disableStats: true,
+  // Token dibaca saat kanal dibuka, jadi tetap benar setelah ganti akun.
+  channelAuthorization: {
+    customHandler: ({ socketId, channelName }, callback) => {
+      api.post('/broadcasting/auth', { socket_id: socketId, channel_name: channelName })
+        .then((izin) => callback(null, izin))
+        .catch((err) => callback(err, null));
+    },
+  },
 });
 
 export default echo;

@@ -19,15 +19,30 @@ class KabarPesanan extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        // Lonceng lebih dulu, jadi tetap masuk walaupun server email gagal.
+        return ['database', 'mail'];
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toArray(object $notifiable): array
+    {
+        [$judul, $isi] = $this->pesan();
+
+        return [
+            'judul'  => "{$judul} ({$this->pesanan->kode_resi})",
+            'isi'    => $isi,
+            'tautan' => "/riwayat?buka={$this->pesanan->id}",
+        ];
+    }
+
+    /**
+     * @return array{string, string, array<string, ?string>}
+     */
+    private function pesan(): array
     {
         $p = $this->pesanan;
         $kirim = $p->metode_pengiriman === 'kirim';
 
-        [$judul, $isi, $rincian] = match ($this->kabar) {
+        return match ($this->kabar) {
             self::DISETUJUI => [
                 'Pesanan Anda disetujui',
                 'Desain dan rincian pesanan sudah kami periksa. Pesanan masuk ke jadwal produksi.',
@@ -58,7 +73,12 @@ class KabarPesanan extends Notification
                 ],
             ],
         };
+    }
 
+    public function toMail(object $notifiable): MailMessage
+    {
+        $p = $this->pesanan;
+        [$judul, $isi, $rincian] = $this->pesan();
         $sisa = $this->kabar === self::DIBATALKAN ? 0 : ($p->tagihan()['sisa'] ?? 0);
 
         return (new MailMessage)
