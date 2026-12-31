@@ -3,9 +3,14 @@ import AddPhotoAlternateOutlined from '@mui/icons-material/AddPhotoAlternateOutl
 import SendOutlined from '@mui/icons-material/SendOutlined';
 import Close from '@mui/icons-material/Close';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
+import Done from '@mui/icons-material/Done';
+import DoneAll from '@mui/icons-material/DoneAll';
+import Schedule from '@mui/icons-material/Schedule';
 import FotoPribadi from '../molecules/FotoPribadi';
+import Inisial from '../atoms/Inisial';
 import Spinner from '../atoms/Spinner';
 import { useChat } from '../../hooks/useChat';
+import { useMengetik } from '../../hooks/useMengetik';
 import { useKabarStore } from '../../stores/kabarStore';
 import { formatTanggal } from '../../utils/formatters';
 import { kecilkanFoto } from '../../utils/foto';
@@ -19,24 +24,78 @@ function labelHari(waktu) {
   return formatTanggal(waktu, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-function Balon({ saya, children, keterangan }) {
+const PILIHAN_IKON = {
+  dibaca: [DoneAll, 'Dibaca', 'text-amber-400'],
+  terkirim: [Done, 'Terkirim', 'text-slate-300'],
+  mengirim: [Schedule, 'Mengirim', 'text-slate-300'],
+};
+
+function Balon({ saya, akhir, foto, isi, jam, waktu, status }) {
+  const [Ikon, label, warna] = PILIHAN_IKON[status] || [];
   return (
-    <div className={`flex flex-col ${saya ? 'items-end' : 'items-start'}`}>
-      <div className={`max-w-[84%] space-y-2 rounded-xl px-3.5 py-2.5 text-sm leading-6 ${
-        saya ? 'rounded-br-sm bg-slate-900 text-white' : 'rounded-bl-sm border border-slate-200 bg-white text-slate-900'
-      }`}>
-        {children}
+    <div className={`w-fit max-w-full overflow-hidden rounded-2xl p-1 text-sm leading-6 ${
+      saya ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-900'
+    } ${akhir ? (saya ? 'rounded-br' : 'rounded-bl') : ''}`}>
+      {foto}
+      <div className={`flex flex-wrap items-end justify-end gap-x-3 px-2.5 ${foto ? 'w-60 max-w-full pt-1' : 'pt-1'}`}>
+        {isi && <p className="mr-auto min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{isi}</p>}
+        <span className={`flex shrink-0 items-center gap-1 pb-0.5 text-xs leading-5 tabular-nums ${saya ? 'text-slate-300' : 'text-slate-600'}`}>
+          {jam && <time dateTime={waktu}>{jam}</time>}
+          {Ikon && <Ikon titleAccess={label} className={warna} sx={{ fontSize: 16 }} />}
+        </span>
       </div>
-      <div className="mt-1 px-1 text-xs text-slate-600 tabular-nums">{keterangan}</div>
     </div>
   );
 }
 
-const Teks = ({ children }) => children && <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{children}</p>;
+function Baris({ saya, awal, akhir, nama, tanda, masuk, children }) {
+  return (
+    <div className={`flex items-end gap-2 ${saya ? 'justify-end pl-10' : 'pr-10'} ${awal ? 'pt-4' : 'pt-1'} ${masuk ? 'chat-masuk' : ''}`}>
+      {!saya && (akhir ? tanda : <span className="w-7 shrink-0" />)}
+      <div className={`flex min-w-0 max-w-[520px] flex-col ${saya ? 'items-end' : 'items-start'}`}>
+        {awal && nama && <p className="mb-1 px-1 text-xs font-medium text-slate-600">{nama}</p>}
+        {children}
+      </div>
+    </div>
+  );
+}
 
-function Penulis({ alamat, kirim, fokus }) {
+function Titik({ className }) {
+  return (
+    <span aria-hidden="true" className="inline-flex items-center gap-1">
+      {[0, 1, 2].map((i) => <span key={i} style={{ '--i': i }} className={`chat-titik rounded-full bg-current ${className}`} />)}
+    </span>
+  );
+}
+
+/** Keterangan di kepala chat; berganti selama lawan bicara mengetik. */
+export function SedangMengetik({ lainnya }) {
+  const mengetik = useKabarStore((s) => s.mengetik);
+  return (
+    <span role="status">
+      {mengetik ? <span className="inline-flex items-center gap-2 font-semibold">Sedang mengetik <Titik className="h-1 w-1" /></span> : lainnya}
+    </span>
+  );
+}
+
+function FotoAntre({ berkas }) {
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(berkas);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [berkas]);
+  return <img src={src || undefined} alt="Foto yang sedang dikirim" className="h-60 w-60 max-w-full rounded-xl object-cover opacity-70" />;
+}
+
+/** Pesan berurutan dari orang yang sama dalam lima menit tampil sebagai satu kelompok. */
+const sekelompok = (a, b) => a && b && a.saya === b.saya && a.nama === b.nama
+  && labelHari(a.waktu) === labelHari(b.waktu) && new Date(b.waktu) - new Date(a.waktu) < 300000;
+
+function Penulis({ alamat, admin, kirim, fokus }) {
   const isi = useKabarStore((s) => s.draf[alamat] || '');
   const tulisDraf = useKabarStore((s) => s.tulisDraf);
+  const tandaiMengetik = useMengetik(alamat, admin);
   const [foto, setFoto] = useState(null);
   const kotak = useRef(null);
   const pilih = useRef(null);
@@ -46,7 +105,7 @@ function Penulis({ alamat, kirim, fokus }) {
   useEffect(() => { if (fokus) kotak.current.focus({ preventScroll: true }); }, [fokus, alamat]);
   useLayoutEffect(() => {
     kotak.current.style.height = 'auto';
-    kotak.current.style.height = `${Math.min(kotak.current.scrollHeight + 2, 132)}px`;
+    kotak.current.style.height = `${Math.min(kotak.current.scrollHeight, 132)}px`;
   }, [isi]);
 
   const bisaKirim = Boolean(isi.trim() || foto);
@@ -55,6 +114,7 @@ function Penulis({ alamat, kirim, fokus }) {
     if (!bisaKirim) return;
     kirim({ isi: isi.trim(), foto });
     tulisDraf(alamat, '');
+    tandaiMengetik('');
     setFoto(null);
     kotak.current.focus();
   };
@@ -65,43 +125,48 @@ function Penulis({ alamat, kirim, fokus }) {
 
   return (
     <form onSubmit={submit} className="shrink-0 border-t border-slate-200 bg-white p-3">
-      {foto && (
-        <div className="mb-2 flex items-center gap-3">
-          <img src={pratinjau} alt="Foto yang akan dikirim" className="h-16 w-16 rounded-lg border border-slate-200 object-cover" />
-          <button type="button" onClick={() => setFoto(null)} className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-100">
-            <Close sx={{ fontSize: 16 }} /> Hapus foto
+      <div className="rounded-xl border border-slate-500 bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-300">
+        {foto && (
+          <div className="flex items-center gap-3 p-2 pb-0">
+            <img src={pratinjau} alt="Foto yang akan dikirim" className="h-16 w-16 rounded-lg border border-slate-200 object-cover" />
+            <button type="button" onClick={() => setFoto(null)} className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-100">
+              <Close sx={{ fontSize: 16 }} /> Hapus foto
+            </button>
+          </div>
+        )}
+        <div className="flex items-end gap-1 p-1">
+          <input
+            ref={pilih}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const berkas = e.target.files[0];
+              e.target.value = '';
+              if (berkas) setFoto(await kecilkanFoto(berkas));
+            }}
+          />
+          <button type="button" onClick={() => pilih.current.click()} aria-label="Lampirkan foto" title="Lampirkan foto" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <AddPhotoAlternateOutlined />
+          </button>
+          <textarea
+            ref={kotak}
+            rows={1}
+            maxLength={2000}
+            value={isi}
+            onChange={(e) => {
+              tulisDraf(alamat, e.target.value);
+              tandaiMengetik(e.target.value);
+            }}
+            onKeyDown={saatTombol}
+            aria-label="Tulis pesan"
+            placeholder="Tulis pesan"
+            className="min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1 py-[11px] text-base leading-[22px] text-slate-900 placeholder:text-slate-500 focus:outline-none sm:text-sm sm:leading-[22px]"
+          />
+          <button type="submit" disabled={!bisaKirim} aria-label="Kirim pesan" title="Kirim pesan" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-amber-500 text-slate-950 transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
+            <SendOutlined fontSize="small" />
           </button>
         </div>
-      )}
-      <div className="flex items-end gap-1.5">
-        <input
-          ref={pilih}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={async (e) => {
-            const berkas = e.target.files[0];
-            e.target.value = '';
-            if (berkas) setFoto(await kecilkanFoto(berkas));
-          }}
-        />
-        <button type="button" onClick={() => pilih.current.click()} aria-label="Lampirkan foto" title="Lampirkan foto" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-          <AddPhotoAlternateOutlined />
-        </button>
-        <textarea
-          ref={kotak}
-          rows={1}
-          maxLength={2000}
-          value={isi}
-          onChange={(e) => tulisDraf(alamat, e.target.value)}
-          onKeyDown={saatTombol}
-          aria-label="Tulis pesan"
-          placeholder="Tulis pesan"
-          className="min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-slate-500 bg-white px-3 py-2.5 text-base leading-[22px] text-slate-900 placeholder:text-slate-500 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-300 sm:text-sm sm:leading-[22px]"
-        />
-        <button type="submit" disabled={!bisaKirim} aria-label="Kirim pesan" title="Kirim pesan" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
-          <SendOutlined fontSize="small" />
-        </button>
       </div>
     </form>
   );
@@ -109,8 +174,9 @@ function Penulis({ alamat, kirim, fokus }) {
 
 /** Isi percakapan dan kotak tulis. `kosong` tampil saat belum ada pesan. */
 export default function RuangChat({ alamat, admin = false, fokus = false, kosong }) {
-  const { pesan, adaLama, dibacaSampai, galat, antre, muatAwal, muatLama, kirim, buang } = useChat(alamat);
+  const { pesan, pelanggan, adaLama, dibacaSampai, galat, antre, muatAwal, muatLama, kirim, buang } = useChat(alamat);
   const tersambung = useKabarStore((s) => s.tersambung);
+  const mengetik = useKabarStore((s) => s.mengetik);
   const layar = useRef(null);
   const diBawah = useRef(true);
   const tinggiLama = useRef(0);
@@ -124,16 +190,30 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
 
   const idAkhir = pesan?.at(-1)?.id;
   const idAwal = pesan?.[0]?.id;
+  // Pesan yang sudah ada saat dibuka tidak ikut animasi masuk.
+  const idMuat = useRef(null);
+  if (!pesan) idMuat.current = null;
+  else idMuat.current ??= idAkhir ?? 0;
   useLayoutEffect(() => {
     if (!layar.current) return;
     if (diBawah.current || antre.length) keBawah();
     else setAdaBaru(true);
-  }, [idAkhir, antre.length]);
+  }, [idAkhir, antre]);
+  useLayoutEffect(() => {
+    if (mengetik && diBawah.current && layar.current) keBawah();
+  }, [mengetik]);
   useLayoutEffect(() => {
     if (!tinggiLama.current) return;
     layar.current.scrollTop += layar.current.scrollHeight - tinggiLama.current;
     tinggiLama.current = 0;
   }, [idAwal]);
+
+  // Kotak tulis yang meninggi atau layar yang mengecil tidak boleh menutupi pesan terakhir.
+  useEffect(() => {
+    const pengamat = new ResizeObserver(() => diBawah.current && keBawah());
+    pengamat.observe(layar.current);
+    return () => pengamat.disconnect();
+  }, []);
 
   const saatGulir = () => {
     const { scrollHeight, scrollTop, clientHeight } = layar.current;
@@ -152,7 +232,7 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
     setMemuatLama(false);
   };
 
-  const sayaAkhir = pesan?.findLast((p) => p.saya)?.id;
+  const tandaLawan = (nama) => <Inisial ukuran="kecil" nama={admin ? nama : undefined} />;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -176,45 +256,52 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
               {memuatLama ? 'Memuat...' : 'Pesan sebelumnya'}
             </button>
           )}
-          <ol className="space-y-3">
+          <ol>
             {pesan?.map((p, i) => {
               const hari = labelHari(p.waktu);
+              const hariBaru = i === 0 || labelHari(pesan[i - 1].waktu) !== hari;
+              const awal = !sekelompok(pesan[i - 1], p);
+              const akhir = !sekelompok(p, pesan[i + 1]);
               return (
                 <li key={p.id}>
-                  {(i === 0 || labelHari(pesan[i - 1].waktu) !== hari) && (
-                    <p className="pb-3 pt-1 text-center text-xs font-medium text-slate-600">{hari}</p>
+                  {hariBaru && (
+                    <p className={`flex items-center gap-3 text-xs font-medium text-slate-600 before:h-px before:flex-1 before:bg-slate-200 after:h-px after:flex-1 after:bg-slate-200 ${i ? 'pt-5' : ''}`}>{hari}</p>
                   )}
-                  <Balon
-                    saya={p.saya}
-                    keterangan={[
-                      admin && p.saya && p.nama,
-                      <time key="jam" dateTime={p.waktu}>{JAM.format(new Date(p.waktu))}</time>,
-                      p.id === sayaAkhir && (p.id <= dibacaSampai ? 'Dibaca' : 'Terkirim'),
-                    ].filter(Boolean).flatMap((x, n) => (n ? [', ', x] : [x]))}
-                  >
-                    {p.foto && <FotoPribadi url={`/chat/foto/${p.id}`} alt={`foto dari ${p.nama}`} />}
-                    <Teks>{p.isi}</Teks>
-                  </Balon>
+                  <Baris saya={p.saya} awal={awal} akhir={akhir} nama={admin && p.saya && p.nama} tanda={tandaLawan(p.nama)} masuk={!p.saya && p.id > idMuat.current}>
+                    <Balon
+                      saya={p.saya}
+                      akhir={akhir}
+                      foto={p.foto && <FotoPribadi url={`/chat/foto/${p.id}`} alt={`foto dari ${p.nama}`} className="h-60 w-60 max-w-full !rounded-xl" />}
+                      isi={p.isi}
+                      waktu={p.waktu}
+                      jam={JAM.format(new Date(p.waktu))}
+                      status={p.saya && (p.id <= dibacaSampai ? 'dibaca' : 'terkirim')}
+                    />
+                  </Baris>
                 </li>
               );
             })}
             {antre.map((a) => (
               <li key={`antre-${a.kunci}`}>
-                <Balon
-                  saya
-                  keterangan={a.galat ? (
-                    <span role="alert" className="text-rose-800">
+                <Baris saya awal masuk>
+                  <Balon saya akhir foto={a.foto && <FotoAntre berkas={a.foto} />} isi={a.isi} status={!a.galat && 'mengirim'} />
+                  {a.galat && (
+                    <p role="alert" className="mt-1 px-1 text-right text-[13px] text-rose-800">
                       {a.galat}{' '}
                       <button type="button" onClick={() => kirim(a)} className="min-h-6 font-semibold underline underline-offset-2">Kirim ulang</button>{' '}
                       <button type="button" onClick={() => buang(a.kunci)} className="min-h-6 font-semibold underline underline-offset-2">Hapus</button>
-                    </span>
-                  ) : 'Mengirim...'}
-                >
-                  {a.foto && <p className="text-slate-200">Foto terlampir</p>}
-                  <Teks>{a.isi}</Teks>
-                </Balon>
+                    </p>
+                  )}
+                </Baris>
               </li>
             ))}
+            {mengetik && pesan && (
+              <li aria-hidden="true">
+                <Baris awal akhir masuk tanda={tandaLawan(pesan.findLast((p) => !p.saya)?.nama || pelanggan?.name)}>
+                  <span className="flex h-10 items-center rounded-2xl rounded-bl border border-slate-200 bg-white px-4 text-slate-700"><Titik className="h-1.5 w-1.5" /></span>
+                </Baris>
+              </li>
+            )}
           </ol>
         </div>
         {adaBaru && (
@@ -223,7 +310,7 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
           </button>
         )}
       </div>
-      <Penulis alamat={alamat} kirim={kirim} fokus={fokus} />
+      <Penulis alamat={alamat} admin={admin} kirim={kirim} fokus={fokus} />
     </div>
   );
 }

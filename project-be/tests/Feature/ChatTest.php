@@ -80,6 +80,17 @@ class ChatTest extends TestCase
         $this->getJson("/api/admin/chat/{$this->admin->id}")->assertNotFound();
     }
 
+    public function test_typing_channel_is_for_the_customer_and_admins(): void
+    {
+        config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.key' => 'k', 'broadcasting.connections.reverb.secret' => 's', 'broadcasting.connections.reverb.app_id' => '1']);
+        require base_path('routes/channels.php');
+        $kanal = ['socket_id' => '1.1', 'channel_name' => "private-chat.{$this->rina->id}"];
+
+        $this->sebagai($this->rina)->postJson('/api/broadcasting/auth', $kanal)->assertOk();
+        $this->sebagai($this->admin)->postJson('/api/broadcasting/auth', $kanal)->assertOk();
+        $this->sebagai($this->budi)->postJson('/api/broadcasting/auth', $kanal)->assertForbidden();
+    }
+
     public function test_older_messages_load_in_pages(): void
     {
         foreach (range(1, 35) as $n) {

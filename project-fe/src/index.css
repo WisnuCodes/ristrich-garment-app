@@ -111,6 +111,20 @@ input:-webkit-autofill:active {
   1% { opacity: 1; }
 }
 
+/* Chat: pesan baru naik pelan, titik mengetik bergantian. */
+@media (prefers-reduced-motion: no-preference) {
+  .chat-panel { animation: chat-naik 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .chat-masuk { animation: chat-naik 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .chat-titik { animation: chat-titik 1.2s ease-in-out calc(var(--i) * 160ms) infinite; }
+}
+@keyframes chat-naik {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes chat-titik {
+  0%, 60%, 100% { transform: none; opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
 /* Adegan halaman lacak. Keadaan dasarnya gambar utuh, jadi tahap yang belum
    tercapai (data-diam) dan reduced motion cukup mematikan animasinya. */
 .adegan {
