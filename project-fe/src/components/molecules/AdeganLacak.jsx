@@ -433,9 +433,11 @@ function DiJalan() {
         <TiangListrik /><g transform="translate(960)"><TiangListrik /></g>
       </g>
       <Jalan />
-      <path d="M386 249H574" stroke="#334155" strokeWidth="7" />
-      <g transform="translate(480 247)">
-        <Motor kurir><g transform="translate(-84 -88)"><Kardus /></g></Motor>
+      <g className="adegan-datang">
+        <path d="M386 249H574" stroke="#334155" strokeWidth="7" />
+        <g transform="translate(480 247)">
+          <Motor kurir><g transform="translate(-84 -88)"><Kardus /></g></Motor>
+        </g>
       </g>
     </>
   );
@@ -537,19 +539,18 @@ function SiapDiambil({ jenis }) {
 }
 
 /** Ilustrasi keadaan pengiriman, bukan posisi kurir. */
-export function AdeganPengiriman({ ambil, siap, dikirim, diterima, kategori, warna }) {
+export function AdeganPengiriman({ ambil, dikirim, diterima, kategori, warna }) {
   let Gambar = ambil ? SiapDiambil : SiapDikirim;
-  if (siap && diterima) Gambar = SerahTerima;
-  else if (siap && dikirim) Gambar = DiJalan;
+  if (diterima) Gambar = SerahTerima;
+  else if (dikirim) Gambar = DiJalan;
 
   return (
     <svg
       viewBox="0 0 960 270"
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
-      data-diam={!siap || undefined}
       style={gayaKain(warna)}
-      className={`adegan block w-full h-56 sm:h-auto sm:aspect-[960/270] rounded-xl bg-slate-100 ${siap ? '' : 'grayscale opacity-50'}`}
+      className="adegan block h-56 w-full bg-slate-100 sm:aspect-[960/270] sm:h-auto"
     >
       <g {...garis}><Gambar ambil={ambil} jenis={potongan(kategori)} /></g>
     </svg>

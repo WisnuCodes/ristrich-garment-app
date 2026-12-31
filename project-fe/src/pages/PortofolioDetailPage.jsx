@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import { ProjectPhoto, fotoBesar, quantity } from '../components/organisms/PortfolioGrid';
@@ -8,7 +8,7 @@ import { catalogService } from '../services/trackingService';
 import { IkonPanahKanan, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
 import BandingDesain from '../components/molecules/BandingDesain';
 import BagikanTautan from '../components/molecules/BagikanTautan';
-import RakBaju from '../components/molecules/RakBaju';
+import { RakMasuk } from '../components/molecules/RakBaju';
 import { WARNA_JENIS } from '../components/molecules/Busana';
 import { FABRIC_COLORS, formatRupiah, hitungEstimasi } from '../constants/orderOptions';
 import { useJudul } from '../hooks/useJudul';
@@ -22,21 +22,9 @@ const TANPA = [];
 
 /** Seluruh pesanan tergantung di rak, masuk saat bagiannya terlihat. */
 function RakPesanan({ item, jenis }) {
-  const wadah = useRef(null);
-  const [terlihat, setTerlihat] = useState(false);
   const jumlah = item.jumlah_produksi;
   const perBaju = Math.ceil(jumlah / BATAS_BAJU);
   const disebut = FABRIC_COLORS.find((c) => item.deskripsi_singkat?.toLowerCase().includes(`warna ${c.name.toLowerCase()}`));
-
-  useEffect(() => {
-    const amati = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      setTerlihat(true);
-      amati.disconnect();
-    }, { threshold: 0.35 });
-    amati.observe(wadah.current);
-    return () => amati.disconnect();
-  }, []);
 
   return (
     <>
@@ -46,8 +34,8 @@ function RakPesanan({ item, jenis }) {
           Satu baju di rak mewakili {perBaju.toLocaleString('id-ID')} pcs. Gerakkan kursor atau jari di atasnya untuk menggeser.
         </p>
       </div>
-      <div ref={wadah} className="porto-rak mt-10 lg:mt-12">
-        <RakBaju jumlah={terlihat ? Math.round(jumlah / perBaju) : 0} jenis={jenis} warna={disebut?.name || WARNA_JENIS[jenis]} tambahan={TANPA} logo />
+      <div className="porto-rak mt-10 lg:mt-12">
+        <RakMasuk jumlah={Math.round(jumlah / perBaju)} jenis={jenis} warna={disebut?.name || WARNA_JENIS[jenis]} tambahan={TANPA} logo />
       </div>
     </>
   );
