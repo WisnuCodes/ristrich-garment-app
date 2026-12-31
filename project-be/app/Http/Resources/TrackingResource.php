@@ -41,7 +41,8 @@ class TrackingResource extends JsonResource
             'estimasi_hari'       => $this->layanan?->estimasi_hari,
             'target_selesai'      => $this->target_selesai?->toDateString(),
             'alasan_target'       => $this->alasan_target,
-            'alasan_batal'        => $this->alasan_batal,
+            // Halaman lacak terbuka untuk umum, jadi alasan pribadi pelanggan tidak ditampilkan.
+            'alasan_batal'        => $this->dibatalkan_oleh === 'pelanggan' ? 'Dibatalkan oleh pemesan.' : $this->alasan_batal,
             'tanggal_masuk'       => $this->created_at?->toIso8601String(),
             'terakhir_diperbarui' => $this->updated_at?->toIso8601String(),
         ];

@@ -109,6 +109,7 @@ export function Button({
         letterSpacing: '-0.01em',
         transition: 'all 120ms ease-in-out',
         minWidth: 'auto',
+        whiteSpace: 'nowrap',
         ...selectedSize,
         ...selectedStyle,
       }}

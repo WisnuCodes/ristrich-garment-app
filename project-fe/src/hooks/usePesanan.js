@@ -8,13 +8,13 @@ export function usePesanan() {
   const [orders, setOrders] = useState([]);
   const [currentOrder, setCurrentOrder] = useState(null);
 
-  const submitOrder = async (formData) => {
+  const submitOrder = async (formData, id = null) => {
     setLoading(true);
     setError(null);
     setFieldErrors({});
 
     try {
-      const res = await pesananService.createPesanan(formData);
+      const res = await (id ? pesananService.ubahPesanan(id, formData) : pesananService.createPesanan(formData));
       setLoading(false);
       return res.data;
     } catch (err) {
@@ -22,8 +22,10 @@ export function usePesanan() {
       if (err.response?.status === 422 && err.response?.data?.errors) {
         setFieldErrors(err.response.data.errors);
         setError(err.response.data.message || 'Harap periksa kembali input formulir Anda.');
+      } else if (err.response?.status >= 400 && err.response.status < 500) {
+        setError(err.response.data?.message || 'Pesanan ditolak server. Muat ulang halaman, lalu coba lagi.');
       } else {
-        setError('Pengiriman belum bisa dikonfirmasi. Periksa Pesanan Saya sebelum mengirim ulang.');
+        setError(id ? 'Perubahan belum bisa dikonfirmasi. Periksa koneksi, lalu coba lagi.' : 'Pengiriman belum bisa dikonfirmasi. Periksa Pesanan Saya sebelum mengirim ulang.');
       }
       throw err;
     }

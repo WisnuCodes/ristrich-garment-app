@@ -89,38 +89,56 @@ function FieldError({ children }) {
   return <p className="mt-2 text-sm font-medium text-rose-700">{children}</p>;
 }
 
-export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
+/** Label pilihan yang tersimpan di pesanan, dikembalikan ke id di formulir. */
+const idDari = (daftar, label = []) => daftar.filter((x) => label?.includes(x.label)).map((x) => x.id);
+
+/** `awal` mengisi formulir dari pesanan lama; `ubah` menyimpan ke pesanan itu, bukan membuat yang baru. */
+export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null, ubah = false }) {
   const fileInputRef = useRef(null);
-  const { draftSizes, totalPcs, resetDraft } = usePesananStore();
+  const { draftSizes, totalPcs, resetDraft, setSizes } = usePesananStore();
   const { submitOrder, loading, error, fieldErrors } = usePesanan();
 
-  const produkAwal = produk.find((p) => p.nama_layanan === initialKategori);
+  const produkAwal = produk.find((p) => p.nama_layanan === (awal?.kategori_pakaian || initialKategori));
+  const detail = awal?.detail_produksi || {};
   const [kategori, setKategori] = useState(produkAwal?.nama_layanan || '');
-  const [jenisBahan, setJenisBahan] = useState(produkAwal?.bahan?.[0]?.nama || '');
-  const [bahanLain, setBahanLain] = useState(false);
-  const [warnaUtama, setWarnaUtama] = useState(null);
-  const [warnaKombinasi, setWarnaKombinasi] = useState(null);
-  const [bordir, setBordir] = useState([]);
-  const [jumlahEmblem, setJumlahEmblem] = useState(0);
-  const [sablonJenis, setSablonJenis] = useState('tidak');
-  const [sablonPosisi, setSablonPosisi] = useState([]);
-  const [tambahan, setTambahan] = useState([]);
-  const [catatan, setCatatan] = useState('');
+  const [jenisBahan, setJenisBahan] = useState((produkAwal && awal?.jenis_bahan) || produkAwal?.bahan?.[0]?.nama || '');
+  const [bahanLain, setBahanLain] = useState(
+    Boolean(produkAwal && awal && !produkAwal.bahan?.some((b) => b.nama === awal.jenis_bahan))
+  );
+  const [warnaUtama, setWarnaUtama] = useState(detail.warna_utama || null);
+  const [warnaKombinasi, setWarnaKombinasi] = useState(detail.warna_kombinasi || null);
+  const [bordir, setBordir] = useState(idDari(BORDIR_POSISI, detail.bordir));
+  const [jumlahEmblem, setJumlahEmblem] = useState(detail.jumlah_emblem || 0);
+  const [sablonJenis, setSablonJenis] = useState(idDari(SABLON_JENIS, [detail.sablon?.jenis])[0] || 'tidak');
+  const [sablonPosisi, setSablonPosisi] = useState(idDari(SABLON_POSISI, detail.sablon?.posisi));
+  const [tambahan, setTambahan] = useState(idDari(tambahanProduk(produkAwal), detail.tambahan));
+  const [catatan, setCatatan] = useState(awal?.catatan_pesanan || '');
   const [fileDesain, setFileDesain] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState({});
   const user = useAuthStore((s) => s.user);
-  const [metode, setMetode] = useState('');
-  const [penerima, setPenerima] = useState({ nama: user?.name || '', telepon: user?.phone_number || '', alamat: '' });
+  const [metode, setMetode] = useState(awal?.metode_pengiriman || '');
+  const [penerima, setPenerima] = useState({
+    nama: awal?.nama_penerima || user?.name || '',
+    telepon: awal?.telepon_penerima || user?.phone_number || '',
+    alamat: awal?.alamat_pengiriman || '',
+  });
   const alamatLengkap = penerima.nama.trim() && /^\+?[0-9][0-9 -]{7,18}$/.test(penerima.telepon.trim()) && penerima.alamat.trim().length >= 15;
   const ubahPenerima = (key) => (e) => {
     setPenerima((prev) => ({ ...prev, [key]: e.target.value }));
     clearError('kirim');
   };
 
+  useEffect(() => {
+    if (!awal) return undefined;
+    setSizes(awal.rincian_ukuran);
+    return resetDraft;
+  }, [awal, setSizes, resetDraft]);
+
   useEffect(() => () => filePreview && URL.revokeObjectURL(filePreview), [filePreview]);
 
+  const desainLama = awal?.file_desain && !fieldErrors.file_desain ? awal.file_desain : null;
   const layananDipilih = produk.find((p) => p.nama_layanan === kategori);
   const minimalOrder = layananDipilih?.minimal_order || 1;
 
@@ -151,7 +169,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
     !jenisBahan.trim() && 'bahan',
     !warnaUtama && 'warna',
     totalPcs < minimalOrder && 'ukuran',
-    !fileDesain && 'file',
+    !fileDesain && !desainLama && 'file',
     (!metode || (metode === 'kirim' && !alamatLengkap)) && 'kirim',
   ].filter(Boolean);
 
@@ -201,7 +219,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
         ukuran: totalPcs < minimalOrder && (minimalOrder > 1
           ? `Minimal order ${minimalOrder} pcs per desain. Tambah ${minimalOrder - totalPcs} pcs lagi.`
           : 'Isi jumlah minimal pada satu ukuran.'),
-        file: !fileDesain && 'Unggah desain atau sketsa, foto dari HP juga boleh.',
+        file: !fileDesain && !desainLama && 'Unggah desain atau sketsa, foto dari HP juga boleh.',
         kirim: !metode
           ? 'Pilih ambil di workshop atau dikirim.'
           : metode === 'kirim' && !alamatLengkap && 'Isi nama, nomor telepon yang benar, dan alamat lengkap penerima.',
@@ -216,7 +234,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
     formData.append('jenis_bahan', jenisBahan.trim());
     formData.append('warna_kain', warnaKain);
     formData.append('rincian_ukuran', JSON.stringify(draftSizes));
-    formData.append('file_desain', fileDesain);
+    if (fileDesain) formData.append('file_desain', fileDesain);
+    else if (!ubah) formData.append('desain_dari', awal.id);
     formData.append('metode_pengiriman', metode);
     if (metode === 'kirim') {
       formData.append('nama_penerima', penerima.nama.trim());
@@ -244,7 +263,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
     if (catatan.trim()) formData.append('catatan_pesanan', catatan.trim());
 
     try {
-      const createdOrder = await submitOrder(formData);
+      const createdOrder = await submitOrder(formData, ubah ? awal.id : null);
       resetDraft();
       onSuccess?.(createdOrder);
     } catch {
@@ -557,6 +576,23 @@ export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
                   </button>
                 </div>
               </div>
+            ) : desainLama ? (
+              <div className="flex items-center gap-4 rounded-md bg-white p-3 ring-1 ring-slate-200">
+                <span className="w-16 h-16 rounded bg-slate-100 shrink-0 flex items-center justify-center text-xs font-bold uppercase text-slate-600">
+                  {desainLama.split('.').pop()}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-slate-900">Desain {awal.kode_resi}</p>
+                  <p className="text-xs text-slate-600">Berkas yang tersimpan dipakai lagi.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="min-h-[44px] px-3 text-sm font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-950"
+                >
+                  Ganti
+                </button>
+              </div>
             ) : (
               <label
                 htmlFor="file-desain"
@@ -732,7 +768,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
               )}
               <div className="grid grid-cols-[5.5rem_1fr] gap-2">
                 <dt className="text-slate-600">Desain</dt>
-                <dd className="text-slate-900 font-medium truncate">{fileDesain ? fileDesain.name : '–'}</dd>
+                <dd className="text-slate-900 font-medium truncate">{fileDesain ? fileDesain.name : desainLama ? `Dari ${awal.kode_resi}` : '–'}</dd>
               </div>
             </dl>
           </div>
@@ -810,10 +846,12 @@ export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
             </p>
           )}
           <Button disabled={insufficient} type="submit" variant="accent" size="lg" loading={loading} className="w-full font-bold">
-            Kirim pesanan
+            {ubah ? 'Simpan perubahan' : 'Kirim pesanan'}
           </Button>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Resi terbit setelah pesanan dikirim. Produksi menunggu persetujuan admin setelah desain, bahan, dan harga diperiksa.
+            {ubah
+              ? `Nomor pesanan tetap ${awal.kode_resi}. Admin diberi tahu bahwa rinciannya berubah.`
+              : 'Resi terbit setelah pesanan dikirim. Produksi menunggu persetujuan admin setelah desain, bahan, dan harga diperiksa.'}
           </p>
         </div>
       </aside>

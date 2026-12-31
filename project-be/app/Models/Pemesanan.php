@@ -58,6 +58,7 @@ class Pemesanan extends Model
         'alasan_target',
         'tanggal_tahap',
         'alasan_batal',
+        'dibatalkan_oleh',
     ];
 
     protected $casts = [
@@ -178,6 +179,22 @@ class Pemesanan extends Model
         return in_array($this->status_pemesanan, [self::PENDING, 'Dibatalkan'], true)
             && !$this->dp_tanggal
             && !$this->lunas_tanggal;
+    }
+
+    /**
+     * Pelanggan boleh membatalkan sendiri sebelum admin menerima pesanan dan sebelum ada uang masuk.
+     */
+    public function bisaDibatalkanPelanggan(): bool
+    {
+        return $this->status_pemesanan === self::PENDING && !$this->dp_tanggal && !$this->lunas_tanggal;
+    }
+
+    /**
+     * Setelah harga final ditetapkan, perubahan rincian harus lewat admin.
+     */
+    public function bisaDiubahPelanggan(): bool
+    {
+        return $this->bisaDibatalkanPelanggan() && !$this->harga_final;
     }
 
     /**

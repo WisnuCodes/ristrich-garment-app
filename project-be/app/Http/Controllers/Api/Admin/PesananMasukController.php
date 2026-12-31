@@ -94,6 +94,10 @@ class PesananMasukController extends Controller
             return $this->errorResponse('Pesanan tidak ditemukan.', 404);
         }
 
+        if ($pesanan->dibatalkan_oleh === 'pelanggan') {
+            return $this->errorResponse('Pesanan ini dibatalkan pelanggan, jadi statusnya tidak bisa diubah. Pelanggan bisa memesan ulang dari akunnya.', 422);
+        }
+
         $newStatus = $request->status_pemesanan;
         if (in_array($pesanan->status_pemesanan, [Pemesanan::PENDING, 'Dibatalkan'], true)
             && !in_array($newStatus, ['Pesanan Diterima', 'Dibatalkan'], true)) {
@@ -108,16 +112,21 @@ class PesananMasukController extends Controller
             if (!$order || $order->status_pemesanan !== $pesanan->status_pemesanan) {
                 return false;
             }
+            // Pelanggan bisa mengubah rincian selama menunggu; admin tidak boleh menerima versi yang belum dilihatnya.
+            if ($request->filled('versi') && $request->versi !== $order->updated_at?->toIso8601String()) {
+                return false;
+            }
 
             StokBahan::applyStatus($order, $newStatus);
             $order->aturJadwal($newStatus, $request->target_selesai, $request->alasan_target);
             $order->status_pemesanan = $newStatus;
             $order->alasan_batal = $alasanBatal;
+            $order->dibatalkan_oleh = $alasanBatal ? 'admin' : null;
             return $order->save();
         });
 
         if (!$updated) {
-            return $this->errorResponse('Status sudah berubah. Muat ulang daftar pesanan.', 409);
+            return $this->errorResponse('Pesanan ini baru saja berubah. Daftar sudah dimuat ulang, periksa lagi rinciannya.', 409);
         }
 
         $pesanan->refresh()->load('user');

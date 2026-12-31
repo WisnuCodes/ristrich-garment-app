@@ -14,7 +14,10 @@ use App\Traits\FileUploadTrait;
 use App\Traits\ResiGeneratorTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PemesananController extends Controller
 {
@@ -49,38 +52,25 @@ class PemesananController extends Controller
 
         $kodeResi = $this->generateKodeResi();
 
-        $sizes = $request->quantities();
-        $totalPcs = array_sum($sizes);
-        StokBahan::check($request->jenis_bahan, $sizes);
-        $filePath = $this->uploadFile($request->file('file_desain'), 'mockups', 'local');
+        $data = $this->dataPesanan($request);
+        StokBahan::check($request->jenis_bahan, $data['rincian_ukuran']);
+        $filePath = $request->hasFile('file_desain')
+            ? $this->uploadFile($request->file('file_desain'), 'mockups', 'local')
+            : $this->salinDesain($user->pemesanan()->find($request->desain_dari));
 
         $pesanan = Pemesanan::create([
+            ...$data,
             'kode_resi'        => $kodeResi,
             'user_id'          => $user->id,
-            'kategori_pakaian' => $request->kategori_pakaian,
-            'jenis_bahan'      => $request->jenis_bahan,
-            'warna_kain'       => $request->warna_kain,
-            'rincian_ukuran'   => $sizes,
-            'detail_produksi'  => $request->input('detail_produksi'),
-            'total_pcs'        => $totalPcs,
-            'estimasi_harga_satuan' => $request->input('estimasi_harga_satuan'),
-            'estimasi_total'   => $request->filled('estimasi_harga_satuan')
-                ? (int) $request->input('estimasi_harga_satuan') * $totalPcs
-                : null,
             'file_desain'      => $filePath,
-            'catatan_pesanan'  => $request->catatan_pesanan,
-            ...$request->safe()->only([
-                'metode_pengiriman', 'nama_penerima', 'telepon_penerima', 'alamat_pengiriman',
-            ]),
             'status_pemesanan' => Pemesanan::PENDING,
-            'alasan_batal'     => null,
         ]);
 
         $pesanan->load('user');
         broadcast(new \App\Events\OrderStatusUpdated($pesanan));
         User::kabariAdmin(
             "Pesanan baru {$kodeResi}",
-            "{$user->name} memesan {$totalPcs} pcs {$pesanan->kategori_pakaian}.",
+            "{$user->name} memesan {$pesanan->total_pcs} pcs {$pesanan->kategori_pakaian}.",
             '/admin/pesanan?cari=' . urlencode($kodeResi)
         );
 
@@ -89,6 +79,115 @@ class PemesananController extends Controller
             'Pesanan tersimpan dan menunggu konfirmasi admin.',
             201
         );
+    }
+
+    /**
+     * Ubah rincian pesanan yang belum dikonfirmasi admin.
+     */
+    public function update(StorePesananRequest $request, int $id): JsonResponse
+    {
+        return DB::transaction(function () use ($request, $id) {
+            $pesanan = $request->user()->pemesanan()->lockForUpdate()->findOrFail($id);
+            if (!$pesanan->bisaDiubahPelanggan()) {
+                return $this->errorResponse('Pesanan ini sudah diproses admin, jadi rinciannya tidak bisa diubah lagi. Hubungi admin lewat chat.', 422);
+            }
+
+            $data = $this->dataPesanan($request);
+            StokBahan::check($request->jenis_bahan, $data['rincian_ukuran']);
+
+            if ($request->hasFile('file_desain')) {
+                $lama = [$pesanan->diskDesain(), $pesanan->file_desain];
+                $data['file_desain'] = $this->uploadFile($request->file('file_desain'), 'mockups', 'local');
+                DB::afterCommit(fn () => $lama[0] && Storage::disk($lama[0])->delete($lama[1]));
+            }
+            $pesanan->update($data);
+
+            $this->kabarkan($pesanan, 'diubah pelanggan', 'mengubah rincian pesanan menjadi ' . "{$pesanan->total_pcs} pcs {$pesanan->kategori_pakaian}.");
+
+            return $this->successResponse(new PesananResource($pesanan), 'Perubahan pesanan tersimpan.');
+        });
+    }
+
+    /**
+     * Batalkan pesanan sendiri. Alasan wajib supaya admin tahu penyebabnya.
+     */
+    public function batal(Request $request, int $id): JsonResponse
+    {
+        $alasan = $request->validate(['alasan' => ['required', 'string', 'min:5', 'max:300']], [
+            'alasan.required' => 'Pilih atau tulis alasan pembatalan.',
+            'alasan.min'      => 'Tulis alasan minimal 5 karakter.',
+            'alasan.max'      => 'Alasan maksimal 300 karakter.',
+        ])['alasan'];
+
+        return DB::transaction(function () use ($request, $id, $alasan) {
+            $pesanan = $request->user()->pemesanan()->lockForUpdate()->findOrFail($id);
+            if (!$pesanan->bisaDibatalkanPelanggan()) {
+                return $this->errorResponse('Pesanan ini sudah diproses admin, jadi tidak bisa dibatalkan sendiri. Hubungi admin lewat chat.', 422);
+            }
+
+            $pesanan->aturJadwal('Dibatalkan', null, null);
+            $pesanan->fill([
+                'status_pemesanan' => 'Dibatalkan', 'alasan_batal' => $alasan, 'dibatalkan_oleh' => 'pelanggan',
+            ])->saveOrFail();
+
+            $this->kabarkan($pesanan, 'dibatalkan pelanggan', "membatalkan pesanan. Alasan: {$alasan}");
+
+            return $this->successResponse(new PesananResource($pesanan), "Pesanan {$pesanan->kode_resi} dibatalkan.");
+        });
+    }
+
+    /**
+     * Isi pesanan dari formulir, dipakai saat membuat dan mengubah.
+     */
+    private function dataPesanan(StorePesananRequest $request): array
+    {
+        $sizes = $request->quantities();
+        $total = array_sum($sizes);
+
+        return [
+            ...$request->safe()->only(['kategori_pakaian', 'jenis_bahan', 'warna_kain', 'metode_pengiriman']),
+            'rincian_ukuran'   => $sizes,
+            'detail_produksi'  => $request->input('detail_produksi'),
+            'total_pcs'        => $total,
+            'estimasi_harga_satuan' => $request->input('estimasi_harga_satuan'),
+            'estimasi_total'   => $request->filled('estimasi_harga_satuan')
+                ? (int) $request->input('estimasi_harga_satuan') * $total
+                : null,
+            'catatan_pesanan'  => $request->catatan_pesanan,
+            // Kosong saat diambil di workshop, supaya alamat lama tidak tertinggal.
+            'nama_penerima'     => $request->safe()['nama_penerima'] ?? null,
+            'telepon_penerima'  => $request->safe()['telepon_penerima'] ?? null,
+            'alamat_pengiriman' => $request->safe()['alamat_pengiriman'] ?? null,
+        ];
+    }
+
+    /**
+     * Berkas disalin, jadi menghapus pesanan lama tidak menghilangkan desain pesanan baru.
+     */
+    private function salinDesain(?Pemesanan $lama): string
+    {
+        $disk = $lama?->diskDesain();
+        $tujuan = 'mockups/' . Str::uuid() . '.' . pathinfo((string) $lama?->file_desain, PATHINFO_EXTENSION);
+        if (!$disk || !Storage::disk('local')->put($tujuan, Storage::disk($disk)->readStream($lama->file_desain))) {
+            throw ValidationException::withMessages([
+                'file_desain' => ['Desain dari pesanan lama tidak ditemukan. Unggah ulang berkasnya.'],
+            ]);
+        }
+
+        return $tujuan;
+    }
+
+    private function kabarkan(Pemesanan $pesanan, string $judul, string $isi): void
+    {
+        $pesanan->load('user');
+        DB::afterCommit(function () use ($pesanan, $judul, $isi) {
+            broadcast(new \App\Events\OrderStatusUpdated($pesanan));
+            User::kabariAdmin(
+                "Pesanan {$pesanan->kode_resi} {$judul}",
+                "{$pesanan->user->name} {$isi}",
+                '/admin/pesanan?cari=' . urlencode($pesanan->kode_resi)
+            );
+        });
     }
 
     /**
