@@ -27,7 +27,7 @@ class ProdukTest extends TestCase
             'nama_layanan' => 'Celemek Kafe',
             'deskripsi'    => 'Celemek bahan kanvas.',
             'harga_dasar'  => 40000,
-            'bahan'        => json_encode([['nama' => 'Kanvas Marsoto', 'selisih' => 0], ['nama' => 'Nagata Drill Japan', 'selisih' => 7000]]),
+            'bahan'        => json_encode([['nama' => 'Kanvas Marsoto', 'selisih' => '0'], ['nama' => 'Nagata Drill Japan', 'selisih' => '7000']]),
             'tambahan'     => json_encode(['saku_tambahan']),
             'gambar'       => UploadedFile::fake()->image('celemek.jpg'),
             ...$ganti,
