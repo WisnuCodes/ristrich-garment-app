@@ -19,7 +19,11 @@ class LayananResource extends JsonResource
             'nama_layanan'      => $this->nama_layanan,
             'deskripsi'         => $this->deskripsi,
             'harga_dasar'       => $this->harga_dasar,
-            'bahan'             => $this->bahan ?? [],
+            'bahan'             => array_map(
+                // Formulir admin mengirim angka sebagai teks; tanpa ini harga di situs tersambung, bukan terjumlah.
+                fn ($b) => [...$b, 'selisih' => (int) $b['selisih']],
+                $this->bahan ?? []
+            ),
             'tambahan'          => $this->tambahan ?? [],
             'bahan_rekomendasi' => $this->bahan_rekomendasi,
             'minimal_order'     => (int) ($this->minimal_order ?? 24),
