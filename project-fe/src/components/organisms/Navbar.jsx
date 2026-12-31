@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { IkonMenu, IkonTutup } from '../atoms/ikon';
 import Inisial from '../atoms/Inisial';
@@ -6,8 +6,13 @@ import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';
 import { useAuthStore } from '../../stores/authStore';
 
+// Tiap halaman memasang navbar baru. Letak terakhir disimpan supaya jahitannya bergeser dari menu sebelumnya.
+let letak = { x: 0, w: 0 };
+
 export function Navbar() {
   const toggle = React.useRef(null);
+  const menu = React.useRef(null);
+  const jahitan = React.useRef(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, isAuthenticated, initAuth } = useAuthStore();
   const location = useLocation();
@@ -19,6 +24,25 @@ export function Navbar() {
   useEffect(() => {
     setMobileOpen(false);
   }, [location]);
+
+  const jahit = ({ x, w }) => {
+    jahitan.current.style.translate = `${x}px`;
+    jahitan.current.style.width = `${w}px`;
+  };
+  const tunjuk = (tautan) => jahit(tautan ? { x: tautan.offsetLeft + 12, w: tautan.offsetWidth - 24 } : { ...letak, w: 0 });
+  const kembali = () => tunjuk(menu.current.querySelector('[aria-current="page"]'));
+
+  useLayoutEffect(() => { jahit(letak); }, []);
+
+  useEffect(() => {
+    const amati = new ResizeObserver(() => {
+      const aktif = menu.current.querySelector('[aria-current="page"]');
+      letak = aktif ? { x: aktif.offsetLeft + 12, w: aktif.offsetWidth - 24 } : { ...letak, w: 0 };
+      jahit(letak);
+    });
+    amati.observe(menu.current);
+    return () => amati.disconnect();
+  }, [location.pathname]);
 
   const admin = user?.role === 'admin';
   const navLinks = [
@@ -33,7 +57,7 @@ export function Navbar() {
   const utama = admin ? { label: 'Panel Admin', path: '/admin/dashboard' } : { label: 'Pesan Busana', path: '/pesan' };
 
   return (
-    <header className="[view-transition-name:navigasi] sticky top-0 z-40 bg-white border-b border-slate-200"
+    <header className="atas sticky top-0 z-40 [view-transition-name:navigasi]"
       onKeyDown={event => {
         if (event.key === 'Escape' && mobileOpen) {
           setMobileOpen(false);
@@ -42,36 +66,35 @@ export function Navbar() {
       }}>
       <div className="max-w-7xl mx-auto flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8 xl:h-[72px]">
         <Link to="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-2.5 xl:mr-8">
-          <Inisial />
+          <Inisial className="atas-tanda" />
           <span className="min-w-0 font-display">
-            <span className="block truncate text-[15px] font-bold leading-5 tracking-tight text-slate-950">Ristrich Garment</span>
-            <span className="block truncate text-xs leading-4 text-slate-600">Konveksi Cimahi</span>
+            <span className="block truncate text-[15px] font-bold leading-5 tracking-tight text-white">Ristrich Garment</span>
+            <span className="block truncate text-xs leading-4 text-slate-300">Konveksi Cimahi</span>
           </span>
         </Link>
 
-        <div id="site-menu" className={`${mobileOpen ? 'block' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-auto border-b border-slate-200 bg-white px-4 pb-4 pt-2 sm:px-6 xl:static xl:mr-auto xl:block xl:h-full xl:overflow-visible xl:border-0 xl:p-0`}>
-          <nav aria-label="Navigasi utama" className="flex flex-col xl:h-full xl:flex-row">
-            {navLinks.map(({ path, label }) => (
-              <NavLink key={path} to={path} end={path === '/'}
-                className={({ isActive }) => `relative flex min-h-12 items-center whitespace-nowrap border-b border-slate-100 text-[15px] transition-colors last:border-0 xl:border-0 xl:px-3 xl:text-sm xl:after:absolute xl:after:inset-x-3 xl:after:-bottom-px xl:after:h-0.5 ${isActive
-                  ? 'font-semibold text-slate-950 before:absolute before:inset-y-3 before:-left-4 before:w-[3px] before:bg-amber-500 sm:before:-left-6 xl:before:hidden xl:after:bg-amber-500'
-                  : 'font-medium text-slate-600 hover:text-slate-950 xl:hover:after:bg-slate-300'}`}>
+        <div id="site-menu" className={`atas-menu ${mobileOpen ? 'block' : 'hidden'} xl:block`}>
+          <nav ref={menu} aria-label="Navigasi utama" className="atas-daftar" onPointerLeave={kembali} onBlur={kembali}>
+            <span ref={jahitan} aria-hidden="true" className="atas-jahitan" />
+            {navLinks.map(({ path, label }, i) => (
+              <NavLink key={path} to={path} end={path === '/'} className="atas-tautan" style={{ '--i': i }}
+                onPointerEnter={(e) => tunjuk(e.currentTarget)} onFocus={(e) => tunjuk(e.currentTarget)}>
                 {label}
               </NavLink>
             ))}
           </nav>
-          <div className={`mt-2 grid gap-2 xl:hidden ${isAuthenticated ? 'sm:hidden' : 'grid-cols-2'}`}>
+          <div className={`mt-8 grid gap-3 xl:hidden ${isAuthenticated ? 'sm:hidden' : 'grid-cols-2'}`}>
             {!isAuthenticated && (
               <>
-                <Link to="/login" className="tombol tombol-secondary tombol-md">Masuk</Link>
-                <Link to="/register" className="tombol tombol-secondary tombol-md">Daftar</Link>
+                <Link to="/login" className="tombol tombol-secondary tombol-lg">Masuk</Link>
+                <Link to="/register" className="tombol tombol-secondary tombol-lg">Daftar</Link>
               </>
             )}
-            <Link to={utama.path} className="tombol tombol-accent tombol-md col-span-full sm:hidden">{utama.label}</Link>
+            <Link to={utama.path} className="tombol tombol-accent tombol-lg col-span-full sm:hidden">{utama.label}</Link>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="atas-alat flex shrink-0 items-center gap-1">
           {isAuthenticated ? (
             <>
               <Lonceng />
@@ -87,7 +110,7 @@ export function Navbar() {
           <button ref={toggle} type="button" aria-expanded={mobileOpen} aria-controls="site-menu"
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="grid h-11 w-11 place-items-center rounded-lg text-slate-800 hover:bg-slate-100 xl:hidden">
+            className="grid h-11 w-11 place-items-center rounded-lg text-white hover:bg-slate-800 xl:hidden">
             {mobileOpen ? <IkonTutup /> : <IkonMenu />}
           </button>
         </div>

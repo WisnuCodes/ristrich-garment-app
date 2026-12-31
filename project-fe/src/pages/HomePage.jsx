@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import SearchResiInput from '../components/molecules/SearchResiInput';
+import TambalanJumlah from '../components/molecules/TambalanJumlah';
+import Tenunan from '../components/molecules/Tenunan';
 import { WARNA_JENIS } from '../components/molecules/Busana';
 import BerkasPengadaan from '../components/organisms/BerkasPengadaan';
 import KebutuhanSeragam from '../components/organisms/KebutuhanSeragam';
@@ -9,7 +11,7 @@ import KalkulatorHarga from '../components/organisms/KalkulatorHarga';
 import Perakitan from '../components/organisms/Perakitan';
 import PesananTerkirim from '../components/organisms/PesananTerkirim';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
-import { IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
+import { IkonGunting, IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
 import { formatRupiah } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
@@ -67,13 +69,7 @@ export default function HomePage() {
             <span className="hero-rise block">Seragam satu tim,</span>{' '}
             <span className="hero-rise block whitespace-nowrap [--i:1]">
               mulai{' '}
-              <span className="relative isolate inline-block">
-                {minimal} pcs
-                <svg aria-hidden="true" viewBox="0 0 300 24" fill="none" className="absolute left-0 top-[86%] -z-10 w-full overflow-visible">
-                  <path className="hero-coret" pathLength="1" stroke="#f59e0b" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"
-                    d="M4 11C82 4 196 2 296 6C214 8 118 12 52 19C122 15 192 14 252 17" />
-                </svg>
-              </span>
+              <TambalanJumlah jumlah={minimal} />
             </span>
           </h1>
           <p className="hero-rise mt-8 max-w-lg text-base leading-relaxed text-slate-800 [--i:2] lg:text-lg">
@@ -91,6 +87,12 @@ export default function HomePage() {
         <div className="hero-foto h-64 overflow-clip bg-slate-200 sm:h-96 lg:h-auto">
           <img src="/foto/hero-1800.webp" srcSet="/foto/hero-900.webp 900w, /foto/hero-1800.webp 1800w" sizes="(min-width: 1024px) 60vw, 100vw"
             width="1800" height="1200" fetchpriority="high" alt="Gunting penjahit di antara pola karton dan penggaris kayu" className="h-full w-full object-cover" />
+          <div aria-hidden="true" className="hero-potong">
+            <Tenunan anyaman="drill" warna="#1e3a5f" />
+            <Tenunan anyaman="drill" warna="#1e3a5f" />
+            <span className="hero-kapur" />
+            <IkonGunting />
+          </div>
         </div>
 
         <div className="hero-lacak bg-slate-950 py-6 text-white">
