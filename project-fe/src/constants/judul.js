@@ -23,6 +23,7 @@ export const JUDUL = {
   '/admin/dashboard': ['Dashboard admin'],
   '/admin/pesanan': ['Pesanan, admin'],
   '/admin/kalender': ['Kalender produksi, admin'],
+  '/admin/laporan': ['Laporan penjualan, admin'],
   '/admin/chat': ['Chat pelanggan, admin'],
   '/admin/garansi': ['Garansi, admin'],
   '/admin/ulasan': ['Ulasan, admin'],

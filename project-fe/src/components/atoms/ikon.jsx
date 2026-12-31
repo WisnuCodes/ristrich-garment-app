@@ -56,6 +56,7 @@ export const IkonBerhasil = ikon('Berhasil', `${bulat(12, 12, 8.5)}M8 12.3l2.8 2
 export const IkonBatal = ikon('Batal', `${bulat(12, 12, 8.5)}M9 9l6 6M15 9l-6 6`);
 export const IkonDasbor = ikon('Dasbor', 'M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z');
 export const IkonKalender = ikon('Kalender', 'M4 5.5h16V20H4zM4 10h16M8.5 3.5V7M15.5 3.5V7', { jahit: 'M8 15h8' });
+export const IkonGrafik = ikon('Grafik', 'M4 4v16h16M7.5 15.5l3.6-4.6 3.2 2.6 4.7-6.5');
 export const IkonHitung = ikon('Hitung', 'M5 3.5h14v17H5zM8.5 7.5h7M8.7 12v.1M12 12v.1M15.3 12v.1M8.7 16v.1M12 16h3.3');
 export const IkonNota = ikon('Nota', 'M5.5 3.5h13v17l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6-2.2 1.6zM9 8h6', { jahit: 'M9 12.5h6' });
 export const IkonUang = ikon('Uang', `M3 6.5h18v11H3z${bulat(12, 12, 2.5)}M6.3 12v.1M17.7 12v.1`);
