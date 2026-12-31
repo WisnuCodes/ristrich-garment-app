@@ -8,6 +8,7 @@ import Tenunan from '../components/molecules/Tenunan';
 import ProdukPeraga from '../components/organisms/ProdukPeraga';
 import { formatRupiah } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
+import { geserRel } from '../utils/keDepan';
 import { useProduk } from '../hooks/useProduk';
 
 const SEMUA = { label: 'Semua', test: () => true };
@@ -149,9 +150,11 @@ export default function LayananPage() {
           ) : null}
         </div>
         {hasil.length > 0 ? (
-          <ul className="mt-4">
-            {hasil.map((item) => <li key={item.id} className="peraga-rel"><ProdukPeraga item={item} /></li>)}
-          </ul>
+          <div className="rel mt-4" style={{ '--n': hasil.length - 1 }}>
+            <ul className="rel-panggung" onFocus={geserRel}>
+              {hasil.map((item, i) => <li key={item.id} className="peraga-rel" style={{ '--p': i }}><ProdukPeraga item={item} /></li>)}
+            </ul>
+          </div>
         ) : <div className="h-20" />}
       </section>
 
