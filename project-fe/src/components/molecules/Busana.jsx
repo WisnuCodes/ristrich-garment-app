@@ -124,6 +124,41 @@ export function Ukuran({ lebar = 54, panjang = 72 }) {
 }
 
 /**
+ * Pola bertingkat: garis semua ukuran bertumpuk di bahu, baju ukuran terpilih di bawahnya.
+ * Gambar dasarnya size L, jadi ukuran lain diskalakan dari angka L di `daftar`.
+ */
+export function PolaBertingkat({ jenis, warna, daftar, ukuran, label }) {
+  const acuan = daftar.find((u) => u.size === 'L');
+  const skala = (u) => [u.dada / acuan.dada, u.badan / acuan.badan];
+  const pilih = daftar.find((u) => u.size === ukuran);
+  const [sx, sy] = skala(pilih);
+  const { badan, lengan } = JENIS[jenis];
+  const [kiri, kanan, bawah] = [200 - 86 * sx, 200 + 86 * sx, 48 + 334 * sy];
+  const kotak = '-20 10 440 440';
+  return (
+    <div role="img" aria-label={label} className="pola" style={gayaKain(warna)}>
+      <Busana jenis={jenis} warna={warna} viewBox={kotak} className="pola-baju" style={{ ...gayaKain(warna), transform: `scale(${sx}, ${sy})` }} />
+      <svg viewBox={kotak} aria-hidden="true">
+        {daftar.map((u, i) => {
+          const [x, y] = skala(u);
+          return (
+            <g key={u.size} className="pola-garis" data-pilih={u.size === ukuran || undefined} data-dalam={u.dada < pilih.dada || undefined} style={{ '--i': i }} transform={`translate(200 48) scale(${x} ${y}) translate(-200 -48)`}>
+              <path pathLength="1" d={badan} />
+              {lengan && <><path pathLength="1" d={lengan} /><path pathLength="1" d={lengan} transform="translate(400 0) scale(-1 1)" /></>}
+            </g>
+          );
+        })}
+        <g className="busana-ukuran" fill="none" strokeWidth="1.6">
+          <path d={`M${kiri} 424H${kanan}M${kiri} 417V431M${kanan} 417V431M402 48V${bawah}M395 48H409M395 ${bawah}H409`} />
+          <text x="200" y="444" textAnchor="middle">Lebar {pilih.dada} cm</text>
+          <text transform={`translate(390 ${bawah - 60}) rotate(-90)`} textAnchor="middle">Panjang {pilih.badan} cm</text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/**
  * Gambar pakaian tampak depan. `tahap` 0-4 mengikuti alur produksi: sketsa kapur, potongan kain,
  * bordir, dijahit, lolos QC. Tahap yang tidak diisi berarti pakaian sudah jadi.
  * `children` digambar di atas pakaian, dengan ukuran kotak 400 x 440.

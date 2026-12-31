@@ -1,0 +1,193 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import RupiahBergerak from '../atoms/RupiahBergerak';
+import { IkonWhatsApp, jenisProduk } from '../atoms/ikon';
+import { gayaKain } from '../molecules/AdeganLacak';
+import BagikanTautan from '../molecules/BagikanTautan';
+import { BajuBertitik } from '../molecules/PratinjauBaju';
+import Tenunan, { anyamanKain } from '../molecules/Tenunan';
+import {
+  BORDIR_POSISI, FABRIC_COLORS, HARGA_EMBLEM, SABLON_JENIS, SABLON_POSISI, formatRupiah, hitungEstimasi, tambahanProduk,
+} from '../../constants/orderOptions';
+import { waLink } from '../../constants/kontak';
+
+const alih = (daftar, id) => (daftar.includes(id) ? daftar.filter((x) => x !== id) : [...daftar, id]);
+const tambah = (harga) => (harga > 0 ? `+${formatRupiah(harga)}` : 'Tanpa biaya');
+
+function Kelompok({ judul, keterangan, children }) {
+  return (
+    <fieldset className="mt-9">
+      <legend className="font-display text-xl font-bold tracking-tight text-slate-950">{judul}</legend>
+      {keterangan && <p className="mt-1 text-base text-slate-700">{keterangan}</p>}
+      <div className="mt-3 grid gap-1.5 sm:grid-cols-2">{children}</div>
+    </fieldset>
+  );
+}
+
+function Pilihan({ type = 'checkbox', name, checked, onChange, label, harga }) {
+  return (
+    <label className="peraga-bahan">
+      <input type={type} name={name} className="sr-only" checked={checked} onChange={onChange} />
+      <span className="block font-semibold leading-snug">{label}</span>
+      {harga && <span className="block text-sm tabular-nums">{harga}</span>}
+    </label>
+  );
+}
+
+/** Semua pilihan berharga satu produk. Baju, harga, dan tautan pesannya mengikuti; `pilihan` dipegang halaman karena harga bertingkat ikut memakainya. */
+export default function SpesifikasiProduk({ item, pilihan, onUbah }) {
+  const { bahan, warna, bordir, sablonJenis, sablonPosisi, tambahan } = pilihan;
+  const jenis = jenisProduk(item.nama_layanan);
+  const [sisi, setSisi] = useState(jenis ? 'Depan' : 'Foto');
+  const [fotoRusak, setFotoRusak] = useState(false);
+  const adaFoto = item.gambar_url && !fotoRusak;
+  const minimal = item.minimal_order || 24;
+  const estimasi = hitungEstimasi({ produk: item, jenisBahan: bahan, bordir, jumlahEmblem: 0, sablonJenis, sablonPosisi, tambahan, totalPcs: minimal });
+  const sablonAktif = sablonJenis !== 'tidak' && sablonPosisi.length > 0;
+
+  const ubahBordir = (id) => {
+    onUbah({ bordir: alih(bordir, id) });
+    if (jenis && !bordir.includes(id)) setSisi(id === 'punggung' ? 'Belakang' : 'Depan');
+  };
+  const ubahPosisi = (id) => {
+    onUbah({ sablonPosisi: alih(sablonPosisi, id) });
+    if (jenis && !sablonPosisi.includes(id)) setSisi(id === 'belakang' ? 'Belakang' : 'Depan');
+  };
+
+  const pesanHref = `/pesan?${new URLSearchParams({
+    kategori: item.nama_layanan,
+    ...(bahan && { bahan }),
+    ...(jenis && { warna }),
+    ...(bordir.length && { bordir: bordir.join() }),
+    ...(sablonAktif && { sablon: sablonJenis, posisi: sablonPosisi.join() }),
+    ...(tambahan.length && { tambahan: tambahan.join() }),
+  })}`;
+
+  return (
+    <div className="spek" style={jenis && gayaKain(warna)}>
+      <div className="spek-kiri">
+        <div className="spek-panggung">
+          {sisi === 'Foto' ? (
+            adaFoto
+              ? <img src={item.gambar_url} alt={`Contoh ${item.nama_layanan}`} onError={() => { setFotoRusak(true); if (jenis) setSisi('Depan'); }} className="spek-foto h-full w-full object-cover" />
+              : <p className="grid h-full place-items-center text-base text-slate-700">Foto belum tersedia</p>
+          ) : (
+            <div key={sisi} className="spek-balik h-full">
+              <BajuBertitik jenis={jenis} kategori={item.nama_layanan} warna={warna} belakang={sisi === 'Belakang'} bordir={bordir} sablon={sablonAktif ? sablonPosisi : []}
+                tambahan={tambahan} onTitik={ubahBordir} gantungan viewBox="20 0 360 400" preserveAspectRatio="xMidYMin meet" className="spek-baju mx-auto h-full w-full" />
+            </div>
+          )}
+          {jenis && sisi !== 'Foto' && (
+            <figure className="spek-lup">
+              <span key={bahan} className="spek-lensa"><Tenunan anyaman={anyamanKain(bahan)} warna="var(--kain)" className="h-full w-full" /></span>
+              <figcaption className="hidden max-w-32 text-sm font-semibold leading-snug text-slate-950 sm:block">{bahan}</figcaption>
+            </figure>
+          )}
+          {jenis && (
+            <div role="group" aria-label="Tampilan gambar" className="spek-sisi">
+              {['Depan', 'Belakang', ...(adaFoto ? ['Foto'] : [])].map((s) => (
+                <button key={s} type="button" aria-pressed={sisi === s} onClick={() => setSisi(s)}>{s}</button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="spek-bayar">
+          {estimasi && (
+            <p className="min-w-0">
+              <span className="block font-display text-2xl font-bold leading-tight tracking-tight tabular-nums lg:text-4xl"><RupiahBergerak nilai={estimasi.hargaSatuan} /></span>
+              <span className="block text-sm tabular-nums text-slate-300 lg:text-base">per pcs, untuk {minimal} pcs</span>
+            </p>
+          )}
+          <Link to={pesanHref} className="tombol tombol-accent tombol-lg shrink-0">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Link>
+        </div>
+      </div>
+
+      <div className="spek-isi">
+        <h1 className="break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-slate-950 lg:text-[2.75rem]">{item.nama_layanan}</h1>
+        {item.deskripsi && <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-800">{item.deskripsi}</p>}
+        <p className="mt-3 text-base font-semibold text-slate-950">
+          Minimal {minimal} pcs{item.estimasi_hari ? `, sekitar ${item.estimasi_hari} hari kerja` : ''}
+        </p>
+
+        {item.bahan?.length > 0 && (
+          <Kelompok judul="Bahan">
+            {item.bahan.map((b) => (
+              <Pilihan key={b.nama} type="radio" name="spek-bahan" checked={b.nama === bahan} onChange={() => { onUbah({ bahan: b.nama }); if (jenis && sisi === 'Foto') setSisi('Depan'); }}
+                label={b.nama} harga={b.selisih > 0 ? tambah(b.selisih) : 'Harga dasar'} />
+            ))}
+          </Kelompok>
+        )}
+
+        {jenis && (
+          <fieldset className="mt-9">
+            <legend className="font-display text-xl font-bold tracking-tight text-slate-950">Warna {warna}</legend>
+            <div className="pilih-warna-banyak mt-2 flex flex-wrap">
+              {FABRIC_COLORS.map((c) => (
+                <label key={c.name} title={c.name} className="pilih-warna">
+                  <input type="radio" name="spek-warna" className="sr-only" checked={c.name === warna} onChange={() => { onUbah({ warna: c.name }); if (sisi === 'Foto') setSisi('Depan'); }} aria-label={c.name} />
+                  <span style={{ backgroundColor: c.hex }} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <Kelompok judul="Bordir logo" keterangan={jenis && 'Bisa juga ketuk titik di gambar baju.'}>
+          {BORDIR_POSISI.map((p) => (
+            <Pilihan key={p.id} checked={bordir.includes(p.id)} onChange={() => ubahBordir(p.id)} label={p.label} harga={tambah(p.harga)} />
+          ))}
+        </Kelompok>
+
+        <Kelompok judul="Sablon">
+          {SABLON_JENIS.map((s) => (
+            <Pilihan key={s.id} type="radio" name="spek-sablon" checked={sablonJenis === s.id}
+              onChange={() => { onUbah({ sablonJenis: s.id, sablonPosisi: s.id !== 'tidak' && !sablonPosisi.length ? ['depan'] : sablonPosisi }); }}
+              label={s.label} harga={s.harga > 0 ? `${tambah(s.harga)} per titik` : tambah(0)} />
+          ))}
+        </Kelompok>
+        {sablonJenis !== 'tidak' && (
+          <fieldset className="spek-muncul mt-4">
+            <legend className="text-base font-semibold text-slate-950">Letak sablon</legend>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              {SABLON_POSISI.map((p) => <Pilihan key={p.id} checked={sablonPosisi.includes(p.id)} onChange={() => ubahPosisi(p.id)} label={p.label} />)}
+            </div>
+          </fieldset>
+        )}
+
+        {tambahanProduk(item).length > 0 && (
+          <Kelompok judul="Tambahan">
+            {tambahanProduk(item).map((t) => (
+              <Pilihan key={t.id} checked={tambahan.includes(t.id)} onChange={() => onUbah({ tambahan: alih(tambahan, t.id) })} label={t.label} harga={tambah(t.harga)} />
+            ))}
+          </Kelompok>
+        )}
+
+        {estimasi && (
+          <section aria-labelledby="rincian-judul" className="mt-9">
+            <h2 id="rincian-judul" className="font-display text-xl font-bold tracking-tight text-slate-950">Rincian per pcs</h2>
+            <dl className="mt-3 space-y-2 text-base">
+              {estimasi.rincian.map((r) => (
+                <div key={r.label} className="spek-muncul flex items-baseline gap-2">
+                  <dt className="text-slate-800">{r.label}</dt>
+                  <span aria-hidden="true" className="nota-titik" />
+                  <dd className="shrink-0 font-bold tabular-nums text-slate-950">{formatRupiah(r.nilai)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-700">
+              Emblem tempel {formatRupiah(HARGA_EMBLEM)} per buah, jumlahnya diisi di formulir. Ini perkiraan, harga final dikirim admin setelah desain dicek.
+            </p>
+          </section>
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <a href={waLink(`Halo CV Ristrich Garment, saya mau tanya soal ${item.nama_layanan}.`)} target="_blank" rel="noopener noreferrer" className="tombol tombol-secondary tombol-lg gap-2">
+            <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Tanya via WhatsApp
+          </a>
+          <BagikanTautan jenis="produk" id={item.id} judul={item.nama_layanan} />
+        </div>
+      </div>
+      <p aria-live="polite" className="sr-only">{estimasi && `Harga per pcs ${formatRupiah(estimasi.hargaSatuan)}`}</p>
+    </div>
+  );
+}

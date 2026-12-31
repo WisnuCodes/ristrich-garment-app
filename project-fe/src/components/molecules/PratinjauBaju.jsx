@@ -26,15 +26,8 @@ function Titik({ x, y, onClick }) {
   );
 }
 
-/** Gambaran letak dan warna, bukan mockup. Kiri dan kanan mengikuti orang yang memakainya. */
-export default function PratinjauBaju({ kategori, warna, bordir, sablon, tambahan, onTitik, className = '' }) {
-  const adaDiBelakang = bordir.includes('punggung') || sablon.includes('belakang');
-  const [belakang, setBelakang] = useState(adaDiBelakang);
-  useEffect(() => setBelakang(adaDiBelakang), [adaDiBelakang]);
-
-  const jenis = jenisProduk(kategori);
-  if (!jenis) return null;
-
+/** Baju dengan bordir dan sablonnya. Kiri dan kanan mengikuti orang yang memakainya. */
+export function BajuBertitik({ jenis, kategori, warna, belakang, bordir, sablon, tambahan, onTitik, ...props }) {
   const [xLengan, yLengan] = jenis === 'jaket' || tambahan.includes('lengan_panjang') ? [122, 210] : [120, 176];
 
   // Kiri pemakai ada di kanan gambar tampak depan, dan sebaliknya di tampak belakang.
@@ -45,19 +38,33 @@ export default function PratinjauBaju({ kategori, warna, bordir, sablon, tambaha
   ];
 
   return (
+    <Busana jenis={jenis} warna={warna} belakang={belakang} tambahan={tambahan} logo={false}
+      label={`Gambaran ${kategori} tampak ${belakang ? 'belakang' : 'depan'}, warna ${warna || 'belum dipilih'}`} {...props}>
+      {!belakang && sablon.includes('depan') && <Logo x={200} y={258} w={112} h={64} tulisan="Sablon" />}
+      {belakang && sablon.includes('belakang') && <Logo x={200} y={250} w={120} h={72} tulisan="Sablon" />}
+      {titik.map(({ id, ...letak }) => {
+        if (!bordir.includes(id) && !(sablon.includes('lengan') && id.startsWith('lengan'))) {
+          return onTitik && <Titik key={id} {...letak} onClick={() => onTitik(id)} />;
+        }
+        return <g key={id} className={onTitik && 'cursor-pointer'} onClick={onTitik && (() => onTitik(id))}><Logo {...letak} /></g>;
+      })}
+    </Busana>
+  );
+}
+
+/** Gambaran letak dan warna, bukan mockup. */
+export default function PratinjauBaju({ kategori, warna, bordir, sablon, tambahan, onTitik, className = '' }) {
+  const adaDiBelakang = bordir.includes('punggung') || sablon.includes('belakang');
+  const [belakang, setBelakang] = useState(adaDiBelakang);
+  useEffect(() => setBelakang(adaDiBelakang), [adaDiBelakang]);
+
+  const jenis = jenisProduk(kategori);
+  if (!jenis) return null;
+
+  return (
     <figure className={className}>
       <div className="baju-panggung rounded-lg p-3" style={gayaKain(warna)}>
-        <Busana jenis={jenis} warna={warna} belakang={belakang} tambahan={tambahan} logo={false} viewBox="20 8 360 392" className="block w-full"
-          label={`Gambaran ${kategori} tampak ${belakang ? 'belakang' : 'depan'}, warna ${warna || 'belum dipilih'}`}>
-          {!belakang && sablon.includes('depan') && <Logo x={200} y={258} w={112} h={64} tulisan="Sablon" />}
-          {belakang && sablon.includes('belakang') && <Logo x={200} y={250} w={120} h={72} tulisan="Sablon" />}
-          {titik.map(({ id, ...letak }) => {
-            if (!bordir.includes(id) && !(sablon.includes('lengan') && id.startsWith('lengan'))) {
-              return onTitik && <Titik key={id} {...letak} onClick={() => onTitik(id)} />;
-            }
-            return <g key={id} className={onTitik && 'cursor-pointer'} onClick={onTitik && (() => onTitik(id))}><Logo {...letak} /></g>;
-          })}
-        </Busana>
+        <BajuBertitik {...{ jenis, kategori, warna, belakang, bordir, sablon, tambahan, onTitik }} viewBox="20 8 360 392" className="block w-full" />
       </div>
       <figcaption className="mt-2 flex rounded-lg bg-slate-200 p-0.5 text-xs font-semibold">
         {['Depan', 'Belakang'].map((sisi, i) => (

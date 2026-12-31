@@ -2,48 +2,18 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import { catalogService } from '../services/trackingService';
-import {
-  SIZE_CHART,
-  BORDIR_POSISI,
-  HARGA_EMBLEM,
-  SABLON_JENIS,
-  tambahanProduk,
-  POTONGAN_KUANTITAS,
-  getQtyDiscount,
-  formatRupiah,
-} from '../constants/orderOptions';
+import { SIZE_CHART, POTONGAN_KUANTITAS, formatRupiah, getQtyDiscount, hitungEstimasi } from '../constants/orderOptions';
 import RupiahBergerak from '../components/atoms/RupiahBergerak';
-import { IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
+import { jenisProduk } from '../components/atoms/ikon';
 import { gayaKain } from '../components/molecules/AdeganLacak';
-import Busana, { Ukuran, WARNA_JENIS } from '../components/molecules/Busana';
-import ProdukPeraga from '../components/organisms/ProdukPeraga';
-import BagikanTautan from '../components/molecules/BagikanTautan';
+import Busana, { PolaBertingkat, WARNA_JENIS } from '../components/molecules/Busana';
+import SpesifikasiProduk from '../components/organisms/SpesifikasiProduk';
 import { useJudul } from '../hooks/useJudul';
-import { waLink } from '../constants/kontak';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const JUDUL = 'muncul font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
 const btnPrimary = 'tombol tombol-accent tombol-md';
 const btnSecondary = 'tombol tombol-secondary tombol-md gap-2';
-
-function DaftarHarga({ judul, baris, catatan }) {
-  if (!baris.length) return null;
-  return (
-    <div className="muncul min-w-0">
-      <h3 className="font-display text-xl font-bold tracking-tight text-slate-950">{judul}</h3>
-      <dl className="mt-4 space-y-2.5 text-base">
-        {baris.map(([label, nilai]) => (
-          <div key={label} className="flex items-baseline gap-2">
-            <dt className="text-slate-800">{label}</dt>
-            <span aria-hidden="true" className="nota-titik" />
-            <dd className="shrink-0 font-bold tabular-nums text-slate-950">{nilai}</dd>
-          </div>
-        ))}
-      </dl>
-      {catatan && <p className="mt-4 text-sm text-slate-700">{catatan}</p>}
-    </div>
-  );
-}
 
 function DetailSkeleton() {
   return (
@@ -65,7 +35,7 @@ export default function LayananDetailPage() {
   const [allLayanan, setAllLayanan] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [bahan, setBahan] = useState(null);
+  const [pilihan, setPilihan] = useState(null);
   const [ukuran, setUkuran] = useState('L');
 
   useJudul(error === 'notfound' ? 'Produk tidak ditemukan' : layanan?.nama_layanan, layanan?.deskripsi);
@@ -80,6 +50,11 @@ export default function LayananDetailPage() {
       ]);
       if (signal?.cancelled) return;
       setLayanan(detailRes.data);
+      setPilihan({
+        bahan: detailRes.data.bahan?.[0]?.nama,
+        warna: WARNA_JENIS[jenisProduk(detailRes.data.nama_layanan)],
+        bordir: [], sablonJenis: 'tidak', sablonPosisi: [], tambahan: [],
+      });
       setAllLayanan(listRes.data || []);
     } catch (err) {
       if (signal?.cancelled) return;
@@ -134,18 +109,16 @@ export default function LayananDetailPage() {
 
   const nama = layanan.nama_layanan;
   const jenis = jenisProduk(nama);
-  const tambahan = tambahanProduk(layanan);
-  const daftarBahan = layanan.bahan || [];
-  const bahanKini = daftarBahan.find((b) => b.nama === bahan) || daftarBahan[0];
-  const hargaBahan = layanan.harga_dasar && layanan.harga_dasar + (bahanKini?.selisih || 0);
   const minimal = layanan.minimal_order || 24;
   const jenjang = [minimal, ...POTONGAN_KUANTITAS.map((t) => t.minPcs).filter((n) => n > minimal).reverse()];
   const relatedItems = allLayanan.filter((item) => String(item.id) !== String(id)).slice(0, 3);
   const baris = SIZE_CHART.find((r) => r.size === ukuran);
+  const warna = pilihan.warna;
+  const adaTambahan = pilihan.bordir.length + pilihan.tambahan.length > 0 || (pilihan.sablonJenis !== 'tidak' && pilihan.sablonPosisi.length > 0);
 
   return (
     <MainLayout activePage="/layanan" fullWidth>
-      <section className="overflow-clip bg-white pb-20 pt-4 lg:pb-28">
+      <section className="bg-white pb-20 pt-4 lg:pb-28">
         <div className={WADAH}>
           <nav aria-label="Lokasi halaman" className="mb-4">
             <ol className="flex flex-wrap items-center gap-x-2 text-sm text-slate-700">
@@ -155,33 +128,30 @@ export default function LayananDetailPage() {
             </ol>
           </nav>
 
-          <ProdukPeraga key={layanan.id} item={layanan} utama onBahan={setBahan}>
-            <a href={waLink(`Halo CV Ristrich Garment, saya mau tanya soal ${nama}.`)} target="_blank" rel="noopener noreferrer" className="tombol tombol-secondary tombol-lg gap-2">
-              <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Tanya via WhatsApp
-            </a>
-            <BagikanTautan jenis="produk" id={layanan.id} judul={nama} className="basis-full" />
-          </ProdukPeraga>
+          <SpesifikasiProduk key={layanan.id} item={layanan} pilihan={pilihan} onUbah={(baru) => setPilihan((lama) => ({ ...lama, ...baru }))} />
         </div>
       </section>
 
-      {hargaBahan > 0 && (
-        <section aria-labelledby="harga-judul" className="overflow-clip bg-slate-950 py-20 text-white lg:py-28">
+      {layanan.harga_dasar > 0 && (
+        <section aria-labelledby="harga-judul" className="baju-panggung overflow-clip py-20 text-slate-950 lg:py-28" style={gayaKain(warna)}>
           <div className={WADAH}>
             <h2 id="harga-judul" className={JUDUL}>Makin banyak, makin murah</h2>
             <p className="muncul mt-4 max-w-2xl text-base leading-relaxed lg:text-lg">
-              Harga per pcs untuk bahan {bahanKini?.nama || 'dasar'}, sebelum bordir dan tambahan. Potongan berlaku untuk harga dasar dan bahan.
+              Harga per pcs untuk {pilihan.bahan ? `bahan ${pilihan.bahan}` : 'bahan dasar'}{adaTambahan ? ', sudah dengan bordir, sablon, dan tambahan yang Anda pilih' : ''}. Satu lipatan di gambar mewakili 10 pcs.
             </p>
-            <ol className="jenjang mt-10 lg:mt-12">
+            <ol className="tumpuk mt-10 lg:mt-12">
               {jenjang.map((n, i) => {
-                const faktor = getQtyDiscount(n);
+                const { hargaSatuan } = hitungEstimasi({ produk: layanan, jenisBahan: pilihan.bahan, jumlahEmblem: 0, totalPcs: n, ...pilihan });
+                const hemat = 1 - getQtyDiscount(n);
                 return (
-                  <li key={n} className="jenjang-kolom" style={{ '--f': faktor, '--i': i }}>
-                    <span aria-hidden="true" className="jenjang-hemat" />
-                    <span aria-hidden="true" className="jenjang-isi" />
-                    <p className="jenjang-teks">
-                      <span className="block text-base font-semibold">{i ? 'mulai' : 'minimal'} {n} pcs</span>
-                      <span className="mt-1 block font-display text-2xl font-bold tracking-tight tabular-nums lg:text-4xl"><RupiahBergerak nilai={Math.round(hargaBahan * faktor)} /></span>
-                      <span className="mt-1 block text-sm font-semibold">{faktor < 1 ? `hemat ${Math.round((1 - faktor) * 100)}%` : 'harga normal'}</span>
+                  <li key={n} style={{ '--i': i }}>
+                    <div aria-hidden="true" className="tumpuk-lipatan">
+                      {Array.from({ length: Math.max(1, Math.round(n / 10)) }, (_, j) => <span key={j} style={{ '--j': j }} />)}
+                    </div>
+                    <p className="tumpuk-teks">
+                      <span className="block text-base font-semibold">{i ? 'Mulai' : 'Minimal'} {n} pcs</span>
+                      <span className="mt-1 block font-display text-2xl font-bold tracking-tight tabular-nums lg:text-4xl"><RupiahBergerak nilai={hargaSatuan} /></span>
+                      <span className="mt-1 block text-base">{hemat > 0 ? `Harga dasar dan bahan turun ${Math.round(hemat * 100)}%` : 'Harga normal'}</span>
                     </p>
                   </li>
                 );
@@ -191,42 +161,15 @@ export default function LayananDetailPage() {
         </section>
       )}
 
-      {layanan.harga_dasar > 0 && (
-        <section aria-labelledby="tambahan-judul" className="overflow-clip bg-slate-100 py-20 lg:py-28">
-          <div className={WADAH}>
-            <h2 id="tambahan-judul" className={JUDUL}>Daftar harga lengkap</h2>
-            <p className="muncul mt-4 max-w-2xl text-base leading-relaxed text-slate-800 lg:text-lg">
-              Semua per pcs. Angka ini perkiraan, harga final dikirim admin setelah desain dicek.
-            </p>
-            <div className="mt-10 grid gap-10 md:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-14">
-              <DaftarHarga judul="Bahan, termasuk harga dasar" catatan="Bahan lain bisa ditulis di formulir, selisihnya dikonfirmasi admin."
-                baris={daftarBahan.map((b) => [b.nama, formatRupiah(layanan.harga_dasar + b.selisih)])} />
-              <DaftarHarga judul="Bordir dan sablon" catatan="Sablon dihitung per titik, emblem dihitung per buah."
-                baris={[
-                  ...BORDIR_POSISI.map((p) => [`Bordir ${p.label.toLowerCase()}`, `+${formatRupiah(p.harga)}`]),
-                  ['Emblem tempel', `+${formatRupiah(HARGA_EMBLEM)}`],
-                  ...SABLON_JENIS.filter((s) => s.harga > 0).map((s) => [`Sablon ${s.label}`, `+${formatRupiah(s.harga)}`]),
-                ]} />
-              {tambahan.length > 0 && (
-                <DaftarHarga judul="Tambahan" baris={tambahan.map((t) => [t.label, `+${formatRupiah(t.harga)}`])} />
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
       <section aria-labelledby="ukuran-judul" className="overflow-clip bg-white py-20 lg:py-28">
         <div className={`${WADAH} grid items-center gap-10 lg:grid-cols-12 lg:gap-12`}>
           {jenis && (
-            <div className="baju-panggung rounded-lg p-4 sm:p-8 lg:col-span-5" style={gayaKain(WARNA_JENIS[jenis])}>
-              <Busana jenis={jenis} warna={WARNA_JENIS[jenis]} viewBox="20 20 390 430" label={`${nama} ukuran ${ukuran}: lebar ${baris.dada} cm, panjang ${baris.badan} cm`}
-                className="ukuran-baju mx-auto h-72 w-full sm:h-[26rem]" style={{ ...gayaKain(WARNA_JENIS[jenis]), '--besar': baris.dada / SIZE_CHART.at(-1).dada }}>
-                <Ukuran lebar={baris.dada} panjang={baris.badan} />
-              </Busana>
+            <div className="baju-panggung rounded-lg p-3 sm:p-6 lg:col-span-5" style={gayaKain(warna)}>
+              <PolaBertingkat jenis={jenis} warna={warna} daftar={SIZE_CHART} ukuran={ukuran} label={`${nama} ukuran ${ukuran}: lebar ${baris.dada} cm, panjang ${baris.badan} cm`} />
             </div>
           )}
           <div className={jenis ? 'min-w-0 lg:col-span-7' : 'min-w-0 lg:col-span-12'}>
-            <h2 id="ukuran-judul" className={JUDUL}>Tabel ukuran</h2>
+            <h2 id="ukuran-judul" className={JUDUL}>Ukuran S sampai 3XL</h2>
             <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-800">
               Lebar dada diukur dari ketiak ke ketiak saat pakaian diletakkan rata, panjang badan dari bahu tertinggi sampai ujung bawah.
               Toleransi jahit ±0,5 cm. Ukuran di luar tabel bisa ditulis di catatan pesanan.
