@@ -18,10 +18,8 @@ import { waLink } from '../constants/kontak';
 
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1200&auto=format&fit=crop&q=80';
 
-const btnPrimary =
-  'inline-flex items-center justify-center min-h-[44px] px-5 rounded-md bg-amber-500 text-sm font-bold text-slate-900 hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900';
-const btnSecondary =
-  'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md bg-white text-sm font-semibold text-slate-900 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900';
+const btnPrimary = 'tombol tombol-accent tombol-md';
+const btnSecondary = 'tombol tombol-secondary tombol-md gap-2';
 
 function PriceRow({ label, value, sub }) {
   return (
