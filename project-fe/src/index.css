@@ -793,23 +793,37 @@ fieldset {
 .gantung-baju[data-kosong] > * { opacity: 0.45; }
 .gantung-baju[aria-pressed='true'] > :nth-child(2) { color: #fbbf24; }
 
-/* Etalase produk. Di layar lebar yang cukup tinggi, tiap produk satu layar dan bertumpuk seperti galeri portofolio. */
+/* Rel produk. Latar mengikuti warna kain, lantainya kain dari bahan yang dipilih. */
+.rel { view-timeline: --rel block; }
 .peraga-rel { view-timeline: --peraga block; }
-.peraga-isi { padding: 1.5rem 1rem 4rem; }
-@media (min-width: 640px) { .peraga-isi { padding-inline: 1.5rem; } }
+.peraga { position: relative; display: grid; overflow: clip; color: #020617; background: color-mix(in oklab, var(--kain, #cbd5e1) 30%, #dde3ea); }
+.peraga::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; background: #0f172a; }
+.peraga-panggung { height: 21rem; padding-top: 8px; }
+.peraga-goyang { height: 100%; transform-origin: 50% 1%; }
+.peraga-lantai { position: relative; height: 3.5rem; overflow: clip; border-top: 3px solid #0f172a; }
+.peraga-tenun { position: absolute; top: 0; left: -30%; width: 160%; height: 100%; }
+.peraga-isi { min-width: 0; padding-inline: 1rem; }
+.peraga-nama { padding-top: 1.75rem; }
+.peraga-pilihan { padding-block: 1.5rem 3.5rem; }
+.peraga-kartu { @apply flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg bg-white px-4 py-1.5 text-[15px] text-slate-950 hover:bg-slate-100 has-[:checked]:bg-slate-950 has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700; }
+@media (min-width: 640px) { .peraga-isi { padding-inline: 1.5rem; } .peraga-panggung { height: 28rem; } }
 @media (min-width: 1024px) {
-  .peraga { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .peraga-rel:nth-child(even) .peraga { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .peraga-rel:nth-child(even) .peraga-panggung { order: 1; }
-  .peraga-isi { align-self: center; padding: 2rem max(2rem, calc(50vw - 38rem)) 2rem 3rem; }
-  .peraga-rel:nth-child(even) .peraga-isi { padding: 2rem 3rem 2rem max(2rem, calc(50vw - 38rem)); }
+  .peraga { grid-template: auto 1fr 5rem / minmax(0, 1fr) minmax(0, 1fr); }
+  .peraga-panggung { grid-area: 1 / 1 / 3 / 2; height: 34rem; }
+  .peraga-nama { grid-area: 1 / 2; padding-top: 3rem; }
+  .peraga-pilihan { grid-area: 2 / 2; padding-bottom: 2.5rem; }
+  .peraga-lantai { grid-area: 3 / 1 / 4 / -1; height: auto; }
 }
-.peraga-panggung { height: 17rem; grid-template-rows: minmax(0, 1fr); }
-@media (min-width: 640px) { .peraga-panggung { height: 28rem; } }
-@media (min-width: 1024px) { .peraga-panggung { height: 100%; min-height: 34rem; } }
-.peraga-kain::before { content: ''; position: absolute; inset: 0 0 auto; height: 7px; background: #0f172a; }
-.peraga-goyang { height: 94%; padding-top: 7px; transform-origin: 50% 1%; }
-.peraga-baju { display: block; }
+@media (min-width: 1280px) {
+  .peraga { grid-template: minmax(34rem, 1fr) clamp(4.5rem, 15svh, 9rem) / minmax(0, 7fr) minmax(0, 10fr) minmax(0, 7fr); padding-inline: max(2rem, calc(50vw - 38rem)); }
+  .peraga-panggung { grid-area: 1 / 2 / 3 / 3; align-self: stretch; height: auto; min-height: 0; padding-bottom: clamp(2.5rem, 9svh, 5.5rem); z-index: 1; }
+  .peraga-goyang { position: relative; }
+  .peraga-goyang > svg { position: absolute; inset: 0; }
+  .peraga-isi { align-self: center; padding: 1.5rem 0 0.5rem; z-index: 2; }
+  .peraga-nama { grid-area: 1 / 1; }
+  .peraga-pilihan { grid-area: 1 / 3; padding-left: 1rem; }
+  .peraga-lantai { grid-area: 2 / 1 / 3 / -1; margin-inline: calc(-1 * max(2rem, 50vw - 38rem)); }
+}
 .peraga-bahan { @apply flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 py-1.5 sm:block sm:py-2 text-[15px] text-slate-950 hover:bg-slate-200 has-[:checked]:bg-slate-950 has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700; }
 
 /* Kain contoh digelar dari gulungannya, tepi bawahnya bergerigi. */
@@ -900,20 +914,11 @@ fieldset {
   .spek-muncul { animation: hero-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .gulungan-tenun { transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
   .gulungan-kain:hover .gulungan-tenun { transform: scale(2.2); }
-  .peraga-rel:first-child .peraga-panggung { animation: hero-buka 900ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
-
+  .peraga { transition: background-color 420ms ease; }
+  .peraga-kartu { transition: background-color 180ms, color 180ms; }
   @supports (animation-timeline: view()) {
-    .peraga-foto { height: 125%; animation: porto-dalam linear both; animation-timeline: --peraga; animation-range: cover; }
-    .peraga-rel:not(:first-child) :is(.peraga-panggung, .peraga-baju, .peraga-isi > *, .kata > span) { animation: linear both; animation-timeline: --peraga; }
-    .peraga-rel:not(:first-child) .peraga-panggung { animation-name: hero-buka; animation-range: entry 0vh entry 50vh; }
-    .peraga-rel:not(:first-child) .peraga-baju { transform-origin: 50% 1%; animation-name: peraga-baju; animation-range: entry 10vh entry 80vh; }
-    .peraga-rel:not(:first-child) .peraga-isi > * { animation-name: muncul; animation-range: entry calc(12vh + var(--u, 0) * 4vh) entry calc(34vh + var(--u, 0) * 4vh); }
-    .peraga-rel:not(:first-child) .kata > span { animation-name: kata-naik; animation-range: entry calc(14vh + var(--k) * 3vh) entry calc(36vh + var(--k) * 3vh); }
-    .peraga-isi > :nth-child(2) { --u: 1; }
-    .peraga-isi > :nth-child(3) { --u: 2; }
-    .peraga-isi > :nth-child(4) { --u: 3; }
-    .peraga-isi > :nth-child(5) { --u: 4; }
-    .peraga-isi > :nth-child(n + 6) { --u: 5; }
+    .peraga-rel:not(:first-child) .peraga-baju { transform-origin: 50% 1%; animation: peraga-baju linear both; animation-timeline: --peraga; animation-range: entry 10vh entry 80vh; }
+    .peraga-tenun { animation: peraga-tenun linear both; animation-timeline: --peraga; animation-range: cover; }
     .gulungan-lembar { animation: gulungan-gelar linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
     .pola-garis path { stroke-dasharray: 1; animation: pola-gambar linear both; animation-timeline: view(); animation-range: entry calc(10% + var(--i) * 6%) entry calc(60% + var(--i) * 6%); }
     .sketsa { animation: sketsa linear both; animation-timeline: view(); animation-range: entry 20% entry 110%; }
@@ -923,33 +928,41 @@ fieldset {
       .gulungan-lembar { animation-timeline: --gulungan; animation-range: entry calc(5vh + var(--i) * 6vh) entry calc(40vh + var(--i) * 6vh); }
     }
   }
-  @media (min-width: 1280px) and (min-height: 43rem) {
-    .peraga-rel { height: 240svh; scroll-margin-top: 4.5rem; }
-    .peraga-rel + .peraga-rel { margin-top: -100svh; }
-    .peraga-rel:last-child { height: 140svh; }
-    .peraga { position: sticky; top: 4.5rem; height: calc(100svh - 4.5rem); overflow: clip; }
-    .peraga-panggung { min-height: 0; }
-    .peraga-rel .peraga .peraga-isi { padding-block: 1rem; }
+  /* Panggung terkunci di layar, panelnya hanya bergeser ke samping. Tiap produk memakai 160svh gulir:
+     40svh diam, lalu 120svh bergeser. Angka 160 sama dengan LANGKAH di keDepan.js. */
+  @media (min-width: 1280px) and (min-height: 42rem) {
     @supports (animation-timeline: view()) {
-      .peraga-foto { animation-range: entry 0% contain 100%; }
-      .peraga-rel:not(:first-child) .peraga-panggung { animation: none; }
-      .peraga-rel:not(:first-child) .peraga-bingkai { animation: porto-susul linear both; animation-timeline: --peraga; animation-range: entry 0% entry 105%; }
-      /* Baju turun ke rel, lalu didorong keluar sepanjang rel saat produk berikutnya datang. */
-      .peraga-rel .peraga-baju { animation: peraga-baju linear both, peraga-geser cubic-bezier(0.6, 0, 0.8, 0.4) forwards; animation-timeline: --peraga; animation-range: entry 35% entry 105%, contain 42svh contain 95svh; }
-      .peraga-rel:not(:first-child) .peraga-isi > * { animation-range: entry calc(62% + var(--u, 0) * 5%) entry calc(84% + var(--u, 0) * 5%); }
-      .peraga-rel .kata > span { animation: kata-naik cubic-bezier(0.16, 1, 0.3, 1) both, kata-pergi cubic-bezier(0.6, 0, 0.8, 0.4) forwards; animation-timeline: --peraga; animation-range: entry calc(66% + var(--k) * 4%) entry calc(88% + var(--k) * 4%), contain calc(46svh + var(--k) * 2svh) contain calc(70svh + var(--k) * 2svh); }
-      .peraga-rel:first-child .peraga-baju { animation-name: none, peraga-geser; }
-      .peraga-rel:first-child .kata > span { animation-name: none, kata-pergi; }
-      .peraga-rel:last-child .peraga-baju { animation-name: peraga-baju, none; }
-      .peraga-rel:last-child .kata > span { animation-name: kata-naik, none; }
-      .peraga-rel:not(:last-child) .peraga { animation: porto-mundur linear both; animation-timeline: --peraga; animation-range: contain 40svh contain 100%; }
+      .rel { height: calc(140svh + var(--n) * 160svh); }
+      .rel-panggung { position: sticky; top: 4.5rem; display: grid; height: calc(100svh - 4.5rem); overflow: clip; }
+      .peraga-rel { grid-area: 1 / 1; min-height: 0; --diam: calc(var(--p) * 160svh); --datang: calc(var(--diam) - 120svh); --pergi: calc(var(--diam) + 40svh); }
+      .peraga { height: 100%; grid-template-rows: minmax(0, 1fr) clamp(4.5rem, 15svh, 9rem); will-change: transform; animation: peraga-masuk linear both, peraga-keluar linear forwards; animation-timeline: --rel; animation-range: contain var(--datang) contain var(--diam), contain var(--pergi) contain calc(var(--diam) + 160svh); }
+      .peraga-rel:first-child .peraga { --awal: 0; }
+      .peraga-tenun { will-change: transform; animation-timeline: --rel; animation-range: contain var(--datang) contain calc(var(--diam) + 160svh); }
+
+      /* Baju berayun karena relnya bergerak, teks menyusul dari kanan dengan kecepatan berbeda. */
+      .peraga-rel .peraga-baju { will-change: transform; transform-origin: 50% 1%; animation: peraga-ayun linear both, peraga-ayun-pergi linear forwards; animation-timeline: --rel; animation-range: contain var(--datang) contain calc(var(--diam) + 14svh), contain var(--pergi) contain calc(var(--diam) + 150svh); }
+      .peraga-rel:first-child .peraga-baju { animation-name: none, peraga-ayun-pergi; }
+      .peraga-rel:last-child .peraga-baju { animation-name: peraga-ayun, none; }
+      .peraga-rel:not(:first-child) .peraga-isi > * { animation: peraga-susul linear both; animation-timeline: --rel; animation-range: contain calc(var(--datang) + 30svh + var(--u, 0) * 7svh) contain calc(var(--datang) + 95svh + var(--u, 0) * 7svh); }
+      .peraga-pilihan > * { --u: 2; }
+      .peraga-isi > :nth-child(2) { --u: 1; }
+      .peraga-pilihan > :nth-child(2),
+      .peraga-isi > :nth-child(3) { --u: 2; }
+      .peraga-isi > :nth-child(4),
+      .peraga-pilihan > :nth-child(3) { --u: 3; }
+      .peraga-rel:not(:first-child) .kata > span { animation: kata-naik linear both; animation-timeline: --rel; animation-range: contain calc(var(--datang) + 62svh + var(--k) * 6svh) contain calc(var(--datang) + 90svh + var(--k) * 6svh); }
       .peraga-rel .peraga:has(:focus-visible) :is(.peraga-isi > *, .kata > span) { animation: none; }
     }
   }
 }
 @keyframes gantung-datang { from { transform: translateX(60vw) rotate(10deg); } 70% { transform: rotate(-5deg); } 88% { transform: rotate(2deg); } }
 @keyframes peraga-baju { from { transform: translateY(-70%) rotate(8deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(1.5deg); } }
-@keyframes peraga-geser { to { translate: 130% 0; } }
+@keyframes peraga-masuk { from { transform: translateX(calc(var(--awal, 1) * 100%)); } to { transform: translateX(0); } }
+@keyframes peraga-keluar { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes peraga-tenun { from { transform: translateX(18%); } to { transform: translateX(-18%); } }
+@keyframes peraga-ayun { from { transform: rotate(9deg); } 60% { transform: rotate(6deg); } 85% { transform: rotate(-3deg); } }
+@keyframes peraga-ayun-pergi { 30% { transform: rotate(5deg); } to { transform: rotate(8deg); } }
+@keyframes peraga-susul { from { opacity: 0; transform: translateX(9rem); } }
 @keyframes gulungan-gelar { from { clip-path: inset(0 0 92% 0); } to { clip-path: inset(0); } }
 @keyframes pola-gambar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes spek-datang { from { transform: translateY(-60%) rotate(9deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(1.5deg); } }
@@ -1034,6 +1047,7 @@ fieldset {
     }
     @supports (animation-timeline: view()) {
       .porto-proyek { view-timeline: --proyek block; }
+      .porto-panel, .porto-foto, .porto-foto img { will-change: transform; }
       .porto-foto img { height: 125%; animation: porto-dalam linear both; animation-timeline: --proyek; animation-range: entry 0% contain 100%; }
       .porto-proyek:not(:first-child) .porto-foto { animation: porto-susul linear both; animation-timeline: --proyek; animation-range: entry 0% entry 100%; }
       /* Teks masuk satu per satu, lalu terdorong ke atas saat panel berikutnya datang. */
@@ -1060,4 +1074,4 @@ fieldset {
 @keyframes porto-dalam { from { translate: 0 -20%; } to { translate: 0 0; } }
 @keyframes porto-susul { from { translate: 0 30%; } }
 @keyframes porto-pudar { to { opacity: 0; transform: translateY(-28px); } }
-@keyframes porto-mundur { to { scale: 0.92; } }
+@keyframes porto-mundur { to { transform: scale(0.92); } }
