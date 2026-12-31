@@ -13,7 +13,8 @@ export default function PesananPage() {
 
   const [params] = useSearchParams();
   const cari = params.get('cari') || '';
-  const [filters, setFilters] = useState({ status: 'Semua', search: cari, page: 1 });
+  const [filters, setFilters] = useState({ status: 'Semua', search: cari, dari: '', sampai: '', page: 1 });
+  const [total, setTotal] = useState(null);
   const [lastPage, setLastPage] = useState(1);
   const [revision, setRevision] = useState(0);
 
@@ -27,13 +28,14 @@ export default function PesananPage() {
         if (!current) return;
         const last = res.meta?.last_page || 1;
         setLastPage(last);
+        setTotal(res.meta?.total ?? null);
         if (filters.page > last) {
           setFilters(prev => ({ ...prev, page: last }));
         } else {
           setOrders(res.data || []);
         }
-      } catch {
-        if (current) setError('Gagal memuat daftar pesanan.');
+      } catch (err) {
+        if (current) setError(Object.values(err.response?.data?.errors || {})[0]?.[0] || 'Gagal memuat daftar pesanan.');
       } finally {
         if (current) setLoading(false);
       }
@@ -45,7 +47,7 @@ export default function PesananPage() {
   }, [filters, revision]);
 
   useEffect(() => {
-    if (cari) setFilters({ status: 'Semua', search: cari, page: 1 });
+    if (cari) setFilters({ status: 'Semua', search: cari, dari: '', sampai: '', page: 1 });
   }, [cari]);
 
   const refresh = () => setRevision(prev => prev + 1);
@@ -62,6 +64,7 @@ export default function PesananPage() {
         orders={loading || error ? [] : orders}
         loading={loading}
         filters={filters}
+        total={error ? null : total}
         onFilter={change => setFilters(prev => ({ ...prev, ...change, page: 1 }))}
         onOrderUpdated={refresh}
       />

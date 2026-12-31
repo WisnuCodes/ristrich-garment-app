@@ -15,6 +15,7 @@ use App\Traits\ApiResponseTrait;
 use App\Traits\DokumenPesananTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -27,7 +28,21 @@ class PesananMasukController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $tanggal = $request->validate([
+            'dari'   => ['nullable', 'date_format:Y-m-d'],
+            'sampai' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:dari'],
+        ], ['sampai.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.', '*' => 'Tanggal tidak valid.']);
+
         $query = Pemesanan::with(['user', 'layanan'])->latest();
+
+        // Admin memilih hari kalender Jakarta, sedangkan created_at tersimpan dalam zona waktu aplikasi.
+        $batas = fn (string $hari) => Carbon::parse($hari, 'Asia/Jakarta')->startOfDay()->setTimezone(config('app.timezone'));
+        if ($request->filled('dari')) {
+            $query->where('created_at', '>=', $batas($tanggal['dari']));
+        }
+        if ($request->filled('sampai')) {
+            $query->where('created_at', '<', $batas($tanggal['sampai'])->addDay());
+        }
 
         // Filter status
         if ($request->filled('status') && $request->status !== 'Semua') {

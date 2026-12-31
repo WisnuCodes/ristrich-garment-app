@@ -126,3 +126,6 @@ export function bacaGalat(err) {
   const kolom = Object.entries(res.data?.errors || {}).map(([nama, pesan]) => [nama, pesan[0]]);
   return kolom.length ? Object.fromEntries(kolom) : { umum: res.data?.message || 'Terjadi kesalahan. Coba lagi.' };
 }
+
+/** Tanggal hari ini di workshop, berbentuk YYYY-MM-DD. */
+export const hariJakarta = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());

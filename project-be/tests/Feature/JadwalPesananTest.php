@@ -147,4 +147,20 @@ class JadwalPesananTest extends TestCase
         $data['rincian_ukuran'] = ['S' => 20, 'M' => 4];
         $this->postJson('/api/pemesanan', $data)->assertCreated();
     }
+
+    public function test_admin_filters_orders_by_jakarta_date(): void
+    {
+        // 17.00 UTC sudah masuk hari berikutnya di Jakarta.
+        foreach (['2026-12-09 16:59:59', '2026-12-09 17:00:00', '2026-12-10 16:59:59', '2026-12-10 17:00:00'] as $i => $waktu) {
+            $this->pesanan(['kode_resi' => "RG-2026-800{$i}"])->forceFill(['created_at' => $waktu])->save();
+        }
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
+        $kode = fn (string $query) => collect($this->getJson("/api/admin/pesanan?{$query}")->assertOk()->json('data'))->pluck('kode_resi')->sort()->values()->all();
+
+        $this->assertSame(['RG-2026-8001', 'RG-2026-8002'], $kode('dari=2026-12-10&sampai=2026-12-10'));
+        $this->assertSame(['RG-2026-8001', 'RG-2026-8002', 'RG-2026-8003'], $kode('dari=2026-12-10&sampai='));
+        $this->assertSame(['RG-2026-8000'], $kode('sampai=2026-12-09'));
+        $this->getJson('/api/admin/pesanan?dari=2026-12-10&sampai=2026-12-09')->assertUnprocessable();
+        $this->getJson('/api/admin/pesanan?dari=kemarin')->assertUnprocessable();
+    }
 }
