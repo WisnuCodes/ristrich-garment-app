@@ -8,6 +8,7 @@ import {
   hitungEstimasi,
   formatRupiah,
 } from "../constants/orderOptions";
+import RupiahBergerak from "../components/atoms/RupiahBergerak";
 import AlurJahit from "../components/molecules/AlurJahit";
 import { IkonBordir, IkonGunting, IkonHitung, IkonKain, IkonMesinJahit, IkonNota, IkonPanahKanan, IkonPanahKiri, IkonProduk, IkonSetrika, IkonSudutBawah, IkonWhatsApp } from "../components/atoms/ikon";
 import { waLink } from '../constants/kontak';
@@ -509,7 +510,7 @@ export default function HomePage() {
                 Perkiraan per pcs
               </h3>
               <p className="text-4xl font-black text-slate-950 tracking-tight tabular-nums mt-1 font-display">
-                {formatRupiah(estimasi.hargaSatuan)}
+                <RupiahBergerak nilai={estimasi.hargaSatuan} />
               </p>
 
               <dl className="mt-6 space-y-2.5 text-sm">
@@ -526,7 +527,7 @@ export default function HomePage() {
                     Total <span className="tabular-nums">{calcQty}</span> pcs
                   </dt>
                   <dd className="text-lg font-black text-slate-950 tabular-nums">
-                    {formatRupiah(estimasi.total)}
+                    <RupiahBergerak nilai={estimasi.total} />
                   </dd>
                 </div>
               </dl>
