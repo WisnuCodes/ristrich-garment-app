@@ -48,7 +48,7 @@ function Bagian({ judul, keterangan, formAkun, tombol, children }) {
         {children}
         <Pemberitahuan sukses>{status.sukses}</Pemberitahuan>
         <Pemberitahuan>{status.galat?.umum}</Pemberitahuan>
-        <Button type="submit" size="lg" loading={status.proses}>{tombol}</Button>
+        <Button type="submit" size="lg" loading={status.proses} berhasil={status.sukses}>{tombol}</Button>
       </form>
     </section>
   );

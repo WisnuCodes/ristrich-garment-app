@@ -1,130 +1,54 @@
-import React from 'react';
-import MuiButton from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
+import React, { useEffect, useState } from 'react';
+import { IkonCek } from './ikon';
 
+/** Tampilannya ada di kelas `.tombol` (index.css), yang juga bisa dipasang langsung di <Link>. */
 export function Button({
+  as,
+  component,
   children,
   variant = 'primary',
   size = 'md',
   type = 'button',
   disabled = false,
   loading = false,
-  startIcon = null,
-  endIcon = null,
+  berhasil = false,
   className = '',
-  onClick,
   ...props
 }) {
-  // Map variant to styling
-  const customStyles = {
-    primary: {
-      backgroundColor: '#090d16',
-      color: '#ffffff',
-      border: '1px solid #090d16',
-      '&:hover': {
-        backgroundColor: '#1e293b',
-        borderColor: '#1e293b',
-      },
-    },
-    secondary: {
-      backgroundColor: '#ffffff',
-      color: '#0f172a',
-      border: '1px solid #cbd5e1',
-      '&:hover': {
-        backgroundColor: '#f8fafc',
-        borderColor: '#94a3b8',
-      },
-    },
-    accent: {
-      backgroundColor: '#f59e0b',
-      color: '#0f172a',
-      border: '1px solid #f59e0b',
-      '&:hover': {
-        backgroundColor: '#fbbf24',
-        borderColor: '#fbbf24',
-      },
-    },
-    danger: {
-      backgroundColor: '#e11d48',
-      color: '#ffffff',
-      border: '1px solid #e11d48',
-      '&:hover': {
-        backgroundColor: '#be123c',
-        borderColor: '#be123c',
-      },
-    },
-    outline: {
-      backgroundColor: 'transparent',
-      color: '#0f2942',
-      border: '1px solid #0f2942',
-      '&:hover': {
-        backgroundColor: '#f1f5f9',
-      },
-    },
-    ghost: {
-      backgroundColor: 'transparent',
-      color: '#475569',
-      border: '1px solid transparent',
-      '&:hover': {
-        backgroundColor: '#f1f5f9',
-        color: '#0f172a',
-      },
-    },
-  };
+  const Elemen = as || component || 'button';
+  const [tersimpan, setTersimpan] = useState(false);
 
-  const sizeProps = {
-    sm: {
-      fontSize: '0.75rem', // 12px
-      padding: '4px 10px',
-      height: '30px',
-    },
-    md: {
-      fontSize: '0.8125rem', // 13px
-      padding: '6px 14px',
-      height: '36px',
-    },
-    lg: {
-      fontSize: '0.875rem', // 14px
-      padding: '8px 18px',
-      height: '42px',
-    },
-  };
-
-  const selectedSize = sizeProps[size] || sizeProps.md;
-  const selectedStyle = customStyles[variant] || customStyles.primary;
+  useEffect(() => {
+    setTersimpan(Boolean(berhasil));
+    if (!berhasil) return undefined;
+    const waktu = setTimeout(() => setTersimpan(false), 2200);
+    return () => clearTimeout(waktu);
+  }, [berhasil]);
 
   return (
-    <MuiButton
-      type={type}
-      disabled={disabled || loading}
-      onClick={onClick}
-      startIcon={!loading ? startIcon : null}
-      endIcon={!loading ? endIcon : null}
-      disableElevation
-      sx={{
-        fontFamily: "'Poppins', sans-serif",
-        textTransform: 'none',
-        borderRadius: '6px',
-        fontWeight: 600,
-        letterSpacing: '-0.01em',
-        transition: 'all 120ms ease-in-out',
-        minWidth: 'auto',
-        whiteSpace: 'nowrap',
-        ...selectedSize,
-        ...selectedStyle,
-      }}
-      className={className}
+    <Elemen
       {...props}
+      {...(Elemen === 'button' && { type, disabled: disabled || loading })}
+      aria-busy={loading || undefined}
+      className={`tombol tombol-${variant} tombol-${size} ${className}`}
     >
-      {loading ? (
-        <span className="inline-flex items-center gap-1.5">
-          <CircularProgress size={14} color="inherit" thickness={5} />
-          <span className="text-2xs font-semibold">Tunggu...</span>
+      {/* Tulisan asli tetap mengisi tempat supaya lebar tombol tidak melompat. */}
+      <span className={`tombol-isi ${loading || tersimpan ? 'invisible' : ''}`}>{children}</span>
+      {loading && (
+        <span className="tombol-tindih">
+          <svg aria-hidden="true" viewBox="0 0 36 6" className="w-9" fill="none">
+            <path className="tombol-jahit" d="M1 3H35" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 5" />
+          </svg>
+          <span className="sr-only">Sedang diproses</span>
         </span>
-      ) : (
-        children
       )}
-    </MuiButton>
+      {tersimpan && !loading && (
+        <span className="tombol-tindih">
+          <IkonCek className="tombol-cek" aria-hidden="true" />
+          <span className="sr-only">Berhasil</span>
+        </span>
+      )}
+    </Elemen>
   );
 }
 

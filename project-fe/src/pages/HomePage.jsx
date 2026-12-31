@@ -164,9 +164,9 @@ function HeroProjects({ projects, loading, produk }) {
           <div className="flex shrink-0 items-center gap-2">
             <span className="mr-1 text-sm text-slate-600 tabular-nums">{current + 1}/{photos.length}</span>
             <button type="button" aria-label="Proyek sebelumnya" onClick={() => setIndex(current + photos.length - 1)}
-              className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 transition"><IkonPanahKiri fontSize="small" /></button>
+              className="tombol tombol-halus tombol-md tombol-ikon"><IkonPanahKiri fontSize="small" /></button>
             <button type="button" aria-label="Proyek berikutnya" onClick={() => setIndex(current + 1)}
-              className="w-11 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 transition"><IkonPanahKanan fontSize="small" /></button>
+              className="tombol tombol-halus tombol-md tombol-ikon"><IkonPanahKanan fontSize="small" /></button>
           </div>
         )}
       </figcaption>
@@ -265,10 +265,10 @@ export default function HomePage() {
                 Pilih bahan dan unggah logo tim Anda. Workshop kami di Cimahi menjahit kemeja dinas, polo, dan wearpack mulai 24 potong per desain.
               </p>
               <div className="hero-rise [--i:3] mt-7 flex gap-3 text-base font-semibold max-[360px]:flex-col">
-                <Link to="/pesan" className="inline-flex items-center justify-center min-h-12 px-5 lg:px-7 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-[0.98] transition">
+                <Link to="/pesan" className="tombol tombol-accent tombol-lg lg:px-7">
                   Mulai pesan
                 </Link>
-                <Link to="/layanan" className="inline-flex items-center justify-center min-h-12 px-5 lg:px-7 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-[0.98] transition">
+                <Link to="/layanan" className="tombol tombol-secondary tombol-lg lg:px-7">
                   Lihat produk
                 </Link>
               </div>
@@ -573,7 +573,7 @@ export default function HomePage() {
 
               <Link
                 to={`/pesan?kategori=${encodeURIComponent(calcProduk.nama_layanan)}`}
-                className="mt-6 flex items-center justify-center min-h-[48px] px-5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                className="tombol tombol-primary tombol-lg mt-6 w-full"
               >
                 Pesan dengan pilihan ini
               </Link>
@@ -823,7 +823,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               to="/pesan"
-              className="inline-flex items-center min-h-[52px] px-7 rounded-lg bg-slate-950 hover:bg-slate-800 text-white text-base font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950"
+              className="tombol tombol-primary tombol-lg px-7"
             >
               Mulai pesan
             </Link>

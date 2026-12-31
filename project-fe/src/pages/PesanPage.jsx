@@ -110,13 +110,13 @@ export default function PesanPage() {
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <Link
                   to={`/login?redirect=${redirect}`}
-                  className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md bg-amber-500 text-sm font-bold text-slate-900 hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                  className="tombol tombol-accent tombol-md"
                 >
                   Masuk
                 </Link>
                 <Link
                   to={`/register?redirect=${redirect}`}
-                  className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md bg-slate-900 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                  className="tombol tombol-primary tombol-md"
                 >
                   Buat akun
                 </Link>

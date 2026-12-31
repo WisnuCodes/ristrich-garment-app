@@ -6,8 +6,6 @@ import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';
 import { useAuthStore } from '../../stores/authStore';
 
-const TOMBOL = 'inline-flex h-11 items-center justify-center whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors';
-
 export function Navbar() {
   const toggle = React.useRef(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -65,11 +63,11 @@ export function Navbar() {
           <div className={`mt-2 grid gap-2 xl:hidden ${isAuthenticated ? 'sm:hidden' : 'grid-cols-2'}`}>
             {!isAuthenticated && (
               <>
-                <Link to="/login" className={`${TOMBOL} border border-slate-300 hover:bg-slate-100`}>Masuk</Link>
-                <Link to="/register" className={`${TOMBOL} border border-slate-300 hover:bg-slate-100`}>Daftar</Link>
+                <Link to="/login" className="tombol tombol-secondary tombol-md">Masuk</Link>
+                <Link to="/register" className="tombol tombol-secondary tombol-md">Daftar</Link>
               </>
             )}
-            <Link to={utama.path} className={`${TOMBOL} col-span-full bg-amber-500 text-slate-950 hover:bg-amber-400 sm:hidden`}>{utama.label}</Link>
+            <Link to={utama.path} className="tombol tombol-accent tombol-md col-span-full sm:hidden">{utama.label}</Link>
           </div>
         </div>
 
@@ -81,11 +79,11 @@ export function Navbar() {
             </>
           ) : (
             <div className="hidden items-center gap-1 xl:flex">
-              <Link to="/login" className={`${TOMBOL} text-slate-700 hover:bg-slate-100 hover:text-slate-950`}>Masuk</Link>
-              <Link to="/register" className={`${TOMBOL} border border-slate-300 text-slate-900 hover:bg-slate-100`}>Daftar</Link>
+              <Link to="/login" className="tombol tombol-ghost tombol-md">Masuk</Link>
+              <Link to="/register" className="tombol tombol-secondary tombol-md">Daftar</Link>
             </div>
           )}
-          <Link to={utama.path} className={`${TOMBOL} ml-2 !hidden bg-amber-500 text-slate-950 hover:bg-amber-400 sm:!inline-flex`}>{utama.label}</Link>
+          <Link to={utama.path} className="tombol tombol-accent tombol-md ml-2 hidden sm:inline-flex">{utama.label}</Link>
           <button ref={toggle} type="button" aria-expanded={mobileOpen} aria-controls="site-menu"
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
             onClick={() => setMobileOpen(!mobileOpen)}

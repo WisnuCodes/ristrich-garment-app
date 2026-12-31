@@ -84,9 +84,9 @@ export default function LoginPage() {
           <Button
             type="submit"
             variant="primary"
-            size="md"
+            size="lg"
             loading={isLoading}
-            className="w-full justify-center font-bold py-2.5"
+            className="w-full"
           >
             Masuk Sekarang
           </Button>

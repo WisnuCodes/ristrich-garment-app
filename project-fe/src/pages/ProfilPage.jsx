@@ -226,11 +226,9 @@ export default function ProfilPage() {
               Butuh sampel kain fisik atau konsultasi ukuran sebelum memesan partai besar? Tim kami siap mengirimkan katalog swatch kain.
             </p>
             <div className="mt-4">
-              <Link to="/pesan">
-                <Button variant="accent" size="sm">
+              <Button variant="accent" component={Link} to="/pesan">
                   Mulai Konsultasi Pesanan
                 </Button>
-              </Link>
             </div>
           </div>
         </div>

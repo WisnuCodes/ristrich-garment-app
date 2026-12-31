@@ -157,7 +157,7 @@ function Penulis({ alamat, admin, kirim, fokus }) {
             placeholder="Tulis pesan"
             className="min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1 py-[11px] text-base leading-[22px] text-slate-900 placeholder:text-slate-500 focus:outline-none sm:text-sm sm:leading-[22px]"
           />
-          <button type="submit" disabled={!bisaKirim} aria-label="Kirim pesan" title="Kirim pesan" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-amber-500 text-slate-950 transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
+          <button type="submit" disabled={!bisaKirim} aria-label="Kirim pesan" title="Kirim pesan" className="tombol tombol-accent tombol-md tombol-ikon">
             <IkonKirim fontSize="small" />
           </button>
         </div>

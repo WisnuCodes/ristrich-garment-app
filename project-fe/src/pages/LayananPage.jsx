@@ -107,7 +107,7 @@ function LayananCard({ item }) {
         <div className="mt-auto pt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
             to={pesanHref}
-            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-md bg-amber-500 text-sm font-bold text-slate-900 hover:bg-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            className="tombol tombol-accent tombol-md"
           >
             Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}
           </Link>
@@ -258,7 +258,7 @@ export default function LayananPage() {
                 <button
                   type="button"
                   onClick={() => fetchLayanan()}
-                  className="mt-5 inline-flex items-center min-h-[44px] px-4 rounded-md bg-slate-900 text-sm font-semibold text-white hover:bg-slate-700"
+                  className="tombol tombol-primary tombol-md mt-5"
                 >
                   Muat ulang
                 </button>
@@ -276,7 +276,7 @@ export default function LayananPage() {
                   <button
                     type="button"
                     onClick={resetFilter}
-                    className="inline-flex items-center min-h-[44px] px-4 rounded-md bg-slate-900 text-sm font-semibold text-white hover:bg-slate-700"
+                    className="tombol tombol-primary tombol-md"
                   >
                     Tampilkan semua
                   </button>
@@ -335,7 +335,7 @@ export default function LayananPage() {
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
               to="/pesan"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-md bg-amber-500 text-sm font-bold text-slate-900 hover:bg-amber-400"
+              className="tombol tombol-accent tombol-md"
             >
               Isi formulir pemesanan
             </Link>
@@ -343,7 +343,7 @@ export default function LayananPage() {
               href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi model seragam custom')}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-md bg-white text-sm font-semibold text-slate-900 hover:bg-slate-100"
+              className="tombol tombol-terang tombol-md gap-2"
             >
               <IkonWhatsApp sx={{ fontSize: 18 }} aria-hidden="true" />
               Tanya via WhatsApp
