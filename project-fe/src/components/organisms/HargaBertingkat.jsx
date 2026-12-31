@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Kata from '../atoms/Kata';
 import RupiahBergerak from '../atoms/RupiahBergerak';
 import { jenisProduk } from '../atoms/ikon';
 import RakBaju from '../molecules/RakBaju';
@@ -39,7 +40,7 @@ export default function HargaBertingkat({ item, pilihan }) {
   return (
     <section aria-labelledby="harga-judul" className="overflow-clip bg-slate-100 py-20 text-slate-950 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="harga-judul" className="muncul font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">Makin banyak, makin murah</h2>
+        <h2 id="harga-judul" className="kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]"><Kata>Makin banyak, makin murah</Kata></h2>
         <p className="muncul mt-4 max-w-2xl text-pretty text-base leading-relaxed lg:text-lg">
           Harga per pcs untuk {pilihan.bahan ? `bahan ${pilihan.bahan}` : 'bahan dasar'}{adaTambahan ? ', sudah dengan bordir, sablon, dan tambahan yang Anda pilih' : ''}.
           {jenis && ' Jumlah baju di rel sama dengan jumlah pesanannya, dan bisa Anda geser.'}

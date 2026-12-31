@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState } from 'react';
-import { useNavigationType, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Dialog from '@mui/material/Dialog';
 import { IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
+import { useIngatGulir } from '../../hooks/useIngatGulir';
 import { keDepan } from '../../utils/keDepan';
 import Kata from '../atoms/Kata';
 import TautanPortofolio from '../atoms/TautanPortofolio';
@@ -91,9 +92,6 @@ function Proyek({ item, utama }) {
   );
 }
 
-// Browser memulihkan gulir sebelum daftar termuat, jadi posisi saat proyek dibuka disimpan sendiri.
-let posisiDibuka = 0;
-
 /** Galeri proyek. Tiap proyek mengisi layar, tertahan selama isinya muncul, lalu ditutup proyek berikutnya. */
 export default function PortfolioGrid({ items }) {
   const [params, setParams] = useSearchParams();
@@ -101,13 +99,7 @@ export default function PortfolioGrid({ items }) {
   const selected = categories.includes(params.get('kategori')) ? params.get('kategori') : 'Semua';
   const visible = selected === 'Semua' ? items : items.filter((item) => item.kategori === selected);
 
-  const tombolKembali = useNavigationType() === 'POP';
-
-  useLayoutEffect(() => {
-    if (tombolKembali && posisiDibuka) window.scrollTo({ top: posisiDibuka, behavior: 'instant' });
-    posisiDibuka = 0;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const ingatGulir = useIngatGulir('portofolio', true);
 
   return (
     <>
@@ -121,7 +113,7 @@ export default function PortfolioGrid({ items }) {
         </div>
         <p aria-live="polite" className="sr-only">{visible.length} proyek ditampilkan</p>
       </div>
-      <ul key={selected} onClickCapture={() => { posisiDibuka = window.scrollY; }} className="mt-8 lg:mt-10">
+      <ul key={selected} onClickCapture={ingatGulir} className="mt-8 lg:mt-10">
         {visible.map((item, i) => <Proyek key={item.id} item={item} utama={i === 0} />)}
       </ul>
     </>

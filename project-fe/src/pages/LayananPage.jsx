@@ -9,6 +9,7 @@ import ProdukPeraga from '../components/organisms/ProdukPeraga';
 import { formatRupiah } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
 import { geserRel } from '../utils/keDepan';
+import { useIngatGulir } from '../hooks/useIngatGulir';
 import { useProduk } from '../hooks/useProduk';
 
 const SEMUA = { label: 'Semua', test: () => true };
@@ -66,6 +67,8 @@ export default function LayananPage() {
   const cocok = (items || []).filter((item) =>
     !q || [item.nama_layanan, item.deskripsi, item.bahan_rekomendasi, ...(item.bahan || []).map((b) => b.nama)].some((v) => v?.toLowerCase().includes(q)));
   const hasil = cocok.filter((item) => filter.test(item.nama_layanan || ''));
+
+  const ingatGulir = useIngatGulir('produk', Boolean(items));
 
   const resetFilter = () => {
     setSearch('');
@@ -151,7 +154,7 @@ export default function LayananPage() {
         </div>
         {hasil.length > 0 ? (
           <div className="rel mt-4" style={{ '--n': hasil.length - 1 }}>
-            <ul className="rel-panggung" onFocus={geserRel}>
+            <ul className="rel-panggung" onFocus={geserRel} onClickCapture={ingatGulir}>
               {hasil.map((item, i) => <li key={item.id} className="peraga-rel" style={{ '--p': i }}><ProdukPeraga item={item} /></li>)}
             </ul>
           </div>

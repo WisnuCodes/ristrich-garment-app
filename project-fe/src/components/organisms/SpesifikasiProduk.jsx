@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Kata from '../atoms/Kata';
 import RupiahBergerak from '../atoms/RupiahBergerak';
 import { IkonWhatsApp, jenisProduk } from '../atoms/ikon';
 import { gayaKain } from '../molecules/AdeganLacak';
@@ -34,8 +35,22 @@ function Pilihan({ type = 'checkbox', name, checked, onChange, label, harga }) {
   );
 }
 
+function Rincian({ baris }) {
+  return (
+    <dl className="mt-3 space-y-2">
+      {baris.map((r) => (
+        <div key={r.label} className="spek-muncul flex items-baseline gap-2">
+          <dt className="min-w-0">{r.label}</dt>
+          <span aria-hidden="true" className="nota-titik" />
+          <dd className="shrink-0 font-bold tabular-nums text-slate-950">{formatRupiah(r.nilai)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** Semua pilihan berharga satu produk. Baju, harga, dan tautan pesannya mengikuti; `pilihan` dipegang halaman karena harga bertingkat ikut memakainya. */
-export default function SpesifikasiProduk({ item, pilihan, onUbah }) {
+export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
   const { bahan, warna, bordir, sablonJenis, sablonPosisi, tambahan } = pilihan;
   const jenis = jenisProduk(item.nama_layanan);
   const [sisi, setSisi] = useState(jenis ? 'Depan' : 'Foto');
@@ -64,24 +79,26 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah }) {
   })}`;
 
   return (
-    <div className="spek" style={jenis && gayaKain(warna)}>
+    <div className="spek" data-mulus={mulus || undefined} style={jenis && gayaKain(warna)}>
       <div className="spek-kiri">
         <div className="spek-panggung">
+          {jenis && <div aria-hidden="true" data-kain-utama className="spek-lantai"><Tenunan anyaman={anyamanKain(bahan)} warna="var(--kain)" className="h-full w-full" /></div>}
           {sisi === 'Foto' ? (
             adaFoto
               ? <img src={item.gambar_url} alt={`Contoh ${item.nama_layanan}`} onError={() => { setFotoRusak(true); if (jenis) setSisi('Depan'); }} className="spek-foto h-full w-full object-cover" />
               : <p className="grid h-full place-items-center text-base text-slate-700">Foto belum tersedia</p>
           ) : (
-            <div key={sisi} className="spek-balik h-full">
+            <div key={sisi} data-baju-utama={item.id} className="spek-balik">
               <BajuBertitik jenis={jenis} kategori={item.nama_layanan} warna={warna} belakang={sisi === 'Belakang'} bordir={bordir} sablon={sablonAktif ? sablonPosisi : []}
                 tambahan={tambahan} onTitik={ubahBordir} gantungan viewBox="20 0 360 400" preserveAspectRatio="xMidYMin meet" className="spek-baju mx-auto h-full w-full" />
             </div>
           )}
-          {jenis && sisi !== 'Foto' && (
-            <figure className="spek-lup">
-              <span key={bahan} className="spek-lensa"><Tenunan anyaman={anyamanKain(bahan)} warna="var(--kain)" className="h-full w-full" /></span>
-              <figcaption className="hidden max-w-32 text-sm font-semibold leading-snug text-slate-950 sm:block">{bahan}</figcaption>
-            </figure>
+          {jenis && sisi !== 'Foto' && <p key={bahan} className="spek-bahan">{bahan}</p>}
+          {jenis && sisi !== 'Foto' && estimasi && (
+            <section aria-labelledby="label-judul" data-ayun={estimasi.rincian.length % 2} className="spek-label">
+              <h2 id="label-judul" className="font-display text-lg font-bold">Rincian per pcs</h2>
+              <Rincian baris={estimasi.rincian} />
+            </section>
           )}
           {jenis && (
             <div role="group" aria-label="Tampilan gambar" className="spek-sisi">
@@ -94,7 +111,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah }) {
         <div className="spek-bayar">
           {estimasi && (
             <p className="min-w-0">
-              <span className="block font-display text-2xl font-bold leading-tight tracking-tight tabular-nums lg:text-4xl"><RupiahBergerak nilai={estimasi.hargaSatuan} /></span>
+              <span className="block font-display text-2xl font-bold leading-tight tracking-tight tabular-nums lg:text-4xl"><span data-harga-utama className="inline-block"><RupiahBergerak nilai={estimasi.hargaSatuan} /></span></span>
               <span className="block text-sm tabular-nums text-slate-300 lg:text-base">per pcs, untuk {minimal} pcs</span>
             </p>
           )}
@@ -103,7 +120,14 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah }) {
       </div>
 
       <div className="spek-isi">
-        <h1 className="break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-slate-950 lg:text-[2.75rem]">{item.nama_layanan}</h1>
+        <nav aria-label="Lokasi halaman" className="mb-3">
+          <ol className="flex flex-wrap items-center gap-x-2 text-sm text-slate-700">
+            <li><Link to="/layanan" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-slate-950 hover:underline">Produk &amp; Harga</Link></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="font-semibold text-slate-950">{item.nama_layanan}</li>
+          </ol>
+        </nav>
+        <h1 className="kata-muat break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-slate-950 lg:text-[2.75rem]"><Kata>{item.nama_layanan}</Kata></h1>
         {item.deskripsi && <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-800">{item.deskripsi}</p>}
         <p className="mt-3 text-base font-semibold text-slate-950">
           Minimal {minimal} pcs{item.estimasi_hari ? `, sekitar ${item.estimasi_hari} hari kerja` : ''}
@@ -163,21 +187,15 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah }) {
         )}
 
         {estimasi && (
-          <section aria-labelledby="rincian-judul" className="mt-9">
-            <h2 id="rincian-judul" className="font-display text-xl font-bold tracking-tight text-slate-950">Rincian per pcs</h2>
-            <dl className="mt-3 space-y-2 text-base">
-              {estimasi.rincian.map((r) => (
-                <div key={r.label} className="spek-muncul flex items-baseline gap-2">
-                  <dt className="text-slate-800">{r.label}</dt>
-                  <span aria-hidden="true" className="nota-titik" />
-                  <dd className="shrink-0 font-bold tabular-nums text-slate-950">{formatRupiah(r.nilai)}</dd>
-                </div>
-              ))}
-            </dl>
+          <div className="mt-9">
+            <div className="spek-rincian-hp">
+              <h2 id="rincian-judul" className="font-display text-xl font-bold tracking-tight text-slate-950">Rincian per pcs</h2>
+              <Rincian baris={estimasi.rincian} />
+            </div>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-700">
               Emblem tempel {formatRupiah(HARGA_EMBLEM)} per buah, jumlahnya diisi di formulir. Ini perkiraan, harga final dikirim admin setelah desain dicek.
             </p>
-          </section>
+          </div>
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
