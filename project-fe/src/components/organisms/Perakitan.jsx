@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IkonJarum } from '../atoms/ikon';
-import Busana from '../molecules/Busana';
+import Busana, { Ukuran } from '../molecules/Busana';
 
 const TAHAP = [
   {
@@ -58,11 +58,7 @@ export default function Perakitan({ jenis, warna }) {
         <div className="mt-8 lg:mt-0 lg:grid lg:grid-cols-2 lg:gap-16">
           <div className="sticky top-16 z-10 -mx-4 h-[42svh] bg-slate-950 px-4 py-4 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[calc(100svh-4.5rem)] lg:py-12 xl:top-[72px]">
             <Busana jenis={jenis} warna={warna} tahap={tahap} viewBox="-12 -16 424 466" className="busana-gelap mx-auto h-full w-full">
-              <g className="busana-ukuran" fill="none" stroke="#f59e0b" strokeWidth="1.6">
-                <path d="M114 418H286M114 411V425M286 411V425M372 50V384M365 50H379M365 384H379" />
-                <text x="200" y="440" textAnchor="middle">Lebar 54 cm</text>
-                <text transform="translate(394 217) rotate(-90)" textAnchor="middle">Panjang 72 cm</text>
-              </g>
+              <Ukuran />
               <g className="busana-label">
                 <path d="M238 62C264 84 294 92 320 104" fill="none" stroke="#f8fafc" strokeWidth="1.6" />
                 <path d="M320 98 358 120V186H282V120Z" fill="#f8fafc" />

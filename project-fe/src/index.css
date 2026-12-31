@@ -162,9 +162,9 @@ fieldset {
 
 .busana[data-kancing] .busana-kancing { fill: #f59e0b; r: 4.4px; }
 .busana-gelap { --tepi: #94a3b8; }
-.busana-gelap text { font: 600 15px var(--font-poppins); fill: #f8fafc; stroke: none; }
-.busana-gelap .busana-label text { font-size: 13px; fill: #0f172a; }
-.busana-gelap .busana-rinci text { font: 700 66px var(--font-poppins); fill: var(--jahitan); }
+.busana-ukuran text { font: 600 15px var(--font-poppins); fill: var(--huruf, #0f172a); stroke: none; }
+.busana-gelap { --huruf: #f8fafc; }
+.busana-label text { font: 600 13px var(--font-poppins); fill: #0f172a; }
 .busana-label { transform-box: view-box; transform-origin: 238px 62px; }
 .busana:not([data-tahap='4']) .busana-label { opacity: 0; transform: rotate(26deg); }
 .busana:is([data-tahap='1'], [data-tahap='2'], [data-tahap='3']) .busana-ukuran { opacity: 0; }
@@ -195,6 +195,37 @@ fieldset {
   .rakit-jarum { animation: rakit-jarum 600ms cubic-bezier(0.4, 0, 0.2, 1); }
 }
 @keyframes rakit-jarum { from { top: 20%; opacity: 0; } }
+
+/* Hero satu layar: teks dan lacak di kiri, panggung kain dan pemilihnya di kanan. */
+.hero { display: grid; }
+.hero > :not(.hero-panggung) { padding-inline: 1rem; }
+.hero-panggung { background: color-mix(in oklab, var(--kain) 30%, #dde3ea); }
+.hero-panggung .busana-ukuran { stroke: #334155; }
+@media (min-width: 640px) { .hero > :not(.hero-panggung) { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .hero { grid-template: minmax(0, 1fr) auto / 1fr 1fr; height: clamp(36rem, calc(100svh - 4.5rem), 54rem); }
+  .hero > .hero-teks,
+  .hero > .hero-lacak { grid-column: 1; padding-left: max(2rem, calc(100% - 38rem)); padding-right: 2rem; }
+  .hero > .hero-lacak { grid-row: 2; }
+  .hero > .hero-panggung,
+  .hero > .hero-pilih { grid-column: 2; }
+  .hero > .hero-panggung { grid-row: 1; }
+  .hero > .hero-pilih { grid-row: 2; padding-left: 2rem; padding-right: max(2rem, calc(100% - 38rem)); }
+}
+/* Contoh kain bertepi gerigi, seperti potongan dari gunting zigzag. */
+.contoh-kain-potongan {
+  --g: 8px;
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.14) 0 1px, transparent 1px 4px) var(--kain);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--g) 100%,
+    conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) 50% / 100% var(--g);
+  mask-composite: intersect;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-panggung,
+  .contoh-kain-potongan { transition: background-color 420ms ease; }
+  .hero-panggung { animation: hero-buka 1000ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+}
+@keyframes hero-buka { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 
 /* Pemilih jenis dan warna di hero. */
 .pilih-jenis,
