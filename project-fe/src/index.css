@@ -133,6 +133,22 @@ fieldset {
 @keyframes tombol-jahit { to { stroke-dashoffset: -11; } }
 @keyframes tombol-cek { from { stroke-dashoffset: 24; } }
 
+/* Alur produksi: tiap ruas benang terjahit sesuai --p dari AlurJahit.jsx. */
+.alur-benang,
+.alur-jarum {
+  --ruas: clamp(0, var(--p) * var(--n) - var(--i), 1);
+  transition: clip-path 260ms ease-out, top 260ms ease-out, left 260ms ease-out;
+}
+.alur-benang { clip-path: inset(-3px -3px calc(100% - var(--ruas) * 100%) -3px); }
+.alur-jarum { top: calc(var(--ruas) * 100%); left: 0; transform: translate(-1px, -21px); }
+@media (min-width: 1024px) {
+  .alur-benang { clip-path: inset(-3px calc(100% - var(--ruas) * 100%) -3px -3px); }
+  .alur-jarum { top: 0; left: calc(var(--ruas) * 100%); transform: translate(-22px, -21px) scaleX(-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alur-benang { transition: none; }
+}
+
 /* Hero beranda: coretan kapur dan jahitan jelujur. Keadaan dasarnya sudah jadi,
    jadi tanpa animasi (reduced motion) semuanya tetap tampil utuh. */
 .hero-stitch,
