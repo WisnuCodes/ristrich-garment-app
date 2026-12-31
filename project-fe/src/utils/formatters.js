@@ -101,6 +101,16 @@ export function calculateTotalPcs(sizes) {
   return ['S', 'M', 'L', 'XL', 'XXL', '3XL'].reduce((sum, size) => sum + (parseInt(sizes[size], 10) || 0), 0);
 }
 
+const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+
+/** `[ukuran, jumlah]` yang dipesan, dari ukuran terkecil. */
+export function daftarUkuran(rincian) {
+  return Object.entries(rincian || {})
+    .map(([ukuran, jumlah]) => [ukuran, Number(jumlah)])
+    .filter(([, jumlah]) => jumlah > 0)
+    .sort(([a], [b]) => (URUTAN_UKURAN.indexOf(a) + 1 || 99) - (URUTAN_UKURAN.indexOf(b) + 1 || 99));
+}
+
 export const PENDING_ORDER = 'Menunggu Konfirmasi Admin';
 
 const TEMA_STATUS = {
