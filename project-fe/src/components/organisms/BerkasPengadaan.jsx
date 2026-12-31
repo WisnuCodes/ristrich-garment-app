@@ -44,7 +44,7 @@ export default function BerkasPengadaan({ produk, jenis, warna }) {
       <Baris label="Pembayaran">50% + 50%</Baris>
       <div className="mt-2 flex gap-6 sm:mt-4">
         <Paraf nama="Pemesan" d="M8 26C16 4 24 4 22 20S34 30 38 14 46 10 48 22 62 26 82 12" />
-        <Paraf nama="Ristrich Garment" d="M10 28 22 6 30 26 40 10C46 6 52 14 42 18L56 28C64 22 70 20 82 22" />
+        <Paraf nama="Penyedia" d="M10 28 22 6 30 26 40 10C46 6 52 14 42 18L56 28C64 22 70 20 82 22" />
       </div>
     </>],
     ['Kuitansi DP', <>
