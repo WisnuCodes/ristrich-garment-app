@@ -5,10 +5,13 @@ import AdminLayout from '../../components/templates/AdminLayout';
 import Spinner from '../../components/atoms/Spinner';
 import AdminButton from '../../components/atoms/AdminButton';
 import Input from '../../components/atoms/Input';
+import ModalConfirm from '../../components/molecules/ModalConfirm';
+import Pemberitahuan from '../../components/molecules/Pemberitahuan';
 import PindahHalaman from '../../components/molecules/PindahHalaman';
 import StatusBadge from '../../components/molecules/StatusBadge';
 import { pesananService } from '../../services/pesananService';
 import { formatDateIndo } from '../../utils/formatters';
+import { beriTahu } from '../../stores/kabarStore';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -20,7 +23,7 @@ export default function PelangganPage() {
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState({ search: '', page: 1 });
   const [lastPage, setLastPage] = useState(1);
-  const [info, setInfo] = useState('');
+  const [hapus, setHapus] = useState(null);
 
   // Modals state
   const [modalCreateOpen, setModalCreateOpen] = useState(false);
@@ -84,14 +87,14 @@ export default function PelangganPage() {
     setIsSubmitting(true);
     try {
       const { message } = await pesananService.createPelanggan(createForm);
-      setInfo(message);
+      beriTahu(message);
       setModalCreateOpen(false);
       setCreateForm({ name: '', email: '', phone_number: '', password: '' });
       setIsSubmitting(false);
       fetchCustomers();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.response?.data?.message || 'Gagal mendaftarkan akun pelanggan.');
+      beriTahu(err.response?.data?.message || 'Gagal mendaftarkan akun pelanggan.', true);
     }
   };
 
@@ -119,26 +122,31 @@ export default function PelangganPage() {
       setModalEditOpen(false);
       setEditingCustomer(null);
       setIsSubmitting(false);
+      beriTahu('Data pelanggan diperbarui.');
       fetchCustomers();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.response?.data?.message || 'Gagal memperbarui data pelanggan.');
+      beriTahu(err.response?.data?.message || 'Gagal memperbarui data pelanggan.', true);
     }
   };
 
-  const handleDeleteCustomer = async (cust) => {
+  const handleDeleteCustomer = (cust) => {
     if (cust.pemesanan_count > 0) {
-      alert(`Pelanggan "${cust.name}" tidak dapat dihapus karena memiliki riwayat ${cust.pemesanan_count} pesanan di workshop.`);
+      beriTahu(`Pelanggan "${cust.name}" tidak dapat dihapus karena memiliki riwayat ${cust.pemesanan_count} pesanan di workshop.`, true);
       return;
     }
 
-    if (!window.confirm(`Yakin ingin menghapus akun pelanggan "${cust.name}"?`)) return;
+    setHapus(cust);
+  };
 
+  const hapusPelanggan = async (cust) => {
+    setHapus(null);
     try {
       await pesananService.deletePelanggan(cust.id);
+      beriTahu(`Akun ${cust.name} dihapus.`);
       fetchCustomers();
     } catch (err) {
-      alert(err.response?.data?.message || 'Gagal menghapus akun pelanggan.');
+      beriTahu(err.response?.data?.message || 'Gagal menghapus akun pelanggan.', true);
     }
   };
 
@@ -185,7 +193,6 @@ export default function PelangganPage() {
         </div>
       </div>
 
-      {info && <p role="status" className="mb-4 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-800">{info}</p>}
 
       {/* Customer Table */}
       {loading ? (
@@ -193,9 +200,7 @@ export default function PelangganPage() {
           <Spinner size={36} label="Memuat database pelanggan..." />
         </div>
       ) : error ? (
-        <div data-ui="feedback-state" className="bg-rose-50 border border-rose-200 text-rose-800 p-6 rounded-2xl text-xs text-center">
-          {error}
-        </div>
+        <Pemberitahuan>{error}</Pemberitahuan>
       ) : customers.length === 0 ? (
         <div data-ui="feedback-state" className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
           <IkonOrang sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
@@ -468,6 +473,11 @@ export default function PelangganPage() {
           </div>
         )}
       </Dialog>
+
+      {hapus && (
+        <ModalConfirm open title={`Hapus akun ${hapus.name}?`} message="Pelanggan ini tidak bisa masuk lagi dengan akunnya."
+          confirmText="Hapus akun" confirmVariant="danger" onClose={() => setHapus(null)} onConfirm={() => hapusPelanggan(hapus)} />
+      )}
     </AdminLayout>
   );
 }

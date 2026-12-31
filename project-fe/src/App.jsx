@@ -37,6 +37,7 @@ import GaransiPage from './pages/admin/GaransiPage';
 import AdminUlasanPage from './pages/admin/UlasanPage';
 
 import { useJudulRute } from './hooks/useJudul';
+import KabarSekilas from './components/organisms/KabarSekilas';
 import { useKabarLangsung } from './hooks/useKabarLangsung';
 
 export default function App() {
@@ -51,6 +52,8 @@ export default function App() {
   }, [pathname]);
 
   return (
+    <>
+    <KabarSekilas />
     <Routes>
       {/* 1. RUTE INFORMASI PUBLIK (Bebas diakses tanpa login) */}
       <Route path="/" element={<HomePage />} />
@@ -200,5 +203,6 @@ export default function App() {
       {/* 5. FALLBACK / 404 NOT FOUND */}
       <Route path="*" element={<TidakDitemukanPage />} />
     </Routes>
+    </>
   );
 }

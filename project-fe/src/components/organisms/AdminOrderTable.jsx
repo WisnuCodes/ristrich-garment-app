@@ -1,6 +1,7 @@
 ﻿import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IkonCari, IkonCek, IkonHapus, IkonLihat, IkonTruk, IkonUang, IkonUbahStatus, IkonUnduh } from '../atoms/ikon';
+import { beriTahu } from '../../stores/kabarStore';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -103,12 +104,12 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
     if (!selectedOrder) return;
 
     if (newStatus === 'Dibatalkan' && alasanBatal.trim().length < 5) {
-      alert('Alasan pembatalan wajib diisi minimal 5 karakter jika status diubah menjadi Dibatalkan.');
+      beriTahu('Alasan pembatalan wajib diisi minimal 5 karakter jika status diubah menjadi Dibatalkan.', true);
       return;
     }
 
     if (aturTarget && targetMundur && alasanTarget.trim().length < 5) {
-      alert('Tulis alasan target mundur minimal 5 karakter. Alasan ini dibaca pelanggan.');
+      beriTahu('Tulis alasan target mundur minimal 5 karakter. Alasan ini dibaca pelanggan.', true);
       return;
     }
 
@@ -126,13 +127,14 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
 
       setModalOpen(false);
       setSelectedOrder(null);
+      beriTahu(newStatus === selectedOrder.status_pemesanan ? `Pesanan ${selectedOrder.kode_resi} diperbarui.` : `Status ${selectedOrder.kode_resi} menjadi ${newStatus}.`);
       if (onOrderUpdated) onOrderUpdated();
     } catch (err) {
       if (err.response?.status === 409) {
         setModalOpen(false);
         onOrderUpdated?.();
       }
-      alert(Object.values(err.response?.data?.errors || {})[0]?.[0] || err.response?.data?.message || 'Gagal memperbarui status pesanan.');
+      beriTahu(Object.values(err.response?.data?.errors || {})[0]?.[0] || err.response?.data?.message || 'Gagal memperbarui status pesanan.', true);
     } finally {
       setIsUpdating(false);
     }
@@ -142,7 +144,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
     try {
       await pesananService.unduhDesain(order, { admin: true });
     } catch {
-      alert('Desain gagal diunduh. Berkas mungkin sudah tidak ada di server.');
+      beriTahu('Desain gagal diunduh. Berkas mungkin sudah tidak ada di server.', true);
     }
   };
 

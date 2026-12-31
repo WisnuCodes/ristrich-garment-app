@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import Spinner from '../../components/atoms/Spinner';
+import Pemberitahuan from '../../components/molecules/Pemberitahuan';
 import GrafikOmzet from '../../components/molecules/GrafikOmzet';
 import { IkonUnduh } from '../../components/atoms/ikon';
 import { formatRupiah } from '../../constants/orderOptions';
@@ -72,9 +73,9 @@ export default function LaporanPage() {
       </header>
 
       {error && (
-        <p role="alert" className="mb-6 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          {error} <button type="button" onClick={() => muat()} className="min-h-11 px-2 font-semibold underline">Coba lagi</button>
-        </p>
+        <div className="mb-6">
+          <Pemberitahuan>{error} <button type="button" onClick={() => muat()} className="min-h-6 px-2 font-semibold underline underline-offset-4">Coba lagi</button></Pemberitahuan>
+        </div>
       )}
       {!data ? memuat && <Spinner label="Memuat laporan..." /> : (
         <div aria-busy={memuat} className={`space-y-6 transition-opacity ${memuat ? 'opacity-60' : ''}`}>

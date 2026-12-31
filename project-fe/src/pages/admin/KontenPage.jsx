@@ -5,10 +5,13 @@ import Input from '../../components/atoms/Input';
 import Textarea from '../../components/atoms/Textarea';
 import Select from '../../components/atoms/Select';
 import Spinner from '../../components/atoms/Spinner';
+import ModalConfirm from '../../components/molecules/ModalConfirm';
+import Pemberitahuan from '../../components/molecules/Pemberitahuan';
 import ProdukDialog from '../../components/organisms/ProdukDialog';
 import { formatRupiah } from '../../constants/orderOptions';
 import { catalogService } from '../../services/trackingService';
 import { IkonFoto, IkonGantungan, IkonHapus, IkonTambah, IkonUbah } from '../../components/atoms/ikon';
+import { beriTahu } from '../../stores/kabarStore';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -62,6 +65,7 @@ export default function KontenPage() {
   const [editingPorto, setEditingPorto] = useState(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hapus, setHapus] = useState(null);
 
   // Portofolio Create Form state
   const [portoForm, setPortoForm] = useState({
@@ -111,7 +115,7 @@ export default function KontenPage() {
   const handleCreatePortofolio = async (e) => {
     e.preventDefault();
     if (!portoForm.gambar) {
-      alert('Harap pilih foto portofolio.');
+      beriTahu('Harap pilih foto portofolio.', true);
       return;
     }
 
@@ -142,10 +146,11 @@ export default function KontenPage() {
         foto_desain: null,
       });
       setIsSubmitting(false);
+      beriTahu('Portofolio ditambahkan.');
       fetchData();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.response?.data?.message || 'Gagal menambahkan portofolio.');
+      beriTahu(err.response?.data?.message || 'Gagal menambahkan portofolio.', true);
     }
   };
 
@@ -192,30 +197,31 @@ export default function KontenPage() {
       setModalEditPortoOpen(false);
       setEditingPorto(null);
       setIsSubmitting(false);
+      beriTahu('Portofolio diperbarui.');
       fetchData();
     } catch (err) {
       setIsSubmitting(false);
-      alert(err.response?.data?.message || 'Gagal memperbarui data portofolio.');
+      beriTahu(err.response?.data?.message || 'Gagal memperbarui data portofolio.', true);
     }
   };
 
   const handleDeletePorto = async (id) => {
-    if (!window.confirm('Yakin ingin menghapus portofolio ini dari situs?')) return;
     try {
       await catalogService.deletePortofolio(id);
+      beriTahu('Portofolio dihapus.');
       fetchData();
     } catch (err) {
-      alert('Gagal menghapus portofolio.');
+      beriTahu('Gagal menghapus portofolio.', true);
     }
   };
 
   const handleDeleteLayanan = async (id) => {
-    if (!window.confirm('Yakin ingin menghapus produk ini dari situs?')) return;
     try {
       await catalogService.deleteLayanan(id);
+      beriTahu('Produk dihapus.');
       fetchData();
     } catch (err) {
-      alert('Gagal menghapus produk.');
+      beriTahu('Gagal menghapus produk.', true);
     }
   };
 
@@ -286,9 +292,7 @@ export default function KontenPage() {
           <Spinner size={36} label="Memuat data..." />
         </div>
       ) : error ? (
-        <div data-ui="feedback-state" className="bg-rose-50 border border-rose-200 text-rose-800 p-6 rounded-2xl text-xs text-center">
-          {error}
-        </div>
+        <Pemberitahuan>{error}</Pemberitahuan>
       ) : activeTab === 'portofolio' ? (
         /* Portofolio Tab Content */
         portofolios.length === 0 ? (
@@ -352,7 +356,7 @@ export default function KontenPage() {
                   <AdminButton
                     variant="danger"
                     compact
-                    onClick={() => handleDeletePorto(item.id)}
+                    onClick={() => setHapus({ jenis: 'portofolio', nama: item.judul, jalankan: () => handleDeletePorto(item.id) })}
                   >
                     <IkonHapus />
                     <span>Hapus</span>
@@ -431,7 +435,7 @@ export default function KontenPage() {
                   <AdminButton
                     variant="danger"
                     compact
-                    onClick={() => handleDeleteLayanan(item.id)}
+                    onClick={() => setHapus({ jenis: 'produk', nama: item.nama_layanan, jalankan: () => handleDeleteLayanan(item.id) })}
                   >
                     <IkonHapus />
                     <span>Hapus</span>
@@ -653,8 +657,13 @@ export default function KontenPage() {
         <ProdukDialog
           produk={produkDibuka}
           onClose={() => setProdukDibuka(null)}
-          onSaved={() => { setProdukDibuka(null); fetchData(); }}
+          onSaved={() => { setProdukDibuka(null); beriTahu('Produk disimpan.'); fetchData(); }}
         />
+      )}
+
+      {hapus && (
+        <ModalConfirm open title={`Hapus ${hapus.jenis} ini?`} message={`${hapus.nama} tidak akan tampil lagi di situs.`}
+          confirmText={`Hapus ${hapus.jenis}`} confirmVariant="danger" onClose={() => setHapus(null)} onConfirm={() => { setHapus(null); hapus.jalankan(); }} />
       )}
     </AdminLayout>
   );

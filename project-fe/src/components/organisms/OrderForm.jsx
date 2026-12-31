@@ -8,6 +8,7 @@ import { IkonBordir, IkonKain, IkonKancing, IkonLabel, IkonPaket, IkonProduk, Ik
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
 import LangkahPesan from '../molecules/LangkahPesan';
+import Pemberitahuan from '../molecules/Pemberitahuan';
 import PratinjauBaju from '../molecules/PratinjauBaju';
 import {
   BORDIR_POSISI,
@@ -905,11 +906,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
         </div>
 
         <div className="mt-4 space-y-3">
-          {error && (
-            <p role="alert" className="rounded-md bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
-              {error}
-            </p>
-          )}
+          <Pemberitahuan>{error}</Pemberitahuan>
 
           {kekurangan.length > 0 && (
             <p className="text-sm text-slate-600">
