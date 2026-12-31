@@ -1,0 +1,3 @@
+coba bagusin lagi tampilan design untuk Portofolio produksi semuanya biar lebih bagus dan profesional banget dan pake skill ya terus tambahin animasinya biar lebih bagus lagi
+
+coba bagusin lagi tampilan designnya dan semuanya biar lebih bagus dan profesional banget dan pake skill ya terus tambahin animasinya biar lebih bagus lagi dan animasinya yang bagus juga pokoknya semuanya bagus banget dan profesional
