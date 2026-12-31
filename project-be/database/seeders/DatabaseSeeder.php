@@ -114,7 +114,7 @@ class DatabaseSeeder extends Seeder
                 'nama_layanan'      => 'Rompi Safety Lapangan & Wearpack',
                 'deskripsi'         => 'Perlengkapan seragam kerja lapangan K3, rompi komunitas bermulti-saku, wearpack coverall tambang bersertifikasi scotlite reflektif 3M menyala di kegelapan.',
                 'bahan_rekomendasi' => 'Ribstop Tornado, Drill Heavy Weight, Parasut Ripstop dengan Furing Mesh',
-                'gambar'            => 'https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?w=800&auto=format&fit=crop&q=80',
+                'gambar'            => 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&auto=format&fit=crop&q=80',
             ],
             [
                 'nama_layanan'      => 'Jersey Printing Sublimasi Custom',
@@ -161,21 +161,21 @@ class DatabaseSeeder extends Seeder
                 'kategori'          => 'Jaket',
                 'jumlah_produksi'   => 320,
                 'deskripsi_singkat' => 'Hoodie zipper angkatan bahan Cotton Fleece tebal 300gsm warna Charcoal Grey dengan bordir dada dan aplikasi sablon plastisol punggung.',
-                'gambar'            => 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=800&auto=format&fit=crop&q=80',
+                'gambar'            => 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=800&auto=format&fit=crop&q=80',
             ],
             [
                 'judul'             => 'Rompi Safety Surveyor Proyek MRT Fase 2',
                 'kategori'          => 'Rompi',
                 'jumlah_produksi'   => 180,
                 'deskripsi_singkat' => 'Rompi lapangan K3 warna High-Visibility Orange bahan Ripstop tahan robek dilengkapi pita scotchlite silver 3M 5cm dan 6 saku resleting.',
-                'gambar'            => 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=800&auto=format&fit=crop&q=80',
+                'gambar'            => 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80',
             ],
             [
                 'judul'             => 'Jersey Sublim Tim Futsal Juara Regional',
                 'kategori'          => 'Jersey',
                 'jumlah_produksi'   => 45,
                 'deskripsi_singkat' => 'Setelan jersey full sublim bahan Dryfit Milano dengan gradasi gradien warna futuristik, nomor punggung, dan kerah v-neck elastis.',
-                'gambar'            => 'https://images.unsplash.com/photo-1543351611-58f69d7c1781?w=800&auto=format&fit=crop&q=80',
+                'gambar'            => 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=800&auto=format&fit=crop&q=80',
             ],
         ];
 
