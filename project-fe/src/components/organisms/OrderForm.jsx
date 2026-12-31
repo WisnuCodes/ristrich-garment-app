@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import StockDirectory from '../molecules/StockDirectory';
 import { useStokBahan } from '../../hooks/useStokBahan';
 import Button from '../atoms/Button';
+import RupiahBergerak from '../atoms/RupiahBergerak';
 import { IkonBordir, IkonKain, IkonKancing, IkonLabel, IkonPaket, IkonProduk, IkonSablon, IkonTruk } from '../atoms/ikon';
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
@@ -856,7 +857,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
                   ))}
                   <div className="flex justify-between gap-3 pt-2 font-semibold">
                     <dt className="text-slate-900">Per pcs</dt>
-                    <dd className="text-slate-900 tabular-nums">{formatRupiah(estimasi.hargaSatuan)}</dd>
+                    <dd className="text-slate-900 tabular-nums"><RupiahBergerak nilai={estimasi.hargaSatuan} /></dd>
                   </div>
                 </dl>
                 <div className="mt-4 flex items-end justify-between gap-3">
@@ -865,7 +866,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', awal = null
                     {totalPcs > 0 && <span className="block text-xs text-slate-600 tabular-nums">{totalPcs} pcs</span>}
                   </span>
                   <span className="text-2xl font-black text-slate-950 tabular-nums tracking-tight">
-                    {totalPcs > 0 ? formatRupiah(estimasi.total) : '–'}
+                    {totalPcs > 0 ? <RupiahBergerak nilai={estimasi.total} /> : '–'}
                   </span>
                 </div>
                 {totalPcs === 0 && (
