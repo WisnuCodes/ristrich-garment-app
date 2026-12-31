@@ -1,359 +1,198 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
-import { catalogService } from '../services/trackingService';
+import { IkonWhatsApp } from '../components/atoms/ikon';
+import Busana, { WARNA_JENIS } from '../components/molecules/Busana';
+import Tenunan from '../components/molecules/Tenunan';
+import ProdukPeraga from '../components/organisms/ProdukPeraga';
 import { formatRupiah } from '../constants/orderOptions';
-import { IkonProduk, IkonWhatsApp } from '../components/atoms/ikon';
-import { useKartuBergeser } from '../hooks/useKartuBergeser';
 import { waLink } from '../constants/kontak';
+import { useKartuBergeser } from '../hooks/useKartuBergeser';
+import { useProduk } from '../hooks/useProduk';
 
+const SEMUA = { label: 'Semua', test: () => true };
 const FILTERS = [
-  { label: 'Semua', test: () => true },
-  { label: 'Kemeja PDH & PDL', test: (n) => /kemeja|pdh|pdl/i.test(n) },
-  { label: 'Polo', test: (n) => /polo/i.test(n) },
-  { label: 'Wearpack & rompi', test: (n) => /wearpack|rompi/i.test(n) },
-  { label: 'Jaket & hoodie', test: (n) => /jaket|hoodie|bomber|parka/i.test(n) },
-  { label: 'Kaos & jersey', test: (n) => /kaos|jersey/i.test(n) },
+  { label: 'Kemeja', jenis: 'kemeja', test: (n) => /kemeja|pdh|pdl/i.test(n) },
+  { label: 'Polo', jenis: 'polo', test: (n) => /polo/i.test(n) },
+  { label: 'Kaos', jenis: 'kaos', test: (n) => /kaos/i.test(n) },
+  { label: 'Jaket', jenis: 'jaket', test: (n) => /jaket|hoodie|bomber|parka/i.test(n) },
+  { label: 'Rompi', jenis: 'rompi', test: (n) => /wearpack|rompi/i.test(n) },
+  { label: 'Jersey', jenis: 'jersey', test: (n) => /jersey/i.test(n) },
 ];
 
 const PANDUAN_BAHAN = [
   {
-    nama: 'Nagata Drill Japan',
+    nama: 'Nagata Drill Japan', anyaman: 'drill', warna: '#C2A878',
     komposisi: '80% katun, 20% polyester',
     karakter: 'Tebal, permukaan halus, warna tidak cepat pudar setelah sering dicuci.',
     cocok: 'kemeja PDH dan PDL dinas',
   },
   {
-    nama: 'Taipan Tropical',
+    nama: 'Taipan Tropical', anyaman: 'polos', warna: '#1F2A44',
     komposisi: 'Terylene dan katun',
     karakter: 'Ringan dan jatuh, sirkulasi udaranya baik untuk cuaca panas.',
     cocok: 'seragam kantor, perbankan, dan BUMN',
   },
   {
-    nama: 'Lacoste Pique CVC 24s',
+    nama: 'Lacoste Pique CVC 24s', anyaman: 'pique', warna: '#6B1E2A',
     komposisi: 'Katun dan polyester, rajut pique',
     karakter: 'Anyaman sarang lebah, menyerap keringat, kerah tidak gampang melar.',
     cocok: 'polo kantor dan acara resmi',
   },
   {
-    nama: 'Ribstop Tornado',
+    nama: 'Ribstop Tornado', anyaman: 'ribstop', warna: '#F2661B',
     komposisi: 'Anyaman kotak tahan robek',
     karakter: 'Sobekan kecil tidak merambat, kuat untuk kerja lapangan.',
     cocok: 'wearpack, rompi, dan seragam tambang',
   },
   {
-    nama: 'Cotton Combed 24s / 30s',
+    nama: 'Cotton Combed 24s / 30s', anyaman: 'rajut', warna: '#B8BCC2',
     komposisi: '100% katun',
     karakter: 'Lembut di kulit, permukaannya rata sehingga sablon menempel rapi.',
     cocok: 'kaos panitia, komunitas, dan merchandise',
   },
 ];
 
-const FALLBACK_IMG = 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&auto=format&fit=crop&q=80';
-
-function LayananCard({ item }) {
-  const harga = item.harga_dasar;
-  const pesanHref = `/pesan?kategori=${encodeURIComponent(item.nama_layanan)}`;
-
-  return (
-    <article className="group grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] bg-white rounded-lg overflow-hidden">
-      <Link to={`/layanan/${item.id}`} tabIndex={-1} aria-hidden="true" className="block bg-slate-200">
-        <img
-          src={item.gambar_url || FALLBACK_IMG}
-          alt=""
-          width="400"
-          height="300"
-          loading="lazy"
-          className="w-full h-full aspect-[4/3] sm:aspect-auto object-cover"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = FALLBACK_IMG;
-          }}
-        />
-      </Link>
-
-      <div className="flex flex-col p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-slate-900 leading-snug tracking-tight">
-          <Link to={`/layanan/${item.id}`} className="hover:underline underline-offset-4 decoration-2 decoration-amber-500">
-            {item.nama_layanan}
-          </Link>
-        </h2>
-        {item.deskripsi && (
-          <p className="mt-1.5 text-sm text-slate-600 leading-relaxed line-clamp-2">{item.deskripsi}</p>
-        )}
-
-        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-          {harga && (
-            <>
-              <dt className="text-slate-600">Harga dasar</dt>
-              <dd className="font-semibold text-slate-900 tabular-nums">mulai {formatRupiah(harga)}/pcs</dd>
-            </>
-          )}
-          <dt className="text-slate-600">Minimal order</dt>
-          <dd className="text-slate-900 tabular-nums">{item.minimal_order || 24} pcs</dd>
-          {item.estimasi_hari && (
-            <>
-              <dt className="text-slate-600">Pengerjaan</dt>
-              <dd className="text-slate-900 tabular-nums">sekitar {item.estimasi_hari} hari kerja</dd>
-            </>
-          )}
-          {item.bahan_rekomendasi && (
-            <>
-              <dt className="text-slate-600">Bahan</dt>
-              <dd className="text-slate-900 line-clamp-2">{item.bahan_rekomendasi}</dd>
-            </>
-          )}
-        </dl>
-
-        <div className="mt-auto pt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link
-            to={pesanHref}
-            className="tombol tombol-accent tombol-md"
-          >
-            Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}
-          </Link>
-          <Link
-            to={`/layanan/${item.id}`}
-            className="inline-flex items-center min-h-[44px] text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-950"
-          >
-            Spesifikasi lengkap
-          </Link>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function CardSkeleton() {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-[2fr_3fr] bg-white rounded-lg overflow-hidden animate-pulse motion-reduce:animate-none">
-      <div className="aspect-[4/3] sm:aspect-auto sm:min-h-[260px] bg-slate-200" />
-      <div className="p-6 space-y-3">
-        <div className="h-5 w-3/4 bg-slate-200 rounded" />
-        <div className="h-4 w-full bg-slate-100 rounded" />
-        <div className="h-4 w-2/3 bg-slate-100 rounded" />
-        <div className="h-11 w-32 bg-slate-200 rounded mt-6" />
-      </div>
-    </div>
-  );
-}
+const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
+const JUDUL = 'muncul font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
 
 export default function LayananPage() {
-  const [layananList, setLayananList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { items, failed, refresh } = useProduk();
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState(FILTERS[0].label);
-
-  const fetchLayanan = useCallback(async (signal) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await catalogService.getLayanan();
-      if (!signal?.cancelled) setLayananList(res.data || []);
-    } catch (err) {
-      if (!signal?.cancelled) setError(err.response?.data?.message || 'Daftar produk belum bisa dimuat.');
-    } finally {
-      if (!signal?.cancelled) setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const signal = { cancelled: false };
-    fetchLayanan(signal);
-    return () => { signal.cancelled = true; };
-  }, [fetchLayanan]);
+  const [filter, setFilter] = useState(SEMUA);
 
   const q = search.trim().toLowerCase();
-  const cocokCari = (item) =>
-    !q ||
-    [item.nama_layanan, item.deskripsi, item.bahan_rekomendasi].some((v) => v?.toLowerCase().includes(q));
-
-  const aktif = FILTERS.find((f) => f.label === filter);
-  const hasil = layananList.filter((item) => cocokCari(item) && aktif.test(item.nama_layanan || ''));
-
+  const cocok = (items || []).filter((item) =>
+    !q || [item.nama_layanan, item.deskripsi, item.bahan_rekomendasi, ...(item.bahan || []).map((b) => b.nama)].some((v) => v?.toLowerCase().includes(q)));
+  const hasil = cocok.filter((item) => filter.test(item.nama_layanan || ''));
   const wadah = useKartuBergeser(hasil);
 
   const resetFilter = () => {
     setSearch('');
-    setFilter(FILTERS[0].label);
+    setFilter(SEMUA);
   };
 
   return (
-    <MainLayout activePage="/layanan">
-      <div className="pt-6 pb-4 space-y-20">
-        <section aria-labelledby="katalog-judul">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div className="max-w-2xl">
-              <h1 id="katalog-judul" className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-display">
-                Produk &amp; Harga
-              </h1>
-              <p className="mt-3 text-base text-slate-600 leading-relaxed">
-                Jenis pakaian yang rutin kami jahit, lengkap dengan harga dasar, minimal order, dan bahan
-                yang biasa dipakai. Harga akhir tergantung bahan, bordir, dan jumlah pesanan.
-              </p>
-            </div>
-
-            <div className="w-full lg:w-80 shrink-0">
-              <label htmlFor="cari-layanan" className="block text-sm font-semibold text-slate-900 mb-1.5">
-                Cari pakaian atau bahan
-              </label>
-              <div className="relative">
-                <input
-                  id="cari-layanan"
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Misal drill, polo, combed"
-                  className="w-full h-11 rounded-md border border-slate-300 bg-white pl-3 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent [&::-webkit-search-cancel-button]:hidden"
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch('')}
-                    aria-label="Hapus pencarian"
-                    className="absolute right-0 top-0 w-11 h-11 text-lg text-slate-500 hover:text-slate-900"
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
+    <MainLayout activePage="/layanan" fullWidth>
+      <section aria-labelledby="katalog-judul" className="overflow-clip bg-slate-950 text-white">
+        <div className={`${WADAH} grid gap-6 pb-8 pt-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-12 lg:pb-10 lg:pt-14`}>
+          <div>
+            <h1 id="katalog-judul" className="hero-rise font-display text-4xl font-bold tracking-tight lg:text-7xl">Produk &amp; Harga</h1>
+            <p className="hero-rise mt-3 max-w-2xl text-base leading-relaxed lg:text-lg" style={{ '--i': 1 }}>
+              Pilih bahan dan warnanya, harga per pcs langsung berubah. Harga akhir tergantung bordir dan jumlah pesanan.
+            </p>
+          </div>
+          <div className="hero-rise" style={{ '--i': 2 }}>
+            <label htmlFor="cari-layanan" className="block text-sm font-semibold">Cari pakaian atau bahan</label>
+            <div className="relative mt-1.5">
+              <input id="cari-layanan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Misal drill, polo, combed"
+                className="h-12 w-full rounded-lg bg-white pl-4 pr-12 text-base text-slate-950 placeholder:text-slate-500 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-amber-400 [&::-webkit-search-cancel-button]:hidden" />
+              {search && (
+                <button type="button" onClick={() => setSearch('')} aria-label="Hapus pencarian" className="absolute right-0 top-0 h-12 w-12 text-xl text-slate-700 hover:text-slate-950">×</button>
+              )}
             </div>
           </div>
+        </div>
 
-          <div
-            role="group"
-            aria-label="Saring jenis pakaian"
-            className="mt-8 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
-          >
-            {FILTERS.map((f) => {
-              const on = filter === f.label;
-              const jumlah = layananList.filter((item) => cocokCari(item) && f.test(item.nama_layanan || '')).length;
-              return (
-                <button
-                  key={f.label}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setFilter(f.label)}
-                  className={`shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
-                    on ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {f.label !== 'Semua' && <IkonProduk nama={f.label} fontSize="small" />}
-                  {f.label}
-                  {!loading && (
-                    <span className={`tabular-nums text-xs ${on ? 'text-slate-300' : 'text-slate-500'}`}>{jumlah}</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+        <div role="group" aria-label="Saring jenis pakaian" className="gantung" data-pilih={filter !== SEMUA || undefined}>
+          {FILTERS.map((f, i) => {
+            const isi = cocok.filter((item) => f.test(item.nama_layanan || ''));
+            const termurah = Math.min(...isi.map((item) => item.harga_dasar).filter(Boolean));
+            const pilih = filter === f;
+            return (
+              <button key={f.label} type="button" aria-pressed={pilih} onClick={() => setFilter(pilih ? SEMUA : f)}
+                data-kosong={(items && !isi.length) || undefined} className="gantung-baju" style={{ '--i': i }}>
+                <span className="gantung-datang">
+                  <span className="gantung-goyang">
+                    <Busana jenis={f.jenis} warna={WARNA_JENIS[f.jenis]} gantungan viewBox="20 0 360 400" className="busana-gelap block w-full" />
+                  </span>
+                </span>
+                <span className="mt-3 block text-base font-bold lg:text-lg">{f.label}</span>
+                <span className="block min-h-6 whitespace-nowrap text-sm tabular-nums">{Number.isFinite(termurah) ? <><span className="max-lg:sr-only">mulai </span>{formatRupiah(termurah)}</> : items && 'tidak ada'}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-          <div className="mt-8" aria-live="polite" aria-busy={loading}>
-            {loading ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                {[0, 1, 2, 3].map((i) => <CardSkeleton key={i} />)}
-              </div>
-            ) : error ? (
-              <div className="rounded-lg bg-white p-8 max-w-xl">
-                <h2 className="text-lg font-bold text-slate-900">Daftar produk belum bisa dimuat</h2>
-                <p className="mt-1 text-sm text-slate-600">{error} Biasanya karena koneksi ke server terputus sebentar.</p>
-                <button
-                  type="button"
-                  onClick={() => fetchLayanan()}
-                  className="tombol tombol-primary tombol-md mt-5"
-                >
-                  Muat ulang
-                </button>
-              </div>
-            ) : hasil.length === 0 ? (
-              <div className="rounded-lg bg-white p-8 max-w-xl">
-                <h2 className="text-lg font-bold text-slate-900">
-                  {q ? `Tidak ada yang cocok dengan "${search.trim()}"` : 'Belum ada produk di kategori ini'}
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Coba kata lain, atau tulis kebutuhan Anda langsung di formulir pemesanan. Model di luar daftar ini
-                  tetap bisa dikerjakan.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={resetFilter}
-                    className="tombol tombol-primary tombol-md"
-                  >
-                    Tampilkan semua
-                  </button>
-                  <Link
-                    to="/pesan"
-                    className="inline-flex items-center min-h-[44px] px-2 text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-950"
-                  >
-                    Buka formulir pemesanan
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div ref={wadah} className="relative grid grid-cols-1 lg:grid-cols-2 gap-5">
-                {hasil.map((item) => <LayananCard key={item.id} item={item} />)}
-              </div>
+      <section aria-label="Daftar produk" className="overflow-clip bg-white pb-20 pt-6 lg:pb-28" aria-busy={!items && !failed}>
+        <div className={WADAH}>
+          <div className="flex min-h-11 flex-wrap items-center gap-x-5 text-base text-slate-950">
+            <p aria-live="polite" className="font-semibold tabular-nums">
+              {items && `${hasil.length} produk${filter !== SEMUA ? ` ${filter.label.toLowerCase()}` : ''}${q ? ` untuk "${search.trim()}"` : ''}`}
+            </p>
+            {(filter !== SEMUA || q) && (
+              <button type="button" onClick={resetFilter} className="min-h-11 font-semibold underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950">Tampilkan semua</button>
             )}
           </div>
-        </section>
 
-        <section aria-labelledby="bahan-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] gap-8 lg:gap-16">
-          <div>
-            <h2 id="bahan-judul" className="text-2xl font-bold text-slate-900 tracking-tight">
-              Bahan yang paling sering dipilih
-            </h2>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-sm">
-              Belum yakin pilih yang mana? Sampel kain bisa dilihat langsung di workshop sebelum Anda memutuskan.
-            </p>
-          </div>
-
-          <dl className="space-y-2">
-            {PANDUAN_BAHAN.map((b) => (
-              <div key={b.nama} className="grid grid-cols-1 md:grid-cols-[12rem_minmax(0,1fr)] gap-x-8 gap-y-1 px-5 py-4 rounded-md odd:bg-white">
-                <dt>
-                  <span className="block text-base font-bold text-slate-900">{b.nama}</span>
-                  <span className="block text-xs text-slate-600 mt-0.5">{b.komposisi}</span>
-                </dt>
-                <dd className="text-sm text-slate-700 leading-relaxed">
-                  {b.karakter}
-                  <span className="block mt-1 text-slate-600">Cocok untuk {b.cocok}.</span>
-                </dd>
+          {failed ? (
+            <div className="mt-6 max-w-xl">
+              <h2 className="font-display text-2xl font-bold text-slate-950">Daftar produk belum bisa dimuat</h2>
+              <p className="mt-2 text-base text-slate-800">Biasanya karena koneksi ke server terputus sebentar.</p>
+              <button type="button" onClick={refresh} className="tombol tombol-primary tombol-md mt-5">Muat ulang</button>
+            </div>
+          ) : !items ? (
+            <div className="mt-6 grid animate-pulse gap-6 motion-reduce:animate-none lg:grid-cols-12 lg:gap-12">
+              <div className="h-80 rounded-lg bg-slate-200 lg:col-span-7 lg:h-[34rem]" />
+              <div className="space-y-4 self-center lg:col-span-5">
+                <div className="h-10 w-3/4 rounded bg-slate-200" /><div className="h-5 rounded bg-slate-100" /><div className="h-14 w-1/2 rounded bg-slate-200" /><div className="h-32 rounded bg-slate-100" />
               </div>
-            ))}
-          </dl>
-        </section>
+            </div>
+          ) : hasil.length === 0 ? (
+            <div className="mt-6 max-w-xl">
+              <h2 className="font-display text-2xl font-bold text-slate-950">{q ? `Tidak ada yang cocok dengan "${search.trim()}"` : 'Belum ada produk di kategori ini'}</h2>
+              <p className="mt-2 text-base leading-relaxed text-slate-800">
+                Coba kata lain, atau tulis kebutuhan Anda di formulir pemesanan. Model di luar daftar ini tetap bisa dikerjakan.
+              </p>
+              <Link to="/pesan" className="tombol tombol-primary tombol-md mt-5">Buka formulir pemesanan</Link>
+            </div>
+          ) : (
+            <div ref={wadah} className="relative mt-4 space-y-16 lg:space-y-24">
+              {hasil.map((item, i) => <ProdukPeraga key={item.id} item={item} balik={i % 2 === 1} />)}
+            </div>
+          )}
+        </div>
+      </section>
 
-        <section aria-labelledby="custom-judul" className="bg-slate-900 text-white rounded-lg px-6 py-10 sm:px-10 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-8 md:items-center">
-          <div className="max-w-xl">
-            <h2 id="custom-judul" className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Modelnya belum ada di daftar?
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-              Kirim foto contoh atau pola sendiri. Tambahan seperti scotchlite reflektor, furing, saku ekstra, dan
-              kancing berlogo bisa dipilih langsung di formulir.
+      <section aria-labelledby="bahan-judul" className="overflow-clip bg-slate-100 pb-20 pt-20 lg:pb-28 lg:pt-28">
+        <div className={WADAH}>
+          <h2 id="bahan-judul" className={JUDUL}>Bahan yang paling sering dipilih</h2>
+          <p className="muncul mt-4 max-w-2xl text-base leading-relaxed text-slate-800 lg:text-lg">
+            Belum yakin pilih yang mana? Sampel kain bisa dilihat langsung di workshop sebelum Anda memutuskan.
+          </p>
+          <ul className="gulungan mt-10 lg:mt-12">
+            {PANDUAN_BAHAN.map((b, i) => (
+              <li key={b.nama} className="gulungan-kain" style={{ '--i': i }}>
+                <div className="gulungan-lembar"><Tenunan anyaman={b.anyaman} warna={b.warna} className="gulungan-tenun" /></div>
+                <div className="min-w-0 lg:mt-5">
+                  <h3 className="font-display text-lg font-bold leading-snug tracking-tight text-slate-950 lg:max-xl:min-h-[3.1rem]">{b.nama}</h3>
+                  <p className="mt-1 text-sm font-semibold text-slate-700">{b.komposisi}</p>
+                  <p className="mt-2 text-base leading-relaxed text-slate-800">{b.karakter} Cocok untuk {b.cocok}.</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="custom-judul" className="-mb-24 overflow-clip bg-amber-500 text-slate-950">
+        <div className={`${WADAH} grid gap-8 pt-16 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_26rem] lg:pt-20`}>
+          <div className="self-center md:pb-20">
+            <h2 id="custom-judul" className={JUDUL}>Modelnya belum ada di daftar?</h2>
+            <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">
+              Kirim foto contoh atau pola sendiri. Scotchlite, furing, saku tambahan, dan kancing berlogo bisa dipilih di formulir.
             </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/pesan" className="tombol tombol-primary tombol-lg">Isi formulir pemesanan</Link>
+              <a href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi model seragam custom')} target="_blank" rel="noopener noreferrer" className="tombol tombol-terang tombol-lg gap-2">
+                <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Tanya via WhatsApp
+              </a>
+            </div>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Link
-              to="/pesan"
-              className="tombol tombol-accent tombol-md"
-            >
-              Isi formulir pemesanan
-            </Link>
-            <a
-              href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi model seragam custom')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="tombol tombol-terang tombol-md gap-2"
-            >
-              <IkonWhatsApp sx={{ fontSize: 18 }} aria-hidden="true" />
-              Tanya via WhatsApp
-            </a>
-          </div>
-        </section>
-      </div>
+          <Busana jenis="jaket" tahap={0} viewBox="20 0 360 280" className="sketsa mx-auto w-full max-w-sm" />
+        </div>
+      </section>
     </MainLayout>
   );
 }

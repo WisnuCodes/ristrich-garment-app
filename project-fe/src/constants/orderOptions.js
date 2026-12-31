@@ -25,6 +25,9 @@ export const FABRIC_COLORS = [
   { name: 'Kuning Stabilo', hex: '#D8E21C' },
 ];
 
+/** Warna yang ditawarkan di beranda dan katalog. Formulir pesanan menampilkan semuanya. */
+export const WARNA_POPULER = ['Khaki', 'Navy', 'Hitam', 'Putih', 'Maroon', 'Biru Benhur', 'Hijau Army', 'Oranye Safety'];
+
 /*
  * Tarif dalam Rupiah per pcs. Harga dasar, bahan, dan tambahan yang berlaku untuk
  * tiap produk diatur admin di halaman Produk. Hasil hitungannya hanya perkiraan,
