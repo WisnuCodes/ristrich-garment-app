@@ -27,6 +27,7 @@ import TidakDitemukanPage from './pages/TidakDitemukanPage';
 // Admin Pages
 import DashboardPage from './pages/admin/DashboardPage';
 import PesananPage from './pages/admin/PesananPage';
+import KalenderPage from './pages/admin/KalenderPage';
 import PelangganPage from './pages/admin/PelangganPage';
 import StokPage from './pages/admin/StokPage';
 import KontenPage from './pages/admin/KontenPage';
@@ -124,6 +125,14 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['admin']}>
             <PesananPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/kalender"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <KalenderPage />
           </ProtectedRoute>
         }
       />

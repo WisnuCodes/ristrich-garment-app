@@ -163,4 +163,26 @@ class JadwalPesananTest extends TestCase
         $this->getJson('/api/admin/pesanan?dari=2026-12-10&sampai=2026-12-09')->assertUnprocessable();
         $this->getJson('/api/admin/pesanan?dari=kemarin')->assertUnprocessable();
     }
+
+    public function test_calendar_lists_the_month_and_every_overdue_order(): void
+    {
+        // Di Jakarta sudah 11 Desember.
+        $this->travelTo('2026-12-10 18:00:00');
+        foreach ([
+            ['2026-11-30', 'QC & Finishing'], ['2026-12-01', 'Selesai'], ['2026-12-10', 'Antrean Produksi'],
+            ['2026-12-11', 'Pesanan Diterima'], ['2026-12-31', 'Pesanan Diterima'], ['2027-01-01', 'Pesanan Diterima'],
+            ['2026-12-15', 'Dibatalkan'], [null, Pemesanan::PENDING],
+        ] as $i => [$target, $status]) {
+            $this->pesanan(['kode_resi' => "RG-2026-900{$i}", 'status_pemesanan' => $status])->forceFill(['target_selesai' => $target])->save();
+        }
+
+        $this->actingAs(User::factory()->create(['role' => 'pelanggan']), 'sanctum')->getJson('/api/admin/kalender?bulan=2026-12')->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
+        $this->getJson('/api/admin/kalender?bulan=2026-13')->assertUnprocessable();
+        $data = $this->getJson('/api/admin/kalender?bulan=2026-12')->assertOk()->assertJsonPath('data.hari_ini', '2026-12-11')->json('data');
+
+        $this->assertSame(['RG-2026-9001', 'RG-2026-9002', 'RG-2026-9003', 'RG-2026-9004'], array_column($data['pesanan'], 'kode_resi'));
+        $this->assertSame([false, true, false, false], array_column($data['pesanan'], 'terlambat'));
+        $this->assertSame(['RG-2026-9000', 'RG-2026-9002'], array_column($data['terlambat'], 'kode_resi'));
+    }
 }

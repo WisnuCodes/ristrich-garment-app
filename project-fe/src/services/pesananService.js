@@ -82,6 +82,11 @@ export const pesananService = {
     return await api.get('/admin/dashboard');
   },
 
+  // Admin: target selesai per bulan (YYYY-MM)
+  async getKalender(bulan) {
+    return await api.get('/admin/kalender', { params: { bulan } });
+  },
+
   // Admin: daftar pelanggan
   async getPelanggan(params = {}) {
     return await api.get('/admin/pelanggan', { params });
