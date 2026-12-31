@@ -1,17 +1,7 @@
-import React from 'react';
+import Badge from '../atoms/Badge';
 import { getStatusTheme } from '../../utils/formatters';
 
-export function StatusBadge({ status, className = '' }) {
-  const theme = getStatusTheme(status);
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${theme.bg} ${theme.text} ${theme.border} ${className}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
-      {theme.label}
-    </span>
-  );
+export default function StatusBadge({ status }) {
+  const { variant, label, tahap } = getStatusTheme(status);
+  return <Badge variant={variant} tahap={tahap}>{label}</Badge>;
 }
-
-export default StatusBadge;

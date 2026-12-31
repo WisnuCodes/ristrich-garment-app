@@ -68,7 +68,7 @@ export default function DashboardPage() {
           </dl>
           <section className="border border-slate-200 rounded-xl p-4 sm:p-5">
             <h2 className="text-lg font-semibold">Status pesanan</h2>
-            <div aria-hidden="true" className="flex h-3 my-5 rounded overflow-hidden bg-slate-100">
+            <div aria-hidden="true" className="flex h-3 my-5 gap-0.5 rounded overflow-hidden">
               {statuses.map(([status, count]) => (
                 <div key={status} style={{ flex: Number(count) }} className={getStatusTheme(status).dot} />
               ))}
@@ -80,7 +80,7 @@ export default function DashboardPage() {
                   <li key={status} className="flex flex-col">
                     <span className="flex items-center gap-2 text-sm text-slate-700 mb-1">
                       <span className={`shrink-0 h-2 w-2 rounded-sm ${theme.dot}`} />
-                      {status === 'Selesai' ? status : theme.label}
+                      {theme.label}
                     </span>
                     <strong className="mt-auto pl-4 text-lg font-mono font-semibold">{count}</strong>
                   </li>
