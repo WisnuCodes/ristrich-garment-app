@@ -133,29 +133,129 @@ fieldset {
 @keyframes tombol-jahit { to { stroke-dashoffset: -11; } }
 @keyframes tombol-cek { from { stroke-dashoffset: 24; } }
 
-/* Alur produksi: tiap ruas benang terjahit sesuai --p dari AlurJahit.jsx. */
-.alur-benang,
-.alur-jarum {
-  --ruas: clamp(0, var(--p) * var(--n) - var(--i), 1);
-  transition: clip-path 260ms ease-out, top 260ms ease-out, left 260ms ease-out;
+/* Busana: gambar pakaian besar. data-tahap 0 sketsa, 1 potong, 2 bordir, 3 jahit, 4 lolos QC. */
+.busana { --tepi: #0f172a; --lepas: 0; }
+.busana[data-tahap='1'],
+.busana[data-tahap='2'] { --lepas: 1; }
+.busana-kain { fill: var(--kain); stroke: var(--tepi); stroke-width: 2; stroke-linejoin: round; }
+.busana-lengan .busana-kain { fill: var(--kain-dua); }
+.busana-leher { fill: var(--kain); filter: brightness(0.55); }
+.busana-bayang { fill: #000; fill-opacity: 0.1; }
+.busana-garis { fill: none; stroke: var(--jahitan); stroke-width: 1.4; stroke-linejoin: round; stroke-opacity: 0.75; }
+.busana-jelujur { fill: none; stroke: var(--jahitan); stroke-width: 1.3; stroke-dasharray: 5 3.4; stroke-opacity: 0.85; }
+.busana-rusuk { fill: none; stroke: var(--jahitan); stroke-width: 24; stroke-dasharray: 1.4 5; stroke-opacity: 0.35; }
+.busana-tali { fill: none; stroke: var(--jahitan); stroke-width: 3.4; stroke-linecap: round; }
+.busana-pita { fill: none; stroke: #e5e7eb; stroke-width: 18; }
+.busana-pita-tepi { fill: none; stroke: #6b7280; stroke-width: 1; }
+.busana-kancing { fill: #f8fafc; stroke: var(--tepi); stroke-width: 1; }
+.busana-bagian,
+.busana-lengan { transform-box: view-box; }
+.busana-lengan { transform-origin: 106px 74px; transform: translate(calc(var(--lepas) * -26px), calc(var(--lepas) * 46px)) rotate(calc(var(--lepas) * 9deg)); }
+.busana-atas { transform: translateY(calc(var(--lepas) * -52px)); }
+.busana[data-tahap='0'] .busana-kain { fill: transparent; stroke: #cbd5e1; stroke-dasharray: 7 5; }
+.busana[data-tahap='0'] :is(.busana-bayang, .busana-tenun, .busana-leher, .busana-rinci, .busana-jelujur, .busana-atas > :not(.busana-kain)),
+.busana:is([data-tahap='1'], [data-tahap='2']) :is(.busana-leher, .busana-rinci) { opacity: 0; }
+.busana:is([data-tahap='0'], [data-tahap='1']) .busana-bordir { opacity: 0; transform: scale(1.5); }
+.busana-bordir { transform-box: fill-box; transform-origin: center; }
+.busana-jahit { clip-path: inset(0 0 0 0); }
+.busana:is([data-tahap='0'], [data-tahap='1'], [data-tahap='2']) .busana-jahit { clip-path: inset(0 0 100% 0); }
+
+.busana[data-kancing] .busana-kancing { fill: #f59e0b; r: 4.4px; }
+.busana-gelap { --tepi: #94a3b8; }
+.busana-gelap text { font: 600 15px var(--font-poppins); fill: #f8fafc; stroke: none; }
+.busana-gelap .busana-label text { font-size: 13px; fill: #0f172a; }
+.busana-gelap .busana-rinci text { font: 700 66px var(--font-poppins); fill: var(--jahitan); }
+.busana-label { transform-box: view-box; transform-origin: 238px 62px; }
+.busana:not([data-tahap='4']) .busana-label { opacity: 0; transform: rotate(26deg); }
+.busana:is([data-tahap='1'], [data-tahap='2'], [data-tahap='3']) .busana-ukuran { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .busana-kain { transition: fill 420ms ease, stroke 420ms ease; }
+  .busana-lengan,
+  .busana-atas { transition: transform 900ms cubic-bezier(0.76, 0, 0.24, 1); }
+  .busana :is(.busana-bayang, .busana-tenun, .busana-leher, .busana-rinci, .busana-ukuran) { transition: opacity 420ms ease; }
+  .busana-bordir { transition: opacity 260ms ease 380ms, transform 520ms cubic-bezier(0.16, 1, 0.3, 1) 380ms; }
+  .busana-jahit { transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1) 650ms; }
+  .busana-label { transition: opacity 200ms ease 250ms, transform 1100ms cubic-bezier(0.34, 1.3, 0.5, 1) 250ms; }
+  .busana-rakit { animation: busana-ganti 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 }
-.alur-benang { clip-path: inset(-3px -3px calc(100% - var(--ruas) * 100%) -3px); }
-.alur-jarum { top: calc(var(--ruas) * 100%); left: 0; transform: translate(-1px, -21px); }
-@media (min-width: 1024px) {
-  .alur-benang { clip-path: inset(-3px calc(100% - var(--ruas) * 100%) -3px -3px); }
-  .alur-jarum { top: 0; left: calc(var(--ruas) * 100%); transform: translate(-22px, -21px) scaleX(-1); }
+@keyframes busana-ganti { from { opacity: 0; transform: translateY(14px); } }
+
+/* Benang di samping daftar tahap: terjahit sampai tahap yang sedang dibaca. */
+.rakit-jalur,
+.rakit-benang { position: absolute; left: 11px; top: 0; bottom: 0; border-left: 2px dashed #475569; }
+.rakit-tahap:first-child :is(.rakit-jalur, .rakit-benang) { top: 50%; }
+.rakit-tahap:last-child :is(.rakit-jalur, .rakit-benang) { bottom: 50%; }
+.rakit-benang { border-left: 3px dashed #f59e0b; background: #020617; clip-path: inset(0 -2px 100% -2px); }
+.rakit-tahap[data-lewat] .rakit-benang,
+.rakit-tahap:last-child[data-kini] .rakit-benang { clip-path: inset(0 -2px 0 -2px); }
+.rakit-tahap[data-kini]:not(:first-child, :last-child) .rakit-benang { clip-path: inset(0 -2px 50% -2px); }
+.rakit-jarum { left: 11px; top: 50%; transform: translate(-1px, -21px); }
+@media (prefers-reduced-motion: no-preference) {
+  .rakit-benang { transition: clip-path 600ms cubic-bezier(0.4, 0, 0.2, 1); }
+  .rakit-jarum { animation: rakit-jarum 600ms cubic-bezier(0.4, 0, 0.2, 1); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .alur-benang { transition: none; }
+@keyframes rakit-jarum { from { top: 20%; opacity: 0; } }
+
+/* Pemilih jenis dan warna di hero. */
+.pilih-jenis,
+.pilih-warna { @apply grid h-11 w-11 cursor-pointer place-items-center rounded-lg; }
+.pilih-jenis { @apply text-slate-700 hover:bg-slate-200 has-[:checked]:bg-slate-950 has-[:checked]:text-amber-400; }
+.pilih-warna > span { @apply h-7 w-7 rounded border border-slate-400; transition: transform 160ms; }
+.pilih-warna:hover > span { transform: scale(1.12); }
+.pilih-warna:has(:checked) > span { outline: 2px solid #020617; outline-offset: 3px; }
+:is(.pilih-jenis, .pilih-warna):has(:focus-visible) { outline: 2px solid #1d4ed8; outline-offset: 1px; }
+.pilih-warna:first-child { margin-left: -6px; }
+
+/* Pakaian tergantung di rel. Garis relnya menerus dari kolom ke kolom. */
+.rel-baju { position: relative; }
+.rel-baju::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: #0f172a; }
+.rel-ayun { transform-origin: 53% 1%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rel-ayun { transition: transform 500ms cubic-bezier(0.34, 1.3, 0.5, 1); }
+  a:is(:hover, :focus-visible) > .rel-ayun { transform: rotate(-4deg); }
 }
+
+/* Rel foto adalah penggulir sendiri, jadi garis waktunya diambil dari bagian induknya. */
+.bagian-foto { view-timeline: --rel block; }
+/* Tepi rel foto sejajar dengan isi halaman, tetapi fotonya boleh keluar sampai pinggir layar. */
+.rel-foto { padding-inline: max(1rem, calc((100% - 76rem) / 2)); scroll-padding-inline: max(1rem, calc((100% - 76rem) / 2)); }
+
+.tanya { interpolate-size: allow-keywords; }
+.tanya summary { list-style: none; }
+.tanya summary::-webkit-details-marker { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .tanya::details-content { height: 0; overflow: clip; transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 280ms allow-discrete; }
+  .tanya[open]::details-content { height: auto; }
+}
+
+/* Bagian halaman masuk mengikuti guliran. Peramban tanpa scroll timeline langsung melihat isi jadinya. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .muncul,
+    .muncul-samping,
+    .rel-baju .rel-ayun,
+    .bayar-awal,
+    .bayar-akhir,
+    .penutup-baju { animation: linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .muncul { animation-name: muncul; animation-range: entry 0% cover 18%; }
+    .muncul-samping { animation-name: muncul-samping; animation-timeline: --rel; }
+    .rel-baju .rel-ayun { animation-name: rel-datang; animation-range: entry 0% cover calc(24% + var(--i) * 3%); }
+    .bayar-awal { animation-name: bayar-awal; }
+    .bayar-akhir { animation-name: bayar-akhir; }
+    .penutup-baju { animation-name: penutup-baju; animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes muncul { from { opacity: 0; transform: translateY(28px); } }
+@keyframes muncul-samping { from { transform: translateX(calc(60px + var(--i) * 40px)); } }
+@keyframes rel-datang { from { transform: translateX(120px) rotate(9deg); } 70% { transform: translateX(0) rotate(-4deg); } }
+@keyframes bayar-awal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes bayar-akhir { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes penutup-baju { from { transform: translateY(45%); } }
 
 /* Pratinjau baju di formulir pesanan. */
 @media (prefers-reduced-motion: no-preference) {
-  .baju-kain { transition: fill 380ms ease; }
-  .baju-ganti { animation: baju-ganti 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .baju-logo { animation: baju-logo 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards; transform-box: fill-box; transform-origin: center; }
 }
-@keyframes baju-ganti { from { opacity: 0; transform: translateY(6px); } }
 @keyframes baju-logo { from { opacity: 0; transform: scale(1.35); } }
 
 /* Benang antar langkah di formulir pesanan. */
@@ -211,39 +311,20 @@ fieldset {
 ::view-transition-old(foto-portofolio),
 ::view-transition-new(foto-portofolio) { width: 100%; height: 100%; object-fit: cover; }
 
-/* Hero beranda: coretan kapur dan jahitan jelujur. Keadaan dasarnya sudah jadi,
+/* Hero beranda: coretan kapur. Keadaan dasarnya sudah jadi,
    jadi tanpa animasi (reduced motion) semuanya tetap tampil utuh. */
-.hero-stitch,
-.hero-stitch-path {
-  x: 14px;
-  y: 14px;
-  width: calc(100% - 28px);
-  height: calc(100% - 28px);
-  rx: 8px;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .hero-rise {
     animation: hero-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 90ms) backwards;
   }
-  .hero-photo {
-    animation: hero-photo 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-  .hero-coret,
-  .hero-stitch-path {
+  .hero-coret {
     stroke-dasharray: 1;
     animation: hero-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 600ms backwards;
-  }
-  .hero-stitch-path {
-    animation-duration: 2200ms;
   }
 }
 
 @keyframes hero-rise {
   from { opacity: 0; transform: translateY(24px); }
-}
-@keyframes hero-photo {
-  from { opacity: 0; transform: scale(1.06); }
 }
 /* opacity menyembunyikan titik ujung bulat sebelum garis mulai ditarik */
 @keyframes hero-draw {

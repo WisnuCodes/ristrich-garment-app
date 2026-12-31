@@ -96,7 +96,7 @@ export default function PesanPage() {
         ) : !produk || (idAwal && !awal) ? (
           <div className="flex justify-center py-24"><Spinner size={32} label="Memuat formulir..." /></div>
         ) : (
-          <OrderForm key={idAwal || 'baru'} produk={produk} awal={awal} ubah={Boolean(ubah)} onSuccess={handleSuccess} initialKategori={searchParams.get('kategori') || ''} />
+          <OrderForm key={idAwal || 'baru'} produk={produk} awal={awal} ubah={Boolean(ubah)} onSuccess={handleSuccess} initialKategori={searchParams.get('kategori') || ''} initialWarna={searchParams.get('warna')} />
         ) : (
           <section aria-labelledby="masuk-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-10 lg:gap-16">
             <div className="max-w-md">
