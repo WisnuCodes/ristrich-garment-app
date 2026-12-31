@@ -4,7 +4,7 @@ import StockDirectory from '../molecules/StockDirectory';
 import { useStokBahan } from '../../hooks/useStokBahan';
 import Button from '../atoms/Button';
 import RupiahBergerak from '../atoms/RupiahBergerak';
-import { IkonBordir, IkonKain, IkonKancing, IkonLabel, IkonPaket, IkonProduk, IkonSablon, IkonTruk } from '../atoms/ikon';
+import { IkonBordir, IkonKain, IkonKancing, IkonLabel, IkonPaket, IkonProduk, IkonSablon, IkonTruk, jenisProduk } from '../atoms/ikon';
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
 import LangkahPesan from '../molecules/LangkahPesan';
@@ -114,7 +114,10 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   const { draftSizes, totalPcs, resetDraft, setSizes } = usePesananStore();
   const { submitOrder, loading, error, fieldErrors } = usePesanan();
 
-  const produkAwal = produk.find((p) => p.nama_layanan === (awal?.kategori_pakaian || initialKategori));
+  // Tautan dari portofolio membawa kategori ("Kemeja"), bukan nama produknya.
+  const jenisAwal = !awal && jenisProduk(initialKategori);
+  const produkAwal = produk.find((p) => p.nama_layanan === (awal?.kategori_pakaian || initialKategori))
+    || (jenisAwal && produk.find((p) => jenisProduk(p.nama_layanan) === jenisAwal));
   const detail = awal?.detail_produksi || {};
   const [kategori, setKategori] = useState(produkAwal?.nama_layanan || '');
   const [jenisBahan, setJenisBahan] = useState((produkAwal && awal?.jenis_bahan) || produkAwal?.bahan?.find((b) => b.nama === initialBahan)?.nama || produkAwal?.bahan?.[0]?.nama || '');

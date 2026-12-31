@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import SearchResiInput from '../components/molecules/SearchResiInput';
@@ -6,11 +6,11 @@ import { gayaKain } from '../components/molecules/AdeganLacak';
 import Busana, { Ukuran, WARNA_JENIS } from '../components/molecules/Busana';
 import KalkulatorHarga from '../components/organisms/KalkulatorHarga';
 import Perakitan from '../components/organisms/Perakitan';
+import PesananTerkirim from '../components/organisms/PesananTerkirim';
 import RelProduk from '../components/organisms/RelProduk';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
 import RupiahBergerak from '../components/atoms/RupiahBergerak';
-import TautanPortofolio from '../components/atoms/TautanPortofolio';
-import { IkonPanahKanan, IkonPanahKiri, IkonProduk, IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
+import { IkonProduk, IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
 import { FABRIC_COLORS } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
@@ -43,45 +43,6 @@ const FAQ_LIST = [
     a: "Kami memberikan Garansi Retur & Perbaikan Penuh (100% replacement/repair) jika ditemukan cacat jahitan, jahitan lepas, atau selisih ukuran di luar batas toleransi standar garmen yang telah disepakati. Ajukan klaimnya dari menu Pesanan Saya: buka Detail pesanan yang sudah selesai, lalu pilih Ajukan garansi. Foto atau video bukti wajib dilampirkan.",
   },
 ];
-
-function RelPortofolio({ items }) {
-  const rel = useRef(null);
-  const geser = (arah) => rel.current.scrollBy({
-    left: arah * rel.current.clientWidth * 0.7,
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-  });
-
-  return (
-    <>
-      <div className={`${WADAH} flex flex-wrap items-end justify-between gap-4`}>
-        <div>
-          <h2 id="portofolio-title" className={JUDUL}>Pesanan yang sudah dikirim</h2>
-          <Link to="/portofolio" className={`${TAUTAN} mt-3`}>Semua portofolio</Link>
-        </div>
-        <div className="hidden gap-2 md:flex">
-          <button type="button" aria-label="Geser ke kiri" onClick={() => geser(-1)} className="tombol tombol-halus tombol-lg tombol-ikon"><IkonPanahKiri /></button>
-          <button type="button" aria-label="Geser ke kanan" onClick={() => geser(1)} className="tombol tombol-halus tombol-lg tombol-ikon"><IkonPanahKanan /></button>
-        </div>
-      </div>
-      <ul ref={rel} className="rel-foto mt-10 flex snap-x gap-4 overflow-x-auto pb-4 lg:gap-6">
-        {items.map((item, i) => (
-          <li key={item.id} data-kartu-foto className="muncul-samping shrink-0 snap-start" style={{ '--i': i }}>
-            <TautanPortofolio item={item} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
-              <span className={`block h-72 overflow-hidden rounded-lg bg-slate-200 lg:h-[26rem] ${i % 2 ? 'w-60 lg:w-80' : 'w-[19rem] sm:w-96 lg:w-[34rem]'}`}>
-                <img src={item.gambar_url} alt={item.judul} width="800" height="600" loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
-              </span>
-              <h3 className={`mt-4 text-base font-bold leading-snug text-slate-950 decoration-amber-500 decoration-2 underline-offset-4 group-hover:underline lg:text-lg ${i % 2 ? 'max-w-60 lg:max-w-80' : 'max-w-[19rem] sm:max-w-96'}`}>{item.judul}</h3>
-              <p className="mt-1 text-sm tabular-nums text-slate-700">
-                {[item.kategori, item.jumlah_produksi && `${Number(item.jumlah_produksi).toLocaleString('id-ID')} pcs`].filter(Boolean).join(', ')}
-              </p>
-            </TautanPortofolio>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -207,8 +168,14 @@ export default function HomePage() {
       <KalkulatorHarga daftar={daftar} produk={produk} warna={warna} onKategori={setKategori} gagal={failed} onUlang={refresh} />
 
       {portofolio.length > 0 && (
-        <section aria-labelledby="portofolio-title" className="bagian-foto overflow-clip bg-white py-20 lg:py-28">
-          <RelPortofolio items={portofolio.slice(0, 6)} />
+        <section aria-labelledby="portofolio-title" className="overflow-clip bg-white py-20 lg:py-28">
+          <div className={WADAH}>
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+              <h2 id="portofolio-title" className={JUDUL}>Pesanan yang sudah dikirim</h2>
+              <Link to="/portofolio" className={TAUTAN}>Semua portofolio</Link>
+            </div>
+            <PesananTerkirim items={portofolio.slice(0, 6)} />
+          </div>
         </section>
       )}
 
