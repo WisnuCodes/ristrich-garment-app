@@ -1,26 +1,73 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
-import Spinner from '../components/atoms/Spinner';
-import StatusBadge from '../components/molecules/StatusBadge';
-import DetailPesanan from '../components/organisms/DetailPesanan';
-import { StatusKlaim } from '../components/molecules/RincianKlaim';
 import Input from '../components/atoms/Input';
+import Kata from '../components/atoms/Kata';
+import Busana from '../components/molecules/Busana';
+import DetailPesanan from '../components/organisms/DetailPesanan';
+import KartuPesanan from '../components/organisms/KartuPesanan';
 import { useAuth } from '../hooks/useAuth';
 import { useKabarStore } from '../stores/kabarStore';
 import { usePesanan } from '../hooks/usePesanan';
-import { formatDateIndo, keteranganSelesai } from '../utils/formatters';
-import { IkonGantungan, IkonLihat, IkonProduk, IkonTambah, IkonTruk } from '../components/atoms/ikon';
+import { formatTanggal } from '../utils/formatters';
 
-function WaktuSelesai({ order }) {
-  const selesai = keteranganSelesai(order);
-  if (!selesai) return null;
+const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
+const BERAKHIR = ['Selesai', 'Dibatalkan'];
+const sedangBerjalan = (o) => !BERAKHIR.includes(o.status_pemesanan);
+const SARINGAN = {
+  Semua: () => true,
+  Berjalan: sedangBerjalan,
+  Selesai: (o) => o.status_pemesanan === 'Selesai',
+  Dibatalkan: (o) => o.status_pemesanan === 'Dibatalkan',
+};
+
+/** Baju di kartu berpindah ke dalam detail, dan kembali lagi saat detail ditutup. */
+function pindahkanBaju(id, asal, tujuan, ubah) {
+  const cari = (wadah) => document.querySelector(`${wadah} [data-baju="${id}"]`);
+  const awal = cari(asal);
+  if (!awal || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return ubah();
+  let akhir;
+  awal.style.viewTransitionName = 'pesanan-baju';
+  const pindah = document.startViewTransition(() => {
+    flushSync(ubah);
+    awal.style.viewTransitionName = '';
+    akhir = cari(tujuan);
+    if (akhir) akhir.style.viewTransitionName = 'pesanan-baju';
+  });
+  const bersihkan = () => { if (akhir) akhir.style.viewTransitionName = ''; };
+  return pindah.finished.then(bersihkan, bersihkan);
+}
+
+function ringkasan(orders) {
+  const berjalan = orders.filter(sedangBerjalan);
+  if (!berjalan.length) return 'Tidak ada pesanan yang sedang dikerjakan.';
+  const [terdekat] = berjalan.filter((o) => o.target_selesai).sort((a, b) => a.target_selesai.localeCompare(b.target_selesai));
+  return `${berjalan.length} pesanan sedang berjalan.${terdekat ? ` ${berjalan.length > 1 ? 'Yang paling dekat, ' : ''}${terdekat.kode_resi}${berjalan.length > 1 ? ',' : ''} diperkirakan selesai ${formatTanggal(terdekat.target_selesai)}.` : ''}`;
+}
+
+function Memuat() {
   return (
-    <div className="text-sm">
-      <span className="text-slate-600">{selesai.label}: </span>
-      <strong className="font-semibold text-slate-900 tabular-nums">{selesai.nilai}</strong>
-      {selesai.catatan && <p className="text-slate-600 break-words">{selesai.catatan}</p>}
+    <div role="status" className="pesanan-kartu" data-berjalan>
+      <span className="sr-only">Memuat pesanan</span>
+      <div className="baju-pesanan" data-tahap-baju="0"><Busana jenis="kemeja" tahap={0} viewBox="-20 -24 440 440" className="pesanan-tunggu" /></div>
+      <div className="pesanan-tunggu space-y-4 p-5 sm:p-6 lg:px-8">
+        {['w-40 h-5', 'w-72 h-10', 'w-56 h-5', 'w-full h-16', 'w-2/3 h-11'].map((u) => <div key={u} className={`max-w-full rounded bg-slate-200 ${u}`} />)}
+      </div>
+    </div>
+  );
+}
+
+function BelumAda() {
+  return (
+    <div className="pesanan-kartu" data-berjalan>
+      <div className="baju-pesanan" data-tahap-baju="0"><Busana jenis="kemeja" tahap={0} viewBox="-20 -24 440 440" /></div>
+      <div className="self-center p-5 sm:p-6 lg:px-8">
+        <h2 className="font-display text-3xl font-bold tracking-tight lg:text-4xl">Belum ada pesanan</h2>
+        <p className="mt-2 max-w-xl leading-relaxed text-slate-600">Setelah formulir pemesanan dikirim, pesanan muncul di sini lengkap dengan tahap produksi, tagihan, dan pengirimannya.</p>
+        <Button size="lg" className="mt-5" component={Link} to="/pesan">Buat pesanan pertama</Button>
+      </div>
     </div>
   );
 }
@@ -30,9 +77,11 @@ export default function RiwayatPage() {
   const buka = params.get('buka');
   const bukaChat = useKabarStore((s) => s.bukaChat);
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { orders, loading, error, fetchRiwayat } = usePesanan();
+  const { orders, error, fetchRiwayat } = usePesanan();
   const [search, setSearch] = useState('');
+  const [saring, setSaring] = useState('Semua');
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [siap, setSiap] = useState(false);
 
   const sudahMuat = useRef(false);
 
@@ -41,186 +90,76 @@ export default function RiwayatPage() {
     sudahMuat.current = true;
     fetchRiwayat()
       .then((daftar) => buka && setSelectedOrder(daftar?.find((o) => String(o.id) === buka) || null))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setSiap(true));
   }, [isAuthenticated, fetchRiwayat, buka]);
 
   const segarkanDetail = () => fetchRiwayat()
     .then((daftar) => setSelectedOrder((lama) => daftar.find((o) => o.id === lama?.id) || null))
     .catch(() => {});
 
+  const cobaLagi = () => {
+    setSiap(false);
+    fetchRiwayat().catch(() => {}).finally(() => setSiap(true));
+  };
+
   const tutupDetail = () => {
-    setSelectedOrder(null);
+    pindahkanBaju(selectedOrder?.id, '[role=dialog]', 'main', () => setSelectedOrder(null));
     if (buka) setParams({}, { replace: true });
   };
 
-  if (authLoading) {
-    return (
-      <MainLayout>
-        <div className="py-20 flex justify-center">
-          <Spinner size={32} label="Memverifikasi autentikasi..." />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  const filteredOrders = orders.filter((o) => {
-    if (!search.trim()) return true;
-    const term = search.toLowerCase();
-    return (
-      o.kode_resi?.toLowerCase().includes(term) ||
-      o.kategori_pakaian?.toLowerCase().includes(term) ||
-      o.jenis_bahan?.toLowerCase().includes(term) ||
-      o.status_pemesanan?.toLowerCase().includes(term)
-    );
-  });
+  const term = search.trim().toLowerCase();
+  const cocok = orders.filter((o) => !term || [o.kode_resi, o.kategori_pakaian, o.jenis_bahan, o.warna_kain, o.status_pemesanan]
+    .some((isi) => isi?.toLowerCase().includes(term)));
+  const tampil = cocok.filter(SARINGAN[saring]).sort((a, b) => sedangBerjalan(b) - sedangBerjalan(a));
+  const memuat = authLoading || !siap;
 
   return (
-    <MainLayout activePage="/riwayat">
-      {/* Header */}
-      <section className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <span className="text-2xs font-extrabold uppercase tracking-widest text-amber-700">
-            Portal Pelanggan
-          </span>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight mt-1 font-display">
-            Riwayat Pemesanan Busana
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Daftar seluruh pesanan Anda yang terdaftar pada sistem CV Ristrich Garment.
+    <MainLayout activePage="/riwayat" fullWidth>
+      <section aria-labelledby="riwayat-judul" className="border-b border-slate-200 bg-white">
+        <div className={`${WADAH} pt-7 lg:pt-8`}>
+          <h1 id="riwayat-judul" className="kata-muat font-display text-4xl font-bold tracking-tight text-slate-950 lg:text-5xl"><Kata>Pesanan saya</Kata></h1>
+          <p className="mt-2 min-h-7 text-base leading-relaxed text-slate-700 lg:text-lg">
+            {!memuat && orders.length > 0 && <span className="hero-rise block tabular-nums">{ringkasan(orders)}</span>}
           </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Button variant="accent" size="md" component={Link} to="/pesan">
-              <IkonTambah />
-              Buat Pesanan Baru
-            </Button>
+          <div className="flex min-h-16 flex-wrap lg:-mt-3 items-end justify-between gap-x-10 gap-y-3">
+            {!memuat && orders.length > 0 && (
+              <>
+                <div role="group" aria-label="Saring pesanan" className="porto-saring">
+                  {Object.entries(SARINGAN).map(([nama, lolos]) => {
+                    const jumlah = cocok.filter(lolos).length;
+                    if (nama === 'Dibatalkan' && !orders.some(lolos)) return null;
+                    return <button key={nama} type="button" aria-pressed={saring === nama} onClick={() => setSaring(nama)}>{nama} <span className="tabular-nums">{jumlah}</span></button>;
+                  })}
+                </div>
+                <div className="w-full pb-3 sm:w-80">
+                  <Input type="search" id="cari-pesanan" aria-label="Cari pesanan" placeholder="Cari resi, pakaian, atau bahan" value={search} onChange={(e) => setSearch(e.target.value)} />
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Filter & Search */}
-      <section className="mb-6">
-        <div className="max-w-md">
-          <Input
-            placeholder="Cari berdasarkan kode resi, bahan, atau status..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="text-xs"
-          />
-        </div>
-      </section>
-
-      {/* Orders List / Table */}
-      <section className="mb-16">
-        {loading ? (
-          <div className="py-20 bg-white rounded-2xl border border-slate-200 flex justify-center">
-            <Spinner size={32} label="Memuat riwayat pesanan dari server..." />
+      <section aria-label="Daftar pesanan" className={`${WADAH} py-6`}>
+        {memuat ? <Memuat /> : error && !orders.length ? (
+          <div role="alert" className="py-12">
+            <h2 className="font-display text-3xl font-bold tracking-tight">Pesanan belum bisa dimuat</h2>
+            <p className="mt-2 text-slate-700">{error}</p>
+            <Button className="mt-5" onClick={cobaLagi}>Coba lagi</Button>
           </div>
-        ) : error ? (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 p-6 rounded-2xl text-xs text-center">
-            {error}
-          </div>
-        ) : filteredOrders.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500 shadow-xs">
-            <IkonGantungan sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
-            <h3 className="text-sm font-bold text-slate-800 mt-2">
-              Belum Ada Riwayat Pesanan
-            </h3>
-            <p className="text-2xs text-slate-500 mt-1 max-w-sm mx-auto">
-              Anda belum melakukan pemesanan konveksi atau tidak ada hasil yang cocok dengan kata kunci pencarian.
-            </p>
-            <div className="mt-4">
-              <Button variant="accent" size="md" component={Link} to="/pesan">
-                  Kirim Pesanan Pertama
-                </Button>
-            </div>
+        ) : !orders.length ? <BelumAda /> : !tampil.length ? (
+          <div className="py-12">
+            <h2 className="font-display text-3xl font-bold tracking-tight">Tidak ada pesanan yang cocok</h2>
+            <p className="mt-2 text-slate-700">{term ? `Tidak ada hasil untuk "${search.trim()}"${saring === 'Semua' ? '' : ` di ${saring}`}.` : `Tidak ada pesanan di ${saring}.`}</p>
+            <Button className="mt-5" variant="secondary" onClick={() => { setSearch(''); setSaring('Semua'); }}>Tampilkan semua pesanan</Button>
           </div>
         ) : (
-          <div className="space-y-4">
-            {filteredOrders.map((order) => (
-              <div
-                key={order.id}
-                className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 hover:border-slate-300 transition-all"
-              >
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono font-black text-sm sm:text-base text-slate-900 bg-slate-100 px-2.5 py-1 rounded-md">
-                      {order.kode_resi}
-                    </span>
-                    <StatusBadge status={order.status_pemesanan} />
-                    <span className="text-2xs text-slate-400">
-                      {formatDateIndo(order.created_at || order.tanggal_masuk)}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 font-display">
-                      <IkonProduk nama={order.kategori_pakaian} />
-                      {order.kategori_pakaian}
-                    </h3>
-                    <p className="text-xs text-slate-600 mt-0.5">
-                      Bahan: <strong className="text-slate-800">{order.jenis_bahan}</strong> | Warna: <strong className="text-slate-800">{order.warna_kain || '-'}</strong>
-                    </p>
-                  </div>
-
-                  <WaktuSelesai order={order} />
-
-                  {order.tagihan && (
-                    <p className="text-sm text-slate-600">
-                      Pembayaran: <strong className="font-semibold text-slate-900">{order.tagihan.status}</strong>
-                    </p>
-                  )}
-
-                  {order.garansi?.[0] && (
-                    <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                      Garansi: <StatusKlaim status={order.garansi[0].status} />
-                    </p>
-                  )}
-
-                  {/* Size Matrix Breakdown */}
-                  {order.rincian_ukuran && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      {Object.entries(order.rincian_ukuran).map(([sz, qty]) => {
-                        if (!qty || Number(qty) <= 0) return null;
-                        return (
-                          <span
-                            key={sz}
-                            className="rounded-md border border-slate-300 px-2 text-[13px] leading-6 tabular-nums"
-                          >
-                            <span className="uppercase text-slate-600">{sz}</span>{' '}
-                            <span className="font-semibold text-slate-900">{qty}</span>
-                          </span>
-                        );
-                      })}
-                      <span className="ml-1 text-[13px] font-semibold text-slate-900 tabular-nums">
-                        Total {order.total_pcs} pcs
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 self-start md:self-center shrink-0">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSelectedOrder(order)}
-                  >
-                    <IkonLihat />
-                    <span>{order.bisa_ulas && !order.ulasan ? 'Detail dan ulasan' : 'Detail'}</span>
-                  </Button>
-
-                  {['Selesai', 'Dibatalkan'].includes(order.status_pemesanan) && (
-                    <Button variant="outline" size="sm" component={Link} to={`/pesan?ulang=${order.id}`}>Pesan lagi</Button>
-                  )}
-
-                  <Button variant="accent" size="sm" component={Link} to={`/lacak?resi=${encodeURIComponent(order.kode_resi)}`}>
-                      <IkonTruk />
-                      <span>Lacak Resi</span>
-                    </Button>
-                </div>
-              </div>
+          <ul className="grid gap-5">
+            {tampil.map((order) => (
+              <KartuPesanan key={order.id} order={order} onBuka={() => pindahkanBaju(order.id, 'main', '[role=dialog]', () => setSelectedOrder(order))} />
             ))}
-          </div>
+          </ul>
         )}
       </section>
 
@@ -236,4 +175,3 @@ export default function RiwayatPage() {
     </MainLayout>
   );
 }
-

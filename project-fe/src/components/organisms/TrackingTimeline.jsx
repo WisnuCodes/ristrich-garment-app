@@ -2,14 +2,14 @@ import Kata from '../atoms/Kata';
 import { jenisProduk } from '../atoms/ikon';
 import { AdeganPengiriman } from '../molecules/AdeganLacak';
 import { RakMasuk } from '../molecules/RakBaju';
+import WarnaKain from '../molecules/WarnaKain';
 import { RincianPaket } from '../molecules/RincianPaket';
-import { formatDateIndo, formatTanggal, keteranganPengiriman, tahapPengiriman } from '../../utils/formatters';
+import { daftarUkuran, formatDateIndo, formatTanggal, keteranganPengiriman, tahapPengiriman } from '../../utils/formatters';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
 const BATAS_BAJU = 2000;
 const TANPA = [];
-const URUTAN_UKURAN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
 
 /** Sama dengan label & deskripsi di Pemesanan::getTimelineAttribute (backend). */
 export const TAHAP_PRODUKSI = [
@@ -20,34 +20,10 @@ export const TAHAP_PRODUKSI = [
   { label: 'Selesai', description: 'Pesanan selesai 100%, siap diambil atau dikirim ekspedisi' },
 ];
 
-function WarnaKain({ value }) {
-  if (!value) return '-';
-  const hexes = value.match(/#[0-9A-Fa-f]{6}/g) || [];
-  const teks = value.replace(/\s*\(#[0-9A-Fa-f]{6}\)/g, '');
-  return (
-    <span className="inline-flex items-center gap-2 flex-wrap">
-      {hexes.length > 0 && (
-        <span className="inline-flex" aria-hidden="true">
-          {hexes.map((hex, i) => (
-            <span
-              key={hex + i}
-              className={`w-5 h-5 rounded-[4px] ring-1 ring-inset ring-black/10 ${i > 0 ? '-ml-1.5' : ''}`}
-              style={{ backgroundColor: hex }}
-            />
-          ))}
-        </span>
-      )}
-      <span>{teks}</span>
-    </span>
-  );
-}
-
 /** Bagian di bawah jalur produksi: pengiriman, lalu isi pesanan. */
 export function TrackingTimeline({ data, wsConnected = false, onRefresh }) {
   const isSelesai = data.status_pemesanan === 'Selesai';
-  const ukuran = Object.entries(data.rincian_ukuran || {})
-    .filter(([, jumlah]) => jumlah > 0)
-    .sort(([a], [b]) => (URUTAN_UKURAN.indexOf(a) + 1 || 99) - (URUTAN_UKURAN.indexOf(b) + 1 || 99));
+  const ukuran = daftarUkuran(data.rincian_ukuran);
   const terbanyak = Math.max(...ukuran.map(([, jumlah]) => jumlah));
   const pengiriman = tahapPengiriman(data);
   const ambil = data.metode_pengiriman === 'ambil';

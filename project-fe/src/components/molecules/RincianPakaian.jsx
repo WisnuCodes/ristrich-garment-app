@@ -1,4 +1,5 @@
 import { DaftarRincian } from './BagianDetail';
+import { daftarUkuran } from '../../utils/formatters';
 
 function Warna({ nama, hex }) {
   return (
@@ -21,7 +22,7 @@ function warnaKain(order) {
 /** Spesifikasi pakaian yang sama untuk pelanggan dan admin. */
 export default function RincianPakaian({ order }) {
   const { bordir, jumlah_emblem: emblem, sablon, tambahan } = order.detail_produksi || {};
-  const ukuran = Object.entries(order.rincian_ukuran || {}).filter(([, jumlah]) => Number(jumlah) > 0);
+  const ukuran = daftarUkuran(order.rincian_ukuran);
 
   return (
     <DaftarRincian

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Busana from './Busana';
+import { useTerlihat } from '../../hooks/useTerlihat';
 
 const GAYA = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'filter'];
 const RASIO = 0.9;
@@ -249,18 +250,6 @@ export default function RakBaju({ jumlah, jenis, warna, tambahan, logo, onMain }
 
 /** Rak yang bajunya baru meluncur masuk saat bagiannya terlihat. */
 export function RakMasuk({ jumlah, ...props }) {
-  const wadah = useRef(null);
-  const [terlihat, setTerlihat] = useState(false);
-
-  useEffect(() => {
-    const amati = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      setTerlihat(true);
-      amati.disconnect();
-    }, { threshold: 0.35 });
-    amati.observe(wadah.current);
-    return () => amati.disconnect();
-  }, []);
-
+  const [wadah, terlihat] = useTerlihat();
   return <div ref={wadah}><RakBaju jumlah={terlihat ? jumlah : 0} {...props} /></div>;
 }
