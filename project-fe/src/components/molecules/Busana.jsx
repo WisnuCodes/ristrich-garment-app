@@ -112,13 +112,13 @@ const JENIS = {
 const TANPA = [];
 export const WARNA_JENIS = { kemeja: 'Khaki', kaos: 'Hitam', polo: 'Maroon', jaket: 'Abu Tua', rompi: 'Oranye Safety', jersey: 'Biru Benhur' };
 
-/** Ukuran jadi untuk size L, sama dengan SIZE_CHART. */
-export function Ukuran() {
+/** Garis ukuran dalam cm. Bawaannya size L, sama dengan SIZE_CHART. */
+export function Ukuran({ lebar = 54, panjang = 72 }) {
   return (
     <g className="busana-ukuran" fill="none" stroke="#f59e0b" strokeWidth="1.6">
       <path d="M114 418H286M114 411V425M286 411V425M372 50V384M365 50H379M365 384H379" />
-      <text x="200" y="440" textAnchor="middle">Lebar 54 cm</text>
-      <text transform="translate(394 217) rotate(-90)" textAnchor="middle">Panjang 72 cm</text>
+      <text x="200" y="440" textAnchor="middle">Lebar {lebar} cm</text>
+      <text transform="translate(394 217) rotate(-90)" textAnchor="middle">Panjang {panjang} cm</text>
     </g>
   );
 }

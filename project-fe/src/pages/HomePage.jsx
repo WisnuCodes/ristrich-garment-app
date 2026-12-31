@@ -12,7 +12,7 @@ import RelProduk from '../components/organisms/RelProduk';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
 import RupiahBergerak from '../components/atoms/RupiahBergerak';
 import { IkonProduk, IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
-import { FABRIC_COLORS } from '../constants/orderOptions';
+import { FABRIC_COLORS, WARNA_POPULER } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
 import { useProduk } from '../hooks/useProduk';
@@ -20,7 +20,7 @@ import { useProduk } from '../hooks/useProduk';
 const JUDUL = 'muncul font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
 const TAUTAN = 'inline-flex min-h-11 items-center gap-2 text-base font-semibold text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950';
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
-const WARNA_HERO = FABRIC_COLORS.filter((c) => ['Khaki', 'Navy', 'Hitam', 'Putih', 'Maroon', 'Biru Benhur', 'Hijau Army', 'Oranye Safety'].includes(c.name));
+const WARNA_HERO = FABRIC_COLORS.filter((c) => WARNA_POPULER.includes(c.name));
 
 const FAQ_LIST = [
   {
