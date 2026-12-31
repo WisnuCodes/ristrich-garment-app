@@ -91,19 +91,15 @@ export default function KontenPage() {
     setLoading(true);
     setError(null);
     try {
-      if (activeTab === 'portofolio') {
-        const res = await catalogService.getPortofolio();
-        setPortofolios(res.data || []);
-      } else {
-        const res = await catalogService.getLayanan();
-        setLayanans(res.data || []);
-      }
+      const [porto, layanan] = await Promise.all([catalogService.getPortofolio(), catalogService.getLayanan()]);
+      setPortofolios(porto.data || []);
+      setLayanans(layanan.data || []);
       setLoading(false);
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal memuat konten.');
       setLoading(false);
     }
-  }, [activeTab]);
+  }, []);
 
   useEffect(() => {
     fetchData();
@@ -390,7 +386,7 @@ export default function KontenPage() {
                 <div>
                   <div className="h-44 bg-slate-100 overflow-hidden relative">
                     <img
-                      src={item.foto_url || '/images/placeholder-portfolio.jpg'}
+                      src={item.gambar_url || '/images/placeholder-portfolio.jpg'}
                       alt={item.judul}
                       className="w-full h-full object-cover"
                       onError={(e) => {
@@ -463,7 +459,7 @@ export default function KontenPage() {
                 <div>
                   <div className="h-44 bg-slate-100 overflow-hidden relative">
                     <img
-                      src={item.foto_url || '/images/placeholder-service.jpg'}
+                      src={item.gambar_url || '/images/placeholder-service.jpg'}
                       alt={item.nama_layanan}
                       className="w-full h-full object-cover"
                       onError={(e) => {
@@ -691,10 +687,10 @@ export default function KontenPage() {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Ganti Foto Produk (Opsional, kosongkan jika tidak ingin mengganti)
                 </label>
-                {editingPorto?.foto_url && (
+                {editingPorto?.gambar_url && (
                   <div className="mb-2 flex items-center gap-2">
                     <img
-                      src={editingPorto.foto_url}
+                      src={editingPorto.gambar_url}
                       alt="Thumbnail saat ini"
                       className="w-12 h-12 object-cover rounded-md border border-slate-200"
                     />
@@ -896,10 +892,10 @@ export default function KontenPage() {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Ganti Foto Banner (Opsional, kosongkan jika tidak ingin mengganti)
                 </label>
-                {editingLayanan?.foto_url && (
+                {editingLayanan?.gambar_url && (
                   <div className="mb-2 flex items-center gap-2">
                     <img
-                      src={editingLayanan.foto_url}
+                      src={editingLayanan.gambar_url}
                       alt="Thumbnail banner saat ini"
                       className="w-12 h-12 object-cover rounded-md border border-slate-200"
                     />
