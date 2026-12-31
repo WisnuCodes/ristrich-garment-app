@@ -410,7 +410,6 @@ fieldset {
 /* Foto portofolio membesar dari kartu ke halaman detail, lihat TautanPortofolio.jsx. */
 ::view-transition-group(foto-portofolio) {
   overflow: clip;
-  border-radius: 0.5rem;
   animation-duration: 560ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -794,7 +793,17 @@ fieldset {
 .gantung-baju[data-kosong] > * { opacity: 0.45; }
 .gantung-baju[aria-pressed='true'] > :nth-child(2) { color: #fbbf24; }
 
-.peraga { view-timeline: --peraga block; }
+/* Etalase produk. Di layar lebar yang cukup tinggi, tiap produk satu layar dan bertumpuk seperti galeri portofolio. */
+.peraga-rel { view-timeline: --peraga block; }
+.peraga-isi { padding: 1.5rem 1rem 4rem; }
+@media (min-width: 640px) { .peraga-isi { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .peraga { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .peraga-rel:nth-child(even) .peraga { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .peraga-rel:nth-child(even) .peraga-panggung { order: 1; }
+  .peraga-isi { align-self: center; padding: 2rem max(2rem, calc(50vw - 38rem)) 2rem 3rem; }
+  .peraga-rel:nth-child(even) .peraga-isi { padding: 2rem 3rem 2rem max(2rem, calc(50vw - 38rem)); }
+}
 .peraga-panggung { height: 17rem; grid-template-rows: minmax(0, 1fr); }
 @media (min-width: 640px) { .peraga-panggung { height: 28rem; } }
 @media (min-width: 1024px) { .peraga-panggung { height: 100%; min-height: 34rem; } }
@@ -891,14 +900,15 @@ fieldset {
   .spek-muncul { animation: hero-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .gulungan-tenun { transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
   .gulungan-kain:hover .gulungan-tenun { transform: scale(2.2); }
-  .peraga:first-child .peraga-panggung { animation: hero-buka 900ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
+  .peraga-rel:first-child .peraga-panggung { animation: hero-buka 900ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
 
   @supports (animation-timeline: view()) {
-    .peraga:not(:first-child) :is(.peraga-panggung, .peraga-baju, .peraga-foto, .peraga-isi > *) { animation: linear both; animation-timeline: --peraga; }
-    .peraga:not(:first-child) .peraga-panggung { animation-name: hero-buka; animation-range: entry 0vh entry 50vh; }
-    .peraga:not(:first-child) .peraga-baju { transform-origin: 50% 1%; animation-name: peraga-baju; animation-range: entry 10vh entry 80vh; }
-    .peraga:not(:first-child) .peraga-foto { animation-name: peraga-foto; animation-range: entry 0vh exit 100%; }
-    .peraga:not(:first-child) .peraga-isi > * { animation-name: muncul; animation-range: entry calc(12vh + var(--u, 0) * 4vh) entry calc(34vh + var(--u, 0) * 4vh); }
+    .peraga-foto { height: 125%; animation: porto-dalam linear both; animation-timeline: --peraga; animation-range: cover; }
+    .peraga-rel:not(:first-child) :is(.peraga-panggung, .peraga-baju, .peraga-isi > *, .kata > span) { animation: linear both; animation-timeline: --peraga; }
+    .peraga-rel:not(:first-child) .peraga-panggung { animation-name: hero-buka; animation-range: entry 0vh entry 50vh; }
+    .peraga-rel:not(:first-child) .peraga-baju { transform-origin: 50% 1%; animation-name: peraga-baju; animation-range: entry 10vh entry 80vh; }
+    .peraga-rel:not(:first-child) .peraga-isi > * { animation-name: muncul; animation-range: entry calc(12vh + var(--u, 0) * 4vh) entry calc(34vh + var(--u, 0) * 4vh); }
+    .peraga-rel:not(:first-child) .kata > span { animation-name: kata-naik; animation-range: entry calc(14vh + var(--k) * 3vh) entry calc(36vh + var(--k) * 3vh); }
     .peraga-isi > :nth-child(2) { --u: 1; }
     .peraga-isi > :nth-child(3) { --u: 2; }
     .peraga-isi > :nth-child(4) { --u: 3; }
@@ -913,10 +923,33 @@ fieldset {
       .gulungan-lembar { animation-timeline: --gulungan; animation-range: entry calc(5vh + var(--i) * 6vh) entry calc(40vh + var(--i) * 6vh); }
     }
   }
+  @media (min-width: 1280px) and (min-height: 43rem) {
+    .peraga-rel { height: 240svh; scroll-margin-top: 4.5rem; }
+    .peraga-rel + .peraga-rel { margin-top: -100svh; }
+    .peraga-rel:last-child { height: 140svh; }
+    .peraga { position: sticky; top: 4.5rem; height: calc(100svh - 4.5rem); overflow: clip; }
+    .peraga-panggung { min-height: 0; }
+    .peraga-rel .peraga .peraga-isi { padding-block: 1rem; }
+    @supports (animation-timeline: view()) {
+      .peraga-foto { animation-range: entry 0% contain 100%; }
+      .peraga-rel:not(:first-child) .peraga-panggung { animation: none; }
+      .peraga-rel:not(:first-child) .peraga-bingkai { animation: porto-susul linear both; animation-timeline: --peraga; animation-range: entry 0% entry 105%; }
+      /* Baju turun ke rel, lalu didorong keluar sepanjang rel saat produk berikutnya datang. */
+      .peraga-rel .peraga-baju { animation: peraga-baju linear both, peraga-geser cubic-bezier(0.6, 0, 0.8, 0.4) forwards; animation-timeline: --peraga; animation-range: entry 35% entry 105%, contain 42svh contain 95svh; }
+      .peraga-rel:not(:first-child) .peraga-isi > * { animation-range: entry calc(62% + var(--u, 0) * 5%) entry calc(84% + var(--u, 0) * 5%); }
+      .peraga-rel .kata > span { animation: kata-naik cubic-bezier(0.16, 1, 0.3, 1) both, kata-pergi cubic-bezier(0.6, 0, 0.8, 0.4) forwards; animation-timeline: --peraga; animation-range: entry calc(66% + var(--k) * 4%) entry calc(88% + var(--k) * 4%), contain calc(46svh + var(--k) * 2svh) contain calc(70svh + var(--k) * 2svh); }
+      .peraga-rel:first-child .peraga-baju { animation-name: none, peraga-geser; }
+      .peraga-rel:first-child .kata > span { animation-name: none, kata-pergi; }
+      .peraga-rel:last-child .peraga-baju { animation-name: peraga-baju, none; }
+      .peraga-rel:last-child .kata > span { animation-name: kata-naik, none; }
+      .peraga-rel:not(:last-child) .peraga { animation: porto-mundur linear both; animation-timeline: --peraga; animation-range: contain 40svh contain 100%; }
+      .peraga-rel .peraga:has(:focus-visible) :is(.peraga-isi > *, .kata > span) { animation: none; }
+    }
+  }
 }
 @keyframes gantung-datang { from { transform: translateX(60vw) rotate(10deg); } 70% { transform: rotate(-5deg); } 88% { transform: rotate(2deg); } }
 @keyframes peraga-baju { from { transform: translateY(-70%) rotate(8deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(1.5deg); } }
-@keyframes peraga-foto { from { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes peraga-geser { to { translate: 130% 0; } }
 @keyframes gulungan-gelar { from { clip-path: inset(0 0 92% 0); } to { clip-path: inset(0); } }
 @keyframes pola-gambar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes spek-datang { from { transform: translateY(-60%) rotate(9deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(1.5deg); } }
@@ -924,6 +957,19 @@ fieldset {
 @keyframes spek-lensa { from { transform: scale(0.5); } }
 @keyframes spek-dekat { from { transform: scale(0.4); } }
 @keyframes sketsa { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Kata judul naik dari balik garisnya. Ruang bawah menjaga ekor huruf g dan p tidak terpotong. */
+.kata { display: inline-block; overflow: clip; padding-bottom: 0.18em; margin-bottom: -0.18em; vertical-align: top; }
+.kata > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .kata-muat .kata > span { animation: kata-naik 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(120ms + var(--k) * 70ms) backwards; }
+  @supports (animation-timeline: view()) {
+    .kata-gulir { view-timeline: --judul block; }
+    .kata-gulir .kata > span { animation: kata-naik cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: --judul; animation-range: cover calc(4% + var(--k) * 2%) cover calc(20% + var(--k) * 2%); }
+  }
+}
+@keyframes kata-naik { from { translate: 0 120%; } }
+@keyframes kata-pergi { to { translate: 0 -120%; } }
 
 /* Galeri portofolio. */
 .porto-saring { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1.5rem; }
@@ -949,7 +995,14 @@ fieldset {
   .porto-proyek:nth-child(even) .porto-isi { padding: 2rem 4rem 2rem max(2rem, calc(50vw - 38rem)); }
 }
 @media (min-width: 1280px) { .porto-panel { min-height: calc(100svh - 4.5rem); } }
-.porto-utama { height: clamp(20rem, 62svh, 40rem); }
+.porto-utama { height: clamp(18rem, 56svh, 40rem); }
+.porto-utama img { position: absolute; inset: 0; }
+.porto-isi-detail { gap: 1rem; padding-block: 1rem 4rem; }
+@media (min-width: 1024px) {
+  .porto-detail { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: calc(100svh - 4.5rem); }
+  .porto-utama { height: auto; }
+  .porto-isi-detail { gap: 1.25rem; padding-block: 1.5rem; }
+}
 .porto-lensa { position: absolute; width: 11rem; height: 11rem; translate: -50% -50%; border-radius: 50%; border: 4px solid #fff; background-color: #e2e8f0; background-repeat: no-repeat; background-origin: border-box; pointer-events: none; }
 .porto-rak .rak { height: clamp(26rem, 74svh, 44rem); }
 .porto-lanjut { display: grid; }
@@ -965,7 +1018,8 @@ fieldset {
   /* Proyek pertama sudah terlihat saat halaman dibuka, jadi isinya muncul menurut waktu. */
   .porto-proyek:first-child .porto-foto { animation: hero-buka 1000ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
   .porto-proyek:first-child :is(.porto-jumlah > span, .porto-muncul) { animation: muncul 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(400ms + var(--i) * 140ms) backwards; }
-  .porto-proyek:first-child .porto-jumlah > span { animation-name: porto-angka; }
+  .porto-proyek:first-child .porto-jumlah > span { animation-name: kata-naik; }
+  .porto-proyek:first-child .porto-judul .kata > span { animation: kata-naik 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(520ms + var(--k) * 70ms) backwards; }
 
   /* Panel tertahan 90svh untuk memunculkan isinya, lalu panel berikutnya naik menutupinya selama 100svh.
      Layar yang terlalu pendek memakai tumpukan biasa, supaya teksnya tidak terpotong. */
@@ -982,14 +1036,20 @@ fieldset {
       .porto-proyek { view-timeline: --proyek block; }
       .porto-foto img { height: 125%; animation: porto-dalam linear both; animation-timeline: --proyek; animation-range: entry 0% contain 100%; }
       .porto-proyek:not(:first-child) .porto-foto { animation: porto-susul linear both; animation-timeline: --proyek; animation-range: entry 0% entry 100%; }
-      .porto-proyek:not(:first-child) :is(.porto-jumlah > span, .porto-muncul) {
-        animation: muncul cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: --proyek;
-        animation-range: contain calc(var(--i) * 16svh) contain calc(var(--i) * 16svh + 22svh);
+      /* Teks masuk satu per satu, lalu terdorong ke atas saat panel berikutnya datang. */
+      .porto-proyek :is(.porto-jumlah > span, .porto-judul .kata > span, .porto-muncul) {
+        --masuk: calc(var(--i, 1) * 16svh + var(--k, 0) * 4svh); --keluar: calc(88svh + var(--i, 1) * 3svh + var(--k, 0) * 2svh);
+        animation: var(--naik, kata-naik) cubic-bezier(0.16, 1, 0.3, 1) both, var(--pergi, kata-pergi) cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
+        animation-timeline: --proyek; animation-range: contain var(--masuk) contain calc(var(--masuk) + 22svh), contain var(--keluar) contain calc(var(--keluar) + 24svh);
       }
-      .porto-proyek:not(:first-child) .porto-jumlah > span { animation-name: porto-angka; }
+      .porto-muncul { --naik: muncul; --pergi: porto-pudar; }
+      .porto-proyek:first-child :is(.porto-jumlah > span, .porto-judul .kata > span, .porto-muncul) {
+        animation-duration: 900ms, auto; animation-delay: calc(400ms + var(--i, 1) * 140ms + var(--k, 0) * 70ms), 0s; animation-timeline: auto, --proyek; animation-range: normal, contain var(--keluar) contain calc(var(--keluar) + 24svh);
+      }
+      .porto-proyek:last-child :is(.porto-jumlah > span, .porto-judul .kata > span, .porto-muncul) { animation-name: var(--naik, kata-naik), none; }
       .porto-proyek:not(:last-child) .porto-panel { animation: porto-mundur linear both; animation-timeline: --proyek; animation-range: contain 90svh contain 100%; }
       /* Tab bisa sampai ke panel sebelum isinya muncul. */
-      .porto-proyek .porto-panel:focus-visible :is(.porto-jumlah > span, .porto-muncul) { animation: none; }
+      .porto-proyek .porto-panel:focus-visible :is(.porto-jumlah > span, .kata > span, .porto-muncul) { animation: none; }
     }
   }
   @supports (animation-timeline: view()) {
@@ -999,5 +1059,5 @@ fieldset {
 }
 @keyframes porto-dalam { from { translate: 0 -20%; } to { translate: 0 0; } }
 @keyframes porto-susul { from { translate: 0 30%; } }
-@keyframes porto-angka { from { translate: 0 105%; } }
+@keyframes porto-pudar { to { opacity: 0; transform: translateY(-28px); } }
 @keyframes porto-mundur { to { scale: 0.92; } }

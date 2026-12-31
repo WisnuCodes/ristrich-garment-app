@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import { ProjectPhoto, fotoBesar, quantity } from '../components/organisms/PortfolioGrid';
+import Kata from '../components/atoms/Kata';
 import TautanPortofolio from '../components/atoms/TautanPortofolio';
 import { catalogService } from '../services/trackingService';
 import { IkonPanahKanan, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
@@ -15,7 +16,7 @@ import { useProduk } from '../hooks/useProduk';
 import { waLink } from '../constants/kontak';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
-const JUDUL = 'muncul font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
+const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
 const BATAS_BAJU = 2000;
 const TANPA = [];
 
@@ -40,7 +41,7 @@ function RakPesanan({ item, jenis }) {
   return (
     <>
       <div className={WADAH}>
-        <h2 id="rak-judul" className={JUDUL}>{quantity(item)} dalam satu pesanan</h2>
+        <h2 id="rak-judul" className={JUDUL}><Kata>{`${quantity(item)} dalam satu pesanan`}</Kata></h2>
         <p className="muncul mt-4 max-w-2xl text-base leading-relaxed lg:text-lg">
           Satu baju di rak mewakili {perBaju.toLocaleString('id-ID')} pcs. Gerakkan kursor atau jari di atasnya untuk menggeser.
         </p>
@@ -97,9 +98,9 @@ export default function PortofolioDetailPage() {
   if (!portofolio && !error) {
     return (
       <MainLayout activePage="/portofolio" fullWidth>
-        <div aria-busy="true" aria-label="Memuat portofolio" className={`${WADAH} grid gap-8 py-16 lg:grid-cols-12 lg:gap-12`}>
-          <div className="h-[28rem] rounded-lg bg-slate-200 lg:col-span-7" />
-          <div className="h-64 rounded-lg bg-slate-200 lg:col-span-5" />
+        <div aria-busy="true" aria-label="Memuat portofolio" className="grid gap-8 lg:grid-cols-12 lg:gap-16">
+          <div className="h-[62svh] bg-slate-200 lg:col-span-7 lg:h-[calc(100svh-4.5rem)]" />
+          <div className="mx-4 h-64 self-center rounded-lg bg-slate-200 lg:col-span-5 lg:ml-0 lg:mr-8" />
         </div>
       </MainLayout>
     );
@@ -119,43 +120,39 @@ export default function PortofolioDetailPage() {
 
   return (
     <MainLayout activePage="/portofolio" fullWidth>
-      <section className="overflow-clip bg-white pb-20 pt-4 text-slate-950 lg:pb-28">
-        <div className={WADAH}>
-          <nav aria-label="Lokasi halaman" className="mb-4">
+      <section key={id} className="porto-detail bg-white text-slate-950">
+        <ProjectPhoto item={portofolio} />
+        <div className="porto-isi porto-isi-detail min-w-0 break-words">
+          <nav aria-label="Lokasi halaman">
             <ol className="flex flex-wrap items-center gap-x-2 text-sm text-slate-700">
               <li><Link to="/portofolio" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-slate-950 hover:underline">Portofolio</Link></li>
               <li aria-hidden="true">/</li>
               <li aria-current="page" className="font-semibold text-slate-950">{portofolio.judul}</li>
             </ol>
           </nav>
-          <div key={id} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7"><ProjectPhoto item={portofolio} /></div>
-            <div className="min-w-0 break-words lg:col-span-5">
-              <h1 className="hero-rise font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-5xl">{portofolio.judul}</h1>
-              <p className="hero-rise mt-4 text-base leading-relaxed text-slate-800 lg:text-lg" style={{ '--i': 1 }}>{portofolio.deskripsi_singkat}</p>
-              <dl className="hero-rise mt-7 space-y-3 text-base" style={{ '--i': 2 }}>
-                {[
-                  ['Jumlah', quantity(portofolio)],
-                  ['Jenis', portofolio.kategori],
-                  ['Klien', portofolio.klien],
-                  ['Bahan', portofolio.bahan_terpakai],
-                  ['Teknik', portofolio.teknik_identitas],
-                ].map(([label, value]) => value && (
-                  <div key={label} className="flex items-baseline gap-2">
-                    <dt className="text-slate-700">{label}</dt>
-                    <span aria-hidden="true" className="nota-titik" />
-                    <dd className="max-w-[70%] text-right font-bold tabular-nums">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="hero-rise mt-8 flex flex-wrap items-center gap-3" style={{ '--i': 3 }}>
-                <Link to={`/pesan?${new URLSearchParams({ kategori: portofolio.kategori || '' })}`} className="tombol tombol-accent tombol-lg">Pesan model serupa</Link>
-                <a href={waLink('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + portofolio.judul)} target="_blank" rel="noopener noreferrer" className="tombol tombol-secondary tombol-lg gap-2">
-                  <IkonWhatsApp fontSize="small" aria-hidden="true" /> Tanya via WhatsApp
-                </a>
-                <BagikanTautan jenis="portofolio" id={portofolio.id} judul={portofolio.judul} />
+          <h1 className="kata-muat text-balance font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-[2.5rem] min-[1700px]:text-5xl"><Kata>{portofolio.judul}</Kata></h1>
+          <p className="hero-rise text-base leading-relaxed text-slate-800 lg:text-lg" style={{ '--i': 1 }}>{portofolio.deskripsi_singkat}</p>
+          <dl className="hero-rise space-y-3 text-base" style={{ '--i': 2 }}>
+            {[
+              ['Jumlah', quantity(portofolio)],
+              ['Jenis', portofolio.kategori],
+              ['Klien', portofolio.klien],
+              ['Bahan', portofolio.bahan_terpakai],
+              ['Teknik', portofolio.teknik_identitas],
+            ].map(([label, value]) => value && (
+              <div key={label} className="flex items-baseline gap-2">
+                <dt className="text-slate-700">{label}</dt>
+                <span aria-hidden="true" className="nota-titik" />
+                <dd className="max-w-[70%] text-right font-bold tabular-nums">{value}</dd>
               </div>
-            </div>
+            ))}
+          </dl>
+          <div className="hero-rise mt-1 flex flex-wrap items-center gap-3" style={{ '--i': 3 }}>
+            <Link to={`/pesan?${new URLSearchParams({ kategori: portofolio.kategori || '' })}`} className="tombol tombol-accent tombol-lg">Pesan model serupa</Link>
+            <a href={waLink('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + portofolio.judul)} target="_blank" rel="noopener noreferrer" className="tombol tombol-secondary tombol-lg gap-2">
+              <IkonWhatsApp fontSize="small" aria-hidden="true" /> Tanya via WhatsApp
+            </a>
+            <BagikanTautan jenis="portofolio" id={portofolio.id} judul={portofolio.judul} />
           </div>
         </div>
       </section>
@@ -180,7 +177,7 @@ export default function PortofolioDetailPage() {
         <section aria-labelledby="banding-judul" className="overflow-clip bg-white py-20 text-slate-950 lg:py-28">
           <div className={`${WADAH} grid items-center gap-8 lg:grid-cols-12 lg:gap-12`}>
             <div className="lg:col-span-4">
-              <h2 id="banding-judul" className={JUDUL}>Dari desain ke hasil jadi</h2>
+              <h2 id="banding-judul" className={JUDUL}><Kata>Dari desain ke hasil jadi</Kata></h2>
               <p className="muncul mt-4 text-base leading-relaxed text-slate-800 lg:text-lg">
                 Geser garisnya untuk mencocokkan gambar desain yang disetujui pelanggan dengan pakaian yang kami kirim.
               </p>
@@ -196,9 +193,9 @@ export default function PortofolioDetailPage() {
         <section data-kartu-foto aria-labelledby="lanjut-judul" className="-mb-24 overflow-clip bg-slate-950 text-white">
           <TautanPortofolio item={berikutnya} className="porto-lanjut group focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-amber-400">
             <div className="penutup-teks self-center py-14 lg:py-24">
-              <h2 id="lanjut-judul" className="muncul">
+              <h2 id="lanjut-judul" className="kata-gulir">
                 <span className="block text-lg font-semibold text-slate-300">Proyek berikutnya</span>
-                <span className="mt-2 block font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-5xl">{berikutnya.judul}</span>
+                <span className="mt-2 block font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-5xl"><Kata>{berikutnya.judul}</Kata></span>
               </h2>
               <p className="mt-6 flex items-center gap-4 text-lg font-semibold tabular-nums">
                 {quantity(berikutnya)}

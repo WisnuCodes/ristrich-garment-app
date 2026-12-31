@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import PortfolioGrid from '../components/organisms/PortfolioGrid';
+import Kata from '../components/atoms/Kata';
 import { IkonWhatsApp } from '../components/atoms/ikon';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
@@ -15,7 +16,7 @@ export default function PortofolioPage() {
     <MainLayout activePage="/portofolio" fullWidth>
       <section aria-labelledby="porto-judul" className="overflow-clip bg-white pt-10 text-slate-950 lg:pt-14">
         <div className={WADAH}>
-          <h1 id="porto-judul" className="hero-rise font-display text-4xl font-bold tracking-tight lg:text-7xl">Portofolio produksi</h1>
+          <h1 id="porto-judul" className="kata-muat font-display text-4xl font-bold tracking-tight lg:text-7xl"><Kata>Portofolio produksi</Kata></h1>
           <p className="hero-rise mt-3 min-h-14 max-w-2xl text-base leading-relaxed text-slate-800 lg:text-lg" style={{ '--i': 1 }}>
             {total > 0 && `${total.toLocaleString('id-ID')} pcs dari ${items.length} pesanan. `}Buka salah satu untuk melihat teknik, jumlah, dan perkiraan harganya.
           </p>
@@ -34,7 +35,7 @@ export default function PortofolioPage() {
       <section aria-labelledby="porto-ajakan" className="-mb-24 overflow-clip bg-amber-500 text-slate-950">
         <div className="penutup grid">
           <div className="penutup-teks self-center py-16 lg:py-24">
-            <h2 id="porto-ajakan" className="muncul font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">Ada model yang mirip dengan kebutuhan Anda?</h2>
+            <h2 id="porto-ajakan" className="kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]"><Kata>Ada model yang mirip dengan kebutuhan Anda?</Kata></h2>
             <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">Kirim logo dan jumlah per ukuran. Harga final dikirim admin setelah desain dicek.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link to="/pesan" className="tombol tombol-primary tombol-lg">Mulai pesan</Link>

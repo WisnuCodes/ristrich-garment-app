@@ -2,6 +2,8 @@ import { useLayoutEffect, useState } from 'react';
 import { useNavigationType, useSearchParams } from 'react-router-dom';
 import Dialog from '@mui/material/Dialog';
 import { IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
+import { keDepan } from '../../utils/keDepan';
+import Kata from '../atoms/Kata';
 import TautanPortofolio from '../atoms/TautanPortofolio';
 
 export function quantity(item) {
@@ -39,12 +41,12 @@ export function ProjectPhoto({ item }) {
     });
   };
 
-  if (!item.gambar_url) return <div className="porto-utama rounded-lg bg-slate-200"><Foto item={item} /></div>;
+  if (!item.gambar_url) return <div className="porto-utama bg-slate-200"><Foto item={item} /></div>;
 
   return (
     <>
       <button type="button" data-foto-utama={item.id} aria-label={`Perbesar foto ${item.judul}`} onClick={() => setOpen(true)} onPointerMove={gerak} onPointerLeave={() => setLensa(null)}
-        className="porto-utama relative block w-full cursor-zoom-in overflow-clip rounded-lg bg-slate-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+        className="porto-utama relative block w-full cursor-zoom-in overflow-clip bg-slate-300 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-amber-500">
         <Foto item={item} fetchpriority="high" />
         {lensa && <span aria-hidden="true" className="porto-lensa" style={lensa} />}
         <span className="absolute bottom-3 right-3 flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-slate-950">
@@ -64,9 +66,6 @@ export function ProjectPhoto({ item }) {
   );
 }
 
-/** Panel berikutnya bisa menutupi panel yang mendapat fokus Tab, jadi panelnya digulir ke depan dulu. */
-const keDepan = (e) => e.currentTarget.matches(':focus-visible') && e.currentTarget.closest('li').scrollIntoView({ block: 'start' });
-
 function Proyek({ item, utama }) {
   return (
     <li data-kartu-foto className="porto-proyek">
@@ -81,7 +80,7 @@ function Proyek({ item, utama }) {
               <span className="block">{item.jumlah_produksi.toLocaleString('id-ID')}<small> pcs</small></span>
             </p>
           )}
-          <h2 className="porto-muncul break-words font-display text-2xl font-bold leading-tight tracking-tight lg:text-4xl" style={{ '--i': 1 }}>{item.judul}</h2>
+          <h2 className="porto-judul break-words font-display text-2xl font-bold leading-tight tracking-tight lg:text-4xl"><Kata>{item.judul}</Kata></h2>
           {item.deskripsi_singkat && <p className="porto-muncul line-clamp-3 max-w-prose text-base leading-relaxed lg:line-clamp-5 lg:text-lg" style={{ '--i': 2 }}>{item.deskripsi_singkat}</p>}
           <p className="porto-muncul flex items-center gap-3 text-base font-semibold lg:text-lg" style={{ '--i': 3 }}>
             Lihat detail proyek <IkonPanahKanan aria-hidden="true" className="porto-panah" />

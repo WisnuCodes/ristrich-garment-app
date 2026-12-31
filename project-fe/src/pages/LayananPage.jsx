@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
+import Kata from '../components/atoms/Kata';
 import { IkonWhatsApp } from '../components/atoms/ikon';
 import Busana, { WARNA_JENIS } from '../components/molecules/Busana';
 import Tenunan from '../components/molecules/Tenunan';
 import ProdukPeraga from '../components/organisms/ProdukPeraga';
 import { formatRupiah } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
-import { useKartuBergeser } from '../hooks/useKartuBergeser';
 import { useProduk } from '../hooks/useProduk';
 
 const SEMUA = { label: 'Semua', test: () => true };
@@ -54,7 +54,7 @@ const PANDUAN_BAHAN = [
 ];
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
-const JUDUL = 'muncul font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
+const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
 
 export default function LayananPage() {
   const { items, failed, refresh } = useProduk();
@@ -65,7 +65,6 @@ export default function LayananPage() {
   const cocok = (items || []).filter((item) =>
     !q || [item.nama_layanan, item.deskripsi, item.bahan_rekomendasi, ...(item.bahan || []).map((b) => b.nama)].some((v) => v?.toLowerCase().includes(q)));
   const hasil = cocok.filter((item) => filter.test(item.nama_layanan || ''));
-  const wadah = useKartuBergeser(hasil);
 
   const resetFilter = () => {
     setSearch('');
@@ -77,7 +76,7 @@ export default function LayananPage() {
       <section aria-labelledby="katalog-judul" className="overflow-clip bg-slate-950 text-white">
         <div className={`${WADAH} grid gap-6 pb-8 pt-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-12 lg:pb-10 lg:pt-14`}>
           <div>
-            <h1 id="katalog-judul" className="hero-rise font-display text-4xl font-bold tracking-tight lg:text-7xl">Produk &amp; Harga</h1>
+            <h1 id="katalog-judul" className="kata-muat font-display text-4xl font-bold tracking-tight lg:text-7xl"><Kata>Produk & Harga</Kata></h1>
             <p className="hero-rise mt-3 max-w-2xl text-base leading-relaxed lg:text-lg" style={{ '--i': 1 }}>
               Pilih bahan dan warnanya, harga per pcs langsung berubah. Harga akhir tergantung bordir dan jumlah pesanan.
             </p>
@@ -115,7 +114,7 @@ export default function LayananPage() {
         </div>
       </section>
 
-      <section aria-label="Daftar produk" className="overflow-clip bg-white pb-20 pt-6 lg:pb-28" aria-busy={!items && !failed}>
+      <section aria-label="Daftar produk" className="overflow-clip bg-white pt-6" aria-busy={!items && !failed}>
         <div className={WADAH}>
           <div className="flex min-h-11 flex-wrap items-center gap-x-5 text-base text-slate-950">
             <p aria-live="polite" className="font-semibold tabular-nums">
@@ -147,17 +146,18 @@ export default function LayananPage() {
               </p>
               <Link to="/pesan" className="tombol tombol-primary tombol-md mt-5">Buka formulir pemesanan</Link>
             </div>
-          ) : (
-            <div ref={wadah} className="relative mt-4 space-y-16 lg:space-y-24">
-              {hasil.map((item, i) => <ProdukPeraga key={item.id} item={item} balik={i % 2 === 1} />)}
-            </div>
-          )}
+          ) : null}
         </div>
+        {hasil.length > 0 ? (
+          <ul className="mt-4">
+            {hasil.map((item) => <li key={item.id} className="peraga-rel"><ProdukPeraga item={item} /></li>)}
+          </ul>
+        ) : <div className="h-20" />}
       </section>
 
       <section aria-labelledby="bahan-judul" className="overflow-clip bg-slate-100 pb-20 pt-20 lg:pb-28 lg:pt-28">
         <div className={WADAH}>
-          <h2 id="bahan-judul" className={JUDUL}>Bahan yang paling sering dipilih</h2>
+          <h2 id="bahan-judul" className={JUDUL}><Kata>Bahan yang paling sering dipilih</Kata></h2>
           <p className="muncul mt-4 max-w-2xl text-base leading-relaxed text-slate-800 lg:text-lg">
             Belum yakin pilih yang mana? Sampel kain bisa dilihat langsung di workshop sebelum Anda memutuskan.
           </p>
@@ -179,7 +179,7 @@ export default function LayananPage() {
       <section aria-labelledby="custom-judul" className="-mb-24 overflow-clip bg-amber-500 text-slate-950">
         <div className={`${WADAH} grid gap-8 pt-16 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_26rem] lg:pt-20`}>
           <div className="self-center md:pb-20">
-            <h2 id="custom-judul" className={JUDUL}>Modelnya belum ada di daftar?</h2>
+            <h2 id="custom-judul" className={JUDUL}><Kata>Modelnya belum ada di daftar?</Kata></h2>
             <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">
               Kirim foto contoh atau pola sendiri. Scotchlite, furing, saku tambahan, dan kancing berlogo bisa dipilih di formulir.
             </p>
