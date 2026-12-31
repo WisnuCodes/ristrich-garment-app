@@ -933,8 +933,12 @@ fieldset {
 .porto { display: grid; gap: 3rem 1.5rem; }
 .porto-tautan { display: block; }
 .porto-foto { aspect-ratio: 3 / 2; }
+.porto-foto img { position: absolute; top: 0; left: 0; }
 .porto-isi { display: grid; gap: 0.75rem; padding-top: 1.25rem; }
 .porto-jumlah { font-size: 2.25rem; }
+/* Foto proyek besar selebar layar, panel teksnya menumpang di tepi bawah foto. */
+.porto-proyek[data-besar] .porto-foto { aspect-ratio: auto; height: clamp(24rem, 84svh, 54rem); margin-inline: calc(50% - 50vw); border-radius: 0; }
+.porto-proyek[data-besar] .porto-isi { position: relative; width: 88%; margin-top: -4rem; padding: 1.5rem 1.5rem 0 0; background: #fff; }
 .porto-jahit { position: absolute; inset: 0.75rem; border: 3px dashed #f59e0b; border-radius: 4px; clip-path: inset(0 100% 0 0); }
 :is(.porto-tautan:hover, .porto-tautan:focus-visible) .porto-jahit { clip-path: inset(0); }
 @media (min-width: 768px) {
@@ -947,11 +951,10 @@ fieldset {
   .porto-proyek:not([data-besar]) .porto-foto { aspect-ratio: auto; height: clamp(18rem, 36vw, 31rem); }
 }
 @media (min-width: 1024px) {
-  .porto { gap: 6rem 2rem; }
+  .porto { gap: 9rem 2rem; }
   .porto-jumlah { font-size: 3rem; }
-  .porto-proyek[data-besar] .porto-tautan { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2.5rem; align-items: end; }
-  .porto-proyek[data-besar] .porto-foto { aspect-ratio: auto; height: clamp(26rem, 62svh, 40rem); }
-  .porto-proyek[data-besar] .porto-isi { gap: 1.5rem; padding: 0; }
+  .porto-proyek[data-besar] .porto-isi { width: 36rem; margin-top: -10rem; padding: 2.5rem 2.5rem 0 0; }
+  .porto-proyek[data-besar]:nth-child(10n + 6) .porto-isi { margin-left: auto; padding: 2.5rem 0 0 2.5rem; }
   .porto-proyek[data-besar] .porto-jumlah { font-size: clamp(3.5rem, 5.4vw, 5rem); }
 }
 .porto-utama { height: clamp(20rem, 62svh, 40rem); }
@@ -968,12 +971,18 @@ fieldset {
   .porto-lanjut:hover .porto-panah { transform: translateX(1rem); }
   .porto-lensa { animation: spek-lensa 320ms cubic-bezier(0.34, 1.3, 0.5, 1); }
   .porto-proyek:first-child .porto-foto { animation: hero-buka 1000ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
-  .porto-proyek:first-child .porto-foto img { animation: foto-mundur 1800ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   @supports (animation-timeline: view()) {
-    .porto-proyek:not(:first-child) { view-timeline: --proyek block; }
-    .porto-proyek:not(:first-child) :is(.porto-foto, .porto-foto img, .porto-isi > *) { animation: linear both; animation-timeline: --proyek; }
-    .porto-proyek:not(:first-child) .porto-foto { animation-name: butuh-buka; animation-range: entry 0vh entry 50vh; }
-    .porto-proyek:not(:first-child) .porto-foto img { animation-name: foto-mundur; animation-range: entry 0vh cover 60%; }
-    .porto-proyek:not(:first-child) .porto-isi > * { animation-name: muncul; animation-range: entry 45vh entry 70vh; }
+    /* Paralaks: foto lebih tinggi dari bingkainya dan tertinggal, teks dan kartu sempit melaju lebih cepat. */
+    :is(.porto-foto, .paralaks) { view-timeline: --bingkai block; }
+    :is(.porto-foto, .paralaks) img { height: 135%; animation: porto-dalam linear both; animation-timeline: --bingkai; animation-range: cover; }
+    .porto-proyek { view-timeline: --proyek block; }
+    .porto-proyek[data-besar] .porto-isi { animation: porto-naik linear both; animation-timeline: view(); animation-range: cover; --jarak: 3rem; }
+    .porto-proyek:not([data-besar]) .porto-isi > * { animation: muncul linear both; animation-timeline: --proyek; animation-range: entry 45vh entry 70vh; }
+    @media (min-width: 768px) {
+      .porto-proyek[data-besar] .porto-isi { --jarak: 5rem; }
+      .porto-proyek:is(:nth-child(5n + 3), :nth-child(5n + 4)):not(:last-child) .porto-tautan { animation: porto-naik linear both; animation-timeline: --proyek; animation-range: cover; --jarak: 5rem; }
+    }
   }
 }
+@keyframes porto-dalam { from { translate: 0 calc(100% / 1.35 - 100%); } to { translate: 0 0; } }
+@keyframes porto-naik { from { translate: 0 var(--jarak); } to { translate: 0 calc(-1 * var(--jarak)); } }

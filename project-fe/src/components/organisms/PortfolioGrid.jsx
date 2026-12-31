@@ -10,7 +10,7 @@ export function quantity(item) {
 }
 
 /** Foto contoh dari Unsplash disimpan selebar 800 px, terlalu kecil untuk tampil besar. Foto unggahan tidak berubah. */
-const fotoBesar = (url) => (url?.includes('images.unsplash.com') ? url.replace(/([?&]w=)800\b/, '$11600') : url);
+export const fotoBesar = (url) => (url?.includes('images.unsplash.com') ? url.replace('w=800', 'w=1600').replace('q=80', 'q=55') : url);
 
 function Foto({ item, ...props }) {
   const [rusak, setRusak] = useState(false);

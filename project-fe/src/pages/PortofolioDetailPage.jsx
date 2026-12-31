@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
-import { ProjectPhoto, quantity } from '../components/organisms/PortfolioGrid';
+import { ProjectPhoto, fotoBesar, quantity } from '../components/organisms/PortfolioGrid';
 import TautanPortofolio from '../components/atoms/TautanPortofolio';
 import { catalogService } from '../services/trackingService';
 import { IkonPanahKanan, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
@@ -205,8 +205,8 @@ export default function PortofolioDetailPage() {
                 <IkonPanahKanan aria-hidden="true" className="porto-panah text-amber-400" />
               </p>
             </div>
-            <div className="penutup-foto h-64 overflow-clip md:h-auto">
-              {berikutnya.gambar_url && <img src={berikutnya.gambar_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+            <div className="penutup-foto paralaks h-64 overflow-clip md:h-auto">
+              {berikutnya.gambar_url && <img src={fotoBesar(berikutnya.gambar_url)} alt="" loading="lazy" className="h-full w-full object-cover" />}
             </div>
           </TautanPortofolio>
         </section>

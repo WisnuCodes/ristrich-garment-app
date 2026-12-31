@@ -41,7 +41,7 @@ export default function PortofolioPage() {
               </a>
             </div>
           </div>
-          <div className="penutup-foto h-56 overflow-clip md:h-auto">
+          <div className="penutup-foto paralaks h-56 overflow-clip md:h-auto">
             <img src="/foto/benang.webp" alt="Gulungan benang jahit berbagai warna" loading="lazy" className="h-full w-full object-cover" />
           </div>
         </div>
