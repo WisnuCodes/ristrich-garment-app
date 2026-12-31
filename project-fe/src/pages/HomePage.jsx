@@ -4,6 +4,7 @@ import MainLayout from '../components/templates/MainLayout';
 import SearchResiInput from '../components/molecules/SearchResiInput';
 import { gayaKain } from '../components/molecules/AdeganLacak';
 import Busana, { Ukuran, WARNA_JENIS } from '../components/molecules/Busana';
+import BerkasPengadaan from '../components/organisms/BerkasPengadaan';
 import KalkulatorHarga from '../components/organisms/KalkulatorHarga';
 import Perakitan from '../components/organisms/Perakitan';
 import PesananTerkirim from '../components/organisms/PesananTerkirim';
@@ -182,26 +183,7 @@ export default function HomePage() {
       <section aria-labelledby="pengadaan-title" className="overflow-clip bg-white pb-20 lg:pb-28">
         <div className={WADAH}>
           <h2 id="pengadaan-title" className={JUDUL}>Siap untuk pengadaan instansi</h2>
-          <div className="mt-10 grid overflow-clip rounded-lg text-slate-950 md:grid-cols-2">
-            <div className="bayar-awal bg-amber-500 p-6 sm:p-10">
-              <p className="font-display text-6xl font-bold tracking-tight tabular-nums lg:text-8xl">50%</p>
-              <p className="mt-4 max-w-sm text-lg font-semibold leading-snug">DP saat PO atau SPK disepakati</p>
-            </div>
-            <div className="bayar-akhir bg-slate-950 p-6 text-white sm:p-10">
-              <p className="font-display text-6xl font-bold tracking-tight tabular-nums lg:text-8xl">50%</p>
-              <p className="mt-4 max-w-sm text-lg font-semibold leading-snug">Pelunasan setelah semua pakaian lolos QC dan siap dikirim</p>
-            </div>
-          </div>
-          <dl className="mt-10 grid gap-8 md:grid-cols-2">
-            <div className="muncul sm:px-10">
-              <dt className="text-xl font-bold text-slate-950">Faktur pajak dan SPK</dt>
-              <dd className="mt-2 text-base leading-relaxed text-slate-800">CV berbadan hukum dengan NIB dan NPWP. Kami menerbitkan faktur pajak PPN/PPh, SPK, dan kuitansi untuk administrasi pengadaan.</dd>
-            </div>
-            <div className="muncul sm:px-10">
-              <dt className="text-xl font-bold text-slate-950">Sampel sebelum produksi</dt>
-              <dd className="mt-2 text-base leading-relaxed text-slate-800">Pesanan 100 pcs ke atas dibuatkan 1 pcs sampel lengkap dengan bordir dan sablonnya, untuk disetujui sebelum kain dipotong.</dd>
-            </div>
-          </dl>
+          <BerkasPengadaan produk={produk} jenis={jenis} warna={warna} />
           <div className="mt-20 empty:hidden lg:mt-28"><UlasanBeranda /></div>
         </div>
       </section>
