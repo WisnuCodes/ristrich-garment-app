@@ -15,6 +15,8 @@ Route::get('/', function () {
 Route::get('/bagikan/{jenis}/{id}', [TautanController::class, 'bagikan'])
     ->whereIn('jenis', ['portofolio', 'produk'])->whereNumber('id')->middleware('throttle:120,1');
 
+Route::get('/sitemap.xml', [TautanController::class, 'petaSitus'])->middleware('throttle:30,1');
+
 /**
  * Endpoint aman untuk melayani berkas publik storage (gambar katalog & mockup)
  * Dilengkapi proteksi ketat anti-Directory Traversal, LFI, dan RCE.
