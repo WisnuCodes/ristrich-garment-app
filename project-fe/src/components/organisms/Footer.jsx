@@ -21,7 +21,7 @@ const PELANGGAN = [
   { to: '/riwayat', label: 'Pesanan saya' },
   { to: '/portofolio', label: 'Portofolio' },
   { to: '/ulasan', label: 'Ulasan pelanggan' },
-  { to: '/profil', label: 'Profil workshop' },
+  { to: '/profil', label: 'Tentang kami' },
 ];
 
 export function Footer() {
