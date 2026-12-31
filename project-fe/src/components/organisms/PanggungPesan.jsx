@@ -5,16 +5,27 @@ import { BajuBertitik } from '../molecules/PratinjauBaju';
 import RincianHarga from '../molecules/RincianHarga';
 import Tenunan, { anyamanKain } from '../molecules/Tenunan';
 
-/** Baju pesanan tergantung di sebelah formulir. `tampil` memunculkannya juga di HP, `children` adalah bilah di bawahnya. */
-export default function PanggungPesan({ kategori, warna, bahan, bordir = [], sablon = [], tambahan = [], estimasi, onTitik, tampil, children }) {
+/**
+ * Baju pesanan tergantung di sebelah formulir, `children` adalah bilah di bawahnya.
+ * Di HP panggungnya tersembunyi: `tampil` menaruhnya di atas halaman, `buka` menaikkannya dari bilah bawah.
+ */
+export default function PanggungPesan({ kategori, warna, bahan, bordir = [], sablon = [], tambahan = [], estimasi, onTitik, tampil, buka, onTutup, children }) {
   const adaDiBelakang = bordir.includes('punggung') || sablon.includes('belakang');
   const [belakang, setBelakang] = useState(adaDiBelakang);
   useEffect(() => setBelakang(adaDiBelakang), [adaDiBelakang]);
   const jenis = jenisProduk(kategori);
 
+  useEffect(() => {
+    if (!buka) return undefined;
+    const tekan = (e) => e.key === 'Escape' && onTutup();
+    window.addEventListener('keydown', tekan);
+    return () => window.removeEventListener('keydown', tekan);
+  }, [buka, onTutup]);
+
   return (
-    <aside aria-label="Gambaran pesanan" className="pesan-kanan" data-tampil={tampil || undefined}>
-      <div className="spek-panggung">
+    <aside aria-label="Gambaran pesanan" className="pesan-kanan" data-tampil={tampil || undefined} data-buka={buka || undefined}>
+      {buka && <button type="button" aria-label="Tutup gambar baju" onClick={onTutup} className="pesan-tirai" />}
+      <div id="panggung-pesan" className="spek-panggung">
         <div aria-hidden="true" className="spek-lantai">
           {bahan && <Tenunan key={bahan} anyaman={anyamanKain(bahan)} warna="var(--kain)" className="pesan-gelar h-full w-full" />}
         </div>

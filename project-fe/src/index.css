@@ -1529,7 +1529,26 @@ fieldset {
 .pesan-siap { display: grid; gap: 1.25rem; }
 .pesan-siap > li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0.875rem; }
 
-@media (max-width: 1023.98px) { body:has(.pesan-bayar) #tombol-chat { bottom: 5.75rem; } }
+.pesan-mini { position: relative; flex: none; width: 3.5rem; height: 4rem; padding: 0.25rem; border-radius: 0.5rem; background: color-mix(in oklab, var(--kain) 30%, #dde3ea); }
+.pesan-mini:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+.pesan-mini-ikon { position: absolute; right: -0.375rem; top: -0.375rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; background: #f59e0b; color: #020617; }
+.pesan-mini-ikon > svg { font-size: 1rem; }
+.pesan-tirai { position: fixed; inset: 0; z-index: 18; background: rgb(2 6 23 / 0.6); }
+@media (min-width: 1024px) { .pesan-mini, .pesan-tirai { display: none; } }
+/* Di HP dan tablet panggungnya naik dari balik bilah harga, jadi harga dan tombolnya tetap terlihat. */
+@media (max-width: 1023.98px) {
+  .pesan-bayar { gap: 0.75rem; min-height: 5.5rem; padding-block: 0.75rem; }
+  body:has(.pesan-bayar) #tombol-chat { bottom: 6.5rem; }
+  body:has(.pesan-kanan[data-buka]) #tombol-chat { display: none; }
+  html:has(.pesan-kanan[data-buka]) { overflow: hidden; }
+  .pesan-kanan[data-buka] > .spek-panggung { display: block; position: fixed; inset: auto 0 5.5rem; top: auto; z-index: 19; min-height: 0; height: min(34rem, calc(100svh - 11rem)); border-radius: 1rem 1rem 0 0; }
+  .pesan-kanan[data-buka] > .pesan-bayar { position: fixed; inset: auto 0 0; }
+}
+@media (max-width: 379px) {
+  .pesan-bayar { padding-inline: 0.75rem; }
+  .pesan-bayar > .tombol { padding-inline: 0.625rem; font-size: 0.8125rem; }
+  .pesan-mini { width: 3rem; height: 3.5rem; }
+}
 @media (min-width: 640px) { .pesan-isi { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) {
   .pesan { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
@@ -1569,6 +1588,8 @@ fieldset {
   .pesan-jarum { animation: pesan-jarum 900ms cubic-bezier(0.65, 0, 0.35, 1); }
   .pesan-kanan .spek-baju { animation: spek-datang 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   .pesan-gelar { animation: pesan-gelar 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .pesan-kanan[data-buka] > .spek-panggung { transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1), background-color 420ms ease; @starting-style { transform: translateY(100%); } }
+  .pesan-tirai { animation: chat-tunggu 240ms ease-out; }
   .pesan-lanjut { animation: hero-rise 380ms cubic-bezier(0.16, 1, 0.3, 1); }
   .pakaian-kartu,
   .bahan-kartu,

@@ -1,10 +1,10 @@
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import StockDirectory from '../molecules/StockDirectory';
 import { useStokBahan } from '../../hooks/useStokBahan';
 import Button from '../atoms/Button';
 import RupiahBergerak from '../atoms/RupiahBergerak';
-import { IkonFotoTambah, IkonKurang, IkonPaket, IkonProduk, IkonTambah, IkonTruk, jenisProduk } from '../atoms/ikon';
+import { IkonFotoTambah, IkonKurang, IkonPaket, IkonPerbesar, IkonProduk, IkonSudutBawah, IkonTambah, IkonTruk, jenisProduk } from '../atoms/ikon';
 import { gayaKain } from '../molecules/AdeganLacak';
 import BagianPesan from '../molecules/BagianPesan';
 import Busana from '../molecules/Busana';
@@ -14,7 +14,7 @@ import LangkahPesan from '../molecules/LangkahPesan';
 import MeteranJumlah from '../molecules/MeteranJumlah';
 import Pemberitahuan from '../molecules/Pemberitahuan';
 import Pilihan from '../molecules/Pilihan';
-import PratinjauBaju from '../molecules/PratinjauBaju';
+import PratinjauBaju, { BajuBertitik } from '../molecules/PratinjauBaju';
 import RincianHarga from '../molecules/RincianHarga';
 import Tenunan, { anyamanKain } from '../molecules/Tenunan';
 import PanggungPesan from './PanggungPesan';
@@ -126,6 +126,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   const [filePreview, setFilePreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState({});
+  const [lihatBaju, setLihatBaju] = useState(false);
+  const tutupBaju = useCallback(() => setLihatBaju(false), []);
   const user = useAuthStore((s) => s.user);
   const [metode, setMetode] = useState(awal?.metode_pengiriman || '');
   const [penerima, setPenerima] = useState({
@@ -426,6 +428,11 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
         </BagianPesan>
 
         <BagianPesan id="bagian-warna" nomor={2} judul="Warna kain" keterangan="Admin mengirim foto contoh kain sebelum dipotong, karena warna di layar bisa sedikit berbeda." lengkap={!kurang('bagian-warna')} salah={salah('bagian-warna')}>
+          {jenisProduk(kategori) && (
+            <div aria-hidden="true" className="baju-panggung h-56 rounded-xl py-2 lg:hidden">
+              <BajuBertitik {...pratinjau} jenis={jenisProduk(kategori)} viewBox="20 8 360 392" className="h-full w-full" />
+            </div>
+          )}
           <ColorPicker
             label="Warna utama"
             required
@@ -691,19 +698,24 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
         </BagianPesan>
       </div>
 
-      <PanggungPesan {...pratinjau} bahan={!bahanLain && jenisBahan} estimasi={estimasi} onTitik={alihBordir}>
+      <PanggungPesan {...pratinjau} bahan={!bahanLain && jenisBahan} estimasi={estimasi} onTitik={alihBordir} buka={lihatBaju} onTutup={tutupBaju}>
         <div className="spek-bayar pesan-bayar">
-          {jenisProduk(kategori) && <Busana jenis={jenisProduk(kategori)} warna={warnaKain} logo={false} viewBox="30 20 340 376" className="h-12 w-11 shrink-0 lg:hidden" />}
+          {jenisProduk(kategori) && (
+            <button type="button" aria-expanded={lihatBaju} aria-controls="panggung-pesan" aria-label="Lihat gambar baju" onClick={() => setLihatBaju(!lihatBaju)} className="pesan-mini">
+              <BajuBertitik {...pratinjau} jenis={jenisProduk(kategori)} viewBox="30 30 340 366" className="h-full w-full" />
+              <span className="pesan-mini-ikon">{lihatBaju ? <IkonSudutBawah /> : <IkonPerbesar />}</span>
+            </button>
+          )}
           <p className="min-w-0 flex-1 leading-tight">
             {estimasi ? (
               <>
-                <span className="block whitespace-nowrap font-display text-xl font-bold tracking-tight tabular-nums sm:text-2xl xl:text-3xl"><RupiahBergerak nilai={totalPcs > 0 ? estimasi.total : estimasi.hargaSatuan} /></span>
-                <span className="mt-0.5 block text-[13px] tabular-nums text-slate-300 sm:text-sm">{totalPcs > 0 ? <>{totalPcs} pcs, <span className="whitespace-nowrap">{formatRupiah(estimasi.hargaSatuan)} per pcs</span></> : 'Perkiraan per pcs'}</span>
+                <span className="block whitespace-nowrap font-display text-lg font-bold tracking-tight tabular-nums sm:text-2xl xl:text-3xl"><RupiahBergerak nilai={totalPcs > 0 ? estimasi.total : estimasi.hargaSatuan} /></span>
+                <span className="mt-0.5 block text-[13px] tabular-nums text-slate-300 sm:text-sm">{totalPcs > 0 ? <>{totalPcs} pcs <span className="whitespace-nowrap">x {formatRupiah(estimasi.hargaSatuan)}</span></> : 'Perkiraan per pcs'}</span>
               </>
             ) : <span className="text-sm text-slate-300">{kategori ? 'Harga produk ini dikonfirmasi admin.' : 'Harga muncul setelah pakaian dipilih.'}</span>}
           </p>
           {lanjut
-            ? <Button key={lanjut[1]} variant="accent" size="lg" className="pesan-lanjut shrink-0" onClick={() => keBagian(lanjut[0])}>{lanjut[1]}</Button>
+            ? <Button key={lanjut[1]} variant="accent" size="lg" className="pesan-lanjut shrink-0" onClick={() => { setLihatBaju(false); keBagian(lanjut[0]); }}>{lanjut[1]}</Button>
             : <Button key="kirim" type="submit" variant="accent" size="lg" loading={loading} className="pesan-lanjut shrink-0">{ubah ? 'Simpan perubahan' : 'Kirim pesanan'}</Button>}
         </div>
       </PanggungPesan>
