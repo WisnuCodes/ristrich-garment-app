@@ -2,6 +2,69 @@
 
 @tailwind base;
 @tailwind components;
+/*
+ * Tombol Ristrich: label kain yang dijahit di tepinya. Jahitannya hanya ada di tombol utama.
+ * Ditekan, tombol turun dan jahitannya masuk seperti kain yang tertekan.
+ * Sengaja di luar @layer: nama kelasnya dirangkai di Button.jsx, jadi Tailwind akan membuangnya.
+ * Letaknya sebelum utilities supaya kelas seperti w-full tetap bisa menimpa.
+ */
+.tombol {
+  @apply relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-lg border border-transparent text-center font-semibold leading-tight;
+  transition: background-color 160ms, border-color 160ms, color 160ms, transform 120ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.tombol-isi {
+  @apply inline-flex items-center justify-center gap-2;
+}
+.tombol-isi > .MuiSvgIcon-root,
+.tombol > .MuiSvgIcon-root {
+  font-size: 19px;
+}
+.tombol-tindih {
+  @apply absolute inset-0 grid place-items-center;
+}
+.tombol-sm { @apply min-h-9 px-3 text-[13px]; }
+.tombol-md { @apply min-h-11 px-4 text-sm; }
+.tombol-lg { @apply min-h-12 px-5 text-[15px]; }
+.tombol-ikon { @apply w-11 px-0; }
+.tombol-sm.tombol-ikon { @apply w-9; }
+@media (pointer: coarse) {
+  .tombol-sm { @apply min-h-11; }
+  .tombol-sm.tombol-ikon { @apply w-11; }
+}
+
+.tombol-primary { @apply bg-slate-950 text-white hover:bg-slate-800; --jahit: #f59e0b; }
+.tombol-accent { @apply bg-amber-500 text-slate-950 hover:bg-amber-400; --jahit: #78350f; }
+.tombol-danger { @apply bg-rose-700 text-white hover:bg-rose-800; --jahit: #fecdd3; }
+.tombol-secondary,
+.tombol-outline { @apply border-slate-500 bg-white text-slate-900 hover:border-slate-900 hover:bg-slate-50; }
+.tombol-terang { @apply bg-white text-slate-950 hover:bg-slate-200; }
+.tombol-halus { @apply bg-slate-100 text-slate-800 hover:bg-slate-200; }
+.tombol-halus-bahaya { @apply bg-rose-50 text-rose-800 hover:bg-rose-100; }
+.tombol-ghost { @apply text-slate-700 hover:bg-slate-100 hover:text-slate-950; }
+
+.tombol-primary::after,
+.tombol-accent::after,
+.tombol-danger::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed var(--jahit);
+  border-radius: 5px;
+  opacity: 0.45;
+  pointer-events: none;
+  transition: inset 120ms, opacity 160ms;
+}
+.tombol:hover::after { opacity: 0.9; }
+.tombol:active:not(:disabled)::after { inset: 5px; }
+.tombol:disabled { @apply cursor-not-allowed; }
+.tombol:disabled:not([aria-busy]) { @apply border-transparent bg-slate-200 text-slate-600; }
+.tombol:disabled:not([aria-busy])::after { display: none; }
+.tombol[aria-busy] { cursor: progress; }
+.tombol:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.bg-slate-900 .tombol:focus-visible,
+.bg-slate-950 .tombol:focus-visible { outline-color: #fbbf24; }
+
 @tailwind utilities;
 
 :root {
@@ -60,69 +123,6 @@ input:-webkit-autofill:active {
 /* Bawaan browser membuat fieldset tidak mau menyempit di layar kecil. */
 fieldset {
   min-width: 0;
-}
-
-/*
- * Tombol Ristrich: label kain yang dijahit di tepinya. Jahitannya hanya ada di tombol utama.
- * Ditekan, tombol turun dan jahitannya masuk seperti kain yang tertekan.
- */
-@layer components {
-  .tombol {
-    @apply relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-lg border border-transparent text-center font-semibold leading-tight;
-    transition: background-color 160ms, border-color 160ms, color 160ms, transform 120ms;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .tombol-isi {
-    @apply inline-flex items-center justify-center gap-2;
-  }
-  .tombol-isi > .MuiSvgIcon-root,
-  .tombol > .MuiSvgIcon-root {
-    font-size: 19px;
-  }
-  .tombol-tindih {
-    @apply absolute inset-0 grid place-items-center;
-  }
-  .tombol-sm { @apply min-h-9 px-3 text-[13px]; }
-  .tombol-md { @apply min-h-11 px-4 text-sm; }
-  .tombol-lg { @apply min-h-12 px-5 text-[15px]; }
-  .tombol-ikon { @apply w-11 px-0; }
-  .tombol-sm.tombol-ikon { @apply w-9; }
-  @media (pointer: coarse) {
-    .tombol-sm { @apply min-h-11; }
-    .tombol-sm.tombol-ikon { @apply w-11; }
-  }
-
-  .tombol-primary { @apply bg-slate-950 text-white hover:bg-slate-800; --jahit: #f59e0b; }
-  .tombol-accent { @apply bg-amber-500 text-slate-950 hover:bg-amber-400; --jahit: #78350f; }
-  .tombol-danger { @apply bg-rose-700 text-white hover:bg-rose-800; --jahit: #fecdd3; }
-  .tombol-secondary,
-  .tombol-outline { @apply border-slate-500 bg-white text-slate-900 hover:border-slate-900 hover:bg-slate-50; }
-  .tombol-terang { @apply bg-white text-slate-950 hover:bg-slate-200; }
-  .tombol-halus { @apply bg-slate-100 text-slate-800 hover:bg-slate-200; }
-  .tombol-halus-bahaya { @apply bg-rose-50 text-rose-800 hover:bg-rose-100; }
-  .tombol-ghost { @apply text-slate-700 hover:bg-slate-100 hover:text-slate-950; }
-
-  .tombol-primary::after,
-  .tombol-accent::after,
-  .tombol-danger::after {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    border: 1px dashed var(--jahit);
-    border-radius: 5px;
-    opacity: 0.45;
-    pointer-events: none;
-    transition: inset 120ms, opacity 160ms;
-  }
-  .tombol:hover::after { opacity: 0.9; }
-  .tombol:active:not(:disabled)::after { inset: 5px; }
-  .tombol:disabled { @apply cursor-not-allowed; }
-  .tombol:disabled:not([aria-busy]) { @apply border-transparent bg-slate-200 text-slate-600; }
-  .tombol:disabled:not([aria-busy])::after { display: none; }
-  .tombol[aria-busy] { cursor: progress; }
-  .tombol:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
-  .bg-slate-900 .tombol:focus-visible,
-  .bg-slate-950 .tombol:focus-visible { outline-color: #fbbf24; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
