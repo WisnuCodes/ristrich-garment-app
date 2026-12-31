@@ -1,12 +1,26 @@
 import { create } from 'zustand';
 import api from '../services/api';
 
-const KOSONG = { notifikasi: [], belumDibaca: 0, chatBelumDibaca: 0, chatTerbuka: false, draf: {}, ruang: {} };
+const KOSONG = { notifikasi: null, gagalMuat: false, sekilas: [], belumDibaca: 0, chatBelumDibaca: 0, chatTerbuka: false, draf: {}, ruang: {} };
 const baca = ({ data }) => ({
   notifikasi: data.notifikasi,
+  gagalMuat: false,
   belumDibaca: data.belum_dibaca,
   chatBelumDibaca: data.chat_belum_dibaca,
 });
+
+let nomorSekilas = 0;
+const tambahSekilas = (lama, baru) => [...lama, ...baru.map((k) => ({ ...k, kunci: ++nomorSekilas }))].slice(-3);
+
+/** Kabar yang belum ada di muatan sebelumnya. Muatan pertama tidak dihitung baru. */
+function kabarBaru(s, isi) {
+  if (!s.notifikasi) return [];
+  const lama = new Set(s.notifikasi.map((n) => n.id));
+  const baru = isi.notifikasi.filter((n) => !n.dibaca && !lama.has(n.id)).reverse();
+  const chatTampak = s.chatTerbuka || window.location.pathname === '/admin/chat';
+  if (isi.chatBelumDibaca <= s.chatBelumDibaca || chatTampak) return baru;
+  return [...baru, { chat: isi.chatBelumDibaca }];
+}
 
 export const useKabarStore = create((set) => ({
   ...KOSONG,
@@ -20,9 +34,11 @@ export const useKabarStore = create((set) => ({
 
   muat: async () => {
     try {
-      set(baca(await api.get('/kabar')));
+      const isi = baca(await api.get('/kabar'));
+      set((s) => ({ ...isi, sekilas: tambahSekilas(s.sekilas.filter((k) => !k.chat || isi.chatBelumDibaca), kabarBaru(s, isi)) }));
     } catch {
       // Lonceng tetap menampilkan isi terakhir; pembaruan berikutnya mencoba lagi.
+      set({ gagalMuat: true });
     }
   },
 
@@ -33,6 +49,8 @@ export const useKabarStore = create((set) => ({
       // Sama seperti muat().
     }
   },
+
+  buangSekilas: (kunci) => set((s) => ({ sekilas: s.sekilas.filter((k) => k.kunci !== kunci) })),
 
   segarkanChat: () => set((s) => ({ tikChat: s.tikChat + 1 })),
 
@@ -47,3 +65,6 @@ export const useKabarStore = create((set) => ({
 
   kosongkan: () => set(KOSONG),
 }));
+
+/** Kartu singkat di sudut layar untuk hasil tindakan pengguna. */
+export const beriTahu = (judul, galat = false) => useKabarStore.setState((s) => ({ sekilas: tambahSekilas(s.sekilas, [{ judul, galat, hasil: true }]) }));
