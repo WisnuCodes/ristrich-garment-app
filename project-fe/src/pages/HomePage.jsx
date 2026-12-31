@@ -6,11 +6,12 @@ import { gayaKain } from '../components/molecules/AdeganLacak';
 import Busana, { Ukuran, WARNA_JENIS } from '../components/molecules/Busana';
 import KalkulatorHarga from '../components/organisms/KalkulatorHarga';
 import Perakitan from '../components/organisms/Perakitan';
+import RelProduk from '../components/organisms/RelProduk';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
 import RupiahBergerak from '../components/atoms/RupiahBergerak';
 import TautanPortofolio from '../components/atoms/TautanPortofolio';
 import { IkonPanahKanan, IkonPanahKiri, IkonProduk, IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
-import { FABRIC_COLORS, formatRupiah } from '../constants/orderOptions';
+import { FABRIC_COLORS } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
 import { useProduk } from '../hooks/useProduk';
@@ -192,29 +193,12 @@ export default function HomePage() {
       </section>
 
       {daftar.length > 0 && (
-        <section aria-labelledby="produk-title" className="overflow-clip bg-white py-20 lg:py-28">
-          <div className={WADAH}>
-            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-              <h2 id="produk-title" className={JUDUL}>Pilih pakaian, lihat harganya</h2>
-              <Link to="/layanan" className={TAUTAN}>Bahan dan tabel ukuran</Link>
-            </div>
-            <ul className="mt-12 grid grid-cols-2 gap-y-12 md:grid-cols-3 lg:grid-cols-6">
-              {daftar.slice(0, 6).map((p, i) => {
-                const j = jenisProduk(p.nama_layanan);
-                return (
-                  <li key={p.id} className="rel-baju" style={{ '--i': i }}>
-                    <Link to={`/layanan/${p.id}`} className="group block h-full px-2 pb-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
-                      {j
-                        ? <Busana jenis={j} warna={WARNA_JENIS[j]} gantungan viewBox="20 0 360 400" className="rel-ayun w-full" />
-                        : <img src={p.gambar_url} alt="" loading="lazy" className="aspect-[9/10] w-full object-cover pt-6" />}
-                      <h3 className="mt-5 text-base font-bold leading-snug text-slate-950 decoration-amber-500 decoration-2 underline-offset-4 group-hover:underline">{p.nama_layanan}</h3>
-                      <p className="mt-1 text-base tabular-nums text-slate-800">mulai {formatRupiah(p.harga_dasar)}</p>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+        <section aria-labelledby="produk-title" className="overflow-clip bg-white pt-20 text-slate-950 lg:pt-28">
+          <div className={`${WADAH} flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pb-10 lg:pb-12`}>
+            <h2 id="produk-title" className={JUDUL}>Pilih pakaian, lihat harganya</h2>
+            <Link to="/layanan" className={TAUTAN}>Bahan dan tabel ukuran</Link>
           </div>
+          <RelProduk daftar={daftar.slice(0, 6)} />
         </section>
       )}
 
