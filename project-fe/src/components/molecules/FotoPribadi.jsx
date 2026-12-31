@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Dialog from '@mui/material/Dialog';
-import Close from '@mui/icons-material/Close';
+import { IkonTutup } from '../atoms/ikon';
 import api from '../../services/api';
 
 /** Foto di penyimpanan privat butuh token, jadi diambil lewat API dan bukan <img src>. */
@@ -41,7 +41,7 @@ export default function FotoPribadi({ url, alt, className = 'h-40 w-40' }) {
       <Dialog open={besar} onClose={() => setBesar(false)} maxWidth={false} aria-label={alt} PaperProps={{ sx: { borderRadius: '12px', m: 1.5, position: 'relative' } }}>
         <img src={src} alt={alt} className="block max-h-[88dvh] max-w-full object-contain" />
         <button type="button" aria-label="Tutup foto" onClick={() => setBesar(false)} className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-lg bg-white text-slate-900 hover:bg-slate-100">
-          <Close />
+          <IkonTutup />
         </button>
       </Dialog>
     </>

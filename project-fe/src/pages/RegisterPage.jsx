@@ -4,7 +4,7 @@ import AuthLayout from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
 import { useAuth } from '../hooks/useAuth';
-import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
+import { IkonGalat } from '../components/atoms/ikon';
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -71,7 +71,7 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="space-y-2.5">
         {generalError && (
           <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
-            <ErrorOutlineOutlinedIcon sx={{ fontSize: 16, color: '#e11d48', mt: 0.2 }} />
+            <IkonGalat sx={{ fontSize: 16, color: '#e11d48', mt: 0.2 }} />
             <span>{generalError}</span>
           </div>
         )}

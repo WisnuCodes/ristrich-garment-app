@@ -3,8 +3,7 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import { IkonHapus, IkonTambah } from '../atoms/ikon';
 import AdminButton from '../atoms/AdminButton';
 import Input from '../atoms/Input';
 import Textarea from '../atoms/Textarea';
@@ -125,14 +124,14 @@ export default function ProdukDialog({ produk, onClose, onSaved }) {
                     <button type="button" aria-label={`Hapus bahan ${b.nama || i + 1}`} disabled={bahan.length === 1}
                       onClick={() => setBahan(bahan.filter((_, n) => n !== i))}
                       className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-rose-50 hover:text-rose-800 disabled:cursor-not-allowed disabled:opacity-40">
-                      <DeleteOutlineOutlinedIcon fontSize="small" />
+                      <IkonHapus fontSize="small" />
                     </button>
                   </li>
                 ))}
               </ul>
               {salahBahan && <p className="mt-1.5 text-xs font-medium text-rose-600">{salahBahan}</p>}
               <p className="mb-3 mt-1.5 text-xs text-slate-500">Isi 0 jika harganya sama dengan harga dasar. Bahan baru otomatis muncul di halaman Stok.</p>
-              <AdminButton compact disabled={bahan.length >= 20} onClick={() => setBahan([...bahan, BAHAN_KOSONG])}><AddIcon /> Tambah bahan</AdminButton>
+              <AdminButton compact disabled={bahan.length >= 20} onClick={() => setBahan([...bahan, BAHAN_KOSONG])}><IkonTambah /> Tambah bahan</AdminButton>
             </div>
           </Bagian>
 

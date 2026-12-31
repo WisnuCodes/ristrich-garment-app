@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom';
 import ListSubheader from '@mui/material/ListSubheader';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import ExpandMore from '@mui/icons-material/ExpandMore';
-import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
-import ManageAccountsOutlined from '@mui/icons-material/ManageAccountsOutlined';
+import { IkonAkun, IkonKeluar, IkonSudutBawah } from '../atoms/ikon';
 import Inisial from '../atoms/Inisial';
 import { useAuthStore } from '../../stores/authStore';
 
@@ -30,7 +28,7 @@ export default function MenuAkun() {
       >
         <Inisial nama={nama} ukuran="kecil" />
         <span className="hidden max-w-28 truncate md:block">{nama.split(/\s+/)[0]}</span>
-        <ExpandMore className={`!hidden !text-[18px] text-slate-500 transition-transform motion-reduce:transition-none md:!block ${jangkar ? 'rotate-180' : ''}`} />
+        <IkonSudutBawah className={`!hidden !text-[18px] text-slate-500 transition-transform motion-reduce:transition-none md:!block ${jangkar ? 'rotate-180' : ''}`} />
       </button>
       <Menu
         className={admin ? 'admin-frame' : ''}
@@ -50,10 +48,10 @@ export default function MenuAkun() {
           <p className="break-all text-[13px] text-slate-600">{user?.email}</p>
         </ListSubheader>
         <MenuItem component={Link} to="/akun" onClick={tutup} sx={baris}>
-          <ManageAccountsOutlined fontSize="small" className="text-slate-500" /> Profil dan kata sandi
+          <IkonAkun fontSize="small" className="text-slate-500" /> Profil dan kata sandi
         </MenuItem>
         <MenuItem onClick={() => { tutup(); logout(); }} sx={{ ...baris, color: '#9f1239' }}>
-          <LogoutOutlined fontSize="small" /> Keluar
+          <IkonKeluar fontSize="small" /> Keluar
         </MenuItem>
       </Menu>
     </>

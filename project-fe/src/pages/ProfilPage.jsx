@@ -2,15 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
-import ContentCutIcon from '@mui/icons-material/ContentCut';
-import PrecisionManufacturingOutlinedIcon from '@mui/icons-material/PrecisionManufacturingOutlined';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
-import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
-import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
-import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
+import { IkonGedung, IkonGunting, IkonLabel, IkonLokasi, IkonMesinJahit, IkonOrang, IkonPerisai, IkonSurat, IkonTelepon } from '../components/atoms/ikon';
 import { ALAMAT_WORKSHOP, EMAIL, WA_NOMOR } from '../constants/kontak';
 
 export default function ProfilPage() {
@@ -74,7 +66,7 @@ export default function ProfilPage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
         <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
           <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center mb-4">
-            <BusinessOutlinedIcon sx={{ fontSize: 20 }} />
+            <IkonGedung sx={{ fontSize: 20 }} />
           </div>
           <h3 className="text-sm font-bold text-slate-900 uppercase font-display mb-1">
             Entitas Bisnis Resmi
@@ -86,7 +78,7 @@ export default function ProfilPage() {
 
         <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
           <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center mb-4">
-            <FactCheckOutlinedIcon sx={{ fontSize: 20 }} />
+            <IkonLabel sx={{ fontSize: 20 }} />
           </div>
           <h3 className="text-sm font-bold text-slate-900 uppercase font-display mb-1">
             3-Tier Quality Control
@@ -98,7 +90,7 @@ export default function ProfilPage() {
 
         <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
           <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center mb-4">
-            <GroupsOutlinedIcon sx={{ fontSize: 20 }} />
+            <IkonOrang sx={{ fontSize: 20 }} />
           </div>
           <h3 className="text-sm font-bold text-slate-900 uppercase font-display mb-1">
             Penjahit Berpengalaman
@@ -211,15 +203,15 @@ export default function ProfilPage() {
 
             <div className="mt-6 space-y-3 text-xs text-slate-700">
               <div className="flex items-start gap-3">
-                <LocationOnOutlinedIcon sx={{ fontSize: 18, color: '#f59e0b', mt: 0.2 }} />
+                <IkonLokasi sx={{ fontSize: 18, color: '#f59e0b', mt: 0.2 }} />
                 <span>{ALAMAT_WORKSHOP}</span>
               </div>
               <div className="flex items-center gap-3">
-                <PhoneOutlinedIcon sx={{ fontSize: 18, color: '#f59e0b' }} />
+                <IkonTelepon sx={{ fontSize: 18, color: '#f59e0b' }} />
                 <span className="font-mono">+{WA_NOMOR} (WhatsApp)</span>
               </div>
               <div className="flex items-center gap-3">
-                <EmailOutlinedIcon sx={{ fontSize: 18, color: '#f59e0b' }} />
+                <IkonSurat sx={{ fontSize: 18, color: '#f59e0b' }} />
                 <span className="font-mono">{EMAIL}</span>
               </div>
             </div>
@@ -227,7 +219,7 @@ export default function ProfilPage() {
 
           <div className="flex flex-col items-center justify-center bg-slate-50 p-6 rounded-xl border border-slate-200 text-center">
             <div className="w-12 h-12 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-bold mb-3">
-              <ContentCutIcon sx={{ fontSize: 24 }} />
+              <IkonGunting sx={{ fontSize: 24 }} />
             </div>
             <h4 className="text-sm font-bold text-slate-900">Konsultasi Desain & Sampel Bahan</h4>
             <p className="text-2xs text-slate-500 mt-1 max-w-xs">

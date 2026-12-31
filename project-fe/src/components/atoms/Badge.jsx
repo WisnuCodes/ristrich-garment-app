@@ -1,13 +1,11 @@
-import Check from '@mui/icons-material/Check';
-import Close from '@mui/icons-material/Close';
-import Schedule from '@mui/icons-material/Schedule';
+import { IkonCek, IkonJam, IkonTutup } from './ikon';
 
 const TANDA = {
   default: ['bg-slate-200 text-slate-700'],
-  warning: ['bg-amber-500 text-slate-950', Schedule],
-  primary: ['border border-slate-900 bg-white text-slate-900', Check],
-  success: ['bg-slate-950 text-amber-400', Check],
-  danger: ['bg-rose-800 text-white', Close],
+  warning: ['bg-amber-500 text-slate-950', IkonJam],
+  primary: ['border border-slate-900 bg-white text-slate-900', IkonCek],
+  success: ['bg-slate-950 text-amber-400', IkonCek],
+  danger: ['bg-rose-800 text-white', IkonTutup],
 };
 
 /** Status: tanda kotak seperti logo RG, lalu tulisannya. `tahap` mengganti ikon dengan nomor tahap produksi. */

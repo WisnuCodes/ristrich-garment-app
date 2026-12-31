@@ -1,9 +1,8 @@
-import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
-import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
+import { IkonBerhasil, IkonGalat } from '../atoms/ikon';
 
 export default function Pemberitahuan({ sukses = false, children }) {
   if (!children) return null;
-  const Ikon = sukses ? CheckCircleOutlined : ErrorOutlineOutlinedIcon;
+  const Ikon = sukses ? IkonBerhasil : IkonGalat;
   return (
     <div
       role={sukses ? 'status' : 'alert'}

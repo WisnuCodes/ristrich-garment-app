@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import SearchIcon from '@mui/icons-material/Search';
-import CloseIcon from '@mui/icons-material/Close';
+import { IkonCari, IkonTutup } from '../atoms/ikon';
 import Button from '../atoms/Button';
 
 export function SearchResiInput({
@@ -41,7 +40,7 @@ export function SearchResiInput({
           }`}
         >
           <div className="pl-3 pr-2 text-slate-500" aria-hidden="true">
-            <SearchIcon sx={{ fontSize: 18 }} />
+            <IkonCari sx={{ fontSize: 18 }} />
           </div>
           <input
             ref={input}
@@ -70,7 +69,7 @@ export function SearchResiInput({
                 dark ? 'text-slate-400 hover:text-white' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <CloseIcon sx={{ fontSize: 16 }} />
+              <IkonTutup sx={{ fontSize: 16 }} />
             </button>
           )}
           {!banner && <Button

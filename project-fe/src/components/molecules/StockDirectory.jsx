@@ -1,7 +1,6 @@
 ﻿import { useState } from 'react';
 import Dialog from '@mui/material/Dialog';
-import Close from '@mui/icons-material/Close';
-import Search from '@mui/icons-material/Search';
+import { IkonCari, IkonTutup } from '../atoms/ikon';
 import { stockLabel } from '../../hooks/useStokBahan';
 import { SIZE_CHART } from '../../constants/orderOptions';
 
@@ -30,14 +29,14 @@ export default function StockDirectory({ items, failed, refresh }) {
     <>
       <button type="button" onClick={() => setOpen(true)}
         className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-slate-700 hover:underline underline-offset-4">
-        <Search fontSize="small" /> Lihat stok semua bahan
+        <IkonCari fontSize="small" /> Lihat stok semua bahan
       </button>
       <Dialog open={open} onClose={close} fullWidth maxWidth="sm" aria-labelledby="stock-title"
         PaperProps={{ sx: { m: 1.5, width: 'calc(100% - 24px)', borderRadius: '16px', maxHeight: '85dvh' } }}>
         <div className="p-4 sm:p-6 border-b border-slate-200">
           <div className="flex justify-between items-center">
             <h2 id="stock-title" className="font-bold text-xl text-slate-950">Stok bahan</h2>
-            <button type="button" aria-label="Tutup daftar stok" onClick={close} className="w-11 h-11 rounded-lg hover:bg-slate-100"><Close /></button>
+            <button type="button" aria-label="Tutup daftar stok" onClick={close} className="w-11 h-11 rounded-lg hover:bg-slate-100"><IkonTutup /></button>
           </div>
           <p className="text-sm text-slate-600 mb-4">Cari bahan untuk melihat ukuran yang tersedia.</p>
           <input type="search" autoFocus aria-label="Cari bahan" value={query} onChange={e => setQuery(e.target.value)}

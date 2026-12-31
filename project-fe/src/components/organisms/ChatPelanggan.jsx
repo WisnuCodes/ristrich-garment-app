@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
-import Close from '@mui/icons-material/Close';
+import { IkonChat, IkonTutup } from '../atoms/ikon';
 import Hitungan from '../atoms/Hitungan';
 import Inisial from '../atoms/Inisial';
 import RuangChat, { SedangMengetik } from './RuangChat';
@@ -61,7 +60,7 @@ export default function ChatPelanggan() {
         aria-label={chatBelumDibaca ? `Chat admin, ${chatBelumDibaca} pesan belum dibaca` : 'Chat admin'}
         className="fixed bottom-4 right-4 z-30 inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-semibold text-white hover:bg-slate-800 sm:bottom-6 sm:right-6 sm:px-4"
       >
-        <ChatBubbleOutlineOutlined fontSize="small" className="text-amber-400" />
+        <IkonChat fontSize="small" className="text-amber-400" />
         <span className="hidden sm:inline">Chat admin</span>
         <Hitungan jumlah={chatBelumDibaca} className="absolute -right-2 -top-2 ring-2 ring-white" />
       </button>
@@ -83,7 +82,7 @@ export default function ChatPelanggan() {
           <p className="text-xs leading-5 text-slate-300"><SedangMengetik lainnya="Dibalas Senin-Sabtu, 08.00-17.00 WIB" /></p>
         </div>
         <button type="button" onClick={tutupChat} aria-label="Tutup chat" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-slate-800">
-          <Close />
+          <IkonTutup />
         </button>
       </header>
       <RuangChat alamat="/chat" fokus kosong={<Pembuka />} />

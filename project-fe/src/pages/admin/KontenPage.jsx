@@ -8,11 +8,7 @@ import Spinner from '../../components/atoms/Spinner';
 import ProdukDialog from '../../components/organisms/ProdukDialog';
 import { formatRupiah } from '../../constants/orderOptions';
 import { catalogService } from '../../services/trackingService';
-import PermMediaOutlinedIcon from '@mui/icons-material/PermMediaOutlined';
-import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
-import AddIcon from '@mui/icons-material/Add';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import { IkonFoto, IkonGantungan, IkonHapus, IkonTambah, IkonUbah } from '../../components/atoms/ikon';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -202,7 +198,7 @@ export default function KontenPage() {
               variant="primary"
               onClick={() => setModalPortoOpen(true)}
             >
-              <AddIcon />
+              <IkonTambah />
               Tambah portofolio
             </AdminButton>
           ) : (
@@ -210,7 +206,7 @@ export default function KontenPage() {
               variant="primary"
               onClick={() => setProdukDibuka({})}
             >
-              <AddIcon />
+              <IkonTambah />
               Tambah produk
             </AdminButton>
           )}
@@ -229,7 +225,7 @@ export default function KontenPage() {
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
-          <PermMediaOutlinedIcon sx={{ fontSize: 19 }} />
+          <IkonFoto sx={{ fontSize: 19 }} />
           <span>Galeri Portofolio ({portofolios.length})</span>
         </button>
 
@@ -243,7 +239,7 @@ export default function KontenPage() {
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
-          <LayersOutlinedIcon sx={{ fontSize: 19 }} />
+          <IkonGantungan sx={{ fontSize: 19 }} />
           <span>Produk ({layanans.length})</span>
         </button>
       </div>
@@ -261,7 +257,7 @@ export default function KontenPage() {
         /* Portofolio Tab Content */
         portofolios.length === 0 ? (
           <div data-ui="feedback-state" className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
-            <PermMediaOutlinedIcon sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
+            <IkonFoto sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
             <h3 className="text-sm font-bold text-slate-800 mt-2">Belum Ada Portofolio</h3>
             <p className="text-2xs text-slate-400 mt-1">Tambahkan dokumentasi hasil jahitan pertama Anda.</p>
           </div>
@@ -314,7 +310,7 @@ export default function KontenPage() {
                     compact
                     onClick={() => openEditPorto(item)}
                   >
-                    <EditOutlinedIcon />
+                    <IkonUbah />
                     <span>Edit</span>
                   </AdminButton>
                   <AdminButton
@@ -322,7 +318,7 @@ export default function KontenPage() {
                     compact
                     onClick={() => handleDeletePorto(item.id)}
                   >
-                    <DeleteOutlineOutlinedIcon />
+                    <IkonHapus />
                     <span>Hapus</span>
                   </AdminButton>
                 </div>
@@ -334,7 +330,7 @@ export default function KontenPage() {
         /* Layanan Tab Content */
         layanans.length === 0 ? (
           <div data-ui="feedback-state" className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
-            <LayersOutlinedIcon sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
+            <IkonGantungan sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
             <h3 className="text-sm font-bold text-slate-800 mt-2">Belum ada produk</h3>
             <p className="text-2xs text-slate-400 mt-1">Tambahkan paket konveksi baru untuk klien Anda.</p>
           </div>
@@ -393,7 +389,7 @@ export default function KontenPage() {
                     compact
                     onClick={() => setProdukDibuka(item)}
                   >
-                    <EditOutlinedIcon />
+                    <IkonUbah />
                     <span>Edit</span>
                   </AdminButton>
                   <AdminButton
@@ -401,7 +397,7 @@ export default function KontenPage() {
                     compact
                     onClick={() => handleDeleteLayanan(item.id)}
                   >
-                    <DeleteOutlineOutlinedIcon />
+                    <IkonHapus />
                     <span>Hapus</span>
                   </AdminButton>
                 </div>

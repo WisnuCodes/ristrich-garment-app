@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import ChevronLeft from '@mui/icons-material/ChevronLeft';
-import ChevronRight from '@mui/icons-material/ChevronRight';
+import { IkonSudutKanan, IkonSudutKiri } from '../../components/atoms/ikon';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import Spinner from '../../components/atoms/Spinner';
@@ -87,9 +86,9 @@ export default function KalenderPage() {
           <p className="mt-1 text-sm text-slate-600">Pesanan muncul pada tanggal target selesainya. Pilih pesanan untuk membuka dan mengubah jadwalnya.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <AdminButton aria-label="Bulan sebelumnya" onClick={() => pindah(geser(bulan, -1))}><ChevronLeft /></AdminButton>
+          <AdminButton aria-label="Bulan sebelumnya" onClick={() => pindah(geser(bulan, -1))}><IkonSudutKiri /></AdminButton>
           <h2 aria-live="polite" className="min-w-36 text-center font-semibold">{namaBulan}</h2>
-          <AdminButton aria-label="Bulan berikutnya" onClick={() => pindah(geser(bulan, 1))}><ChevronRight /></AdminButton>
+          <AdminButton aria-label="Bulan berikutnya" onClick={() => pindah(geser(bulan, 1))}><IkonSudutKanan /></AdminButton>
           {bulan !== bulanIni && <AdminButton onClick={() => pindah(bulanIni)}>Bulan ini</AdminButton>}
         </div>
       </header>

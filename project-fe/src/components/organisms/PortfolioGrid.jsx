@@ -1,9 +1,7 @@
 ﻿import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Dialog from '@mui/material/Dialog';
-import ZoomIn from '@mui/icons-material/ZoomIn';
-import Close from '@mui/icons-material/Close';
-import ArrowForward from '@mui/icons-material/ArrowForward';
+import { IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
 import { usePortofolio } from '../../hooks/usePortofolio';
 import Spinner from '../atoms/Spinner';
 
@@ -28,14 +26,14 @@ export function ProjectPhoto({ item, detail = false }) {
         <img src={src} alt={item.judul} loading={detail ? 'eager' : 'lazy'} onError={() => setFailed(true)}
           className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
         <span className="absolute right-3 bottom-3 flex items-center gap-2 rounded-lg bg-white p-2 text-xs font-semibold group-hover:bg-amber-400 group-focus-visible:bg-amber-400">
-          <ZoomIn fontSize="small" />{detail && 'Perbesar foto'}
+          <IkonPerbesar fontSize="small" />{detail && 'Perbesar foto'}
         </span>
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} maxWidth="lg" aria-label={item.judul}>
         <div className="relative bg-slate-950 text-white overflow-auto">
           <button aria-label="Tutup foto" onClick={() => setOpen(false)}
             className="absolute top-3 right-3 bg-slate-900 rounded-lg p-2.5 hover:bg-slate-700">
-            <Close />
+            <IkonTutup />
           </button>
           <img src={src} alt={item.judul} className="w-full max-h-[72dvh] object-contain" />
           <div className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
@@ -62,7 +60,7 @@ export function ProjectCards({ items }) {
             <h3 className="mt-2 text-lg font-bold font-display tracking-tight leading-snug break-words group-hover:underline underline-offset-4">{item.judul}</h3>
             <p className="mt-2 mb-5 text-sm text-slate-600 leading-relaxed line-clamp-2">{item.deskripsi_singkat}</p>
             <span className="mt-auto border-t border-slate-200 flex items-center justify-between py-4 text-sm font-semibold">
-              Lihat detail <ArrowForward fontSize="small" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+              Lihat detail <IkonPanahKanan fontSize="small" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
             </span>
           </Link>
         </article>

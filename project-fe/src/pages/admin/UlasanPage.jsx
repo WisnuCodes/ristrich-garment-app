@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import { IkonSembunyi } from '../../components/atoms/ikon';
 import PindahHalaman from '../../components/molecules/PindahHalaman';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
@@ -31,7 +31,7 @@ function BarisUlasan({ awal }) {
     <li className="p-4 text-sm sm:p-5">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{ulasan.kode_resi}, {ulasan.pelanggan}</p>
-        <Badge variant={ulasan.tampil ? 'success' : 'default'} ikon={ulasan.tampil ? undefined : VisibilityOff}>{ulasan.tampil ? 'Tampil di situs' : 'Disembunyikan'}</Badge>
+        <Badge variant={ulasan.tampil ? 'success' : 'default'} ikon={ulasan.tampil ? undefined : IkonSembunyi}>{ulasan.tampil ? 'Tampil di situs' : 'Disembunyikan'}</Badge>
       </div>
       <IsiUlasan ulasan={ulasan} />
       {balasan === null ? (

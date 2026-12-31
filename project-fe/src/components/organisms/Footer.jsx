@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { IkonWhatsApp } from '../atoms/ikon';
 import { ALAMAT_WORKSHOP, EMAIL, TELEPON, waLink } from '../../constants/kontak';
 
 const linkClass =
@@ -81,7 +81,7 @@ export function Footer() {
               rel="noopener noreferrer"
               className="mt-6 inline-flex items-center gap-2 min-h-[48px] px-5 rounded-lg bg-white hover:bg-amber-50 text-slate-950 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
             >
-              <WhatsAppIcon aria-hidden="true" sx={{ fontSize: 18, color: '#15803d' }} />
+              <IkonWhatsApp aria-hidden="true" sx={{ fontSize: 18, color: '#15803d' }} />
               Chat admin di WhatsApp
             </a>
           </div>

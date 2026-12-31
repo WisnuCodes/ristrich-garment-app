@@ -6,7 +6,7 @@ import StatusBadge from '../../components/molecules/StatusBadge';
 import Spinner from '../../components/atoms/Spinner';
 import { pesananService } from '../../services/pesananService';
 import { formatDateIndo, getStatusTheme } from '../../utils/formatters';
-import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
+import { IkonPanahKanan } from '../../components/atoms/ikon';
 
 export default function DashboardPage() {
   const [data, setData] = useState(null);
@@ -46,7 +46,7 @@ export default function DashboardPage() {
           <p className="mt-1 text-sm text-slate-600">Seluruh pesanan dan progres pengerjaan di workshop.</p>
         </div>
         <AdminButton as={Link} to="/admin/pesanan" variant="primary">
-          Kelola pesanan <ArrowForwardOutlinedIcon />
+          Kelola pesanan <IkonPanahKanan />
         </AdminButton>
       </header>
       {loading ? <Spinner label="Memuat ringkasan produksi..." /> : error ? (
@@ -93,7 +93,7 @@ export default function DashboardPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h2 className="text-lg font-semibold">Stok menipis</h2>
                 <AdminButton as={Link} to="/admin/stok?menipis=1" variant="link">
-                  Atur stok <ArrowForwardOutlinedIcon />
+                  Atur stok <IkonPanahKanan />
                 </AdminButton>
               </div>
               <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
@@ -111,7 +111,7 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <h2 className="text-lg font-semibold">Pesanan terbaru</h2>
               <AdminButton as={Link} to="/admin/pesanan" variant="link">
-                Lihat semua <ArrowForwardOutlinedIcon />
+                Lihat semua <IkonPanahKanan />
               </AdminButton>
             </div>
             {!orders.length ? <p className="py-8 text-center text-slate-600">Belum ada pesanan masuk.</p> : (

@@ -11,10 +11,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useKabarStore } from '../stores/kabarStore';
 import { usePesanan } from '../hooks/usePesanan';
 import { formatDateIndo, keteranganSelesai } from '../utils/formatters';
-import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
-import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import { IkonGantungan, IkonLihat, IkonProduk, IkonTambah, IkonTruk } from '../components/atoms/ikon';
 
 function WaktuSelesai({ order }) {
   const selesai = keteranganSelesai(order);
@@ -96,7 +93,7 @@ export default function RiwayatPage() {
         <div className="flex items-center gap-3">
           <Link to="/pesan">
             <Button variant="accent" size="sm" className="font-bold">
-              <AddCircleOutlineOutlinedIcon sx={{ fontSize: 16, mr: 1 }} />
+              <IkonTambah sx={{ fontSize: 16, mr: 1 }} />
               Buat Pesanan Baru
             </Button>
           </Link>
@@ -127,7 +124,7 @@ export default function RiwayatPage() {
           </div>
         ) : filteredOrders.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500 shadow-xs">
-            <ListAltOutlinedIcon sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
+            <IkonGantungan sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
             <h3 className="text-sm font-bold text-slate-800 mt-2">
               Belum Ada Riwayat Pesanan
             </h3>
@@ -161,7 +158,8 @@ export default function RiwayatPage() {
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 font-display">
+                    <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 font-display">
+                      <IkonProduk nama={order.kategori_pakaian} />
                       {order.kategori_pakaian}
                     </h3>
                     <p className="text-xs text-slate-600 mt-0.5">
@@ -212,7 +210,7 @@ export default function RiwayatPage() {
                     onClick={() => setSelectedOrder(order)}
                     className="gap-1 text-slate-700"
                   >
-                    <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
+                    <IkonLihat sx={{ fontSize: 15 }} />
                     <span>{order.bisa_ulas && !order.ulasan ? 'Detail dan ulasan' : 'Detail'}</span>
                   </Button>
 
@@ -222,7 +220,7 @@ export default function RiwayatPage() {
 
                   <Link to={`/lacak?resi=${encodeURIComponent(order.kode_resi)}`}>
                     <Button variant="accent" size="sm" className="gap-1 font-bold">
-                      <LocalShippingOutlinedIcon sx={{ fontSize: 15 }} />
+                      <IkonTruk sx={{ fontSize: 15 }} />
                       <span>Lacak Resi</span>
                     </Button>
                   </Link>

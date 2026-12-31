@@ -1,6 +1,5 @@
 ﻿import React from 'react';
-import Add from '@mui/icons-material/Add';
-import Remove from '@mui/icons-material/Remove';
+import { IkonKurang, IkonTambah } from '../atoms/ikon';
 import { usePesananStore } from '../../stores/pesananStore';
 import { SIZE_CHART } from '../../constants/orderOptions';
 
@@ -42,7 +41,7 @@ export function SizeCounter({ error, fabric, stock, stockMessage }) {
                 </label>
                 <div className={`flex items-center border rounded-lg ${over ? 'border-rose-700' : 'border-slate-300'}`}>
                   <button type="button" className={control} onClick={() => decrementSize(size)} disabled={!qty} aria-label={`Kurangi ukuran ${size}`}>
-                    <Remove fontSize="small" />
+                    <IkonKurang fontSize="small" />
                   </button>
                   <input id={`qty-${size}`} type="number" inputMode="numeric" min="0" max={max ?? undefined}
                     value={qty || ''} placeholder="0" onChange={e => setSize(size, e.target.value)}
@@ -50,7 +49,7 @@ export function SizeCounter({ error, fabric, stock, stockMessage }) {
                     className="w-14 sm:w-20 h-11 text-center text-sm font-semibold tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none disabled:bg-slate-50 focus-visible:outline-slate-900" />
                   <button type="button" className={control + ' bg-slate-100'} disabled={sharedLimit || limit}
                     onClick={() => incrementSize(size)} aria-label={`Tambah ukuran ${size}`}>
-                    <Add fontSize="small" />
+                    <IkonTambah fontSize="small" />
                   </button>
                 </div>
                 {over && <p className="col-span-full text-sm text-rose-800" role="alert">Kurangi ukuran {size} sebanyak {qty - available} pcs.</p>}

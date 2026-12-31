@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
+import { IkonChat, IkonHapus, IkonLihat, IkonOrang, IkonOrangTambah, IkonUbah } from '../../components/atoms/ikon';
 import AdminLayout from '../../components/templates/AdminLayout';
 import Spinner from '../../components/atoms/Spinner';
 import AdminButton from '../../components/atoms/AdminButton';
@@ -9,11 +9,6 @@ import PindahHalaman from '../../components/molecules/PindahHalaman';
 import StatusBadge from '../../components/molecules/StatusBadge';
 import { pesananService } from '../../services/pesananService';
 import { formatDateIndo } from '../../utils/formatters';
-import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
-import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -184,7 +179,7 @@ export default function PelangganPage() {
             variant="primary"
             onClick={() => setModalCreateOpen(true)}
           >
-            <PersonAddOutlinedIcon />
+            <IkonOrangTambah />
             Tambah pelanggan
           </AdminButton>
         </div>
@@ -203,7 +198,7 @@ export default function PelangganPage() {
         </div>
       ) : customers.length === 0 ? (
         <div data-ui="feedback-state" className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
-          <PeopleAltOutlinedIcon sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
+          <IkonOrang sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
           <h3 className="text-sm font-bold text-slate-800 mt-2">
             Tidak Ada Data Pelanggan
           </h3>
@@ -249,7 +244,7 @@ export default function PelangganPage() {
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <AdminButton as={Link} to={`/admin/chat?pelanggan=${cust.id}`} compact>
-                          <ChatBubbleOutlineOutlined />
+                          <IkonChat />
                           <span>Chat</span>
                         </AdminButton>
                         <AdminButton
@@ -257,7 +252,7 @@ export default function PelangganPage() {
                           compact
                           onClick={() => handleOpenDetail(cust)}
                         >
-                          <VisibilityOutlinedIcon />
+                          <IkonLihat />
                           <span>Riwayat</span>
                         </AdminButton>
                         <AdminButton
@@ -265,7 +260,7 @@ export default function PelangganPage() {
                           compact
                           onClick={() => openEditModal(cust)}
                         >
-                          <EditOutlinedIcon />
+                          <IkonUbah />
                           <span>Edit</span>
                         </AdminButton>
                         <AdminButton
@@ -273,7 +268,7 @@ export default function PelangganPage() {
                           compact
                           onClick={() => handleDeleteCustomer(cust)}
                         >
-                          <DeleteOutlineOutlinedIcon />
+                          <IkonHapus />
                           <span>Hapus</span>
                         </AdminButton>
                       </div>
