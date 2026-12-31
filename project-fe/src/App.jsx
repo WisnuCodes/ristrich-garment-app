@@ -27,6 +27,7 @@ import PesananPage from './pages/admin/PesananPage';
 import PelangganPage from './pages/admin/PelangganPage';
 import StokPage from './pages/admin/StokPage';
 import KontenPage from './pages/admin/KontenPage';
+import ChatPage from './pages/admin/ChatPage';
 
 import { useKabarLangsung } from './hooks/useKabarLangsung';
 
@@ -132,6 +133,14 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['admin']}>
             <StokPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/chat"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ChatPage />
           </ProtectedRoute>
         }
       />

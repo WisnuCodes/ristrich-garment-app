@@ -1,4 +1,6 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import AdminLayout from '../../components/templates/AdminLayout';
 import Spinner from '../../components/atoms/Spinner';
 import AdminButton from '../../components/atoms/AdminButton';
@@ -228,6 +230,10 @@ export default function PelangganPage() {
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
+                        <AdminButton as={Link} to={`/admin/chat?pelanggan=${cust.id}`} compact>
+                          <ChatBubbleOutlineOutlined />
+                          <span>Chat</span>
+                        </AdminButton>
                         <AdminButton
                           variant="secondary"
                           compact

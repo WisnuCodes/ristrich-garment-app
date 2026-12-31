@@ -76,6 +76,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Percakapan milik pelanggan ini, termasuk balasan admin.
+     */
+    public function chat(): HasMany
+    {
+        return $this->hasMany(PesanChat::class, 'pelanggan_id');
+    }
+
+    /**
      * Cek apakah user adalah administrator.
      */
     public function isAdmin(): bool

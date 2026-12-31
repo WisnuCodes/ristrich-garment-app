@@ -7,6 +7,7 @@ import StatusBadge from '../components/molecules/StatusBadge';
 import DokumenPesanan from '../components/molecules/DokumenPesanan';
 import Input from '../components/atoms/Input';
 import { useAuth } from '../hooks/useAuth';
+import { useKabarStore } from '../stores/kabarStore';
 import { usePesanan } from '../hooks/usePesanan';
 import { waLink } from '../constants/kontak';
 import { pesananService } from '../services/pesananService';
@@ -77,7 +78,8 @@ function Tagihan({ order }) {
 export default function RiwayatPage() {
   const [params, setParams] = useSearchParams();
   const buka = params.get('buka');
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const bukaChat = useKabarStore((s) => s.bukaChat);
+  const { isPelanggan, isAuthenticated, isLoading: authLoading } = useAuth();
   const { orders, loading, error, fetchRiwayat } = usePesanan();
   const [search, setSearch] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -380,7 +382,18 @@ export default function RiwayatPage() {
                 )}
               </div>
             </DialogContent>
-            <div className="px-2 pt-2 flex justify-end">
+            <div className="px-2 pt-2 flex justify-end gap-2">
+              {isPelanggan && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    tutupDetail();
+                    bukaChat(`Halo Admin, saya ingin menanyakan pesanan ${selectedOrder.kode_resi}: `);
+                  }}
+                >
+                  Tanya lewat chat
+                </Button>
+              )}
               <Button variant="outline" size="sm" onClick={tutupDetail}>
                 Tutup
               </Button>

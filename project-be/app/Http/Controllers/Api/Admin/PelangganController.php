@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PelangganController extends Controller
 {
@@ -139,7 +140,10 @@ class PelangganController extends Controller
             return $this->errorResponse('Tidak dapat menghapus pelanggan yang memiliki riwayat pesanan.', 422);
         }
 
+        $foto = $pelanggan->chat()->whereNotNull('foto')->pluck('foto')->all();
+        $pelanggan->notifications()->delete();
         $pelanggan->delete();
+        Storage::disk('local')->delete($foto);
 
         return $this->successResponse(null, 'Akun pelanggan berhasil dihapus.');
     }
