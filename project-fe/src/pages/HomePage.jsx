@@ -9,6 +9,7 @@ import {
   formatRupiah,
 } from "../constants/orderOptions";
 import RupiahBergerak from "../components/atoms/RupiahBergerak";
+import TautanPortofolio from "../components/atoms/TautanPortofolio";
 import AlurJahit from "../components/molecules/AlurJahit";
 import { IkonBordir, IkonGunting, IkonHitung, IkonKain, IkonMesinJahit, IkonNota, IkonPanahKanan, IkonPanahKiri, IkonProduk, IkonSetrika, IkonSudutBawah, IkonWhatsApp } from "../components/atoms/ikon";
 import { waLink } from '../constants/kontak';
@@ -149,8 +150,8 @@ function HeroProjects({ projects, loading, produk }) {
   );
 
   return (
-    <figure className="min-w-0">
-      <Link to={`/portofolio/${photo.id}`} className="block relative rounded-2xl overflow-hidden focus-visible:outline-offset-4">
+    <figure className="min-w-0" data-kartu-foto>
+      <TautanPortofolio item={photo} className="block relative rounded-2xl overflow-hidden focus-visible:outline-offset-4">
         <img key={photo.id} src={photo.gambar_url} alt={photo.judul} fetchPriority="high"
           onError={() => setFailed(ids => [...ids, photo.id])}
           className="hero-photo w-full aspect-[4/3] md:aspect-[4/5] lg:aspect-[8/7] object-cover bg-slate-100" />
@@ -162,12 +163,12 @@ function HeroProjects({ projects, loading, produk }) {
             <rect className="hero-stitch" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="10 8" />
           </g>
         </svg>
-      </Link>
+      </TautanPortofolio>
       <figcaption className="flex items-center justify-between gap-3 pt-3">
-        <Link to={`/portofolio/${photo.id}`} aria-live="polite" className="min-w-0 text-sm font-semibold hover:underline underline-offset-4">
+        <TautanPortofolio item={photo} aria-live="polite" className="min-w-0 text-sm font-semibold hover:underline underline-offset-4">
           <span className="block text-xs text-slate-600 font-medium mb-1">Portofolio produksi</span>
           <span className="line-clamp-2">{photo.judul}</span>
-        </Link>
+        </TautanPortofolio>
         {photos.length > 1 && (
           <div className="flex shrink-0 items-center gap-2">
             <span className="mr-1 text-sm text-slate-600 tabular-nums">{current + 1}/{photos.length}</span>
@@ -645,10 +646,11 @@ export default function HomePage() {
               {portofolioList.map((item, idx) => (
                 <li
                   key={item.id}
+                  data-kartu-foto
                   className={idx === 0 ? "md:col-span-2 lg:row-span-2 flex flex-col" : ""}
                 >
-                  <Link
-                    to={`/portofolio/${item.id}`}
+                  <TautanPortofolio
+                    item={item}
                     className="group flex flex-col h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-600"
                   >
                     <div
@@ -689,7 +691,7 @@ export default function HomePage() {
                         </>
                       ) : null}
                     </p>
-                  </Link>
+                  </TautanPortofolio>
                 </li>
               ))}
             </ul>

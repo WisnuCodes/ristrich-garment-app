@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import { ProjectPhoto, ProjectCards, quantity } from '../components/organisms/PortfolioGrid';
 import Spinner from '../components/atoms/Spinner';
@@ -9,16 +9,18 @@ import { waLink } from '../constants/kontak';
 
 export default function PortofolioDetailPage() {
   const { id } = useParams();
-  const [portofolio, setPortofolio] = useState(null);
-  const [relatedItems, setRelatedItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Data dari kartu yang diklik tampil lebih dulu, lalu diganti data terbaru dari server.
+  const kiriman = useLocation().state?.portofolio;
+  const [termuat, setTermuat] = useState(null);
+  const [semua, setSemua] = useState([]);
   const [error, setError] = useState(null);
+  const portofolio = [termuat, kiriman].find((item) => String(item?.id) === id);
+  const relatedItems = semua.filter((item) => String(item.id) !== id).slice(0, 3);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     let isMounted = true;
     async function loadData() {
-      setLoading(true);
       setError(null);
       try {
         const [detailRes, allRes] = await Promise.all([
@@ -26,17 +28,12 @@ export default function PortofolioDetailPage() {
           catalogService.getPortofolio().catch(() => ({ data: [] })),
         ]);
         if (isMounted) {
-          setPortofolio(detailRes.data);
-          const others = (allRes.data || [])
-            .filter((item) => String(item.id) !== String(id))
-            .slice(0, 3);
-          setRelatedItems(others);
-          setLoading(false);
+          setTermuat(detailRes.data);
+          setSemua(allRes.data || []);
         }
       } catch (err) {
         if (isMounted) {
           setError(err.response?.data?.message || 'Data portofolio hasil produksi tidak ditemukan.');
-          setLoading(false);
         }
       }
     }
@@ -44,7 +41,7 @@ export default function PortofolioDetailPage() {
     return () => { isMounted = false; };
   }, [id]);
 
-  if (loading) {
+  if (!portofolio && !error) {
     return (
       <MainLayout activePage="/portofolio">
         <div className="py-32 flex justify-center bg-white rounded-3xl border border-slate-200" data-ui="loading-state">
@@ -54,13 +51,13 @@ export default function PortofolioDetailPage() {
     );
   }
 
-  if (error || !portofolio) {
+  if (error) {
     return (
       <MainLayout activePage="/portofolio">
         <div data-ui="error-state" className="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-xl mx-auto my-12 space-y-4">
           <div className="text-sm font-bold text-slate-900 font-display">Portofolio Tidak Ditemukan</div>
           <p className="text-xs text-slate-600 leading-relaxed">
-            {error || 'Dokumentasi portofolio yang Anda cari tidak tersedia.'}
+            {error}
           </p>
           <div className="pt-2">
             <Link to="/portofolio">
