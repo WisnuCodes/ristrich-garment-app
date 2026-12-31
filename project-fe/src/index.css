@@ -848,19 +848,25 @@ fieldset {
   .spek-isi { padding-top: 0; }
 }
 
-/* Tumpukan baju terlipat: tingginya jumlah pesanan. */
-.tumpuk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.25rem; view-timeline: --tumpuk block; }
-.tumpuk-lipatan { --t: 8px; display: flex; flex-direction: column-reverse; height: calc(20 * var(--t) + 2px); border-bottom: 3px solid #0f172a; }
-.tumpuk-lipatan > span { flex: none; height: var(--t); width: 88%; margin-inline: auto; border: 1.5px solid #0f172a; border-top-width: 0; border-radius: 40% 6px 6px 40% / 50%; background: var(--kain); }
-.tumpuk-lipatan > span:last-child { border-top-width: 1.5px; }
-.tumpuk-lipatan > span:nth-child(3n + 2) { translate: 3px 0; }
-.tumpuk-lipatan > span:nth-child(4n + 3) { translate: -3px 0; }
-.tumpuk-lipatan > span:nth-child(even) { background: var(--kain-dua); }
-.tumpuk-teks { padding-top: 1rem; }
-@media (min-width: 1024px) {
-  .tumpuk { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
-  .tumpuk-lipatan { --t: 15px; }
+/* Rel gantungan di harga bertingkat. Makin penuh relnya, makin rapat dan makin menyerong bajunya. */
+.rak { --lebar: clamp(11rem, 24vw, 20rem); position: relative; height: calc(var(--lebar) * 1.12); container-type: inline-size; }
+.rak::before { content: ''; position: absolute; inset: 0 0 auto; height: 8px; background: #0f172a; }
+.rak-tempat { position: absolute; left: 0; top: 0; width: var(--lebar); transform: translateX(calc(var(--x) * (100cqw + 1rem) - 50% - 0.5rem)); }
+.rak-tempat[data-keluar] { transform: translateX(calc(100cqw + 4rem)); visibility: hidden; }
+.rak-baju { transform-origin: 53% 0; transform: perspective(70rem) rotateY(var(--putar)); }
+.rak-ayun { transform-origin: 53% 1%; }
+.jenjang { @apply block cursor-pointer rounded-lg bg-white p-5 hover:bg-slate-200 has-[:checked]:bg-slate-950 has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700; }
+.jenjang:has(:checked) .jenjang-harga { color: #fbbf24; }
+@media (prefers-reduced-motion: no-preference) {
+  .rak-tempat { transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--j) * 14ms), visibility 0s; }
+  .rak-tempat[data-keluar] { transition: transform 700ms cubic-bezier(0.5, 0, 0.75, 0), visibility 0s 700ms; }
+  .rak-baju { transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .rak-ayun { animation: rak-ayun-a 1700ms ease-out calc(var(--j) * 14ms); }
+  .rak-ayun[data-genap] { animation-name: rak-ayun-b; }
+  .jenjang { transition: background-color 250ms, color 250ms; }
 }
+@keyframes rak-ayun-a { 22% { transform: rotate(7deg); } 48% { transform: rotate(-4deg); } 70% { transform: rotate(2deg); } 86% { transform: rotate(-0.8deg); } }
+@keyframes rak-ayun-b { 22% { transform: rotate(7deg); } 48% { transform: rotate(-4deg); } 70% { transform: rotate(2deg); } 86% { transform: rotate(-0.8deg); } }
 
 /* Pola bertingkat: kedua gambar memakai kotak yang sama, jadi garis bahunya tetap berimpit saat bajunya diskalakan. */
 .pola { position: relative; aspect-ratio: 1; }
@@ -908,7 +914,6 @@ fieldset {
     .peraga-isi > :nth-child(5) { --u: 4; }
     .peraga-isi > :nth-child(n + 6) { --u: 5; }
     .gulungan-lembar { animation: gulungan-gelar linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
-    .tumpuk-lipatan > span { animation: tumpuk-jatuh linear both; animation-timeline: --tumpuk; animation-range: entry calc(10vh + var(--j) * 2vh + var(--i) * 3vh) entry calc(28vh + var(--j) * 2vh + var(--i) * 3vh); }
     .pola-garis path { stroke-dasharray: 1; animation: pola-gambar linear both; animation-timeline: view(); animation-range: entry calc(10% + var(--i) * 6%) entry calc(60% + var(--i) * 6%); }
     .sketsa { animation: sketsa linear both; animation-timeline: view(); animation-range: entry 20% entry 110%; }
   }
@@ -922,7 +927,6 @@ fieldset {
 @keyframes peraga-baju { from { transform: translateY(-70%) rotate(8deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(1.5deg); } }
 @keyframes peraga-foto { from { transform: scale(1.18); } to { transform: scale(1); } }
 @keyframes gulungan-gelar { from { clip-path: inset(0 0 92% 0); } to { clip-path: inset(0); } }
-@keyframes tumpuk-jatuh { from { opacity: 0; transform: translateY(-70px) rotate(-3deg); } }
 @keyframes pola-gambar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes spek-datang { from { transform: translateY(-60%) rotate(9deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(1.5deg); } }
 @keyframes spek-balik { from { transform: perspective(900px) rotateY(80deg); } }

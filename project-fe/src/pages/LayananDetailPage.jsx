@@ -2,11 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import { catalogService } from '../services/trackingService';
-import { SIZE_CHART, POTONGAN_KUANTITAS, formatRupiah, getQtyDiscount, hitungEstimasi } from '../constants/orderOptions';
-import RupiahBergerak from '../components/atoms/RupiahBergerak';
+import { SIZE_CHART, formatRupiah } from '../constants/orderOptions';
 import { jenisProduk } from '../components/atoms/ikon';
 import { gayaKain } from '../components/molecules/AdeganLacak';
 import Busana, { PolaBertingkat, WARNA_JENIS } from '../components/molecules/Busana';
+import HargaBertingkat from '../components/organisms/HargaBertingkat';
 import SpesifikasiProduk from '../components/organisms/SpesifikasiProduk';
 import { useJudul } from '../hooks/useJudul';
 
@@ -109,12 +109,9 @@ export default function LayananDetailPage() {
 
   const nama = layanan.nama_layanan;
   const jenis = jenisProduk(nama);
-  const minimal = layanan.minimal_order || 24;
-  const jenjang = [minimal, ...POTONGAN_KUANTITAS.map((t) => t.minPcs).filter((n) => n > minimal).reverse()];
   const relatedItems = allLayanan.filter((item) => String(item.id) !== String(id)).slice(0, 3);
   const baris = SIZE_CHART.find((r) => r.size === ukuran);
   const warna = pilihan.warna;
-  const adaTambahan = pilihan.bordir.length + pilihan.tambahan.length > 0 || (pilihan.sablonJenis !== 'tidak' && pilihan.sablonPosisi.length > 0);
 
   return (
     <MainLayout activePage="/layanan" fullWidth>
@@ -132,34 +129,7 @@ export default function LayananDetailPage() {
         </div>
       </section>
 
-      {layanan.harga_dasar > 0 && (
-        <section aria-labelledby="harga-judul" className="baju-panggung overflow-clip py-20 text-slate-950 lg:py-28" style={gayaKain(warna)}>
-          <div className={WADAH}>
-            <h2 id="harga-judul" className={JUDUL}>Makin banyak, makin murah</h2>
-            <p className="muncul mt-4 max-w-2xl text-base leading-relaxed lg:text-lg">
-              Harga per pcs untuk {pilihan.bahan ? `bahan ${pilihan.bahan}` : 'bahan dasar'}{adaTambahan ? ', sudah dengan bordir, sablon, dan tambahan yang Anda pilih' : ''}. Satu lipatan di gambar mewakili 10 pcs.
-            </p>
-            <ol className="tumpuk mt-10 lg:mt-12">
-              {jenjang.map((n, i) => {
-                const { hargaSatuan } = hitungEstimasi({ produk: layanan, jenisBahan: pilihan.bahan, jumlahEmblem: 0, totalPcs: n, ...pilihan });
-                const hemat = 1 - getQtyDiscount(n);
-                return (
-                  <li key={n} style={{ '--i': i }}>
-                    <div aria-hidden="true" className="tumpuk-lipatan">
-                      {Array.from({ length: Math.max(1, Math.round(n / 10)) }, (_, j) => <span key={j} style={{ '--j': j }} />)}
-                    </div>
-                    <p className="tumpuk-teks">
-                      <span className="block text-base font-semibold">{i ? 'Mulai' : 'Minimal'} {n} pcs</span>
-                      <span className="mt-1 block font-display text-2xl font-bold tracking-tight tabular-nums lg:text-4xl"><RupiahBergerak nilai={hargaSatuan} /></span>
-                      <span className="mt-1 block text-base">{hemat > 0 ? `Harga dasar dan bahan turun ${Math.round(hemat * 100)}%` : 'Harga normal'}</span>
-                    </p>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </section>
-      )}
+      {layanan.harga_dasar > 0 && <HargaBertingkat key={id} item={layanan} pilihan={pilihan} />}
 
       <section aria-labelledby="ukuran-judul" className="overflow-clip bg-white py-20 lg:py-28">
         <div className={`${WADAH} grid items-center gap-10 lg:grid-cols-12 lg:gap-12`}>
