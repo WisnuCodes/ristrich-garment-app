@@ -197,7 +197,7 @@ fieldset {
 @keyframes rakit-jarum { from { top: 20%; opacity: 0; } }
 
 /* Hero satu layar: teks dan lacak di kiri, panggung kain dan pemilihnya di kanan. */
-.hero { display: grid; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); }
 .hero > :not(.hero-panggung) { padding-inline: 1rem; }
 .hero-panggung { background: color-mix(in oklab, var(--kain) 30%, #dde3ea); }
 .hero-panggung .busana-ukuran { stroke: #334155; }
