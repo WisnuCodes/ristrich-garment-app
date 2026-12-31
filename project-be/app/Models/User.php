@@ -75,6 +75,11 @@ class User extends Authenticatable
         return $this->hasMany(Pemesanan::class, 'user_id');
     }
 
+    public function alamat(): HasMany
+    {
+        return $this->hasMany(Alamat::class);
+    }
+
     /**
      * Percakapan milik pelanggan ini, termasuk balasan admin.
      */

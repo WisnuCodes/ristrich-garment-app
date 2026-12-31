@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import MainLayout from '../components/templates/MainLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
+import BukuAlamat from '../components/organisms/BukuAlamat';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
 import { authService } from '../services/authService';
 import { useAuthStore } from '../stores/authStore';
@@ -101,6 +102,8 @@ export default function AkunPage() {
           />
         )}
       </Bagian>
+
+      {user.role === 'pelanggan' && <BukuAlamat />}
 
       <Bagian
         judul="Kata sandi"
