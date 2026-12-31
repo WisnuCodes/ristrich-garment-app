@@ -16,7 +16,7 @@ export default function Bintang({ nilai, ukuran = 18 }) {
 export function PilihBintang({ nilai, onChange, error }) {
   return (
     <fieldset>
-      <legend className="mb-1 text-xs font-semibold text-slate-700">Nilai <span className="text-rose-500">*</span></legend>
+      <legend className="mb-1 text-sm font-semibold text-slate-800">Nilai <span className="text-rose-500">*</span></legend>
       <div className="flex flex-wrap items-center">
         {NILAI.map((n) => (
           <label key={n} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-amber-600 hover:bg-slate-100 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-slate-900">

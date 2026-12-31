@@ -35,7 +35,7 @@ export default function PilihBukti({ berkas, onChange, error }) {
   const pesan = [error, tolak].filter(Boolean);
   return (
     <fieldset aria-describedby="bukti-keterangan">
-      <legend className="mb-1.5 text-xs font-semibold text-slate-700">Foto atau video bukti <span className="font-bold text-rose-700">(wajib)</span></legend>
+      <legend className="mb-1.5 text-sm font-semibold text-slate-800">Foto atau video bukti <span className="font-bold text-rose-700">(wajib)</span></legend>
       <input ref={input} type="file" accept={`image/*,${TIPE_VIDEO.join(',')}`} multiple className="hidden" onChange={tambah} />
       {berkas.length === 0 ? (
         <button type="button" onClick={() => input.current.click()} className={`flex min-h-[88px] w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 ${pesan.length ? 'border-rose-600' : 'border-slate-500'}`}>

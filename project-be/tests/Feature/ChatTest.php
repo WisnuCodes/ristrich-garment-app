@@ -53,6 +53,7 @@ class ChatTest extends TestCase
         $this->sebagai($this->rina)->getJson('/api/chat')
             ->assertJsonPath('data.pesan.0.isi', 'Halo <b>admin</b>')
             ->assertJsonPath('data.pesan.1.saya', false)
+            ->assertJsonPath('data.pelanggan.total_pesanan', 0)
             ->assertJsonPath('data.dibaca_sampai', $id);
         $this->getJson("/api/chat?sesudah={$id}")->assertJsonCount(1, 'data.pesan')->assertJsonPath('data.pesan.0.id', $balasan);
         $this->getJson('/api/kabar')->assertJsonPath('data.chat_belum_dibaca', 1);

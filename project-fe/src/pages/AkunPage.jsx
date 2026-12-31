@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import MainLayout from '../components/templates/MainLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
+import Kata from '../components/atoms/Kata';
+import LabelJahit from '../components/molecules/LabelJahit';
 import BukuAlamat from '../components/organisms/BukuAlamat';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
 import { authService } from '../services/authService';
@@ -39,12 +41,12 @@ function useFormAkun(awal, kirim) {
 function Bagian({ judul, keterangan, formAkun, tombol, children }) {
   const { status, simpan } = formAkun;
   return (
-    <section className="grid gap-5 border-t border-slate-200 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
+    <section className="akun-bagian">
       <div>
-        <h2 className="font-display text-lg font-bold text-slate-900">{judul}</h2>
-        <p className="mt-1 text-sm leading-relaxed text-slate-600">{keterangan}</p>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-slate-950">{judul}</h2>
+        <p className="mt-1 max-w-sm leading-relaxed text-slate-600">{keterangan}</p>
       </div>
-      <form onSubmit={simpan} className="max-w-lg space-y-4">
+      <form onSubmit={simpan} className="akun-kartu space-y-4">
         {children}
         <Pemberitahuan sukses>{status.sukses}</Pemberitahuan>
         <Pemberitahuan>{status.galat?.umum}</Pemberitahuan>
@@ -79,21 +81,32 @@ export default function AkunPage() {
   });
 
   return (
-    <MainLayout activePage="/akun">
-      <h1 className="mb-8 font-display text-3xl font-black tracking-tight text-slate-900">Akun Saya</h1>
+    <MainLayout activePage="/akun" fullWidth>
+      <section aria-labelledby="akun-judul" className="akun-kepala">
+        <div className="akun-teks">
+          <h1 id="akun-judul" className="kata-muat font-display text-4xl font-bold tracking-tight lg:text-6xl lg:leading-[1.05]"><Kata>Akun saya</Kata></h1>
+          <p className="mt-3 max-w-md text-base leading-relaxed text-slate-700 lg:text-lg">{user.role === 'pelanggan' ? 'Data ini dipakai untuk menghubungi Anda dan mengirim pesanan.' : 'Data ini dipakai untuk masuk ke panel admin.'}</p>
+        </div>
+        <div className="akun-foto">
+          <img src="/foto/jahitan.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
+          {/* Kunci baru setelah profil tersimpan, supaya labelnya dijahit ulang. */}
+          <LabelJahit key={`${name}${email}${phone_number}`} judul={profil.form.name.trim() || 'Nama Anda'} baris={profil.form.phone_number || profil.form.email} />
+        </div>
+      </section>
+      <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
 
       <Bagian
         judul="Profil"
         keterangan="Nama dan nomor ini dipakai admin untuk menghubungi Anda soal pesanan."
         formAkun={profil}
-        tombol="Simpan Profil"
+        tombol="Simpan profil"
       >
-        <Input label="Nama Lengkap / Instansi" autoComplete="name" required {...profil.isian('name')} />
+        <Input label="Nama lengkap atau instansi" autoComplete="name" required {...profil.isian('name')} />
         <Input label="Nomor WhatsApp" type="tel" autoComplete="tel" required {...profil.isian('phone_number')} />
-        <Input label="Alamat Email" type="email" autoComplete="email" required {...profil.isian('email')} />
+        <Input label="Alamat email" type="email" autoComplete="email" required {...profil.isian('email')} />
         {profil.form.email.trim() !== user.email && (
           <Input
-            label="Kata Sandi Anda"
+            label="Kata sandi Anda"
             type="password"
             autoComplete="current-password"
             helperText="Diperlukan karena email dipakai untuk masuk dan memulihkan akun."
@@ -109,12 +122,13 @@ export default function AkunPage() {
         judul="Kata sandi"
         keterangan="Setelah diganti, perangkat lain yang masih masuk akan dikeluarkan."
         formAkun={sandi}
-        tombol="Ganti Kata Sandi"
+        tombol="Ganti kata sandi"
       >
-        <Input label="Kata Sandi Saat Ini" type="password" autoComplete="current-password" required {...sandi.isian('current_password')} />
-        <Input label="Kata Sandi Baru" type="password" autoComplete="new-password" minLength={8} helperText="Minimal 8 karakter." required {...sandi.isian('password')} />
-        <Input label="Ulangi Kata Sandi Baru" type="password" autoComplete="new-password" required {...sandi.isian('password_confirmation')} />
+        <Input label="Kata sandi saat ini" type="password" autoComplete="current-password" required {...sandi.isian('current_password')} />
+        <Input label="Kata sandi baru" type="password" autoComplete="new-password" minLength={8} helperText="Minimal 8 karakter." required {...sandi.isian('password')} />
+        <Input label="Ulangi kata sandi baru" type="password" autoComplete="new-password" required {...sandi.isian('password_confirmation')} />
       </Bagian>
+      </div>
     </MainLayout>
   );
 }

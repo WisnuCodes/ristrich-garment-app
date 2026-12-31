@@ -19,7 +19,7 @@ const PORTOFOLIO_CATEGORIES = ['Kemeja', 'Kaos', 'Polo Shirt', 'Jaket', 'Rompi',
 function PilihDesain({ sekarang, dilepas, onLepas, onPilih }) {
   return (
     <div>
-      <label htmlFor="foto-desain" className="block text-xs font-semibold text-slate-700">Gambar desain (opsional, maks 5 MB)</label>
+      <label htmlFor="foto-desain" className="block text-sm font-semibold text-slate-800">Gambar desain (opsional, maks 5 MB)</label>
       <p id="foto-desain-ket" className="mb-2 mt-0.5 text-xs text-slate-600">
         Jika diisi, pengunjung bisa menggeser untuk membandingkan desain dengan hasil jadinya. Pakai gambar mendatar 4:3 supaya pas.
       </p>
@@ -514,7 +514,7 @@ export default function KontenPage() {
               />
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-sm font-semibold text-slate-800 mb-1">
                   Foto Produk (Format Gambar, Max 5MB) <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -610,7 +610,7 @@ export default function KontenPage() {
               />
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-sm font-semibold text-slate-800 mb-1">
                   Ganti Foto Produk (Opsional, kosongkan jika tidak ingin mengganti)
                 </label>
                 {editingPorto?.gambar_url && (

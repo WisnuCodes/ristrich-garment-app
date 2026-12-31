@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
@@ -12,6 +11,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useKabarStore } from '../stores/kabarStore';
 import { usePesanan } from '../hooks/usePesanan';
 import { formatTanggal } from '../utils/formatters';
+import { pindahkan } from '../utils/perpindahan';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const BERAKHIR = ['Selesai', 'Dibatalkan'];
@@ -24,21 +24,7 @@ const SARINGAN = {
 };
 
 /** Baju di kartu berpindah ke dalam detail, dan kembali lagi saat detail ditutup. */
-function pindahkanBaju(id, asal, tujuan, ubah) {
-  const cari = (wadah) => document.querySelector(`${wadah} [data-baju="${id}"]`);
-  const awal = cari(asal);
-  if (!awal || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return ubah();
-  let akhir;
-  awal.style.viewTransitionName = 'pesanan-baju';
-  const pindah = document.startViewTransition(() => {
-    flushSync(ubah);
-    awal.style.viewTransitionName = '';
-    akhir = cari(tujuan);
-    if (akhir) akhir.style.viewTransitionName = 'pesanan-baju';
-  });
-  const bersihkan = () => { if (akhir) akhir.style.viewTransitionName = ''; };
-  return pindah.finished.then(bersihkan, bersihkan);
-}
+const pindahkanBaju = (id, asal, tujuan, ubah) => pindahkan('pesanan-baju', `${asal} [data-baju="${id}"]`, `${tujuan} [data-baju="${id}"]`, ubah);
 
 function ringkasan(orders) {
   const berjalan = orders.filter(sedangBerjalan);

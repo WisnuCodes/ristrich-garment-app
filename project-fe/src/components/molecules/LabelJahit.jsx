@@ -1,0 +1,25 @@
+import { Fragment, useId } from 'react';
+import { IkonJarum } from '../atoms/ikon';
+
+/** Label kain yang ditulisi `judul` dan `baris`. Jahitan tepinya terisi sebanyak `terjahit`, dari 0 sampai 1. */
+export default function LabelJahit({ judul, baris, terjahit = 1, className = '' }) {
+  const id = useId();
+  return (
+    <div aria-hidden="true" className={`label-kain ${className}`} style={{ '--jadi': terjahit, '--huruf': Math.max(9, judul.length) }}>
+      <svg className="label-tepi">
+        <mask id={id} maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000">
+          <rect width="100%" height="100%" rx="4" pathLength="1" className="label-jadi" />
+        </mask>
+        <rect width="100%" height="100%" rx="4" className="label-lubang" />
+        <rect width="100%" height="100%" rx="4" className="label-jahitan" mask={`url(#${id})`} />
+      </svg>
+      <span className="label-ujung"><IkonJarum /></span>
+      <p className="label-judul">
+        {judul.split(' ').map((kata, k) => (
+          <Fragment key={k}><span className="label-kata">{[...kata].map((h, i) => <span key={i + h} className="label-huruf">{h}</span>)}</span>{' '}</Fragment>
+        ))}
+      </p>
+      <p className="label-baris">{baris}</p>
+    </div>
+  );
+}
