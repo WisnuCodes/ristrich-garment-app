@@ -38,6 +38,7 @@ class KontenController extends Controller
             'bahan_terpakai'    => ['nullable', 'string', 'max:255'],
             'deskripsi_singkat' => ['required', 'string'],
             'gambar'            => ['required', 'image', 'max:5120'],
+            'foto_desain'       => ['nullable', 'image', 'max:5120'],
         ]);
 
         $filePath = $this->uploadFile($request->file('gambar'), 'portofolio');
@@ -51,6 +52,7 @@ class KontenController extends Controller
             'bahan_terpakai'    => $validated['bahan_terpakai'] ?? null,
             'deskripsi_singkat' => $validated['deskripsi_singkat'],
             'gambar'            => $filePath,
+            'foto_desain'       => $request->hasFile('foto_desain') ? $this->uploadFile($request->file('foto_desain'), 'portofolio') : null,
         ]);
 
         return $this->successResponse(
@@ -80,11 +82,19 @@ class KontenController extends Controller
             'bahan_terpakai'    => ['nullable', 'string', 'max:255'],
             'deskripsi_singkat' => ['sometimes', 'required', 'string'],
             'gambar'            => ['nullable', 'image', 'max:5120'],
+            'foto_desain'       => ['nullable', 'image', 'max:5120'],
+            'lepas_desain'      => ['sometimes', 'boolean'],
         ]);
 
         if ($request->hasFile('gambar')) {
             $this->deleteFile($portofolio->gambar);
             $validated['gambar'] = $this->uploadFile($request->file('gambar'), 'portofolio');
+        }
+
+        unset($validated['foto_desain']);
+        if ($request->hasFile('foto_desain') || $request->boolean('lepas_desain')) {
+            $this->deleteFile($portofolio->foto_desain);
+            $validated['foto_desain'] = $request->hasFile('foto_desain') ? $this->uploadFile($request->file('foto_desain'), 'portofolio') : null;
         }
 
         $portofolio->update($validated);
@@ -107,6 +117,7 @@ class KontenController extends Controller
         }
 
         $this->deleteFile($portofolio->gambar);
+        $this->deleteFile($portofolio->foto_desain);
         $portofolio->delete();
 
         return $this->successResponse(null, 'Portofolio berhasil dihapus.');

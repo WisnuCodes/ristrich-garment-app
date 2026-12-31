@@ -16,6 +16,34 @@ import DialogActions from '@mui/material/DialogActions';
 
 const PORTOFOLIO_CATEGORIES = ['Kemeja', 'Kaos', 'Polo Shirt', 'Jaket', 'Rompi', 'Jersey'];
 
+function PilihDesain({ sekarang, dilepas, onLepas, onPilih }) {
+  return (
+    <div>
+      <label htmlFor="foto-desain" className="block text-xs font-semibold text-slate-700">Gambar desain (opsional, maks 5 MB)</label>
+      <p id="foto-desain-ket" className="mb-2 mt-0.5 text-xs text-slate-600">
+        Jika diisi, pengunjung bisa menggeser untuk membandingkan desain dengan hasil jadinya. Pakai gambar mendatar 4:3 supaya pas.
+      </p>
+      {sekarang && (
+        <div className="mb-2 flex items-center gap-3">
+          <img src={sekarang} alt="Gambar desain saat ini" className="h-12 w-16 rounded-md border border-slate-200 bg-white object-contain" />
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-800">
+            <input type="checkbox" checked={dilepas} onChange={(e) => onLepas(e.target.checked)} className="h-4 w-4 accent-slate-900" />
+            Lepas gambar desain ini
+          </label>
+        </div>
+      )}
+      <input
+        id="foto-desain"
+        type="file"
+        accept="image/*"
+        aria-describedby="foto-desain-ket"
+        onChange={(e) => onPilih(e.target.files[0] || null)}
+        className="w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+      />
+    </div>
+  );
+}
+
 export default function KontenPage() {
   const [activeTab, setActiveTab] = useState('portofolio'); // 'portofolio' | 'layanan'
 
@@ -45,6 +73,7 @@ export default function KontenPage() {
     bahan_terpakai: '',
     deskripsi_singkat: '',
     gambar: null,
+    foto_desain: null,
   });
 
   // Portofolio Edit Form state
@@ -57,6 +86,7 @@ export default function KontenPage() {
     bahan_terpakai: '',
     deskripsi_singkat: '',
     gambar: null,
+    foto_desain: null,
   });
 
   const fetchData = useCallback(async () => {
@@ -96,6 +126,7 @@ export default function KontenPage() {
       if (portoForm.bahan_terpakai) fd.append('bahan_terpakai', portoForm.bahan_terpakai);
       fd.append('deskripsi_singkat', portoForm.deskripsi_singkat);
       fd.append('gambar', portoForm.gambar);
+      if (portoForm.foto_desain) fd.append('foto_desain', portoForm.foto_desain);
 
       await catalogService.createPortofolio(fd);
       setModalPortoOpen(false);
@@ -108,6 +139,7 @@ export default function KontenPage() {
         bahan_terpakai: '',
         deskripsi_singkat: '',
         gambar: null,
+        foto_desain: null,
       });
       setIsSubmitting(false);
       fetchData();
@@ -129,6 +161,8 @@ export default function KontenPage() {
       bahan_terpakai: item.bahan_terpakai || '',
       deskripsi_singkat: item.deskripsi_singkat || item.deskripsi || '',
       gambar: null,
+      foto_desain: null,
+      lepas_desain: false,
     });
     setModalEditPortoOpen(true);
   };
@@ -150,6 +184,8 @@ export default function KontenPage() {
       if (editPortoForm.gambar) {
         fd.append('gambar', editPortoForm.gambar);
       }
+      if (editPortoForm.foto_desain) fd.append('foto_desain', editPortoForm.foto_desain);
+      else if (editPortoForm.lepas_desain) fd.append('lepas_desain', '1');
       fd.append('_method', 'PUT');
 
       await catalogService.updatePortofolio(editingPorto.id, fd);
@@ -489,6 +525,7 @@ export default function KontenPage() {
                   required
                 />
               </div>
+              <PilihDesain onPilih={(foto_desain) => setPortoForm({ ...portoForm, foto_desain })} />
             </div>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>
@@ -593,6 +630,12 @@ export default function KontenPage() {
                   className="w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
                 />
               </div>
+              <PilihDesain
+                sekarang={editingPorto?.foto_desain_url}
+                dilepas={editPortoForm.lepas_desain}
+                onLepas={(lepas_desain) => setEditPortoForm({ ...editPortoForm, lepas_desain })}
+                onPilih={(foto_desain) => setEditPortoForm({ ...editPortoForm, foto_desain })}
+              />
             </div>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 1 }}>

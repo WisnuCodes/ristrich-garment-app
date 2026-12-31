@@ -5,6 +5,7 @@ import { ProjectPhoto, ProjectCards, quantity } from '../components/organisms/Po
 import Spinner from '../components/atoms/Spinner';
 import { catalogService } from '../services/trackingService';
 import { IkonPanahKanan, IkonPanahKiri, IkonWhatsApp } from '../components/atoms/ikon';
+import BandingDesain from '../components/molecules/BandingDesain';
 import BagikanTautan from '../components/molecules/BagikanTautan';
 import { useJudul } from '../hooks/useJudul';
 import { waLink } from '../constants/kontak';
@@ -113,6 +114,17 @@ export default function PortofolioDetailPage() {
           <BagikanTautan jenis="portofolio" id={portofolio.id} judul={portofolio.judul} className="mt-3" />
         </div>
       </section>
+      {portofolio.foto_desain_url && (
+        <section aria-labelledby="banding-judul" className="mb-12 grid items-center gap-6 border-t border-slate-200 pt-8 lg:grid-cols-[1fr_1.15fr] lg:gap-10">
+          <div className="max-w-md">
+            <h2 id="banding-judul" className="font-display text-xl font-bold">Dari desain ke hasil jadi</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Geser garisnya untuk mencocokkan gambar desain yang disetujui pelanggan dengan pakaian yang kami kirim.
+            </p>
+          </div>
+          <BandingDesain key={portofolio.id} desain={portofolio.foto_desain_url} hasil={portofolio.gambar_url} judul={portofolio.judul} />
+        </section>
+      )}
       {relatedItems.length > 0 && (
         <section className="border-t border-slate-200 pt-8 mb-10">
           <div className="flex items-center justify-between mb-5">
