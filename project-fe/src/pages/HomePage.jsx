@@ -1,18 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import SearchResiInput from '../components/molecules/SearchResiInput';
-import { gayaKain } from '../components/molecules/AdeganLacak';
-import Busana, { Ukuran, WARNA_JENIS } from '../components/molecules/Busana';
+import { WARNA_JENIS } from '../components/molecules/Busana';
 import BerkasPengadaan from '../components/organisms/BerkasPengadaan';
+import KebutuhanSeragam from '../components/organisms/KebutuhanSeragam';
 import KalkulatorHarga from '../components/organisms/KalkulatorHarga';
 import Perakitan from '../components/organisms/Perakitan';
 import PesananTerkirim from '../components/organisms/PesananTerkirim';
-import RelProduk from '../components/organisms/RelProduk';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
-import RupiahBergerak from '../components/atoms/RupiahBergerak';
-import { IkonProduk, IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
-import { FABRIC_COLORS, WARNA_POPULER } from '../constants/orderOptions';
+import { IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
+import { formatRupiah } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
 import { useProduk } from '../hooks/useProduk';
@@ -20,7 +18,6 @@ import { useProduk } from '../hooks/useProduk';
 const JUDUL = 'muncul font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
 const TAUTAN = 'inline-flex min-h-11 items-center gap-2 text-base font-semibold text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950';
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
-const WARNA_HERO = FABRIC_COLORS.filter((c) => WARNA_POPULER.includes(c.name));
 
 const FAQ_LIST = [
   {
@@ -51,116 +48,77 @@ export default function HomePage() {
   const { items, failed, refresh } = useProduk();
   const daftar = (items || []).filter((p) => p.harga_dasar);
   const [kategori, setKategori] = useState(null);
-  const [warnaDipilih, setWarnaDipilih] = useState(null);
 
   // Produk baru dari admin yang jenisnya tidak dikenal tetap bisa dihitung, tetapi tidak punya gambar.
   const bergambar = daftar.filter((p) => jenisProduk(p.nama_layanan));
   const produk = daftar.find((p) => p.nama_layanan === kategori) || bergambar[0] || daftar[0];
   const tampil = bergambar.includes(produk) ? produk : bergambar[0];
   const jenis = tampil ? jenisProduk(tampil.nama_layanan) : 'kemeja';
-  const warna = warnaDipilih || WARNA_JENIS[jenis] || 'Khaki';
-  const pesan = produk && (kategori || warnaDipilih)
-    ? `/pesan?${new URLSearchParams({ kategori: produk.nama_layanan, warna })}`
-    : '/pesan';
-
-  // Sebagian peramban tidak menganimasikan rakitan awal kalau tahapnya sudah jadi sejak gambar pertama.
-  const [tahapHero, setTahapHero] = useState(1);
-  useEffect(() => {
-    const jeda = setTimeout(() => setTahapHero(4), 350);
-    return () => clearTimeout(jeda);
-  }, []);
+  const warna = WARNA_JENIS[jenis] || 'Khaki';
+  const pesan = kategori ? `/pesan?${new URLSearchParams({ kategori, warna })}` : '/pesan';
+  const minimal = daftar.length ? Math.min(...daftar.map((p) => p.minimal_order || 24)) : 24;
+  const termurah = daftar.length ? Math.min(...daftar.map((p) => p.harga_dasar)) : null;
 
   return (
     <MainLayout activePage="/" fullWidth>
       <section aria-labelledby="hero-title" className="hero bg-white text-slate-950">
         <div className="hero-teks flex flex-col justify-center py-10 lg:py-8">
-          <h1 id="hero-title" className="font-display text-[clamp(1.8rem,9vw,3.5rem)] font-bold leading-[1.08] tracking-tight lg:text-[clamp(2.4rem,4.1vw,3.625rem)]">
-            <span className="hero-rise block">Seragam kerja</span>{' '}
+          <h1 id="hero-title" className="font-display text-[clamp(1.8rem,9vw,3.75rem)] font-bold leading-[1.06] tracking-tight lg:text-[clamp(2.5rem,3.6vw,3.4rem)]">
+            <span className="hero-rise block">Seragam satu tim,</span>{' '}
             <span className="hero-rise block whitespace-nowrap [--i:1]">
-              sesuai{' '}
+              mulai{' '}
               <span className="relative isolate inline-block">
-                desain Anda
+                {minimal} pcs
                 <svg aria-hidden="true" viewBox="0 0 300 24" fill="none" className="absolute left-0 top-[86%] -z-10 w-full overflow-visible">
-                  <path className="hero-coret" pathLength="1" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"
+                  <path className="hero-coret" pathLength="1" stroke="#f59e0b" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"
                     d="M4 11C82 4 196 2 296 6C214 8 118 12 52 19C122 15 192 14 252 17" />
                 </svg>
               </span>
             </span>
           </h1>
           <p className="hero-rise mt-8 max-w-lg text-base leading-relaxed text-slate-800 [--i:2] lg:text-lg">
-            Workshop kami di Cimahi menjahit kemeja dinas, polo, kaos, dan wearpack mulai 24 potong per desain, lengkap dengan bordir logo Anda.
+            Kemeja dinas, polo, jaket, rompi, kaos, dan jersey dengan logo Anda. Dijahit di workshop kami di Cimahi, sekitar {produk?.estimasi_hari || 14} hari kerja.
           </p>
           <div className="hero-rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 [--i:3]">
             <Link to={pesan} className="tombol tombol-accent tombol-lg lg:px-8">Mulai pesan</Link>
-            <a href="#estimasi" className={TAUTAN}>Hitung harga</a>
+            <a href="#estimasi" className={TAUTAN}>{termurah ? `Hitung harga, mulai ${formatRupiah(termurah)}` : 'Hitung harga'}</a>
           </div>
+          <p className="hero-rise mt-6 max-w-md text-base leading-relaxed text-slate-700 [--i:4]">
+            Pesanan 100 pcs ke atas dapat 1 sampel jadi untuk Anda setujui sebelum kain dipotong.
+          </p>
         </div>
 
-        <div className="hero-panggung relative h-[23rem] overflow-clip sm:h-[28rem] lg:h-auto" style={gayaKain(warna)}>
-          <Busana jenis={jenis} warna={warna} tahap={tahapHero} viewBox="0 20 420 432" label={`Gambaran ${tampil?.nama_layanan || 'kemeja'} warna ${warna}`}
-            className="hero-baju absolute inset-0 h-full w-full py-4 lg:py-6">
-            <Ukuran />
-          </Busana>
-          <div className="contoh-kain hero-rise absolute left-4 top-4 [--i:4] sm:left-6 sm:top-6">
-            <span aria-hidden="true" className="contoh-kain-potongan block h-11 w-11 sm:h-16 sm:w-16 lg:h-24 lg:w-24" />
-            <p className="mt-2 hidden max-w-24 text-sm sm:block font-semibold leading-snug">{warna}</p>
-          </div>
+        <div className="hero-foto h-64 overflow-clip bg-slate-200 sm:h-96 lg:h-auto">
+          <img src="/foto/hero-1800.webp" srcSet="/foto/hero-900.webp 900w, /foto/hero-1800.webp 1800w" sizes="(min-width: 1024px) 60vw, 100vw"
+            width="1800" height="1200" fetchpriority="high" alt="Gunting penjahit di antara pola karton dan penggaris kayu" className="h-full w-full object-cover" />
         </div>
 
-        <div className="hero-pilih flex min-h-[11.5rem] flex-col justify-center gap-3 bg-slate-100 py-5 lg:min-h-[8.5rem] xl:flex-row-reverse xl:items-start xl:justify-between">
-          {!items && !failed && <div aria-busy="true" className="w-full flex-1 self-stretch rounded-lg bg-slate-200/60" />}
-          {tampil && (
-            <>
-              <p aria-live="polite" className="flex flex-wrap items-baseline justify-between gap-x-4 text-base font-semibold leading-snug xl:block xl:max-w-56 xl:pt-1.5 xl:text-right">
-                <span>{tampil.nama_layanan}</span>
-                <span className="whitespace-nowrap tabular-nums xl:mt-1 xl:block xl:font-display xl:text-2xl xl:font-bold xl:tracking-tight">
-                  <span className="text-base font-semibold tracking-normal">mulai </span><RupiahBergerak nilai={tampil.harga_dasar} />
-                </span>
-              </p>
-              <div className="min-w-0 xl:shrink-0">
-                <fieldset>
-                  <legend className="sr-only">Jenis pakaian</legend>
-                  <div className="flex">
-                    {bergambar.slice(0, 6).map((p) => (
-                      <label key={p.id} title={p.nama_layanan} className="pilih-jenis">
-                        <input type="radio" name="hero-jenis" className="sr-only" checked={p === tampil} onChange={() => setKategori(p.nama_layanan)} aria-label={p.nama_layanan} />
-                        <IkonProduk nama={p.nama_layanan} />
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <fieldset className="mt-1">
-                  <legend className="sr-only">Warna kain</legend>
-                  <div className="flex">
-                    {WARNA_HERO.map((c) => (
-                      <label key={c.name} title={c.name} className="pilih-warna">
-                        <input type="radio" name="hero-warna" className="sr-only" checked={c.name === warna} onChange={() => setWarnaDipilih(c.name)} aria-label={c.name} />
-                        <span style={{ backgroundColor: c.hex }} />
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="hero-lacak flex flex-col justify-center bg-slate-950 py-6 text-white lg:py-5">
-          <h2 className="font-display text-lg font-bold tracking-tight">Sudah pesan? Lacak di sini</h2>
-          <div className="mt-3">
-            <label htmlFor="hero-resi" className="sr-only">Nomor resi pesanan</label>
-            <SearchResiInput inputId="hero-resi" onSearch={(resi) => navigate(`/lacak?resi=${encodeURIComponent(resi)}`)} placeholder="Nomor resi, contoh RG-2026-8812" banner />
+        <div className="hero-lacak bg-slate-950 py-6 text-white">
+          <div className={`${WADAH} grid items-center gap-x-10 gap-y-3 lg:grid-cols-12`}>
+            <div className="lg:col-span-5">
+              <h2 className="font-display text-xl font-bold tracking-tight">Sudah pesan? Lacak di sini</h2>
+              <p className="mt-1 text-base text-slate-300">Lihat tahap jahit dan posisi paketnya.</p>
+            </div>
+            <div className="lg:col-span-7">
+              <label htmlFor="hero-resi" className="sr-only">Nomor resi pesanan</label>
+              <SearchResiInput inputId="hero-resi" onSearch={(resi) => navigate(`/lacak?resi=${encodeURIComponent(resi)}`)} placeholder="Nomor resi, contoh RG-2026-8812" banner />
+            </div>
           </div>
         </div>
       </section>
 
       {daftar.length > 0 && (
-        <section aria-labelledby="produk-title" className="overflow-clip bg-white pt-20 text-slate-950 lg:pt-28">
-          <div className={`${WADAH} flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pb-10 lg:pb-12`}>
-            <h2 id="produk-title" className={JUDUL}>Pilih pakaian, lihat harganya</h2>
-            <Link to="/layanan" className={TAUTAN}>Bahan dan tabel ukuran</Link>
+        <section aria-labelledby="kebutuhan-title" className="overflow-clip bg-white pt-20 text-slate-950 lg:pt-28">
+          <div className={`${WADAH} pb-10 lg:pb-12`}>
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+              <h2 id="kebutuhan-title" className={JUDUL}>Siapa yang akan memakainya?</h2>
+              <Link to="/layanan" className={TAUTAN}>Semua produk dan harga</Link>
+            </div>
+            <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-700 lg:text-lg">
+              Pilih satu. Baju yang dijahit dan hitungan harga di bawah ikut menyesuaikan.
+            </p>
           </div>
-          <RelProduk daftar={daftar.slice(0, 6)} />
+          <KebutuhanSeragam daftar={daftar} produk={produk} onPilih={setKategori} />
         </section>
       )}
 
@@ -212,8 +170,8 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="cta-title" className="-mb-24 overflow-clip bg-amber-500 text-slate-950">
-        <div className={`${WADAH} grid gap-8 pt-16 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_26rem] lg:pt-20`}>
-          <div className="self-center md:pb-20">
+        <div className="penutup grid">
+          <div className="penutup-teks self-center py-16 lg:py-24">
             <h2 id="cta-title" className={JUDUL}>Kirim desainnya, kami hitung harganya</h2>
             <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">
               Isi formulir dan unggah logo atau gambarnya. Nomor resi langsung terbit, harga final menyusul dari admin.
@@ -226,7 +184,9 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-          <Busana jenis={jenis} warna={warna} viewBox="20 30 360 250" className="penutup-baju mx-auto w-full max-w-sm" />
+          <div className="penutup-foto h-56 overflow-clip md:h-auto">
+            <img src="/foto/jahitan.webp" alt="Jahitan benang kuning di atas kain denim" loading="lazy" className="h-full w-full object-cover" />
+          </div>
         </div>
       </section>
     </MainLayout>
