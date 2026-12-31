@@ -5,13 +5,11 @@ import Button from '../atoms/Button';
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
 import {
-  KATEGORI_OPTIONS,
-  KATEGORI_HARGA,
   BORDIR_POSISI,
   HARGA_EMBLEM,
   SABLON_JENIS,
   SABLON_POSISI,
-  TAMBAHAN,
+  tambahanProduk,
   hitungEstimasi,
   formatRupiah,
 } from '../../constants/orderOptions';
@@ -19,7 +17,6 @@ import { usePesananStore } from '../../stores/pesananStore';
 import { useAuthStore } from '../../stores/authStore';
 import { ALAMAT_WORKSHOP } from '../../constants/kontak';
 import { usePesanan } from '../../hooks/usePesanan';
-import { catalogService } from '../../services/trackingService';
 
 // Harus sama dengan aturan mimes file_desain di StorePesananRequest.
 const EKSTENSI_DESAIN = ['jpg', 'jpeg', 'png', 'pdf', 'zip'];
@@ -92,16 +89,14 @@ function FieldError({ children }) {
   return <p className="mt-2 text-sm font-medium text-rose-700">{children}</p>;
 }
 
-export function OrderForm({ onSuccess, initialKategori = '' }) {
+export function OrderForm({ produk, onSuccess, initialKategori = '' }) {
   const fileInputRef = useRef(null);
   const { draftSizes, totalPcs, resetDraft } = usePesananStore();
   const { submitOrder, loading, error, fieldErrors } = usePesanan();
 
-  const kategoriAwal = KATEGORI_HARGA[initialKategori] ? initialKategori : '';
-  const [kategori, setKategori] = useState(kategoriAwal);
-  const [jenisBahan, setJenisBahan] = useState(
-    kategoriAwal ? Object.keys(KATEGORI_HARGA[kategoriAwal].bahan)[0] : ''
-  );
+  const produkAwal = produk.find((p) => p.nama_layanan === initialKategori);
+  const [kategori, setKategori] = useState(produkAwal?.nama_layanan || '');
+  const [jenisBahan, setJenisBahan] = useState(produkAwal?.bahan?.[0]?.nama || '');
   const [bahanLain, setBahanLain] = useState(false);
   const [warnaUtama, setWarnaUtama] = useState(null);
   const [warnaKombinasi, setWarnaKombinasi] = useState(null);
@@ -126,11 +121,7 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
 
   useEffect(() => () => filePreview && URL.revokeObjectURL(filePreview), [filePreview]);
 
-  const [layanan, setLayanan] = useState([]);
-  useEffect(() => {
-    catalogService.getLayanan().then((res) => setLayanan(res.data || [])).catch(() => {});
-  }, []);
-  const layananDipilih = layanan.find((l) => l.nama_layanan === kategori);
+  const layananDipilih = produk.find((p) => p.nama_layanan === kategori);
   const minimalOrder = layananDipilih?.minimal_order || 1;
 
   const { items: stock, failed: stockFailed, refresh: refreshStock } = useStokBahan();
@@ -142,15 +133,15 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
     : remaining != null && totalPcs > remaining);
   const stockMessage = stockFailed ? 'Stok gagal dimuat' : !stock ? 'Memuat stok...' : null;
 
-  const daftarBahan = kategori ? Object.entries(KATEGORI_HARGA[kategori].bahan) : [];
-  const tambahanTersedia = TAMBAHAN.filter((t) => t.kategori.includes(kategori));
+  const daftarBahan = layananDipilih?.bahan || [];
+  const tambahanTersedia = tambahanProduk(layananDipilih);
   const warnaKain = warnaKombinasi
     ? `${formatWarna(warnaUtama)} kombinasi ${formatWarna(warnaKombinasi)}`
     : formatWarna(warnaUtama);
 
   const estimasi = useMemo(
-    () => hitungEstimasi({ kategori, jenisBahan, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, totalPcs }),
-    [kategori, jenisBahan, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, totalPcs]
+    () => hitungEstimasi({ produk: layananDipilih, jenisBahan, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, totalPcs }),
+    [layananDipilih, jenisBahan, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, totalPcs]
   );
 
   const ukuranTerisi = Object.entries(draftSizes).filter(([, n]) => n > 0);
@@ -169,9 +160,9 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
   const handleKategoriChange = (val) => {
     setKategori(val);
     setBahanLain(false);
-    const fabrics = Object.keys(KATEGORI_HARGA[val].bahan);
-    setJenisBahan(fabrics.find(name => findStock(name)?.tersedia !== 0) || '');
-    setTambahan((prev) => prev.filter((id) => TAMBAHAN.find((t) => t.id === id)?.kategori.includes(val)));
+    const baru = produk.find((p) => p.nama_layanan === val);
+    setJenisBahan(baru.bahan?.find((b) => findStock(b.nama)?.tersedia !== 0)?.nama || '');
+    setTambahan((prev) => prev.filter((id) => baru.tambahan?.includes(id)));
     clearError('kategori');
     clearError('bahan');
   };
@@ -279,10 +270,10 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
               Jenis pakaian <span className="text-rose-600" aria-hidden="true">*</span>
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
-              {KATEGORI_OPTIONS.map((k) => {
+              {produk.map(({ id, nama_layanan: k, harga_dasar: harga }) => {
                 const on = kategori === k;
                 return (
-                  <label key={k} className={`${tileBase} block ${on ? tileOn : tileOff}`}>
+                  <label key={id} className={`${tileBase} block ${on ? tileOn : tileOff}`}>
                     <input
                       type="radio"
                       name="kategori"
@@ -293,7 +284,7 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
                     />
                     <span className="block text-sm font-semibold text-slate-900 leading-snug">{k}</span>
                     <span className="mt-1 block text-xs text-slate-600 tabular-nums">
-                      mulai {formatRupiah(KATEGORI_HARGA[k].basePrice)}
+                      {harga ? `mulai ${formatRupiah(harga)}` : 'Harga dikonfirmasi admin'}
                     </span>
                   </label>
                 );
@@ -316,7 +307,7 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
                   <div className="hidden sm:grid grid-cols-[1fr_9rem] px-4 py-3 bg-slate-100 text-xs font-semibold text-slate-600">
                     <span>Jenis bahan</span><span className="text-right">Tambahan per pcs</span>
                   </div>
-                  {[...daftarBahan, [null, null]].map(([nama, selisih]) => {
+                  {[...daftarBahan, {}].map(({ nama, selisih }) => {
                     const selected = nama ? !bahanLain && jenisBahan === nama : bahanLain;
                     const empty = nama && findStock(nama)?.tersedia === 0;
                     return (
@@ -748,7 +739,7 @@ export function OrderForm({ onSuccess, initialKategori = '' }) {
 
           <div className="bg-slate-100 p-5 rounded-b-lg" aria-live="polite">
             {!estimasi ? (
-              <p className="text-sm text-slate-600">Perkiraan harga muncul setelah jenis pakaian dipilih.</p>
+              <p className="text-sm text-slate-600">{kategori ? 'Harga produk ini dikonfirmasi admin setelah desain dicek.' : 'Perkiraan harga muncul setelah jenis pakaian dipilih.'}</p>
             ) : (
               <>
                 <dl className="space-y-1.5 text-sm">

@@ -1,7 +1,10 @@
 import React from 'react';
 import { useSearchParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
+import Button from '../components/atoms/Button';
 import OrderForm from '../components/organisms/OrderForm';
+import Spinner from '../components/atoms/Spinner';
+import { useProduk } from '../hooks/useProduk';
 import { useAuthStore } from '../stores/authStore';
 
 const PERSIAPAN = [
@@ -15,6 +18,7 @@ export default function PesanPage() {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuthStore();
+  const { items: produk, failed, refresh } = useProduk();
   const redirect = encodeURIComponent(pathname + search);
 
   const handleSuccess = (pesananData) => {
@@ -49,8 +53,16 @@ export default function PesanPage() {
           )}
         </header>
 
-        {isAuthenticated ? (
-          <OrderForm onSuccess={handleSuccess} initialKategori={searchParams.get('kategori') || ''} />
+        {isAuthenticated ? failed ? (
+          <div role="alert" className="max-w-xl rounded-lg bg-white p-8">
+            <h2 className="text-lg font-bold text-slate-900">Daftar produk belum bisa dimuat</h2>
+            <p className="mt-1 text-sm text-slate-600">Biasanya karena koneksi ke server terputus sebentar.</p>
+            <Button className="mt-5" onClick={refresh}>Muat ulang</Button>
+          </div>
+        ) : !produk ? (
+          <div className="flex justify-center py-24"><Spinner size={32} label="Memuat produk..." /></div>
+        ) : (
+          <OrderForm produk={produk} onSuccess={handleSuccess} initialKategori={searchParams.get('kategori') || ''} />
         ) : (
           <section aria-labelledby="masuk-judul" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-10 lg:gap-16">
             <div className="max-w-md">

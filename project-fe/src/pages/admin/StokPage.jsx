@@ -2,7 +2,8 @@ import { useState } from 'react';
 import Edit from '@mui/icons-material/EditOutlined';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
-import { KATEGORI_HARGA, SIZE_CHART } from '../../constants/orderOptions';
+import { SIZE_CHART } from '../../constants/orderOptions';
+import { useProduk } from '../../hooks/useProduk';
 import { stockLabel, useStokBahan } from '../../hooks/useStokBahan';
 import api from '../../services/api';
 
@@ -89,8 +90,15 @@ function StockRow({ item, refresh }) {
 
 export default function StokPage() {
   const { items, failed, refresh } = useStokBahan();
+  const { items: produk } = useProduk();
   const [search, setSearch] = useState('');
   const filtered = items?.filter(item => item.nama.toLowerCase().includes(search.trim().toLowerCase()));
+
+  const punyaProduk = (produk || []).map((p) => [p.nama_layanan, new Set(p.bahan?.map((b) => b.nama))]);
+  const kelompok = [...punyaProduk, ['Bahan di luar daftar produk', null]].map(([nama, bahan]) => [
+    nama,
+    filtered?.filter((item) => bahan ? bahan.has(item.nama) : !punyaProduk.some(([, b]) => b.has(item.nama))),
+  ]);
 
   return (
     <AdminLayout activeTab="stok" title="Persediaan">
@@ -106,8 +114,7 @@ export default function StokPage() {
       {failed && <p role="alert">Gagal memperbarui stok. <AdminButton onClick={refresh}>Coba lagi</AdminButton></p>}
       {!items && !failed && <p>Memuat stok...</p>}
       {filtered?.length === 0 && <p>Bahan tidak ditemukan.</p>}
-      {Object.entries(KATEGORI_HARGA).map(([name, category]) => {
-        const rows = filtered?.filter(item => Object.hasOwn(category.bahan, item.nama));
+      {produk && kelompok.map(([name, rows]) => {
         return rows?.length ? (
           <section key={name} className="mb-5 border border-slate-200 rounded-xl overflow-hidden">
             <h2 className="bg-slate-50 px-4 py-3 font-semibold">{name}</h2>

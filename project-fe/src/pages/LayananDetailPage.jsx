@@ -4,11 +4,10 @@ import MainLayout from '../components/templates/MainLayout';
 import { catalogService } from '../services/trackingService';
 import {
   SIZE_CHART,
-  KATEGORI_HARGA,
   BORDIR_POSISI,
   HARGA_EMBLEM,
   SABLON_JENIS,
-  TAMBAHAN,
+  tambahanProduk,
   POTONGAN_KUANTITAS,
   formatRupiah,
 } from '../constants/orderOptions';
@@ -118,8 +117,8 @@ export default function LayananDetailPage() {
   }
 
   const nama = layanan.nama_layanan;
-  const harga = KATEGORI_HARGA[nama];
-  const tambahan = TAMBAHAN.filter((t) => t.kategori.includes(nama));
+  const harga = layanan.harga_dasar;
+  const tambahan = tambahanProduk(layanan);
   const pesanHref = `/pesan?kategori=${encodeURIComponent(nama)}`;
   const namaPendek = nama.split(' ')[0].toLowerCase();
   const relatedItems = allLayanan.filter((item) => String(item.id) !== String(id)).slice(0, 3);
@@ -164,7 +163,7 @@ export default function LayananDetailPage() {
                 <p className="mt-6">
                   <span className="block text-sm text-slate-600">Harga dasar</span>
                   <span className="text-3xl font-black text-slate-950 tabular-nums tracking-tight">
-                    {formatRupiah(harga.basePrice)}
+                    {formatRupiah(harga)}
                   </span>
                   <span className="text-base text-slate-600"> /pcs</span>
                 </p>
@@ -223,12 +222,12 @@ export default function LayananDetailPage() {
               <div className="bg-white rounded-lg overflow-hidden">
                 <h3 className="px-4 pt-4 pb-3 text-base font-bold text-slate-900">Pilihan bahan</h3>
                 <dl>
-                  {Object.entries(harga.bahan).map(([bahan, selisih]) => (
+                  {(layanan.bahan || []).map(({ nama: bahan, selisih }) => (
                     <PriceRow
                       key={bahan}
                       label={bahan}
                       sub={selisih ? `+${formatRupiah(selisih)} dari harga dasar` : 'harga dasar'}
-                      value={formatRupiah(harga.basePrice + selisih)}
+                      value={formatRupiah(harga + selisih)}
                     />
                   ))}
                 </dl>
@@ -321,7 +320,7 @@ export default function LayananDetailPage() {
             </div>
             <ul className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
               {relatedItems.map((item) => {
-                const h = KATEGORI_HARGA[item.nama_layanan]?.basePrice;
+                const h = item.harga_dasar;
                 return (
                   <li key={item.id}>
                     <Link

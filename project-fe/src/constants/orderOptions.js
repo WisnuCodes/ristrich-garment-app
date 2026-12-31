@@ -26,67 +26,10 @@ export const FABRIC_COLORS = [
 ];
 
 /*
- * Tarif dalam Rupiah per pcs. Harga dasar kategori sama dengan kalkulator di
- * beranda; tarif bahan dan tambahan adalah angka acuan yang harus disesuaikan
- * dengan daftar harga workshop. Hasilnya hanya perkiraan, harga final
- * ditetapkan admin setelah desain dicek.
+ * Tarif dalam Rupiah per pcs. Harga dasar, bahan, dan tambahan yang berlaku untuk
+ * tiap produk diatur admin di halaman Produk. Hasil hitungannya hanya perkiraan,
+ * harga final ditetapkan admin setelah desain dicek.
  */
-export const KATEGORI_HARGA = {
-  'Kemeja PDH & PDL Instansi': {
-    basePrice: 95000,
-    bahan: {
-      'American Drill 1919': 0,
-      'Nagata Drill Japan': 10000,
-      'Taipan Tropical': 5000,
-      'Castillo Drill': 3000,
-    },
-  },
-  'Kaos Oblong & Sablon Distro': {
-    basePrice: 48000,
-    bahan: {
-      'Cotton Combed 30s Reaktif': 0,
-      'Cotton Combed 24s': 3000,
-      'Cotton Bamboo 30s': 12000,
-      'Supima Cotton': 20000,
-    },
-  },
-  'Polo Shirt Bordir Komputer': {
-    basePrice: 68000,
-    bahan: {
-      'Lacoste Pique CVC 24s': 0,
-      'Lacoste Katun 100%': 8000,
-      'Katun Honeycomb Pique': 4000,
-    },
-  },
-  'Jaket Bomber, Parka & Hoodie': {
-    basePrice: 125000,
-    bahan: {
-      'Cotton Fleece Tebal 300gsm': 0,
-      'Taslan Waterproof Balon': 10000,
-      'Baby Terry Premium': 5000,
-    },
-  },
-  'Rompi Safety Lapangan & Wearpack': {
-    basePrice: 110000,
-    bahan: {
-      'Ribstop Tornado': 0,
-      'Drill Heavy Weight': 5000,
-      'Parasut Ripstop Furing Mesh': 8000,
-    },
-  },
-  'Jersey Printing Sublimasi Custom': {
-    basePrice: 65000,
-    bahan: {
-      'Dryfit Milano': 0,
-      'Dryfit Brazil': 0,
-      'Serena Premium': 6000,
-      'Waffle Hexagon': 8000,
-    },
-  },
-};
-
-export const KATEGORI_OPTIONS = Object.keys(KATEGORI_HARGA);
-
 export const BORDIR_POSISI = [
   { id: 'dada_kiri', label: 'Dada kiri', harga: 6000 },
   { id: 'dada_kanan', label: 'Dada kanan', harga: 6000 },
@@ -109,38 +52,16 @@ export const SABLON_POSISI = [
   { id: 'lengan', label: 'Lengan' },
 ];
 
+// Daftar id harus sama dengan Layanan::TAMBAHAN di server.
 export const TAMBAHAN = [
-  {
-    id: 'lengan_panjang',
-    label: 'Lengan panjang',
-    harga: 10000,
-    kategori: ['Kemeja PDH & PDL Instansi', 'Kaos Oblong & Sablon Distro', 'Polo Shirt Bordir Komputer', 'Jersey Printing Sublimasi Custom'],
-  },
-  {
-    id: 'furing',
-    label: 'Furing / lapisan dalam',
-    harga: 20000,
-    kategori: ['Jaket Bomber, Parka & Hoodie', 'Rompi Safety Lapangan & Wearpack'],
-  },
-  {
-    id: 'scotchlite',
-    label: 'Scotchlite reflektor',
-    harga: 15000,
-    kategori: ['Rompi Safety Lapangan & Wearpack', 'Kemeja PDH & PDL Instansi', 'Jaket Bomber, Parka & Hoodie'],
-  },
-  {
-    id: 'saku_tambahan',
-    label: 'Saku tambahan',
-    harga: 5000,
-    kategori: ['Kemeja PDH & PDL Instansi', 'Rompi Safety Lapangan & Wearpack', 'Jaket Bomber, Parka & Hoodie'],
-  },
-  {
-    id: 'kancing_logo',
-    label: 'Kancing custom berlogo',
-    harga: 6000,
-    kategori: ['Kemeja PDH & PDL Instansi', 'Polo Shirt Bordir Komputer'],
-  },
+  { id: 'lengan_panjang', label: 'Lengan panjang', harga: 10000 },
+  { id: 'furing', label: 'Furing / lapisan dalam', harga: 20000 },
+  { id: 'scotchlite', label: 'Scotchlite reflektor', harga: 15000 },
+  { id: 'saku_tambahan', label: 'Saku tambahan', harga: 5000 },
+  { id: 'kancing_logo', label: 'Kancing custom berlogo', harga: 6000 },
 ];
+
+export const tambahanProduk = (produk) => TAMBAHAN.filter((t) => produk?.tambahan?.includes(t.id));
 
 export const POTONGAN_KUANTITAS = [
   { minPcs: 200, faktor: 0.88 },
@@ -156,23 +77,22 @@ export function getQtyDiscount(qty) {
  * Menghitung perkiraan harga. Diskon kuantitas hanya berlaku untuk harga dasar
  * dan bahan; ongkos bordir, emblem, sablon, dan tambahan dihitung penuh.
  */
-export function hitungEstimasi({ kategori, jenisBahan, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, totalPcs }) {
-  const kat = KATEGORI_HARGA[kategori];
-  if (!kat) return null;
+export function hitungEstimasi({ produk, jenisBahan, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, totalPcs }) {
+  if (!produk?.harga_dasar) return null;
 
-  const bahanKnown = Object.prototype.hasOwnProperty.call(kat.bahan, jenisBahan);
-  const hargaBahan = bahanKnown ? kat.bahan[jenisBahan] : 0;
+  const bahan = produk.bahan?.find((b) => b.nama === jenisBahan);
+  const hargaBahan = bahan?.selisih ?? 0;
   const diskon = getQtyDiscount(totalPcs);
-  const dasarSetelahDiskon = Math.round((kat.basePrice + hargaBahan) * diskon);
+  const dasarSetelahDiskon = Math.round((produk.harga_dasar + hargaBahan) * diskon);
 
   const rincian = [
-    { label: 'Harga dasar', nilai: kat.basePrice },
+    { label: 'Harga dasar', nilai: produk.harga_dasar },
   ];
   if (hargaBahan > 0) rincian.push({ label: `Bahan ${jenisBahan}`, nilai: hargaBahan });
   if (diskon < 1) {
     rincian.push({
       label: `Potongan kuantitas ${Math.round((1 - diskon) * 100)}%`,
-      nilai: dasarSetelahDiskon - (kat.basePrice + hargaBahan),
+      nilai: dasarSetelahDiskon - (produk.harga_dasar + hargaBahan),
     });
   }
 
@@ -192,7 +112,7 @@ export function hitungEstimasi({ kategori, jenisBahan, bordir, jumlahEmblem, sab
     });
   }
 
-  TAMBAHAN.filter((t) => tambahan.includes(t.id) && t.kategori.includes(kategori)).forEach((t) => {
+  tambahanProduk(produk).filter((t) => tambahan.includes(t.id)).forEach((t) => {
     rincian.push({ label: t.label, nilai: t.harga });
   });
 
@@ -202,7 +122,7 @@ export function hitungEstimasi({ kategori, jenisBahan, bordir, jumlahEmblem, sab
     rincian,
     hargaSatuan,
     total: hargaSatuan * totalPcs,
-    bahanKnown,
+    bahanKnown: Boolean(bahan),
   };
 }
 

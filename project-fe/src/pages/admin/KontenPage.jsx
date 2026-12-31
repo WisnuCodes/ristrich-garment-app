@@ -5,6 +5,8 @@ import Input from '../../components/atoms/Input';
 import Textarea from '../../components/atoms/Textarea';
 import Select from '../../components/atoms/Select';
 import Spinner from '../../components/atoms/Spinner';
+import ProdukDialog from '../../components/organisms/ProdukDialog';
+import { formatRupiah } from '../../constants/orderOptions';
 import { catalogService } from '../../services/trackingService';
 import PermMediaOutlinedIcon from '@mui/icons-material/PermMediaOutlined';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
@@ -29,13 +31,11 @@ export default function KontenPage() {
 
   // Modals Create
   const [modalPortoOpen, setModalPortoOpen] = useState(false);
-  const [modalLayananOpen, setModalLayananOpen] = useState(false);
+  const [produkDibuka, setProdukDibuka] = useState(null);
 
   // Modals Edit
   const [modalEditPortoOpen, setModalEditPortoOpen] = useState(false);
   const [editingPorto, setEditingPorto] = useState(null);
-  const [modalEditLayananOpen, setModalEditLayananOpen] = useState(false);
-  const [editingLayanan, setEditingLayanan] = useState(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -60,30 +60,6 @@ export default function KontenPage() {
     teknik_identitas: 'Bordir Komputer Tajima',
     bahan_terpakai: '',
     deskripsi_singkat: '',
-    gambar: null,
-  });
-
-  // Layanan Create Form state
-  const [layananForm, setLayananForm] = useState({
-    nama_layanan: '',
-    deskripsi: '',
-    bahan_rekomendasi: '',
-    minimal_order: '24',
-    estimasi_hari: '14',
-    standar_mesin: 'Bordir Komputer Tajima & Juki Jarum 2',
-    toleransi_qc: '±0.5 cm CAD Optitex',
-    gambar: null,
-  });
-
-  // Layanan Edit Form state
-  const [editLayananForm, setEditLayananForm] = useState({
-    nama_layanan: '',
-    deskripsi: '',
-    bahan_rekomendasi: '',
-    minimal_order: '24',
-    estimasi_hari: '14',
-    standar_mesin: 'Bordir Komputer Tajima & Juki Jarum 2',
-    toleransi_qc: '±0.5 cm CAD Optitex',
     gambar: null,
   });
 
@@ -201,92 +177,6 @@ export default function KontenPage() {
     }
   };
 
-  // Layanan Handlers - Create
-  const handleCreateLayanan = async (e) => {
-    e.preventDefault();
-    if (!layananForm.gambar) {
-      alert('Harap pilih foto produk.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const fd = new FormData();
-      fd.append('nama_layanan', layananForm.nama_layanan);
-      fd.append('deskripsi', layananForm.deskripsi);
-      fd.append('bahan_rekomendasi', layananForm.bahan_rekomendasi);
-      fd.append('minimal_order', layananForm.minimal_order || '24');
-      fd.append('estimasi_hari', layananForm.estimasi_hari || '14');
-      if (layananForm.standar_mesin) fd.append('standar_mesin', layananForm.standar_mesin);
-      if (layananForm.toleransi_qc) fd.append('toleransi_qc', layananForm.toleransi_qc);
-      fd.append('gambar', layananForm.gambar);
-
-      await catalogService.createLayanan(fd);
-      setModalLayananOpen(false);
-      setLayananForm({
-        nama_layanan: '',
-        deskripsi: '',
-        bahan_rekomendasi: '',
-        minimal_order: '24',
-        estimasi_hari: '14',
-        standar_mesin: 'Bordir Komputer Tajima & Juki Jarum 2',
-        toleransi_qc: '±0.5 cm CAD Optitex',
-        gambar: null,
-      });
-      setIsSubmitting(false);
-      fetchData();
-    } catch (err) {
-      setIsSubmitting(false);
-      alert(err.response?.data?.message || 'Gagal menambahkan produk.');
-    }
-  };
-
-  // Layanan Handlers - Edit
-  const openEditLayanan = (item) => {
-    setEditingLayanan(item);
-    setEditLayananForm({
-      nama_layanan: item.nama_layanan || '',
-      deskripsi: item.deskripsi || '',
-      bahan_rekomendasi: item.bahan_rekomendasi || '',
-      minimal_order: String(item.minimal_order || 24),
-      estimasi_hari: String(item.estimasi_hari || 14),
-      standar_mesin: item.standar_mesin || 'Bordir Komputer Tajima & Juki Jarum 2',
-      toleransi_qc: item.toleransi_qc || '±0.5 cm CAD Optitex',
-      gambar: null,
-    });
-    setModalEditLayananOpen(true);
-  };
-
-  const handleUpdateLayanan = async (e) => {
-    e.preventDefault();
-    if (!editingLayanan) return;
-
-    setIsSubmitting(true);
-    try {
-      const fd = new FormData();
-      fd.append('nama_layanan', editLayananForm.nama_layanan);
-      fd.append('deskripsi', editLayananForm.deskripsi);
-      fd.append('bahan_rekomendasi', editLayananForm.bahan_rekomendasi);
-      fd.append('minimal_order', editLayananForm.minimal_order || '24');
-      fd.append('estimasi_hari', editLayananForm.estimasi_hari || '14');
-      if (editLayananForm.standar_mesin) fd.append('standar_mesin', editLayananForm.standar_mesin);
-      if (editLayananForm.toleransi_qc) fd.append('toleransi_qc', editLayananForm.toleransi_qc);
-      if (editLayananForm.gambar) {
-        fd.append('gambar', editLayananForm.gambar);
-      }
-      fd.append('_method', 'PUT');
-
-      await catalogService.updateLayanan(editingLayanan.id, fd);
-      setModalEditLayananOpen(false);
-      setEditingLayanan(null);
-      setIsSubmitting(false);
-      fetchData();
-    } catch (err) {
-      setIsSubmitting(false);
-      alert(err.response?.data?.message || 'Gagal memperbarui produk.');
-    }
-  };
-
   const handleDeleteLayanan = async (id) => {
     if (!window.confirm('Yakin ingin menghapus produk ini dari situs?')) return;
     try {
@@ -303,7 +193,7 @@ export default function KontenPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 mb-6 gap-4" data-ui="page-header">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Produk dan portofolio</h1>
-          <p className="mt-1 text-sm text-slate-600">Atur produk, spesifikasi produksi, dan foto proyek yang tampil di situs.</p>
+          <p className="mt-1 text-sm text-slate-600">Atur produk, harga, bahan, dan foto proyek yang tampil di situs.</p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -318,7 +208,7 @@ export default function KontenPage() {
           ) : (
             <AdminButton
               variant="primary"
-              onClick={() => setModalLayananOpen(true)}
+              onClick={() => setProdukDibuka({})}
             >
               <AddIcon />
               Tambah produk
@@ -471,19 +361,22 @@ export default function KontenPage() {
                       {item.estimasi_hari ? `${item.estimasi_hari} Hari` : '10-14 Hari'}
                     </div>
                     <div className="absolute top-2.5 right-2.5 bg-slate-900/90 text-amber-400 text-3xs font-bold px-2.5 py-0.5 rounded tabular-nums">
-                      MOQ {item.minimal_order || 24} Pcs
+                      Minimal {item.minimal_order || 24} pcs
                     </div>
                   </div>
                   <div className="p-4">
                     <h3 className="text-sm font-bold text-slate-900 font-display">
                       {item.nama_layanan}
                     </h3>
+                    <p className="mt-1 text-sm font-semibold text-slate-900 tabular-nums">
+                      {item.harga_dasar ? <>{formatRupiah(item.harga_dasar)} <span className="font-normal text-slate-600">/pcs</span></> : 'Harga belum diisi'}
+                    </p>
                     <p className="text-2xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
                       {item.deskripsi}
                     </p>
                     <div className="mt-2.5 p-2 rounded-lg bg-slate-50 text-2xs text-slate-600 space-y-1">
                       <div>
-                        <span className="text-slate-400 block text-3xs">Kain Rekomendasi:</span>
+                        <span className="text-slate-400 block text-3xs">Bahan:</span>
                         <strong className="text-slate-800 line-clamp-1">{item.bahan_rekomendasi}</strong>
                       </div>
                       <div>
@@ -498,7 +391,7 @@ export default function KontenPage() {
                   <AdminButton
                     variant="secondary"
                     compact
-                    onClick={() => openEditLayanan(item)}
+                    onClick={() => setProdukDibuka(item)}
                   >
                     <EditOutlinedIcon />
                     <span>Edit</span>
@@ -717,210 +610,13 @@ export default function KontenPage() {
         </form>
       </Dialog>
 
-      {/* Modal Tambah Layanan */}
-      <Dialog className="admin-dialog"
-        open={modalLayananOpen}
-        onClose={() => setModalLayananOpen(false)}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: '16px', padding: '12px' } }}
-      >
-        <form onSubmit={handleCreateLayanan}>
-          <DialogTitle sx={{ px: 2, py: 1, fontWeight: 800, fontSize: '1.125rem' }}>
-            Tambah produk baru
-          </DialogTitle>
-          <DialogContent sx={{ px: 2, py: 2 }}>
-            <div className="space-y-3.5">
-              <Input
-                label="Nama produk"
-                placeholder="Contoh: Kemeja PDH & PDL Instansi"
-                value={layananForm.nama_layanan}
-                onChange={(e) => setLayananForm({ ...layananForm, nama_layanan: e.target.value })}
-                required
-              />
-
-              <Input
-                label="Rekomendasi Bahan Kain"
-                placeholder="Contoh: Nagata Drill Japan, American Drill 1919, Taipan Tropical"
-                value={layananForm.bahan_rekomendasi}
-                onChange={(e) => setLayananForm({ ...layananForm, bahan_rekomendasi: e.target.value })}
-                required
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="Minimal Order Quantity (MOQ Pcs)"
-                  type="number"
-                  placeholder="Contoh: 24"
-                  value={layananForm.minimal_order}
-                  onChange={(e) => setLayananForm({ ...layananForm, minimal_order: e.target.value })}
-                  required
-                />
-                <Input
-                  label="Estimasi Pengerjaan (Hari Kerja)"
-                  type="number"
-                  placeholder="Contoh: 14"
-                  value={layananForm.estimasi_hari}
-                  onChange={(e) => setLayananForm({ ...layananForm, estimasi_hari: e.target.value })}
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="Standar Mesin Perakitan"
-                  placeholder="Contoh: Bordir Tajima 12-Head & Juki Jarum 2"
-                  value={layananForm.standar_mesin}
-                  onChange={(e) => setLayananForm({ ...layananForm, standar_mesin: e.target.value })}
-                />
-                <Input
-                  label="Batas Toleransi Mutu QC"
-                  placeholder="Contoh: ±0.5 cm CAD Optitex"
-                  value={layananForm.toleransi_qc}
-                  onChange={(e) => setLayananForm({ ...layananForm, toleransi_qc: e.target.value })}
-                />
-              </div>
-
-              <Textarea
-                label="Deskripsi produk"
-                placeholder="Spesifikasi jahitan, minimal order, dan keunggulan pengerjaan..."
-                value={layananForm.deskripsi}
-                onChange={(e) => setLayananForm({ ...layananForm, deskripsi: e.target.value })}
-                rows={3}
-                required
-              />
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Foto produk (JPG atau PNG, maksimal 5 MB) <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setLayananForm({ ...layananForm, gambar: e.target.files[0] })}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
-                  required
-                />
-              </div>
-            </div>
-          </DialogContent>
-          <DialogActions sx={{ px: 2, pb: 1 }}>
-            <AdminButton variant="secondary" onClick={() => setModalLayananOpen(false)} disabled={isSubmitting}>
-              Batal
-            </AdminButton>
-            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
-              Simpan produk
-            </AdminButton>
-          </DialogActions>
-        </form>
-      </Dialog>
-
-      {/* Modal Edit layanan */}
-      <Dialog className="admin-dialog"
-        open={modalEditLayananOpen}
-        onClose={() => setModalEditLayananOpen(false)}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: '16px', padding: '12px' } }}
-      >
-        <form onSubmit={handleUpdateLayanan}>
-          <DialogTitle sx={{ px: 2, py: 1, fontWeight: 800, fontSize: '1.125rem' }}>
-            Ubah produk
-          </DialogTitle>
-          <DialogContent sx={{ px: 2, py: 2 }}>
-            <div className="space-y-3.5">
-              <Input
-                label="Nama produk"
-                placeholder="Contoh: Kemeja PDH & PDL Instansi"
-                value={editLayananForm.nama_layanan}
-                onChange={(e) => setEditLayananForm({ ...editLayananForm, nama_layanan: e.target.value })}
-                required
-              />
-
-              <Input
-                label="Rekomendasi Bahan Kain"
-                placeholder="Contoh: Nagata Drill, American Drill 1919, Taipan Tropical"
-                value={editLayananForm.bahan_rekomendasi}
-                onChange={(e) => setEditLayananForm({ ...editLayananForm, bahan_rekomendasi: e.target.value })}
-                required
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="Minimal Order Quantity (MOQ Pcs)"
-                  type="number"
-                  placeholder="Contoh: 24"
-                  value={editLayananForm.minimal_order}
-                  onChange={(e) => setEditLayananForm({ ...editLayananForm, minimal_order: e.target.value })}
-                  required
-                />
-                <Input
-                  label="Estimasi Pengerjaan (Hari Kerja)"
-                  type="number"
-                  placeholder="Contoh: 14"
-                  value={editLayananForm.estimasi_hari}
-                  onChange={(e) => setEditLayananForm({ ...editLayananForm, estimasi_hari: e.target.value })}
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  label="Standar Mesin Perakitan"
-                  placeholder="Contoh: Bordir Tajima 12-Head & Juki Jarum 2"
-                  value={editLayananForm.standar_mesin}
-                  onChange={(e) => setEditLayananForm({ ...editLayananForm, standar_mesin: e.target.value })}
-                />
-                <Input
-                  label="Batas Toleransi Mutu QC"
-                  placeholder="Contoh: ±0.5 cm CAD Optitex"
-                  value={editLayananForm.toleransi_qc}
-                  onChange={(e) => setEditLayananForm({ ...editLayananForm, toleransi_qc: e.target.value })}
-                />
-              </div>
-
-              <Textarea
-                label="Deskripsi produk"
-                placeholder="Spesifikasi jahitan, minimal order, dan keunggulan pengerjaan..."
-                value={editLayananForm.deskripsi}
-                onChange={(e) => setEditLayananForm({ ...editLayananForm, deskripsi: e.target.value })}
-                rows={3}
-                required
-              />
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Ganti Foto Banner (Opsional, kosongkan jika tidak ingin mengganti)
-                </label>
-                {editingLayanan?.gambar_url && (
-                  <div className="mb-2 flex items-center gap-2">
-                    <img
-                      src={editingLayanan.gambar_url}
-                      alt="Thumbnail banner saat ini"
-                      className="w-12 h-12 object-cover rounded-md border border-slate-200"
-                    />
-                    <span className="text-2xs text-slate-500">Banner saat ini aktif</span>
-                  </div>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setEditLayananForm({ ...editLayananForm, gambar: e.target.files[0] })}
-                  className="w-full text-xs text-slate-600 file:mr-3 file:cursor-pointer file:min-h-11 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
-                />
-              </div>
-            </div>
-          </DialogContent>
-          <DialogActions sx={{ px: 2, pb: 1 }}>
-            <AdminButton variant="secondary" onClick={() => setModalEditLayananOpen(false)} disabled={isSubmitting}>
-              Batal
-            </AdminButton>
-            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
-              Simpan perubahan
-            </AdminButton>
-          </DialogActions>
-        </form>
-      </Dialog>
+      {produkDibuka && (
+        <ProdukDialog
+          produk={produkDibuka}
+          onClose={() => setProdukDibuka(null)}
+          onSaved={() => { setProdukDibuka(null); fetchData(); }}
+        />
+      )}
     </AdminLayout>
   );
 }
