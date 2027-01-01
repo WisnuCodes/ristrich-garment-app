@@ -23,6 +23,7 @@ export const IkonKurang = ikon('Kurang', 'M5 12h14');
 export const IkonCari = ikon('Cari', `${bulat(10.5, 10.5, 6.5)}M15.3 15.3l5.2 5.2`);
 export const IkonPerbesar = ikon('Perbesar', `${bulat(10.5, 10.5, 6.5)}M15.3 15.3l5.2 5.2M10.5 8v5M8 10.5h5`);
 export const IkonMenu = ikon('Menu', 'M4 6.5h16M4 12h16M4 17.5h10');
+export const IkonLainnya = ikon('Lainnya', `${bulat(12, 5.5, 0.6)}${bulat(12, 12, 0.6)}${bulat(12, 18.5, 0.6)}`);
 export const IkonPanahKiri = ikon('PanahKiri', 'M19.5 12h-15M10.5 6l-6 6 6 6');
 export const IkonPanahKanan = ikon('PanahKanan', 'M4.5 12h15M13.5 6l6 6-6 6');
 export const IkonPanahBawah = ikon('PanahBawah', 'M12 4.5v15M6 13.5l6 6 6-6');

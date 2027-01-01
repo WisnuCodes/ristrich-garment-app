@@ -29,6 +29,8 @@ export const useKabarStore = create((set) => ({
   mengetik: false,
   /** Naik satu setiap kali percakapan yang terbuka perlu mengambil pesan baru. */
   tikChat: 0,
+  /** Naik satu setiap kali stok, pesanan, atau klaim berubah, supaya halaman admin mengambil data terbaru. */
+  tikData: 0,
   /** Percakapan yang sudah dimuat, per alamat API, supaya langsung tampil saat dibuka lagi. */
   ruang: {},
 
@@ -53,6 +55,8 @@ export const useKabarStore = create((set) => ({
   buangSekilas: (kunci) => set((s) => ({ sekilas: s.sekilas.filter((k) => k.kunci !== kunci) })),
 
   segarkanChat: () => set((s) => ({ tikChat: s.tikChat + 1 })),
+
+  segarkanData: () => set((s) => ({ tikData: s.tikData + 1 })),
 
   tulisDraf: (alamat, isi) => set((s) => ({ draf: { ...s.draf, [alamat]: isi } })),
 

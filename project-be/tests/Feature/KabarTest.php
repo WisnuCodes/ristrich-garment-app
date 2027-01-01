@@ -29,7 +29,7 @@ class KabarTest extends TestCase
         ])->assertCreated()->json('data.kode_resi');
 
         $this->getJson('/api/kabar')->assertOk()->assertJsonPath('data.belum_dibaca', 0);
-        Event::assertDispatchedTimes(KabarPribadi::class, 2);
+        $this->assertCount(2, Event::dispatched(KabarPribadi::class, fn ($e) => $e->jenis === 'lonceng'));
         $this->actingAs($admin[1], 'sanctum')->getJson('/api/kabar')
             ->assertJsonPath('data.belum_dibaca', 1)
             ->assertJsonPath('data.notifikasi.0.judul', "Pesanan baru {$resi}")

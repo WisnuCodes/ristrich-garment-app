@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PesananResource;
+use App\Models\KlaimGaransi;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
 use App\Models\User;
@@ -60,7 +61,18 @@ class DashboardController extends Controller
             ->take(6)
             ->get();
 
+        // Pesanan yang masih dikerjakan, ditambah yang sudah selesai tetapi belum dikirim atau diambil.
+        $papan = Pemesanan::with('user:id,name')
+            ->where(fn ($q) => $q
+                ->whereNotIn('status_pemesanan', ['Selesai', 'Dibatalkan'])
+                ->orWhere(fn ($q) => $q->where('status_pemesanan', 'Selesai')->whereNull('dikirim_tanggal')->whereNull('diterima_tanggal')))
+            ->orderByRaw('target_selesai is null')->orderBy('target_selesai')->orderBy('id')
+            ->get()->map(fn (Pemesanan $p) => $p->ringkas());
+
         return $this->successResponse([
+            'hari_ini'           => now('Asia/Jakarta')->toDateString(),
+            'papan'              => $papan,
+            'garansi_menunggu'   => KlaimGaransi::where('status', KlaimGaransi::DIPERIKSA)->count(),
             'total_pesanan'      => $totalPesanan,
             'pesanan_aktif'      => $pesananAktif,
             'pesanan_selesai'    => $pesananSelesai,
@@ -68,7 +80,8 @@ class DashboardController extends Controller
             'total_pcs_produksi' => $totalPcsProduksi,
             'total_pelanggan'    => $totalPelanggan,
             'status_breakdown'   => $statuses,
-            'stok_menipis'       => StokBahan::whereColumn('tersedia', '<=', 'batas_menipis')->orderBy('tersedia')->get(['id', 'nama', 'tersedia', 'batas_menipis']),
+            'stok_menipis'       => StokBahan::orderBy('id')->get()->where('menipis')
+                ->sortBy(fn (StokBahan $s) => [min([$s->tersedia, ...array_values($s->ukuran ?? [])]), $s->tersedia])->values(),
             'pesanan_terbaru'    => PesananResource::collection($recentOrders),
         ], 'Data ringkasan statistik dashboard berhasil diambil.');
     }

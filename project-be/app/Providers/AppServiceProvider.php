@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Events\KabarPribadi;
+use App\Models\KlaimGaransi;
+use App\Models\Pemesanan;
+use App\Models\StokBahan;
+use App\Models\User;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -31,5 +35,10 @@ class AppServiceProvider extends ServiceProvider
                 broadcast(new KabarPribadi([$event->notifiable->id], 'lonceng'));
             }
         });
+
+        foreach ([Pemesanan::class, StokBahan::class, KlaimGaransi::class] as $model) {
+            $model::saved(fn () => User::segarkanAdmin());
+            $model::deleted(fn () => User::segarkanAdmin());
+        }
     }
 }

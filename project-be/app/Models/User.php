@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\KabarPribadi;
 use App\Notifications\AturUlangSandi;
 use App\Notifications\Lonceng;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -65,6 +66,19 @@ class User extends Authenticatable
             self::where('role', 'admin')->get(),
             new Lonceng($judul, $isi, $tautan)
         ));
+    }
+
+    /**
+     * Minta halaman admin yang sedang terbuka mengambil data terbaru. Dinamai supaya
+     * beberapa perubahan dalam satu permintaan hanya disiarkan sekali.
+     */
+    public static function segarkanAdmin(): void
+    {
+        defer(function () {
+            if ($admin = self::where('role', 'admin')->pluck('id')->all()) {
+                broadcast(new KabarPribadi($admin, 'data'));
+            }
+        }, 'segarkan-admin');
     }
 
     /**

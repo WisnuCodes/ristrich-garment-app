@@ -1,29 +1,33 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IkonCari, IkonCek, IkonHapus, IkonLihat, IkonTruk, IkonUang, IkonUbahStatus, IkonUnduh } from '../atoms/ikon';
+import { IkonCari, IkonCek, IkonHapus, IkonJarum, IkonLainnya, IkonLihat, IkonTruk, IkonTutup, IkonUang, IkonUbahStatus, IkonUnduh, jenisProduk } from '../atoms/ikon';
 import { beriTahu } from '../../stores/kabarStore';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import AdminButton from '../atoms/AdminButton';
 import { PembayaranDialog, PengirimanDialog } from './AdministrasiDialog';
+import UbahStatusDialog from './UbahStatusDialog';
 import StatusBadge from '../molecules/StatusBadge';
+import TabSaring from '../molecules/TabSaring';
+import { gayaKain } from '../molecules/AdeganLacak';
 import BagianDetail, { DaftarRincian } from '../molecules/BagianDetail';
+import BenangTahap from '../molecules/BenangTahap';
+import Busana from '../molecules/Busana';
 import RincianPakaian from '../molecules/RincianPakaian';
 import DokumenPesanan from '../molecules/DokumenPesanan';
 import ModalConfirm from '../molecules/ModalConfirm';
+import WarnaKain from '../molecules/WarnaKain';
 import { formatRupiah } from '../../constants/orderOptions';
-import { formatDateIndo, formatTanggal, hariJakarta, keteranganSelesai, PENDING_ORDER } from '../../utils/formatters';
+import { formatNumber, formatTanggal, getStatusTheme, hariJakarta, keteranganPengiriman, keteranganSelesai, PENDING_ORDER, selisihHari } from '../../utils/formatters';
 import { pesananService } from '../../services/pesananService';
 
-const PRODUCTION_STAGES = [
-  'Antrean Produksi',
-  'Sedang Dipotong & Dijahit',
-  'QC & Finishing',
-  'Selesai',
-];
-const STATUS_LIST = ['Semua', PENDING_ORDER, 'Pesanan Diterima', ...PRODUCTION_STAGES, 'Dibatalkan'];
+const TAB = ['Semua', PENDING_ORDER, 'Pesanan Diterima', 'Antrean Produksi', 'Sedang Dipotong & Dijahit', 'QC & Finishing', 'Selesai', 'Dibatalkan'];
+const PENDEK = { day: 'numeric', month: 'short', year: 'numeric' };
+const barisMenu = { minHeight: { xs: 44, sm: 44 }, gap: '12px', px: 2, fontFamily: 'inherit', fontSize: 14, fontWeight: 500, '&&:focus-visible': { outlineOffset: '-2px' } };
 
 const RENTANG = { semua: 'Semua tanggal', hari: 'Hari ini', pekan: '7 hari terakhir', bulan: 'Bulan ini', lalu: 'Bulan lalu', pilih: 'Pilih tanggal' };
 
@@ -46,7 +50,7 @@ function FilterTanggal({ filters, onFilter }) {
   const kelas = 'min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm text-slate-900';
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label htmlFor="rentang" className="text-sm font-medium text-slate-700">Tanggal masuk</label>
+      <label htmlFor="rentang" className="sr-only">Tanggal masuk</label>
       <select id="rentang" value={dipakai} className={kelas}
         onChange={(e) => {
           setJenis(e.target.value);
@@ -65,80 +69,110 @@ function FilterTanggal({ filters, onFilter }) {
   );
 }
 
-export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters, onFilter, total }) {
-  const { status: activeStatus, search } = filters;
+/** Keterangan di bawah status: target selama dikerjakan, pengiriman setelah selesai. */
+function keteranganBaris(order) {
+  if (order.status_pemesanan === 'Dibatalkan') return order.dibatalkan_oleh === 'pelanggan' ? 'Oleh pelanggan' : 'Oleh admin';
+  if (order.status_pemesanan === 'Selesai') return keteranganPengiriman(order);
+  if (order.status_pemesanan === PENDING_ORDER) return order.estimasi_hari ? `Pengerjaan sekitar ${order.estimasi_hari} hari kerja` : null;
+  return order.target_selesai ? `Target ${formatTanggal(order.target_selesai, PENDEK)}` : 'Target belum ditetapkan';
+}
 
-  const [selectedOrder, setSelectedOrder] = useState(null);
-  const [newStatus, setNewStatus] = useState('');
-  const [alasanBatal, setAlasanBatal] = useState('');
-  const [target, setTarget] = useState('');
-  const [alasanTarget, setAlasanTarget] = useState('');
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
+function MenuTindakan({ order, pilihan }) {
+  const [jangkar, setJangkar] = useState(null);
+  const tutup = () => setJangkar(null);
+  return (
+    <>
+      <AdminButton compact variant="subtle" aria-label={`Tindakan lain ${order.kode_resi}`} title="Tindakan lain" aria-haspopup="menu" aria-expanded={Boolean(jangkar)} onClick={(e) => setJangkar(e.currentTarget)}>
+        <IkonLainnya />
+      </AdminButton>
+      <Menu className="admin-frame" open={Boolean(jangkar)} anchorEl={jangkar} onClose={tutup} marginThreshold={12}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        slotProps={{
+          paper: { sx: { width: 224, mt: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)' } },
+          list: { 'aria-label': `Tindakan ${order.kode_resi}`, sx: { py: 0.75 } },
+        }}>
+        {pilihan.filter(Boolean).map(([nama, Ikon, aksi, bahaya]) => (
+          <MenuItem key={nama} onClick={() => { tutup(); aksi(); }} sx={{ ...barisMenu, ...(bahaya && { color: '#9f1239' }) }}>
+            <Ikon fontSize="small" className={bahaya ? '' : 'text-slate-500'} /> {nama}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
+}
 
+function BarisPesanan({ order, urut, onDetail, onStatus, onBayar, onKirim, onUnduh, onHapus }) {
+  const batal = order.status_pemesanan === 'Dibatalkan';
+  const pending = order.status_pemesanan === PENDING_ORDER;
+  const berjalan = order.status_step > 0 && order.status_step < 5;
+  const telat = berjalan && order.target_selesai ? selisihHari(order.target_selesai, hariJakarta()) : 0;
+  const keterangan = keteranganBaris(order);
+
+  return (
+    <tr className="pesanan-baris" style={{ '--i': Math.min(urut, 8) }}>
+      <td data-sel="siapa">
+        <div className="flex items-center gap-3.5">
+          <span aria-hidden="true" className="pesanan-baju" data-batal={batal || undefined} style={gayaKain(order.warna_kain)}>
+            <Busana jenis={jenisProduk(order.kategori_pakaian)} warna={order.warna_kain} gantungan={!jenisProduk(order.kategori_pakaian)} logo={false} viewBox="30 20 340 380" />
+          </span>
+          <span className="min-w-0">
+            <strong className="block font-semibold text-slate-950 [overflow-wrap:anywhere]">{order.pelanggan?.name || 'Pelanggan'}</strong>
+            <button type="button" onClick={onDetail} aria-label={`Lihat detail ${order.kode_resi}`} className="pesanan-resi">{order.kode_resi}</button>
+            <span className="block text-xs text-slate-600">{formatTanggal(order.created_at, PENDEK)}, {order.pelanggan?.phone_number || order.pelanggan?.email}</span>
+          </span>
+        </div>
+      </td>
+      <td data-sel="pakaian">
+        <span className="block font-medium text-slate-950">{order.kategori_pakaian}</span>
+        <span className="block text-[13px] text-slate-600">{order.jenis_bahan}</span>
+        <span className="mt-0.5 block text-[13px] text-slate-600"><WarnaKain value={order.warna_kain || ''} /></span>
+      </td>
+      <td data-sel="pcs"><strong className="font-mono text-base font-semibold">{formatNumber(order.total_pcs)}</strong> <span className="text-[13px] text-slate-600">pcs</span></td>
+      <td data-sel="progres">
+        <StatusBadge status={order.status_pemesanan} />
+        {!batal && (
+          <span aria-hidden="true" className="benang-kecil" data-jalan={berjalan || undefined} style={{ '--p': `${(order.status_step || 0) * 20}%` }}>
+            <i /><b><IkonJarum /></b>
+          </span>
+        )}
+        {telat > 0 ? <span className="block text-xs font-semibold text-rose-800">Lewat target {telat} hari</span>
+          : keterangan && <span className="block text-xs text-slate-600">{keterangan}</span>}
+      </td>
+      <td data-sel="bayar">
+        {batal ? <span className="text-[13px] text-slate-600">{order.tagihan?.status || 'Tanpa tagihan'}</span> : (
+          <button type="button" onClick={onBayar} aria-label={`Pembayaran ${order.kode_resi}`} className="pesanan-bayar">
+            <span className="block font-semibold tabular-nums text-slate-950">{order.tagihan ? formatRupiah(order.tagihan.harga_final) : 'Isi harga'}</span>
+            <span className="block text-xs text-slate-600">{order.tagihan?.status || 'Harga belum dicatat'}</span>
+          </button>
+        )}
+      </td>
+      <td data-sel="aksi">
+        <div className="flex items-center justify-end gap-2">
+          {order.dibatalkan_oleh !== 'pelanggan' && (
+            <AdminButton compact variant={pending ? 'primary' : 'secondary'} onClick={onStatus}>
+              {pending ? <><IkonCek /> Konfirmasi</> : <><IkonUbahStatus /> Ubah status</>}<span className="sr-only"> {order.kode_resi}</span>
+            </AdminButton>
+          )}
+          <MenuTindakan order={order} pilihan={[
+            ['Lihat detail', IkonLihat, onDetail],
+            order.file_desain && ['Unduh desain', IkonUnduh, onUnduh],
+            !batal && ['Pembayaran', IkonUang, onBayar],
+            !batal && ['Pengiriman', IkonTruk, onKirim],
+            order.bisa_dihapus && ['Hapus pesanan', IkonHapus, onHapus, true],
+          ]} />
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters, onFilter, total, perStatus }) {
+  const [ubah, setUbah] = useState(null);
   const [administrasi, setAdministrasi] = useState(null);
   const [hapus, setHapus] = useState(null);
-
-  // Modal Detail
   const [detailOrder, setDetailOrder] = useState(null);
-
-  const pending = selectedOrder?.status_pemesanan === PENDING_ORDER;
-
-  const menyetujui = pending || selectedOrder?.status_pemesanan === 'Dibatalkan';
-  const targetLama = menyetujui ? '' : selectedOrder?.target_selesai || '';
-  const targetMundur = Boolean(targetLama) && target > targetLama;
-  const aturTarget = newStatus && newStatus !== 'Dibatalkan' && newStatus !== 'Selesai';
-  const majuOtomatis = !menyetujui && selectedOrder?.target_maju?.[newStatus];
   const selesaiDetail = keteranganSelesai(detailOrder);
-
-  const openStatusModal = (order) => {
-    setSelectedOrder(order);
-    setNewStatus(order.status_pemesanan === PENDING_ORDER ? '' : order.status_pemesanan);
-    setAlasanBatal(order.alasan_batal || '');
-    setTarget(order.usulan_target || order.target_selesai || '');
-    setAlasanTarget('');
-    setModalOpen(true);
-  };
-
-  const handleUpdateStatus = async () => {
-    if (!selectedOrder) return;
-
-    if (newStatus === 'Dibatalkan' && alasanBatal.trim().length < 5) {
-      beriTahu('Alasan pembatalan wajib diisi minimal 5 karakter jika status diubah menjadi Dibatalkan.', true);
-      return;
-    }
-
-    if (aturTarget && targetMundur && alasanTarget.trim().length < 5) {
-      beriTahu('Tulis alasan target mundur minimal 5 karakter. Alasan ini dibaca pelanggan.', true);
-      return;
-    }
-
-    setIsUpdating(true);
-    try {
-      await pesananService.updateStatus(selectedOrder.id, {
-        status_pemesanan: newStatus,
-        versi: selectedOrder.updated_at,
-        alasan_batal: newStatus === 'Dibatalkan' ? alasanBatal.trim() : null,
-        ...(aturTarget && target && (target !== targetLama || majuOtomatis) && {
-          target_selesai: target,
-          alasan_target: targetMundur ? alasanTarget.trim() : null,
-        }),
-      });
-
-      setModalOpen(false);
-      setSelectedOrder(null);
-      beriTahu(newStatus === selectedOrder.status_pemesanan ? `Pesanan ${selectedOrder.kode_resi} diperbarui.` : `Status ${selectedOrder.kode_resi} menjadi ${newStatus}.`);
-      if (onOrderUpdated) onOrderUpdated();
-    } catch (err) {
-      if (err.response?.status === 409) {
-        setModalOpen(false);
-        onOrderUpdated?.();
-      }
-      beriTahu(Object.values(err.response?.data?.errors || {})[0]?.[0] || err.response?.data?.message || 'Gagal memperbarui status pesanan.', true);
-    } finally {
-      setIsUpdating(false);
-    }
-  };
+  const disaring = filters.status !== 'Semua' || filters.search || filters.dari || filters.sampai;
 
   const handleUnduh = async (order) => {
     try {
@@ -160,277 +194,57 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
   };
 
   return (
-    <div className="space-y-4" data-ui="admin-order-table">
-      {/* Search & Status Filters */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200/90 space-y-4" data-ui="search-filter-card">
-        <div className="flex flex-col xl:flex-row items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
-          {STATUS_LIST.map((st) => (
-            <button
-              key={st} aria-pressed={activeStatus === st}
-              type="button"
-              onClick={() => onFilter({ status: st })}
-              className={`text-[13px] min-h-11 font-medium px-2.5 rounded-lg transition-colors ${
-                activeStatus === st
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              {st === PENDING_ORDER ? 'Menunggu konfirmasi' : st === 'Sedang Dipotong & Dijahit' ? 'Potong & jahit' : st}
-            </button>
-          ))}
-        </div>
+    <div data-ui="admin-order-table">
+      <TabSaring label="Saring menurut status" aktif={filters.status} onPilih={(status) => onFilter({ status })}
+        tab={TAB.map((status) => ({
+          nilai: status,
+          nama: status === PENDING_ORDER ? 'Perlu konfirmasi' : getStatusTheme(status).label,
+          jumlah: perStatus && (status === 'Semua' ? Object.values(perStatus).reduce((a, b) => a + b, 0) : perStatus[status] || 0),
+          perlu: status === PENDING_ORDER,
+        }))} />
 
-        {/* Search Bar */}
-        <div className="relative w-full xl:w-64 shrink-0">
-          <IkonCari className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" />
-          <input
-            type="text"
-            aria-label="Cari pesanan" placeholder="Cari resi, nama, bahan..."
-            value={search}
-            onChange={(e) => onFilter({ search: e.target.value })}
-            className="w-full pl-11 pr-3 min-h-11 bg-white border border-slate-500 rounded-lg text-sm text-slate-900 focus:bg-white"
-            data-ui="search-field"
-          />
+      <div className="flex flex-wrap items-center gap-3 py-4">
+        <div className="relative w-full sm:w-80">
+          <IkonCari className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" />
+          <input type="search" aria-label="Cari pesanan" placeholder="Cari resi, nama, atau bahan" value={filters.search} onChange={(e) => onFilter({ search: e.target.value })}
+            className="min-h-11 w-full rounded-lg border border-slate-500 bg-white pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-600" />
         </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <FilterTanggal filters={filters} onFilter={onFilter} />
-          {total != null && <p role="status" className="text-sm text-slate-600"><strong className="tabular-nums text-slate-900">{total.toLocaleString('id-ID')}</strong> pesanan</p>}
-        </div>
+        <FilterTanggal filters={filters} onFilter={onFilter} />
+        {disaring && <AdminButton variant="link" onClick={() => onFilter({ status: 'Semua', search: '', dari: '', sampai: '' })}><IkonTutup /> Hapus saringan</AdminButton>}
+        <p role="status" className="text-sm text-slate-600 sm:ml-auto">{total != null && <><strong className="tabular-nums text-slate-950">{formatNumber(total)}</strong> pesanan</>}</p>
       </div>
 
-      {/* Orders Table */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden" data-ui="orders-table-wrapper">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+      <div className="pesanan-daftar">
+        {orders.length > 0 ? (
+          <table aria-label="Daftar pesanan" aria-busy={loading || undefined}>
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-2xs uppercase tracking-wider text-slate-500 font-bold">
-                <th className="py-3 px-4">Resi & Tanggal</th>
-                <th className="py-3 px-4">Pelanggan</th>
-                <th className="py-3 px-4">Kategori & Bahan</th>
-                <th className="py-3 px-4 text-center">Qty (Pcs)</th>
-                <th className="py-3 px-4">Status Produksi</th>
-                <th className="py-3 px-4 text-right">Tindakan</th>
+              <tr>
+                <th scope="col">Pemesan</th><th scope="col">Pakaian dan bahan</th><th scope="col">Jumlah</th><th scope="col">Progres</th><th scope="col">Pembayaran</th><th scope="col"><span className="sr-only">Tindakan</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
-              {orders.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
-                    {loading ? 'Memuat pesanan...' : 'Tidak ada pesanan yang sesuai.'}
-                  </td>
-                </tr>
-              ) : (
-                orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-3.5 px-4">
-                      <span className="font-extrabold text-slate-900 tracking-tight block tabular-nums">
-                        {order.kode_resi}
-                      </span>
-                      <span className="text-2xs text-slate-400 tabular-nums">
-                        {formatDateIndo(order.created_at)}
-                      </span>
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      <span className="font-bold text-slate-800 block">
-                        {order.pelanggan?.name || 'Pelanggan'}
-                      </span>
-                      <span className="text-2xs text-slate-500 tabular-nums">
-                        {order.pelanggan?.phone_number || order.pelanggan?.email}
-                      </span>
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      <span className="font-semibold text-slate-800 block">
-                        {order.kategori_pakaian}
-                      </span>
-                      <span className="text-2xs text-slate-500">
-                        {order.jenis_bahan} ({order.warna_kain})
-                      </span>
-                    </td>
-
-                    <td className="py-3.5 px-4 text-center">
-                      <span className="inline-block bg-slate-100 font-bold px-2 py-0.5 rounded text-slate-800 tabular-nums">
-                        {order.total_pcs}
-                      </span>
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      <StatusBadge status={order.status_pemesanan} />
-                      {order.dibatalkan_oleh === 'pelanggan' && <span className="mt-1 block text-xs text-slate-600">Oleh pelanggan</span>}
-                      {order.tagihan && <span className="mt-1 block text-xs text-slate-600">{order.tagihan.status}</span>}
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {order.file_desain && (
-                          <AdminButton
-                            onClick={() => handleUnduh(order)}
-                            compact variant="subtle"
-                            title="Unduh desain" aria-label={"Unduh desain " + order.kode_resi}
-                          >
-                            <IkonUnduh />
-                          </AdminButton>
-                        )}
-                        {order.status_pemesanan !== 'Dibatalkan' && (
-                          <>
-                            <AdminButton
-                              onClick={() => setAdministrasi({ order, Form: PembayaranDialog })}
-                              compact variant="subtle"
-                              title="Pembayaran" aria-label={"Pembayaran " + order.kode_resi}
-                            >
-                              <IkonUang />
-                            </AdminButton>
-                            <AdminButton
-                              onClick={() => setAdministrasi({ order, Form: PengirimanDialog })}
-                              compact variant="subtle"
-                              title="Pengiriman" aria-label={"Pengiriman " + order.kode_resi}
-                            >
-                              <IkonTruk />
-                            </AdminButton>
-                          </>
-                        )}
-                        <AdminButton
-                          type="button"
-                          onClick={() => setDetailOrder(order)}
-                          compact variant="subtle"
-                          title="Lihat detail" aria-label={"Lihat detail " + order.kode_resi}
-                        >
-                          <IkonLihat />
-                        </AdminButton>
-                        {order.dibatalkan_oleh !== 'pelanggan' && <AdminButton
-                          variant={order.status_pemesanan === PENDING_ORDER ? "primary" : "secondary"}
-                          onClick={() => openStatusModal(order)}
-                          compact
-                        >
-                          {order.status_pemesanan === PENDING_ORDER ? <><IkonCek /> Konfirmasi</> : <><IkonUbahStatus /> Ubah status</>}
-                        </AdminButton>}
-                        {order.bisa_dihapus && (
-                          <AdminButton
-                            type="button"
-                            onClick={() => setHapus({ order })}
-                            compact variant="danger"
-                            title="Hapus pesanan" aria-label={"Hapus pesanan " + order.kode_resi}
-                          >
-                            <IkonHapus />
-                          </AdminButton>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
+            <tbody>
+              {orders.map((order, i) => (
+                <BarisPesanan key={order.id} order={order} urut={i}
+                  onDetail={() => setDetailOrder(order)}
+                  onStatus={() => setUbah({ order, buka: true, kunci: Date.now() })}
+                  onBayar={() => setAdministrasi({ order, Form: PembayaranDialog })}
+                  onKirim={() => setAdministrasi({ order, Form: PengirimanDialog })}
+                  onUnduh={() => handleUnduh(order)}
+                  onHapus={() => setHapus({ order })} />
+              ))}
             </tbody>
           </table>
-        </div>
+        ) : loading ? (
+          <div role="status" className="pesanan-tunggu"><span className="sr-only">Memuat pesanan...</span>{[0, 1, 2, 3].map((n) => <i key={n} style={{ '--i': n }} />)}</div>
+        ) : total != null && (
+          <div className="px-4 py-14 text-center">
+            <p className="font-semibold text-slate-950">{disaring ? 'Tidak ada pesanan yang cocok' : 'Belum ada pesanan masuk'}</p>
+            <p className="mt-1 text-sm text-slate-600">{disaring ? 'Coba status, tanggal, atau kata cari yang lain.' : 'Pesanan dari pelanggan langsung muncul di sini.'}</p>
+          </div>
+        )}
       </div>
 
-      {/* Modal Ubah Status Produksi */}
-      <Dialog className="admin-dialog"
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        PaperProps={{ sx: { borderRadius: '16px', maxWidth: '440px', width: '100%' } }}
-      >
-        <DialogTitle sx={{ fontWeight: 800, fontSize: '1.125rem' }}>
-          {pending ? 'Konfirmasi pesanan' : 'Perbarui tahap produksi'}
-        </DialogTitle>
-        <DialogContent>
-          {selectedOrder && (
-            <div className="space-y-4 pt-2" data-ui="order-modal-body">
-              <div className="p-3 bg-slate-50 rounded-xl text-xs space-y-1" data-ui="spec-box">
-                <p>Kode Resi: <strong className="text-slate-900 tabular-nums">{selectedOrder.kode_resi}</strong></p>
-                <p>Pemesan: <strong>{selectedOrder.pelanggan?.name}</strong> (<span className="tabular-nums">{selectedOrder.total_pcs}</span> pcs)</p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  {pending ? 'Keputusan admin' : 'Pilih status baru'}
-                </label>
-                <select
-                  aria-label={pending ? 'Keputusan admin' : 'Status baru'}
-                  value={newStatus}
-                  onChange={(e) => {
-                    setNewStatus(e.target.value);
-                    if (!menyetujui) setTarget(selectedOrder.target_maju?.[e.target.value] || targetLama);
-                  }}
-                  className="w-full rounded-lg p-2.5 text-sm font-semibold bg-slate-50 focus:outline-none focus:bg-white"
-                  data-ui="status-select"
-                >
-                  {pending && <option value="" disabled>Pilih keputusan</option>}
-                  <option value="Pesanan Diterima">{pending ? 'Terima pesanan' : 'Pesanan Diterima'}</option>
-                  {!pending && selectedOrder.status_pemesanan !== 'Dibatalkan' &&
-                    PRODUCTION_STAGES.map(status => <option key={status}>{status}</option>)}
-                  <option value="Dibatalkan">{pending ? 'Tolak pesanan' : 'Dibatalkan'}</option>
-                </select>
-              </div>
-
-              {aturTarget && (
-                <div>
-                  <label htmlFor="target-selesai" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Target selesai
-                  </label>
-                  <input
-                    id="target-selesai"
-                    type="date"
-                    value={target}
-                    onChange={(e) => setTarget(e.target.value)}
-                    className="w-full min-h-11 rounded-lg p-2.5 text-sm font-semibold bg-slate-50 border border-slate-300"
-                  />
-                  <p className="mt-1.5 text-xs text-slate-600">
-                    {menyetujui && selectedOrder.usulan_target
-                      ? `Dihitung ${selectedOrder.estimasi_hari} hari kerja Senin-Sabtu. Mundurkan jika ada libur nasional.`
-                      : majuOtomatis && target === majuOtomatis
-                      ? `Produksi lebih cepat, target maju otomatis dari ${formatTanggal(targetLama)}.`
-                      : 'Tanggal ini tampil di halaman lacak dan riwayat pelanggan.'}
-                  </p>
-                  {targetMundur && (
-                    <>
-                      <label htmlFor="alasan-target" className="block text-xs font-bold text-slate-700 mt-3 mb-1.5">
-                        Alasan mundur, dibaca pelanggan
-                      </label>
-                      <textarea
-                        id="alasan-target"
-                        rows={2}
-                        maxLength={300}
-                        value={alasanTarget}
-                        onChange={(e) => setAlasanTarget(e.target.value)}
-                        placeholder="Contoh: kain dari pemasok terlambat dua hari"
-                        className="w-full rounded-lg p-2.5 text-sm bg-slate-50 border border-slate-300"
-                      />
-                    </>
-                  )}
-                </div>
-              )}
-
-              {newStatus === 'Dibatalkan' && (
-                <div>
-                  <label className="block text-xs font-bold text-rose-700 mb-1.5">
-                    {pending ? 'Alasan penolakan' : 'Alasan pembatalan'} <span className="text-rose-600">*</span>
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Contoh: Ketersediaan kain warna tertentu kosong dari pabrik supplier..."
-                    value={alasanBatal}
-                    onChange={(e) => setAlasanBatal(e.target.value)}
-                    className="w-full rounded-lg p-2.5 text-xs text-rose-900 bg-rose-50/70 focus:outline-none"
-                    data-ui="cancel-textarea"
-                  />
-                </div>
-              )}
-            </div>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ padding: '16px 24px' }}>
-          <AdminButton variant="secondary" onClick={() => setModalOpen(false)}>
-            Batal
-          </AdminButton>
-          <AdminButton variant={newStatus === 'Dibatalkan' ? 'danger' : 'primary'} disabled={!newStatus} onClick={handleUpdateStatus} loading={isUpdating}>
-            <IkonCek /> {pending ? (newStatus === 'Dibatalkan' ? 'Tolak pesanan' : 'Konfirmasi') : 'Simpan perubahan'}
-          </AdminButton>
-        </DialogActions>
-      </Dialog>
+      {ubah && <UbahStatusDialog key={ubah.kunci} order={ubah.order} open={ubah.buka} onClose={() => setUbah((u) => ({ ...u, buka: false }))} onSaved={onOrderUpdated} />}
 
       {administrasi && (
         <administrasi.Form
@@ -482,6 +296,9 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                     ['Alasan', detailOrder.alasan_batal || 'Tidak dicatat'],
                   ]} />
                 </BagianDetail>
+              )}
+              {detailOrder.status_step > 0 && (
+                <div className="pb-3 pt-10"><BenangTahap order={detailOrder} /></div>
               )}
               <BagianDetail judul="Pemesan">
                 <DaftarRincian baris={[

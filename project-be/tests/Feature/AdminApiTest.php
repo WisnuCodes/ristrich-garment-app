@@ -63,6 +63,47 @@ class AdminApiTest extends TestCase
             ]);
     }
 
+    public function test_dashboard_board_holds_running_orders_and_finished_ones_not_handed_over(): void
+    {
+        $this->travelTo(now('Asia/Jakarta')->setDate(2027, 1, 10)->setTime(1, 0));
+        $pelanggan = User::factory()->create(['role' => 'pelanggan', 'name' => 'Rina']);
+        $buat = fn (string $kode, array $isi) => Pemesanan::create([
+            'kode_resi' => $kode, 'user_id' => $pelanggan->id, 'kategori_pakaian' => 'Kemeja PDH', 'jenis_bahan' => 'American Drill',
+            'warna_kain' => 'Biru', 'rincian_ukuran' => ['S' => 5], 'total_pcs' => 5, 'file_desain' => 'mockups/1.pdf', ...$isi,
+        ]);
+        $buat('RG-BARU', ['status_pemesanan' => Pemesanan::PENDING]);
+        $buat('RG-AMAN', ['status_pemesanan' => 'Antrean Produksi', 'target_selesai' => '2027-01-10']);
+        $buat('RG-TELAT', ['status_pemesanan' => 'QC & Finishing', 'target_selesai' => '2027-01-09']);
+        $buat('RG-SIAP', ['status_pemesanan' => 'Selesai', 'target_selesai' => '2027-01-08', 'metode_pengiriman' => 'kirim']);
+        $buat('RG-KIRIM', ['status_pemesanan' => 'Selesai', 'metode_pengiriman' => 'kirim', 'dikirim_tanggal' => '2027-01-09']);
+        $buat('RG-AMBIL', ['status_pemesanan' => 'Selesai', 'metode_pengiriman' => 'ambil', 'diterima_tanggal' => '2027-01-09']);
+        $buat('RG-BATAL', ['status_pemesanan' => 'Dibatalkan']);
+
+        $data = $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum')
+            ->getJson('/api/admin/dashboard')->assertOk()
+            ->assertJsonPath('data.hari_ini', '2027-01-10')->assertJsonPath('data.garansi_menunggu', 0)
+            ->assertJsonPath('data.papan.0.pelanggan', 'Rina')->json('data.papan');
+
+        $this->assertSame(['RG-SIAP', 'RG-TELAT', 'RG-AMAN', 'RG-BARU'], array_column($data, 'kode_resi'));
+        $this->assertSame([false, true, false, false], array_column($data, 'terlambat'));
+    }
+
+    public function test_order_list_counts_every_status_within_the_search(): void
+    {
+        $pelanggan = User::factory()->create(['role' => 'pelanggan']);
+        foreach ([['A1', 'Selesai', 'Biru'], ['A2', 'Selesai', 'Biru'], ['A3', 'Antrean Produksi', 'Biru'], ['A4', 'Selesai', 'Merah']] as [$kode, $status, $warna]) {
+            Pemesanan::create([
+                'kode_resi' => $kode, 'user_id' => $pelanggan->id, 'kategori_pakaian' => 'Kemeja PDH', 'jenis_bahan' => 'American Drill', 'warna_kain' => $warna,
+                'rincian_ukuran' => ['S' => 5], 'total_pcs' => 5, 'file_desain' => 'mockups/1.pdf', 'status_pemesanan' => $status,
+            ]);
+        }
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum')
+            ->getJson('/api/admin/pesanan?status=Antrean Produksi&search=Biru')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('meta.per_status', ['Antrean Produksi' => 1, 'Selesai' => 2]);
+    }
+
     public function test_admin_can_update_order_status_to_production(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

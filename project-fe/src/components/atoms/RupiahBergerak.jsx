@@ -3,16 +3,16 @@ import { formatRupiah } from '../../constants/orderOptions';
 
 const LAMA = 420;
 
-/** Angka berjalan dari nilai lama ke nilai baru. Pembaca layar hanya menerima nilai akhirnya. */
-export default function RupiahBergerak({ nilai }) {
+/** Angka berjalan dari nilai lama ke nilai baru, atau dari `awal` saat pertama tampil. Pembaca layar hanya menerima nilai akhirnya. */
+export default function RupiahBergerak({ nilai, awal: mula = nilai, format = formatRupiah }) {
   const teks = useRef(null);
-  const kini = useRef(nilai);
+  const kini = useRef(mula);
 
   useLayoutEffect(() => {
     const awal = kini.current;
     const tulis = (n) => {
       kini.current = n;
-      teks.current.textContent = formatRupiah(Math.round(n));
+      teks.current.textContent = format(Math.round(n));
     };
     if (awal === nilai || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       tulis(nilai);
@@ -25,12 +25,12 @@ export default function RupiahBergerak({ nilai }) {
       if (t < 1) bingkai = requestAnimationFrame(langkah);
     });
     return () => cancelAnimationFrame(bingkai);
-  }, [nilai]);
+  }, [nilai, format]);
 
   return (
     <>
       <span ref={teks} aria-hidden="true" />
-      <span className="sr-only">{formatRupiah(nilai)}</span>
+      <span className="sr-only">{format(nilai)}</span>
     </>
   );
 }

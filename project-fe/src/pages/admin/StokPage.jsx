@@ -1,23 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { IkonPeringatan, IkonProduk, IkonUbah } from '../../components/atoms/ikon';
+import { IkonCari, IkonCek, IkonPeringatan, IkonProduk, IkonUbah } from '../../components/atoms/ikon';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
+import RupiahBergerak from '../../components/atoms/RupiahBergerak';
+import RakLipatan, { isiLipatan } from '../../components/molecules/RakLipatan';
+import TabSaring from '../../components/molecules/TabSaring';
 import { SIZE_CHART } from '../../constants/orderOptions';
+import { useKabarBaru } from '../../hooks/useKabarBaru';
 import { useProduk } from '../../hooks/useProduk';
-import { stockLabel, useStokBahan } from '../../hooks/useStokBahan';
+import { keteranganStok, stockLabel, useStokBahan } from '../../hooks/useStokBahan';
 import api from '../../services/api';
+import { formatNumber } from '../../utils/formatters';
 
-const sizes = SIZE_CHART.map(row => row.size);
+const UKURAN = SIZE_CHART.map((baris) => baris.size);
 
-function StockRow({ item, refresh }) {
+function Keadaan({ item }) {
+  if (!item.menipis) return item.tersedia != null && <p className="text-[13px] text-slate-600">Batas {formatNumber(item.batas_menipis)} pcs</p>;
+  return (
+    <p className="flex items-start gap-1 text-[13px] font-semibold text-amber-900">
+      <IkonPeringatan sx={{ fontSize: 17 }} className="mt-px shrink-0" aria-hidden="true" />
+      {keteranganStok(item)}
+    </p>
+  );
+}
+
+function BarisStok({ item, satuan, urut, refresh }) {
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const form = useRef(null);
+  const pernahEdit = useRef(false);
+  const mengedit = draft !== null;
+
+  useEffect(() => {
+    if (mengedit) pernahEdit.current = true;
+    else if (pernahEdit.current) form.current.querySelector('.stok-aksi button').focus({ preventScroll: true });
+  }, [mengedit]);
 
   function edit() {
-    const values = Object.fromEntries(sizes.map(size => [size, item.ukuran?.[size] ?? '']));
+    const values = Object.fromEntries(UKURAN.map((u) => [u, item.ukuran?.[u] ?? '']));
     setDraft({ values, batas: item.batas_menipis, version: item.versi });
+    setMessage('');
+  }
+
+  function batal() {
+    if (saving) return;
+    setDraft(null);
     setMessage('');
   }
 
@@ -26,9 +55,11 @@ function StockRow({ item, refresh }) {
     setSaving(true);
     try {
       await api.patch('/admin/stok-bahan/' + item.id, { ukuran: draft.values, batas_menipis: draft.batas, versi: draft.version });
+      await refresh();
       setDraft(null);
       setMessage('Tersimpan');
     } catch (error) {
+      await refresh();
       if (error.response?.status === 409) {
         setDraft(null);
         setMessage('Stok berubah. Periksa angka terbaru lalu edit kembali.');
@@ -36,65 +67,68 @@ function StockRow({ item, refresh }) {
         setMessage('Stok gagal disimpan. Periksa jumlah dan coba lagi.');
       }
     } finally {
-      await refresh();
       setSaving(false);
     }
   }
 
-  const total = draft
-    ? Object.values(draft.values).reduce((sum, value) => sum + Number(value), 0)
-    : item.tersedia;
+  const total = draft ? Object.values(draft.values).reduce((n, v) => n + Number(v), 0) : item.tersedia;
+  const selisih = draft && item.tersedia != null ? total - item.tersedia : 0;
+  const tersimpan = message === 'Tersimpan';
 
   return (
-    <li className="p-4 text-sm">
-      <form onSubmit={save} className="grid grid-cols-[1fr_auto] items-center gap-4 xl:grid-cols-[minmax(10rem,1fr)_2.6fr_6rem]">
-        <div className="col-start-1 row-start-1">
-          <div>
-            <h3 className="font-semibold">{item.nama}</h3>
-            <p className="text-xs mt-1 text-slate-600">{item.ukuran ? 'Total' : 'Stok awal'} · {stockLabel(item.tersedia)}</p>
-            {item.menipis && (
-              <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-amber-900">
-                <IkonPeringatan sx={{ fontSize: 16 }} aria-hidden="true" />
-                {item.tersedia === 0 ? 'Perlu diisi ulang' : `Menipis, batas ${item.batas_menipis.toLocaleString('id-ID')} pcs`}
-              </p>
-            )}
-            {message && <p role="status" className="text-xs mt-1 text-slate-700">{message}</p>}
-          </div>
+    <li className="stok-baris" data-edit={mengedit || undefined} data-tersimpan={tersimpan || undefined} style={{ '--i': urut }}>
+      <form ref={form} onSubmit={save} onKeyDown={(e) => e.key === 'Escape' && mengedit && batal()} className="stok-kolom">
+        <div className="stok-nama">
+          <h3 className="text-[15px] font-semibold [overflow-wrap:anywhere]">{item.nama}</h3>
+          <Keadaan item={item} />
+          <p role="status" className={`text-[13px] font-medium ${tersimpan ? 'text-emerald-800' : 'text-rose-800'}`}>
+            {tersimpan && <IkonCek sx={{ fontSize: 16 }} className="mr-1" aria-hidden="true" />}{message}
+          </p>
+        </div>
 
-        </div>
-        <div className="col-span-full xl:col-span-1 xl:col-start-2 xl:row-start-1 grid grid-cols-3 sm:grid-cols-6 gap-2">
-          {sizes.map(size => {
-            const value = item.ukuran?.[size];
-            return (
-              <label key={size} className="text-center min-w-0">
-                <span className="block mb-1 text-xs font-semibold text-slate-600">{size}</span>
-                {draft ? (
-                  <input type="number" min="0" max="10000000" step="1" required disabled={saving}
-                    aria-label={`Stok ${item.nama} ukuran ${size}`} value={draft.values[size]}
-                    onChange={e => setDraft({ ...draft, values: { ...draft.values, [size]: e.target.value } })}
-                    className="w-full min-w-0 h-11 text-center rounded-lg border border-slate-500 font-mono [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
-                ) : (
-                  <span className={`block py-2 rounded-md font-mono break-all ${value === 0 ? 'text-rose-800 bg-rose-50' : 'bg-slate-50'}`}>
-                    {value?.toLocaleString('id-ID') ?? '–'}
-                  </span>
-                )}
-              </label>
-            );
-          })}
-        </div>
-        <div className="row-start-1 justify-self-end xl:row-auto xl:col-start-3">{!draft && <AdminButton compact onClick={edit}><IkonUbah /> Edit<span className="sr-only"> stok {item.nama}</span></AdminButton>}</div>
+        {item.ukuran || draft ? (
+          <div className="stok-ukuran">
+            {UKURAN.map((u, i) => {
+              const nilai = draft ? draft.values[u] : item.ukuran[u];
+              return (
+                <label key={u} className="stok-sel" data-nol={(!draft && nilai === 0) || undefined} data-kurang={(!draft && nilai > 0 && item.ukuran_kurang.includes(u)) || undefined}>
+                  <RakLipatan nilai={Number(nilai)} satuan={satuan} berubah={draft && Number(nilai) !== item.ukuran?.[u]} />
+                  <span className="stok-label">{u}</span>
+                  {draft ? (
+                    <input type="number" inputMode="numeric" min="0" max="10000000" step="1" required disabled={saving} autoFocus={i === 0}
+                      aria-label={`Stok ${item.nama} ukuran ${u}`} value={nilai}
+                      onChange={(e) => setDraft({ ...draft, values: { ...draft.values, [u]: e.target.value } })} />
+                  ) : <span className="stok-angka">{formatNumber(nilai)}</span>}
+                </label>
+              );
+            })}
+          </div>
+        ) : <p className="stok-ukuran-kosong">{item.tersedia == null ? 'Jumlah per ukuran belum diisi.' : 'Stok awal, belum dirinci per ukuran.'}</p>}
+
+        <p className="stok-total">
+          {total == null ? <span className="text-sm text-slate-600">{stockLabel(null)}</span> : <><strong><RupiahBergerak nilai={total} format={formatNumber} /></strong> pcs</>}
+          {selisih !== 0 && <span className="block text-[13px] font-semibold text-amber-800">{selisih > 0 ? '+' : '−'}{formatNumber(Math.abs(selisih))} pcs</span>}
+        </p>
+
+        <div className="stok-aksi">{!draft && <AdminButton compact onClick={edit}><IkonUbah /> Edit<span className="sr-only"> stok {item.nama}</span></AdminButton>}</div>
+
         {draft && (
-          <div className="col-span-full flex flex-wrap items-center justify-end gap-2">
-            <label className="flex w-full items-center gap-2 sm:w-auto">
-              Ingatkan saat total sisa
-              <input type="number" min="0" max="10000000" step="1" required disabled={saving} aria-label={`Batas peringatan stok ${item.nama} dalam pcs`}
-                value={draft.batas} onChange={e => setDraft({ ...draft, batas: e.target.value })}
-                className="h-11 w-20 rounded-lg border border-slate-500 text-center font-mono" />
-              pcs
-            </label>
-            <strong className="w-full sm:w-auto sm:mr-auto sm:pl-4">Total baru {total.toLocaleString('id-ID')} pcs</strong>
-            <AdminButton disabled={saving} onClick={() => { setDraft(null); setMessage(''); }}>Batal</AdminButton>
-            <AdminButton type="submit" variant="primary" loading={saving}>Simpan</AdminButton>
+          <div className="stok-laci">
+            <div>
+              <label className="flex flex-wrap items-center gap-2 text-sm">
+                Ingatkan saat total sisa
+                <input type="number" inputMode="numeric" min="0" max="10000000" step="1" required disabled={saving} aria-label={`Batas peringatan stok ${item.nama} dalam pcs`}
+                  value={draft.batas} onChange={(e) => setDraft({ ...draft, batas: e.target.value })} className="stok-batas" />
+                pcs
+              </label>
+              <p className="min-w-0 flex-1 basis-56 text-[13px] text-slate-600">
+                Isi 0 untuk ukuran yang habis.{!item.ukuran && item.tersedia != null && ` Jumlah baru menggantikan stok awal ${formatNumber(item.tersedia)} pcs.`}
+              </p>
+              <div className="flex gap-2">
+                <AdminButton disabled={saving} onClick={batal}>Batal</AdminButton>
+                <AdminButton type="submit" variant="primary" loading={saving}>Simpan</AdminButton>
+              </div>
+            </div>
           </div>
         )}
       </form>
@@ -104,54 +138,75 @@ function StockRow({ item, refresh }) {
 
 export default function StokPage() {
   const { items, failed, refresh } = useStokBahan();
-  const { items: produk } = useProduk();
-  const [search, setSearch] = useState('');
+  const { items: produk, failed: produkGagal } = useProduk();
   const [params, setParams] = useSearchParams();
-  const hanyaMenipis = params.get('menipis') === '1';
-  const jumlahMenipis = items?.filter(item => item.menipis).length || 0;
-  const filtered = items?.filter(item => (!hanyaMenipis || item.menipis) && item.nama.toLowerCase().includes(search.trim().toLowerCase()));
+  const [search, setSearch] = useState(params.get('cari') || '');
+  useKabarBaru(refresh);
+  const hanyaPerlu = params.get('menipis') === '1';
+  const jumlahPerlu = items?.filter((item) => item.menipis).length;
+  const cari = search.trim().toLowerCase();
+  const tampil = items?.filter((item) => (!hanyaPerlu || item.menipis) && item.nama.toLowerCase().includes(cari));
+  const satuan = isiLipatan(items || []);
 
   const punyaProduk = (produk || []).map((p) => [p.nama_layanan, new Set(p.bahan?.map((b) => b.nama))]);
-  const kelompok = [...punyaProduk, ['Bahan di luar daftar produk', null]].map(([nama, bahan]) => [
-    nama,
-    filtered?.filter((item) => bahan ? bahan.has(item.nama) : !punyaProduk.some(([, b]) => b.has(item.nama))),
-  ]);
+  const kelompok = (tampil && (produk || produkGagal) ? [...punyaProduk, [produk ? 'Bahan di luar daftar produk' : 'Semua bahan', null]] : [])
+    .map(([nama, bahan]) => [nama, tampil.filter((item) => (bahan ? bahan.has(item.nama) : !punyaProduk.some(([, b]) => b.has(item.nama))))])
+    .filter(([, baris]) => baris.length);
+  const memuat = (!items && !failed) || (items && !produk && !produkGagal);
+  let urut = 0;
 
   return (
     <AdminLayout activeTab="stok" title="Persediaan">
-      <header className="mb-6 flex flex-wrap justify-between items-end gap-4">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl font-bold tracking-tight">Stok bahan</h1>
-          <p className="text-sm text-slate-600 mt-1">Isi jumlah pakaian yang tersedia untuk setiap ukuran. Stok berkurang saat admin menerima pesanan dan kembali saat pesanan dibatalkan.</p>
-          <p className="text-sm text-slate-600 mt-1">Isi semua ukuran, termasuk 0 untuk ukuran yang habis. Jika stok belum dirinci, jumlah baru akan menggantikan stok awal.</p>
-        </div>
-        <input type="search" aria-label="Cari bahan" placeholder="Cari bahan" value={search} onChange={e => setSearch(e.target.value)}
-          className="w-full sm:w-64 min-h-11 rounded-lg border border-slate-500 px-3 text-sm" />
+      <header className="mb-4 max-w-3xl">
+        <h1 className="text-2xl font-bold tracking-tight">Stok bahan</h1>
+        <p className="mt-1 min-h-6 text-base text-slate-700">
+          {items?.length > 0 && `${formatNumber(items.reduce((n, item) => n + (item.tersedia || 0), 0))} pcs siap dipesan dari ${items.length} bahan. ${jumlahPerlu ? `${jumlahPerlu} bahan perlu diisi.` : 'Semua ukuran masih cukup.'}`}
+        </p>
+        <p className="mt-1 text-sm text-slate-600">Stok berkurang saat admin menerima pesanan dan kembali saat pesanan dibatalkan.</p>
       </header>
-      {(jumlahMenipis > 0 || hanyaMenipis) && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm">
-          <p className="flex items-center gap-2 font-semibold text-slate-900">
-            <IkonPeringatan fontSize="small" className="text-amber-800" aria-hidden="true" />
-            {jumlahMenipis ? `${jumlahMenipis} bahan menipis atau habis` : 'Semua stok di atas batas peringatan'}
+
+      <TabSaring label="Saring stok" aktif={hanyaPerlu ? 'perlu' : 'semua'} onPilih={(nilai) => setParams(nilai === 'perlu' ? { menipis: '1' } : {}, { replace: true })}
+        tab={[{ nilai: 'semua', nama: 'Semua bahan', jumlah: items?.length }, { nilai: 'perlu', nama: 'Perlu diisi', jumlah: jumlahPerlu, perlu: true }]} />
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
+        <div className="relative w-full sm:w-80">
+          <IkonCari className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" />
+          <input type="search" aria-label="Cari bahan" placeholder="Cari nama bahan" value={search} onChange={(e) => setSearch(e.target.value)}
+            className="min-h-11 w-full rounded-lg border border-slate-500 bg-white pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-600" />
+        </div>
+        {items?.some((item) => item.ukuran) && (
+          <p className="flex items-center gap-2.5 text-sm text-slate-600 sm:ml-auto">
+            <span aria-hidden="true" className="stok-rak stok-contoh"><i data-ada /></span>
+            Satu lipatan sampai {formatNumber(satuan)} pcs
           </p>
-          <AdminButton compact onClick={() => setParams(hanyaMenipis ? {} : { menipis: '1' }, { replace: true })}>
-            {hanyaMenipis ? 'Tampilkan semua bahan' : 'Lihat yang menipis'}
-          </AdminButton>
+        )}
+      </div>
+
+      {failed && <p role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-rose-800">{items ? 'Stok gagal diperbarui.' : 'Stok gagal dimuat.'} Periksa koneksi, lalu coba lagi. <AdminButton compact onClick={refresh}>Coba lagi</AdminButton></p>}
+      {memuat && <div role="status" className="pesanan-tunggu"><span className="sr-only">Memuat stok...</span>{[0, 1, 2, 3].map((n) => <i key={n} style={{ '--i': n }} />)}</div>}
+      {!memuat && tampil?.length === 0 && (
+        <div className="px-4 py-14 text-center">
+          <p className="font-semibold text-slate-950">{cari ? 'Bahan tidak ditemukan' : hanyaPerlu ? 'Tidak ada bahan yang perlu diisi' : 'Belum ada bahan'}</p>
+          <p className="mt-1 text-sm text-slate-600">{cari ? 'Periksa ejaan atau cari nama bahan lain.' : hanyaPerlu ? 'Semua bahan dan ukurannya masih di atas batas peringatan.' : 'Tambahkan bahan lewat produk di halaman Konten situs.'}</p>
         </div>
       )}
-      {failed && <p role="alert">Gagal memperbarui stok. <AdminButton onClick={refresh}>Coba lagi</AdminButton></p>}
-      {!items && !failed && <p>Memuat stok...</p>}
-      {filtered?.length === 0 && (search || !hanyaMenipis) && <p>Bahan tidak ditemukan.</p>}
-      {produk && kelompok.map(([name, rows]) => {
-        return rows?.length ? (
-          <section key={name} className="mb-5 border border-slate-200 rounded-xl overflow-hidden">
-            <h2 className="flex items-center gap-2.5 bg-slate-50 px-4 py-3 font-semibold"><IkonProduk nama={name} />{name}</h2>
-            <ul className="divide-y divide-slate-200">
-              {rows.map(item => <StockRow key={item.id} item={item} refresh={refresh} />)}
-            </ul>
-          </section>
-        ) : null;
-      })}
+
+      {kelompok.length > 0 && (
+        <div className="stok">
+          <div aria-hidden="true" className="stok-kepala stok-kolom">
+            <span className="stok-nama">Bahan</span>
+            <span className="stok-ukuran">{UKURAN.map((u) => <span key={u}>{u}</span>)}</span>
+            <span className="stok-total">Total</span>
+            <span className="stok-aksi" />
+          </div>
+          {kelompok.map(([nama, baris]) => (
+            <section key={nama} aria-label={nama}>
+              <h2 className="stok-produk"><IkonProduk nama={nama} />{nama}</h2>
+              <ul>{baris.map((item) => <BarisStok key={item.id} item={item} satuan={satuan} urut={Math.min(urut++, 10)} refresh={refresh} />)}</ul>
+            </section>
+          ))}
+        </div>
+      )}
     </AdminLayout>
   );
 }

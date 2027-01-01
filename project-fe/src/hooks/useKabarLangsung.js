@@ -14,10 +14,13 @@ export function useKabarLangsung() {
 
   useEffect(() => {
     if (!id) return undefined;
-    const { muat, segarkanChat, kosongkan } = useKabarStore.getState();
+    const { muat, segarkanChat, segarkanData, kosongkan } = useKabarStore.getState();
+    let pertama = true;
     const muatSemua = () => {
       muat();
       segarkanChat();
+      if (!pertama) segarkanData();
+      pertama = false;
     };
     const koneksi = echo.connector.pusher.connection;
     const kanal = `pengguna.${id}`;
@@ -32,6 +35,10 @@ export function useKabarLangsung() {
       sudahMuat = true;
       muatSemua();
     }).listen('.KabarPribadi', ({ jenis }) => {
+      if (jenis === 'data') {
+        segarkanData();
+        return;
+      }
       muat();
       if (jenis === 'chat') segarkanChat();
     });

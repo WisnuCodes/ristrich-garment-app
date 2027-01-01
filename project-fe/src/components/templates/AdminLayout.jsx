@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { IkonChat, IkonDasbor, IkonFoto, IkonGrafik, IkonKain, IkonKalender, IkonMenu, IkonNota, IkonOrang, IkonPanahKiri, IkonPerisai, IkonTutup, IkonUlasan } from '../atoms/ikon';
+import { IkonDasbor, IkonGrafik, IkonJarum, IkonMenu, IkonMesinJahit, IkonOrang, IkonPanahKiri, IkonSudutBawah, IkonTutup } from '../atoms/ikon';
 import Drawer from '@mui/material/Drawer';
 import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
@@ -11,23 +11,106 @@ import MenuAkun from '../organisms/MenuAkun';
 import Hitungan from '../atoms/Hitungan';
 import { useKabarStore } from '../../stores/kabarStore';
 
+const KELOMPOK = [
+  ['produksi', 'Produksi', IkonMesinJahit, [['pesanan', 'Pesanan'], ['kalender', 'Kalender'], ['stok', 'Stok bahan']]],
+  ['pelanggan', 'Pelanggan', IkonOrang, [['chat', 'Chat pelanggan'], ['garansi', 'Garansi'], ['ulasan', 'Ulasan'], ['pelanggan', 'Data pelanggan']]],
+  ['usaha', 'Usaha', IkonGrafik, [['laporan', 'Laporan'], ['konten', 'Konten situs']]],
+];
+const KUNCI_TUTUP = 'ristrich_menu_tutup';
+
+function bacaTutup() {
+  try {
+    const isi = JSON.parse(localStorage.getItem(KUNCI_TUTUP));
+    return Array.isArray(isi) ? isi : [];
+  } catch {
+    return [];
+  }
+}
+
+// Tiap halaman memasang layoutnya sendiri, jadi letak menu sebelumnya disimpan di luar komponen.
+let letakLama = null;
+let urutLama = {};
+
+/** Grup menu yang bisa dilipat. Anaknya tersambung satu benang, jarumnya berhenti di halaman yang dibuka. */
+function GrupMenu({ id, nama, Ikon, isi, aktif, buka, chat, onLipat, saatPilih }) {
+  const idIsi = React.useId();
+  const urut = isi.findIndex(([key]) => key === aktif);
+  const [lama] = React.useState(() => urutLama[id] ?? -0.5);
+  const belumDibaca = isi.some(([key]) => key === 'chat') ? chat : 0;
+
+  return (
+    <div className="menu-grup" data-buka={buka || undefined}>
+      <button type="button" aria-expanded={buka} aria-controls={idIsi} onClick={onLipat} className="menu-admin menu-kepala" data-di-sini={urut >= 0 || undefined}>
+        <Ikon fontSize="small" />
+        <span className="shrink-0">{nama}</span>
+        <span className="menu-ringkas" aria-hidden={buka || undefined}>
+          <Hitungan jumlah={belumDibaca} />
+          {belumDibaca > 0 && !buka && <span className="sr-only">{belumDibaca} pesan belum dibaca</span>}
+        </span>
+        <IkonSudutBawah className="menu-panah" />
+      </button>
+      <div id={idIsi} className="menu-lipat">
+        <ul aria-label={nama} className="menu-anak" style={{ '--n': urut, '--dari-n': lama }}>
+          {isi.map(([key, label]) => {
+            const jumlah = key === 'chat' ? chat : 0;
+            return (
+              <li key={key}>
+                <Link to={`/admin/${key}`} onClick={saatPilih} aria-current={aktif === key ? 'page' : undefined} className="menu-admin">
+                  <span className="truncate">{label}</span>
+                  <Hitungan jumlah={jumlah} className="ml-auto" />
+                  {jumlah > 0 && <span className="sr-only">{jumlah} pesan belum dibaca</span>}
+                </Link>
+              </li>
+            );
+          })}
+          {urut >= 0 && <li aria-hidden="true" className="menu-benang"><i /><b><IkonJarum /></b></li>}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function MenuAdmin({ aktif, saatPilih }) {
+  const nav = React.useRef(null);
+  const [tutup, setTutup] = React.useState(bacaTutup);
+  const chat = useKabarStore((s) => s.chatBelumDibaca);
+
+  React.useLayoutEffect(() => {
+    const el = nav.current;
+    const tautan = el.querySelector('[aria-current]');
+    if (!el.offsetParent) return undefined;
+    const letak = () => Math.round(tautan.getBoundingClientRect().top - el.getBoundingClientRect().top);
+    if (letakLama !== null && letakLama !== letak()) tautan.style.setProperty('--dari', `${letakLama - letak()}px`);
+    // Dicatat saat halaman ditinggalkan, karena grup di atasnya bisa dilipat sementara itu.
+    return () => {
+      letakLama = letak();
+      urutLama = Object.fromEntries(KELOMPOK.map(([id, , , isi]) => [id, isi.findIndex(([key]) => key === aktif)]).filter(([, n]) => n >= 0));
+    };
+  }, [aktif]);
+
+  const lipat = (id) => {
+    const baru = tutup.includes(id) ? tutup.filter((x) => x !== id) : [...tutup, id];
+    setTutup(baru);
+    try {
+      localStorage.setItem(KUNCI_TUTUP, JSON.stringify(baru));
+    } catch {
+      // Tanpa penyimpanan, lipatan hanya berlaku sampai halaman berganti.
+    }
+  };
+
+  return (
+    <nav ref={nav} aria-label="Menu admin" className="relative space-y-1.5 pt-3">
+      <Link to="/admin/dashboard" onClick={saatPilih} aria-current={aktif === 'dashboard' ? 'page' : undefined} className="menu-admin"><IkonDasbor fontSize="small" />Dashboard</Link>
+      {KELOMPOK.map(([id, nama, Ikon, isi]) => (
+        <GrupMenu key={id} id={id} nama={nama} Ikon={Ikon} isi={isi} aktif={aktif} buka={!tutup.includes(id)} chat={chat} onLipat={() => lipat(id)} saatPilih={saatPilih} />
+      ))}
+    </nav>
+  );
+}
+
 export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashboard Administrator' }) {
   const { isLoading } = useAuth();
   const [open, setOpen] = React.useState(false);
-  const chatBelumDibaca = useKabarStore((s) => s.chatBelumDibaca);
-
-  const menuItems = [
-    { key: 'dashboard', label: 'Dashboard', path: '/admin/dashboard', icon: <IkonDasbor fontSize="small" /> },
-    { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <IkonNota fontSize="small" /> },
-    { key: 'kalender', label: 'Kalender', path: '/admin/kalender', icon: <IkonKalender fontSize="small" /> },
-    { key: 'laporan', label: 'Laporan', path: '/admin/laporan', icon: <IkonGrafik fontSize="small" /> },
-    { key: 'chat', label: 'Chat pelanggan', path: '/admin/chat', icon: <IkonChat fontSize="small" />, jumlah: chatBelumDibaca },
-    { key: 'garansi', label: 'Garansi', path: '/admin/garansi', icon: <IkonPerisai fontSize="small" /> },
-    { key: 'ulasan', label: 'Ulasan', path: '/admin/ulasan', icon: <IkonUlasan fontSize="small" /> },
-    { key: 'stok', label: 'Stok bahan', path: '/admin/stok', icon: <IkonKain fontSize="small" /> },
-    { key: 'pelanggan', label: 'Pelanggan', path: '/admin/pelanggan', icon: <IkonOrang fontSize="small" /> },
-    { key: 'konten', label: 'Konten situs', path: '/admin/konten', icon: <IkonFoto fontSize="small" /> },
-  ];
 
   if (isLoading) {
     return (
@@ -38,20 +121,10 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
   }
 
   const navigation = (
-    <div className="flex flex-col h-full overflow-y-auto px-3 pb-3">
-      <nav aria-label="Menu admin" className="space-y-1 pt-5">
-        {menuItems.map(item => (
-          <Link key={item.key} to={item.path} onClick={() => setOpen(false)}
-            aria-current={activeTab === item.key ? 'page' : undefined}
-            className="flex items-center gap-3 min-h-11 px-3 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-100 aria-[current=page]:bg-slate-900 aria-[current=page]:text-white aria-[current=page]:[&>svg]:text-amber-400">
-            {item.icon}{item.label}
-            <Hitungan jumlah={item.jumlah} className="ml-auto" />
-            {item.jumlah > 0 && <span className="sr-only">{item.jumlah} pesan belum dibaca</span>}
-          </Link>
-        ))}
-      </nav>
-      <div className="mt-auto pt-8 text-sm">
-        <Link to="/" className="flex gap-3 items-center min-h-11 px-3 rounded-lg font-medium hover:bg-slate-100">
+    <div className="relative flex flex-col h-full overflow-y-auto px-3 pb-3">
+      <MenuAdmin aktif={activeTab} saatPilih={() => setOpen(false)} />
+      <div className="mt-auto pt-6 text-sm">
+        <Link to="/" className="menu-admin">
           <IkonPanahKiri fontSize="small" /> Lihat situs
         </Link>
       </div>
@@ -82,7 +155,8 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
             {navigation}
           </div>
         </Drawer>
-        <main className="min-w-0 flex-1 bg-white border border-[#e8eaec] rounded-[16px] overflow-y-auto p-4 sm:p-6 xl:p-8">
+        {/* relative: teks sr-only yang absolut harus terpotong di sini, bukan memanjangkan halaman. */}
+        <main className="admin-lembar relative min-w-0 flex-1 bg-white border border-[#e8eaec] rounded-[16px] overflow-y-auto p-4 sm:p-6 xl:p-8">
           {children}
         </main>
       </div>

@@ -44,11 +44,6 @@ class PesananMasukController extends Controller
             $query->where('created_at', '<', $batas($tanggal['sampai'])->addDay());
         }
 
-        // Filter status
-        if ($request->filled('status') && $request->status !== 'Semua') {
-            $query->where('status_pemesanan', $request->status);
-        }
-
         // Pencarian berdasarkan resi, nama pelanggan, kategori, atau bahan
         if ($request->filled('search')) {
             $search = $request->search;
@@ -65,6 +60,15 @@ class PesananMasukController extends Controller
             });
         }
 
+        // Jumlah tiap status mengikuti pencarian dan tanggal, bukan status yang sedang dipilih.
+        $perStatus = (clone $query)->setEagerLoads([])->reorder()
+            ->selectRaw('status_pemesanan, count(*) as jumlah')->groupBy('status_pemesanan')->pluck('jumlah', 'status_pemesanan');
+
+        // Filter status
+        if ($request->filled('status') && $request->status !== 'Semua') {
+            $query->where('status_pemesanan', $request->status);
+        }
+
         $perPage = (int) $request->input('per_page', 20);
         $pesanan = $query->paginate($perPage);
 
@@ -77,6 +81,7 @@ class PesananMasukController extends Controller
                 'last_page'    => $pesanan->lastPage(),
                 'per_page'     => $pesanan->perPage(),
                 'total'        => $pesanan->total(),
+                'per_status'   => (object) $perStatus->all(),
             ]
         ]);
     }

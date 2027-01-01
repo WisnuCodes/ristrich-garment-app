@@ -7,6 +7,7 @@ use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Models\StokBahan;
+use App\Models\User;
 
 class StokBahanController extends Controller
 {
@@ -44,6 +45,8 @@ class StokBahanController extends Controller
         if (!$updated) {
             return $this->errorResponse('Stok telah berubah. Periksa jumlah terbaru sebelum menyimpan kembali.', 409);
         }
+
+        User::segarkanAdmin();
 
         return $this->successResponse(StokBahan::find($id));
     }
