@@ -1,13 +1,40 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Kata from '../components/atoms/Kata';
-import { IkonCek, IkonPanahKanan, IkonSalin } from '../components/atoms/ikon';
+import { IkonCek, IkonJarum, IkonLonceng, IkonPanahKanan, IkonSalin, jenisProduk } from '../components/atoms/ikon';
 import { gayaKain } from '../components/molecules/AdeganLacak';
-import LabelResi from '../components/molecules/LabelResi';
-import PanggungPesan from '../components/organisms/PanggungPesan';
+import Busana from '../components/molecules/Busana';
+import { TepiJahit } from '../components/molecules/LabelJahit';
+import Tenunan, { anyamanKain } from '../components/molecules/Tenunan';
 import MainLayout from '../components/templates/MainLayout';
+import { useTerlihat } from '../hooks/useTerlihat';
 import { useTracking } from '../hooks/useTracking';
 import { PENDING_ORDER, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
+
+/** Langkah sesudah pesanan masuk. Potongan baju di langkah terakhir terjahit begitu bagiannya masuk layar. */
+function SetelahIni({ jenis, warna, hari }) {
+  const [ref, terlihat] = useTerlihat(0.45);
+  const baju = { jenis, warna, logo: false, viewBox: '-10 20 420 400' };
+  const langkah = [
+    ['Admin memeriksa pesanan', 'Desain, ketersediaan bahan, dan harga dicek dulu.', <Busana {...baju} tahap={0} />],
+    ['Anda dikabari', 'Persetujuan dan harga final muncul di notifikasi serta halaman Pesanan Saya.', <IkonLonceng />],
+    ['Produksi dimulai', hari ? `Sekitar ${hari} hari kerja setelah disetujui.` : 'Setelah pesanan disetujui.', <Busana {...baju} tahap={terlihat ? 4 : 1} />],
+  ];
+  return (
+    <section aria-labelledby="setelah-title" className="bg-white pt-14 lg:pt-20">
+      <h2 id="setelah-title" className="kata-gulir mx-auto max-w-7xl px-4 font-display text-4xl font-bold tracking-tight sm:px-6 lg:px-8 lg:text-5xl"><Kata>Setelah ini</Kata></h2>
+      <ol ref={ref} data-terlihat={terlihat || undefined} className="sukses-langkah">
+        {langkah.map(([judul, isi, gambar], i) => (
+          <li key={judul} style={{ '--i': i }}>
+            <div aria-hidden="true" className="sukses-gambar">{gambar}</div>
+            <h3 className="font-display text-2xl font-bold leading-tight tracking-tight lg:text-3xl">{i + 1}. {judul}</h3>
+            <p className="mt-2 max-w-sm text-base leading-relaxed">{isi}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 function Receipt({ resi }) {
   const [copyState, setCopyState] = useState('');
@@ -49,74 +76,77 @@ function Receipt({ resi }) {
     [!pending && selesai?.label, selesai?.nilai],
     ['Tanggal masuk', data.tanggal_masuk && new Date(data.tanggal_masuk).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })],
   ];
-  const langkah = pending && [
-    ['Admin memeriksa pesanan', 'Desain, ketersediaan bahan, dan harga dicek dulu.'],
-    ['Anda dikabari', 'Persetujuan dan harga final muncul di notifikasi serta halaman Pesanan Saya.'],
-    ['Produksi dimulai', data.estimasi_hari ? `Sekitar ${data.estimasi_hari} hari kerja setelah disetujui.` : 'Setelah pesanan disetujui.'],
-  ];
+  const jenis = jenisProduk(data?.kategori_pakaian);
 
   return (
-    <section aria-labelledby="receipt-title" className="pesan" style={gayaKain(data?.warna_kain)}>
-      <div className="pesan-isi">
-        <h1 key={heading} id="receipt-title" className="kata-muat font-display text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 lg:text-[3.25rem]"><Kata>{heading}</Kata></h1>
-        <div aria-live="polite" className="mt-3 max-w-prose break-words text-base leading-relaxed text-slate-800">
-          {!resi ? 'Buka Pesanan Saya untuk menemukan nomor resi Anda.'
-            : error ? 'Pesanan Anda tetap tersimpan. Coba lagi, atau lihat statusnya di Pesanan Saya.'
-            : !data ? 'Memeriksa status pesanan…'
-            : pending ? 'Simpan nomor resi ini untuk melacak pesanan kapan saja.'
-            : cancelled ? <><strong className="font-semibold text-slate-950">Alasan pembatalan:</strong> {data.alasan_batal || 'Hubungi admin untuk informasi lebih lanjut.'}</>
-            : 'Buka pelacakan untuk melihat perkembangan pesanan Anda.'}
+    <div className="sukses" style={gayaKain(data?.warna_kain)}>
+      <section aria-labelledby="receipt-title" className="sukses-kepala">
+        <div aria-hidden="true" className="sukses-kain">
+          <Tenunan anyaman="polos" warna="#475569" className="lacak-kain" />
+          {data && (
+            <div className="sukses-gelar">
+              <Tenunan anyaman={anyamanKain(data.jenis_bahan)} warna="var(--kain)" className="lacak-kain" />
+              <span className="sukses-kain-dua" />
+            </div>
+          )}
         </div>
-        {resi && (
-          <div className="max-w-xl">
-            <LabelResi resi={resi}>
-              <button type="button" onClick={copyNumber} aria-live="polite" className="tombol tombol-md gap-2 border-slate-400 hover:bg-slate-700">
-                {copyState === 'copied' ? <><IkonCek className="tombol-cek" /> Tersalin</> : <><IkonSalin sx={{ fontSize: 17 }} /> Salin resi</>}
-              </button>
-            </LabelResi>
-            {copyState === 'failed' && <p role="alert" className="mb-6 text-[15px] text-slate-800">Pilih nomor resi di atas dan salin secara manual.</p>}
+        <div className="sukses-label" style={{ '--jadi': data && !cancelled ? 1 : 0 }}>
+          <TepiJahit />
+          <h1 key={heading} id="receipt-title" className="kata-muat font-display text-[2rem] font-bold leading-[1.1] tracking-tight sm:text-5xl"><Kata>{heading}</Kata></h1>
+          <div aria-live="polite" className="mt-2 max-w-prose break-words text-base leading-relaxed text-slate-800">
+            {!resi ? 'Buka Pesanan Saya untuk menemukan nomor resi Anda.'
+              : error ? 'Pesanan Anda tetap tersimpan. Coba lagi, atau lihat statusnya di Pesanan Saya.'
+              : !data ? 'Memeriksa status pesanan…'
+              : pending ? 'Simpan nomor resi ini untuk melacak pesanan kapan saja.'
+              : cancelled ? <><strong className="font-semibold text-slate-950">Alasan pembatalan:</strong> {data.alasan_batal || 'Hubungi admin untuk informasi lebih lanjut.'}</>
+              : 'Buka pelacakan untuk melihat perkembangan pesanan Anda.'}
           </div>
-        )}
-        <div className="mt-6 flex flex-wrap gap-3">
-          {error && <button type="button" className="tombol tombol-primary tombol-lg" onClick={() => trackOrder(resi)}>Coba lagi</button>}
-          {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg gap-2">Lacak pesanan <IkonPanahKanan fontSize="small" /></Link>}
-          <Link to="/riwayat" className="tombol tombol-secondary tombol-lg">Pesanan Saya</Link>
+          {resi && (
+            <>
+              <p className="mt-6 text-[15px] text-slate-700">Nomor resi</p>
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <span className="sukses-resi">
+                  <code className="label-nomor block select-all whitespace-nowrap font-display font-bold tabular-nums">{resi}</code>
+                  <IkonJarum aria-hidden="true" className="label-jarum absolute bottom-0" />
+                </span>
+                <button type="button" onClick={copyNumber} aria-live="polite" className="tombol tombol-secondary tombol-lg gap-2">
+                  {copyState === 'copied' ? <><IkonCek className="tombol-cek" /> Tersalin</> : <><IkonSalin sx={{ fontSize: 17 }} /> Salin resi</>}
+                </button>
+              </div>
+              {copyState === 'failed' && <p role="alert" className="mt-2 text-[15px] text-slate-800">Pilih nomor resi di atas dan salin secara manual.</p>}
+            </>
+          )}
+          <div className="mt-7 flex flex-wrap gap-3">
+            {error && <button type="button" className="tombol tombol-primary tombol-lg" onClick={() => trackOrder(resi)}>Coba lagi</button>}
+            {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg gap-2">Lacak pesanan <IkonPanahKanan fontSize="small" /></Link>}
+            <Link to="/riwayat" className="tombol tombol-secondary tombol-lg">Pesanan Saya</Link>
+          </div>
         </div>
+        <div className="sukses-baju">
+          <Busana key={jenis} jenis={jenis} warna={data?.warna_kain} logo={false} gantungan viewBox="20 -4 360 404" preserveAspectRatio="xMidYMin meet"
+            label={jenis && `Gambaran ${data.kategori_pakaian}, warna ${data.warna_kain}`} />
+        </div>
+      </section>
 
-        {langkah && (
-          <>
-            <h2 className="mt-12 font-display text-2xl font-bold tracking-tight">Setelah ini</h2>
-            <ol className="pesan-siap mt-5">
-              {langkah.map(([judul, isi], i) => (
-                <li key={judul} className="muncul">
-                  <span aria-hidden="true" className="pesan-nomor">{i + 1}</span>
-                  <div>
-                    <h3 className="text-base font-semibold">{judul}</h3>
-                    <p className="text-[15px] leading-6 text-slate-700">{isi}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
+      {pending && <SetelahIni jenis={jenis || 'kemeja'} warna={data.warna_kain} hari={data.estimasi_hari} />}
 
-        {details && (
-          <>
-            <h2 className="mt-12 font-display text-2xl font-bold tracking-tight">Rincian pesanan</h2>
-            <dl className="mt-4 border-t-2 border-slate-950 text-[15px] leading-6">
-              {details.map(([label, value]) => label && value && (
-                <div key={label} className="grid gap-x-4 border-b border-slate-200 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                  <dt className="text-slate-700">{label}</dt>
-                  <dd className="break-words font-semibold tabular-nums text-slate-950">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </>
-        )}
-        <Link to="/pesan" className="mt-6 inline-flex min-h-11 items-center text-[15px] font-semibold text-slate-950 underline underline-offset-4">Buat pesanan baru</Link>
-      </div>
-      <PanggungPesan kategori={data?.kategori_pakaian} warna={data?.warna_kain} bahan={data?.jenis_bahan} tampil />
-    </section>
+      {details && (
+        <section aria-labelledby="rincian-title" className="sukses-rincian">
+          <div>
+            <h2 id="rincian-title" className="kata-gulir font-display text-4xl font-bold tracking-tight lg:text-5xl"><Kata>Rincian pesanan</Kata></h2>
+            <Link to="/pesan" className="tombol tombol-secondary tombol-lg mt-6">Buat pesanan baru</Link>
+          </div>
+          <dl className="border-t-2 border-dashed border-amber-500 text-base leading-7 lg:text-lg">
+            {details.map(([label, value]) => label && value && (
+              <div key={label} className="muncul grid gap-x-6 border-b border-slate-300 py-3.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                <dt className="text-slate-700">{label}</dt>
+                <dd className="break-words font-semibold tabular-nums text-slate-950">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </div>
   );
 }
 

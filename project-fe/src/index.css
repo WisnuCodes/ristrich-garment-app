@@ -415,17 +415,11 @@ fieldset {
   85% { opacity: 1; }
 }
 
-/* Label resi setelah pesanan terkirim: turun di tali, lalu nomornya dijahit. */
+/* Nomor resi setelah pesanan terkirim, dijahit dari kiri ke kanan. */
 .label-jarum { left: 100%; opacity: 0; transform: translate(-1px, 2px); }
 @media (prefers-reduced-motion: no-preference) {
-  .label-resi { transform-origin: 50% 0; animation: label-turun 1100ms cubic-bezier(0.3, 0, 0.3, 1) backwards; }
   .label-nomor { animation: label-nomor 1200ms steps(12) 900ms backwards; }
   .label-jarum { animation: label-jarum 1200ms steps(12) 900ms; }
-}
-@keyframes label-turun {
-  from { opacity: 0; transform: translateY(-28px) rotate(-3deg); }
-  40% { opacity: 1; transform: rotate(2deg); }
-  70% { transform: rotate(-0.8deg); }
 }
 @keyframes label-nomor { from { clip-path: inset(-2px 100% -2px 0); } to { clip-path: inset(-2px 0 -2px 0); } }
 @keyframes label-jarum { from { left: 0; opacity: 1; } 99% { opacity: 1; } }
@@ -2088,6 +2082,58 @@ body:has(.pesan-bayar) #tombol-chat { animation: pesan-ikut linear both; animati
 @keyframes unggah-jahit { to { stroke-dashoffset: -15; } }
 @keyframes kirim-jalan { 48% { transform: translateX(22rem); opacity: 1; } 49% { transform: translateX(22rem); opacity: 0; } 50% { transform: translateX(-6rem); opacity: 0; } 51% { opacity: 1; } }
 @keyframes kirim-angkat { 40% { transform: translateY(-0.5rem) rotate(-5deg); } }
+
+/* Pesanan terkirim. Kain pesanannya turun dari rel, labelnya dijahitkan di atasnya, bajunya tergantung di sebelah. */
+.sukses { background: #fff; color: #020617; }
+.sukses-kepala { position: relative; isolation: isolate; overflow: clip; padding: 2rem 1rem 0; background: color-mix(in oklab, var(--kain) 30%, #dde3ea); }
+.sukses-kain { position: absolute; inset: 0 0 auto; z-index: -1; height: calc(100% - 21.5rem); overflow: clip; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.5rem), 0 100%); }
+.sukses-gelar { position: absolute; inset: 0; isolation: isolate; }
+.sukses-kain-dua { position: absolute; inset: 0; background: var(--kain-dua); clip-path: polygon(0 calc(100% - 1.5rem), 100% calc(100% - 5rem), 100% calc(100% - 3.5rem), 0 100%); }
+.sukses-label { position: relative; max-width: 44rem; padding: 2rem 1.625rem; border-radius: 4px; background: #f8fafc; box-shadow: 0 3px 0 rgb(2 6 23 / 0.35); }
+.sukses-resi { position: relative; display: inline-block; font-size: clamp(1.875rem, 9.4vw, 4.25rem); line-height: 1.2; letter-spacing: -0.03em; }
+.sukses-resi > code { font-family: inherit; }
+.sukses-baju { position: relative; height: 24rem; margin-top: 1.5rem; }
+.sukses-baju::before { content: ''; position: absolute; inset: 0.5rem -1.5rem auto; height: 6px; background: #0f172a; }
+.sukses-baju > svg { position: relative; width: 100%; height: 22.5rem; transform-origin: 50% 1%; }
+.sukses-langkah { display: grid; margin-top: 2rem; overflow: clip; }
+.sukses-langkah > li { position: relative; padding: 2rem 1rem 2.5rem; background: #e6c79c; color: #3f2a14; }
+.sukses-langkah > li:nth-child(2) { background: #1e3a5f; color: #fff; }
+.sukses-langkah > li:nth-child(3) { background: color-mix(in oklab, var(--kain) 30%, #eef2f6); color: #020617; }
+.sukses-gambar { display: grid; place-items: center; height: 13rem; margin-bottom: 1.25rem; }
+.sukses-gambar > svg { width: 100%; height: 100%; min-height: 0; }
+.sukses-gambar > .MuiSvgIcon-root { width: 8rem; height: 8rem; color: #f59e0b; transform-origin: 50% 8%; }
+.sukses-langkah [data-tahap='0'] .busana-kain { stroke: #3f2a14; stroke-width: 2.6; }
+.sukses-rincian { display: grid; gap: 2rem; max-width: 80rem; margin-inline: auto; padding: 4rem 1rem 5rem; }
+@media (min-width: 640px) { .sukses-kepala, .sukses-rincian, .sukses-langkah > li { padding-inline: 1.5rem; } .sukses-label { padding: 2.5rem 2.5rem; } }
+@media (min-width: 1024px) {
+  .sukses-kepala { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; align-items: center; min-height: min(calc(100svh - var(--atas)), 56rem); padding: 3.5rem max(2rem, calc(50vw - 38rem)) 3.5rem; }
+  .sukses-kepala::before { content: ''; position: absolute; inset: 1.5rem 0 auto; height: 6px; background: #0f172a; }
+  .sukses-kain { inset: 1.5rem auto 0 0; width: 62%; height: auto; clip-path: polygon(0 0, 100% 0, calc(100% - 9rem) 100%, 0 100%); }
+  .sukses-kain-dua { clip-path: polygon(calc(100% - 3.5rem) 0, 100% 0, calc(100% - 9rem) 100%, calc(100% - 12.5rem) 100%); }
+  .sukses-label { padding: 3rem 3rem; rotate: -1.2deg; }
+  .sukses-resi { font-size: clamp(2.5rem, 3.6vw, 3.6rem); }
+  .sukses-baju { position: absolute; inset: 1.25rem max(1rem, calc(50vw - 54rem)) 2rem 60%; height: auto; margin: 0; }
+  .sukses-baju::before { display: none; }
+  .sukses-baju > svg { height: 100%; }
+  .sukses-langkah { --miring: 5rem; --luar: max(0rem, calc(50vw - 40rem)); grid-template-columns: minmax(0, calc((100vw - var(--luar)) / 3 + var(--luar))) repeat(2, minmax(0, 1fr)); margin-top: 3rem; }
+  .sukses-langkah > li { padding: 3rem 2.5rem 3.5rem 3.5rem; }
+  .sukses-langkah > li:first-child { padding-left: max(2rem, calc(50vw - 38rem)); }
+  .sukses-langkah > li + li { margin-left: calc(-1 * var(--miring)); padding-left: calc(var(--miring) + 2.5rem); clip-path: polygon(var(--miring) 0, 100% 0, 100% 100%, 0 100%); }
+  .sukses-langkah > li:not(:last-child) { padding-right: calc(var(--miring) + 1rem); }
+  .sukses-gambar { height: 19rem; }
+  .sukses-rincian { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4rem; padding: 6rem 2rem 7rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sukses-gelar { animation: pesan-gelar 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .sukses-label { animation: sukses-label 900ms cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards; }
+  .sukses-label .label-jadi { transition: stroke-dashoffset 1900ms cubic-bezier(0.45, 0, 0.4, 1) 500ms; }
+  .sukses-label .label-ujung { transition: offset-distance 1900ms cubic-bezier(0.45, 0, 0.4, 1) 500ms; }
+  .sukses-baju > svg { animation: spek-datang 1300ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .sukses-langkah > li { transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 130ms); }
+  .sukses-langkah:not([data-terlihat]) > li { transform: translateY(calc(2.5rem + var(--i) * 2.5rem)); }
+  .sukses-langkah[data-terlihat] .MuiSvgIcon-root { animation: rel-goyang 1500ms ease-in-out 600ms; }
+}
+@keyframes sukses-label { from { opacity: 0; transform: translateY(-3rem) rotate(4deg); } }
 
 /* Tentang kami. Kain terbuka dari gulungannya. Yang digerakkan hanya geseran (translate), jadi kainnya tidak dilukis ulang tiap bingkai. */
 .gulung { position: relative; background: #7f1d1d; }
