@@ -1695,99 +1695,160 @@ fieldset {
 }
 .profil-label { display: grid; place-items: center; }
 
-/* Denah workshop di atas alas potong. --w lebar denah saat terlihat utuh, --k perbesaran di tiap stasiun. */
+/* Workshop isometrik. --w lebar gambar saat terlihat utuh, --k perbesaran di tiap meja, --x0..5 dan --y0..5 letak meja dari komponennya. */
 .denah { background: #14463a; color: #fff; }
 .denah-panggung { padding-block: 5rem 1.5rem; }
 .denah-teks { padding-inline: 1rem; }
 .denah-daftar { display: grid; gap: 2.5rem 2rem; margin-top: 2.5rem; }
-.denah-angka { font-size: 3.5rem; line-height: 1; }
+.denah-kepala > * { display: flex; align-items: center; gap: 0.75rem; text-align: left; @apply font-display text-xl font-bold; }
+.denah-kepala .kancing { flex: none; width: 1.75rem; height: 1.75rem; }
+.denah-isi { padding-top: 0.5rem; }
+.denah-nama-kecil { display: none; }
+.denah-angka { font-size: 3rem; line-height: 1; }
 .denah-jendela { margin-top: 3rem; }
-.denah-lantai { background: linear-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px) 0 0 / 100% 4.348%, linear-gradient(90deg, rgb(255 255 255 / 0.09) 1px, transparent 1px) 0 0 / 2.5% 100%; aspect-ratio: 1600 / 920; }
 .denah-catatan { padding: 0 1rem 3rem; font-size: 1rem; }
-.denah-meja { fill: #f1ead9; }
-.denah-besi { fill: #0f172a; }
-.denah-kursi { fill: #0c2f27; }
-.denah-lampu { fill: #f59e0b; }
-.denah-bingkai { fill: #fff; stroke: #0f172a; stroke-width: 3; }
-.denah-benang { fill: none; stroke: #b91c1c; stroke-width: 2.5; stroke-linejoin: round; }
-.denah-kapur { fill: none; stroke: #0f172a; stroke-width: 2.5; stroke-dasharray: 6 4; }
-.denah-jalur { fill: none; stroke: #0c2f27; stroke-width: 34; }
+.denah-stasiun { --kain-a: #e5dcc6; --kain-b: #cbbf9f; --kain-c: #b3a683; }
+.denah-stasiun[data-lewat],
+.denah-kereta { --kain-a: #fbbf24; --kain-b: #f59e0b; --kain-c: #d97706; }
+.denah-tanda { font-size: 25px; font-weight: 700; fill: #8a7a55; }
+.denah-stasiun[data-kini] .denah-tanda { fill: #0f172a; }
+.denah-kapur { fill: none; stroke: #0f172a; stroke-width: 2; stroke-dasharray: 5 3; }
+.denah-sulam { fill: none; stroke: #b91c1c; stroke-width: 2.6; stroke-linejoin: round; }
+.denah-obras { fill: none; stroke: #b91c1c; stroke-width: 2.4; }
+.denah-uap { fill: none; stroke: #94a3b8; stroke-width: 6; stroke-linecap: round; opacity: 0; }
 .denah-jahitan { fill: none; stroke: #f59e0b; stroke-width: 6; stroke-dasharray: 22 12; }
-.denah-tempuh { fill: none; stroke: #fff; stroke-width: 20; stroke-dasharray: 1 1; }
-.denah-kereta { offset-path: path('M0 440H1530Q1570 440 1570 480V840Q1570 880 1530 880H0'); offset-distance: 97%; offset-rotate: 0deg; }
-.denah-kereta rect { fill: #f8fafc; stroke: #0f172a; stroke-width: 4; }
-.denah-kereta path { stroke: #1e3a5f; stroke-width: 6; }
+.denah-tempuh { fill: none; stroke: #fff; stroke-width: 20; stroke-dasharray: 1 1; stroke-dashoffset: 0.03; }
+.denah-kereta { offset-path: path('M-359.4 187.5L948.3 942.5L549.9 1172.5L-757.8 417.5'); offset-distance: 97%; offset-rotate: 0deg; }
 @media (min-width: 640px) { .denah-teks, .denah-catatan { padding-inline: 1.5rem; } .denah-daftar { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) {
   .denah-teks, .denah-catatan { padding-inline: max(2rem, calc(50% - 38rem)); }
   .denah-daftar { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Mode gulir hanya dipasang komponennya bila browser dan layarnya sanggup. */
+.denah[data-gulir] {
+  view-timeline: --denah block; height: 560svh;
+  .denah-panggung { position: sticky; top: 4.5rem; display: grid; grid-template-rows: auto minmax(0, 1fr); height: calc(100svh - 4.5rem); padding: 0; overflow: clip; }
+  .denah-teks { position: relative; z-index: 1; padding-block: 1.25rem 1rem; background: #0e352b; }
+  .denah-daftar { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin-top: 0.75rem; }
+  .denah-daftar > li { display: contents; }
+  .denah-kepala > button { position: relative; justify-content: center; width: 100%; min-height: 2.75rem; border-radius: 6px; }
+  .denah-kepala > button:focus-visible { outline: 2px solid #fbbf24; outline-offset: -2px; }
+  .denah-kepala .kancing { position: relative; z-index: 1; }
+  /* Benang dari kancing ini ke kancing berikutnya. */
+  .denah-daftar > li:not(:last-child) button::before,
+  .denah-daftar > li:not(:last-child) button::after { content: ''; position: absolute; left: 50%; right: -50%; top: calc(50% - 1.5px); border-top: 3px dashed #4d7c6e; }
+  .denah-daftar > li:not(:last-child) button::after { border-color: #f59e0b; background: #0e352b; clip-path: inset(0 100% 0 0); transition: clip-path 500ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .denah-daftar > li[data-lewat]:not(:last-child) button::after { clip-path: inset(0); }
+  .denah-nama { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .denah-nama-kecil { display: inline; }
+  .denah-isi { grid-area: 2 / 1 / 3 / -1; opacity: 0; translate: 0 0.75rem; transition: opacity 180ms ease, translate 180ms ease; }
+  li[data-pilih] > .denah-isi { opacity: 1; translate: 0 0; transition: opacity 320ms ease 160ms, translate 480ms cubic-bezier(0.16, 1, 0.3, 1) 160ms; }
+  .denah-angka { font-size: 2.75rem; }
+  .kancing-isi { transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 120ms linear; }
+  .denah-jendela { position: relative; margin: 0; overflow: clip; container-type: size; }
+  .denah-lantai { --w: calc(min(100cqw, 100cqh * 1.495) * 0.97); --k: 2.6; position: absolute; left: 0; top: 0; width: var(--w); transform-origin: 0 0; animation: denah-kamera linear both; animation-timeline: --denah; animation-range: contain; }
+  .denah-catatan { display: none; }
+  .kata-gulir .kata > span { animation-timeline: --denah; animation-range: entry calc(55% + var(--k) * 5%) entry calc(75% + var(--k) * 5%); }
+  .denah-tempuh { animation: denah-tempuh linear both; animation-timeline: --denah; animation-range: contain; }
+  .denah-kereta { animation: denah-kereta linear both; animation-timeline: --denah; animation-range: contain; }
+  .denah-muatan { animation: denah-muatan 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+  /* Meja yang sedang didatangi terang dan mesinnya jalan. Yang lain meredup dan berhenti. */
+  .denah-stasiun { transition: opacity 500ms ease; }
+  svg:not([data-utuh]) > .denah-stasiun:not([data-kini]) { opacity: 0.5; }
+  .denah-kain path { transition: fill 600ms ease; }
+  .denah-tanda { transition: fill 400ms ease; }
+  .denah-stasiun[data-kini] {
+    .denah-potong { animation: denah-potong 5.6s ease-in-out infinite; }
+    .denah-tusuk { animation: denah-tusuk 240ms ease-in-out calc(var(--m, 0) * -70ms) infinite alternate; }
+    .denah-sulam { stroke-dasharray: 1; animation: denah-sulam 4.8s linear infinite; }
+    .denah-kasa { animation: denah-kasa 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+    .denah-rakel { animation: denah-rakel 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+    .denah-cetak { animation: denah-cetak 4.8s linear infinite; }
+    .denah-suap { animation: denah-suap 2.4s linear calc(var(--m) * -340ms) infinite; }
+    .denah-obras { stroke-dasharray: 9 2; animation: denah-obras 600ms linear infinite; }
+    .denah-gosok { animation: denah-gosok 3.6s ease-in-out calc(var(--m) * -500ms) infinite alternate; }
+    .denah-uap { animation: denah-uap 2.1s ease-out calc(var(--u) * -700ms + var(--m) * -300ms) infinite; }
+  }
+  &[data-jeda='true'] .denah-stasiun * { animation-play-state: paused !important; }
+
+  @media (min-width: 1024px) {
+    .denah-panggung { grid-template: minmax(0, 1fr) / minmax(0, 25rem) minmax(0, 1fr); }
+    .denah-teks { display: flex; flex-direction: column; justify-content: center; padding: 1rem 1.5rem 1rem 2rem; }
+    .denah-daftar { display: block; margin-top: 1.5rem; }
+    .denah-daftar > li { display: block; position: relative; }
+    .denah-kepala > button { justify-content: flex-start; transition: color 250ms ease; @apply text-lg text-emerald-100; }
+    .denah-kepala > button:hover { color: #fff; }
+    li[data-pilih] .denah-kepala > button { @apply text-xl text-white; }
+    .denah-nama { position: static; width: auto; height: auto; clip-path: none; }
+    .denah-nama-kecil { display: none; }
+    .denah-daftar > li:not(:last-child) button::before,
+    .denah-daftar > li:not(:last-child) button::after { display: none; }
+    .denah-daftar > li:not(:last-child)::before,
+    .denah-daftar > li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.875rem - 1.5px); top: 1.375rem; bottom: -1.375rem; border-left: 3px dashed #4d7c6e; }
+    .denah-daftar > li:not(:last-child)::after { border-color: #f59e0b; background: #0e352b; clip-path: inset(0 0 100% 0); transition: clip-path 500ms cubic-bezier(0.65, 0, 0.35, 1); }
+    .denah-daftar > li[data-lewat]:not(:last-child)::after { clip-path: inset(0); }
+    .denah-isi { display: grid; grid-template-rows: 0fr; padding: 0 0 0 2.5rem; translate: none; transition: grid-template-rows 420ms cubic-bezier(0.65, 0, 0.35, 1), opacity 180ms ease; }
+    .denah-isi > div { min-height: 0; overflow: hidden; }
+    li[data-pilih] > .denah-isi { grid-template-rows: 1fr; translate: none; transition: grid-template-rows 420ms cubic-bezier(0.65, 0, 0.35, 1), opacity 320ms ease 160ms; }
+    .denah-isi > div > :last-child { padding-bottom: 0.75rem; }
+    .denah-angka { font-size: 3.5rem; }
+  }
+  @media (min-width: 1024px) and (max-height: 690px) {
+    .denah-teks { padding-block: 0.5rem; }
+    .denah-teks > h2 { font-size: 1.75rem; }
+    .denah-daftar { margin-top: 0.75rem; }
+    .denah-kepala > button { min-height: 2.25rem; }
+    .denah-daftar > li:not(:last-child)::before,
+    .denah-daftar > li:not(:last-child)::after { top: 1.125rem; bottom: -1.125rem; }
+    .denah-angka { font-size: 2.5rem; }
+  }
+  @media (min-width: 1440px) { .denah-panggung { grid-template-columns: calc(50vw - 15rem) minmax(0, 1fr); } .denah-teks { padding-left: max(2rem, calc(50vw - 38rem)); } }
+}
 @media (prefers-reduced-motion: no-preference) {
   .profil-foto > div { animation: profil-bilah 1300ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--b) * 70ms) backwards; }
   .profil-foto > div:nth-child(even) { --dari: -100%; }
-  /* Layar yang terlalu pendek untuk teks dan denah sekaligus memakai susunan biasa. */
-  @supports (animation-timeline: view()) { @media (min-height: 560px) {
-    .denah { view-timeline: --denah block; height: 560svh; }
-    .denah-panggung { position: sticky; top: 4.5rem; display: grid; grid-template-rows: auto minmax(0, 1fr); height: calc(100svh - 4.5rem); padding-block: 1.5rem 0; overflow: clip; }
-    .denah-daftar { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 1rem; }
-    .denah-daftar > li { grid-area: 1 / 1; }
-    .denah-jendela { position: relative; margin-top: 1rem; overflow: clip; container-type: size; }
-    .denah-lantai { --w: min(100cqw, 100cqh * 1.739); --k: 3; position: absolute; left: 0; top: 0; width: var(--w); transform-origin: 0 0; animation: denah-kamera linear both; animation-timeline: --denah; animation-range: contain; }
-    .denah-catatan { display: none; }
-    .denah .kata-gulir .kata > span { animation-timeline: --denah; animation-range: entry calc(55% + var(--k) * 5%) entry calc(75% + var(--k) * 5%); }
-    .denah-angka { font-size: 2.75rem; }
-    .denah-daftar > li { --a: calc(4% + var(--i) * 15%); animation: denah-masuk linear both, denah-keluar linear forwards; animation-timeline: --denah; animation-range: contain var(--a) contain calc(var(--a) + 7%), contain calc(var(--a) + 15%) contain calc(var(--a) + 18%); }
-    .denah-daftar > li:first-child { animation-name: none, denah-keluar; }
-    .denah-daftar > li:last-child { animation-name: denah-masuk, none; }
-    .denah-tempuh { animation: denah-tempuh linear both; animation-timeline: --denah; animation-range: contain; }
-    .denah-kereta { animation: denah-kereta linear both; animation-timeline: --denah; animation-range: contain; }
-    .denah-stasiun { --a: calc(5% + var(--i) * 15%); }
-    .denah-stasiun .denah-lampu { animation: denah-nyala linear both; animation-timeline: --denah; animation-range: contain var(--a) contain calc(var(--a) + 7%); }
-    .denah-stasiun .denah-gerak { animation: denah-gerak linear both; animation-timeline: --denah; animation-range: contain calc(var(--a) + 4%) contain calc(var(--a) + 16%); }
-    @media (max-height: 700px) { .denah-lantai { --k: 2.2; } }
-    @media (min-width: 1024px) {
-      .denah-panggung { grid-template: minmax(0, 1fr) / minmax(0, 27rem) minmax(0, 1fr); padding: 0; }
-      .denah-teks { align-self: center; padding: 0 1rem 0 2rem; }
-      .denah-daftar { margin-top: 2.5rem; }
-      .denah-jendela { margin-top: 0; }
-      .denah-lantai { --k: 2.1; }
-      .denah-angka { font-size: 6rem; }
-    }
-    @media (min-width: 1440px) { .denah-panggung { grid-template-columns: calc(50vw - 13rem) minmax(0, 1fr); } .denah-teks { padding-left: max(2rem, calc(50vw - 38rem)); } }
-  } }
 }
 @keyframes profil-bilah { from { transform: translateY(var(--dari, 100%)); } }
-@keyframes denah-masuk { from { opacity: 0; transform: translateY(2.5rem); } }
-@keyframes denah-keluar { to { opacity: 0; transform: translateY(-2.5rem); } }
-@keyframes denah-nyala { from { fill: #cbbf9f; } }
-@keyframes denah-gerak { 0%, 100% { transform: none; } 25%, 75% { transform: translate(var(--jauh, 0), var(--tegak, 0)); } 50% { transform: none; } }
+@keyframes denah-muatan { from { opacity: 0; transform: translateY(-34px); } }
+@keyframes denah-potong { 0%, 6% { transform: none; } 50%, 56% { transform: translate(332.5px, 192.0px); } 100% { transform: none; } }
+@keyframes denah-tusuk { to { transform: translateY(-8px); } }
+@keyframes denah-sulam { 0% { stroke-dashoffset: 1; } 75%, 100% { stroke-dashoffset: 0; } }
+@keyframes denah-kasa { 0%, 62% { transform: none; } 74%, 92% { transform: translateY(-30px); } 100% { transform: none; } }
+@keyframes denah-rakel { 0%, 10% { transform: none; } 50%, 92% { transform: translate(-29.4px, 17.0px); } 100% { transform: none; } }
+@keyframes denah-cetak { 0%, 20% { opacity: 0; } 50%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes denah-suap { 0% { transform: translate(-10.4px, 6.0px); opacity: 0; } 15%, 75% { opacity: 1; } 100% { transform: translate(12.1px, -7.0px); opacity: 0; } }
+@keyframes denah-obras { to { stroke-dashoffset: -11; } }
+@keyframes denah-gosok { to { transform: translate(45.0px, 26.0px); } }
+@keyframes denah-uap { 0% { opacity: 0; transform: translateY(10px); } 35% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-46px); } }
 @keyframes denah-kamera {
-  0%, 4%, 97%, 100% { transform: translate(calc(50cqw - .5 * var(--w)), calc(50cqh - .2875 * var(--w))) scale(1); animation-timing-function: ease-in-out; }
-  11%, 19% { transform: translate(calc(50cqw - 0.18125 * var(--w) * var(--k)), calc(50cqh - 0.156 * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
-  26%, 34% { transform: translate(calc(50cqw - 0.5 * var(--w) * var(--k)), calc(50cqh - 0.156 * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
-  41%, 49% { transform: translate(calc(50cqw - 0.81875 * var(--w) * var(--k)), calc(50cqh - 0.156 * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
-  56%, 64% { transform: translate(calc(50cqw - 0.81875 * var(--w) * var(--k)), calc(50cqh - 0.4422 * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
-  71%, 79% { transform: translate(calc(50cqw - 0.5 * var(--w) * var(--k)), calc(50cqh - 0.4422 * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
-  86%, 91% { transform: translate(calc(50cqw - 0.18125 * var(--w) * var(--k)), calc(50cqh - 0.4422 * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
+  0%, 4%, 97%, 100% { transform: translate(calc(50cqw - .5 * var(--w)), calc(50cqh - .3345 * var(--w))) scale(1); animation-timing-function: ease-in-out; }
+  11%, 19% { transform: translate(calc(50cqw - var(--x0) * var(--w) * var(--k)), calc(50cqh - var(--y0) * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
+  26%, 34% { transform: translate(calc(50cqw - var(--x1) * var(--w) * var(--k)), calc(50cqh - var(--y1) * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
+  41%, 49% { transform: translate(calc(50cqw - var(--x2) * var(--w) * var(--k)), calc(50cqh - var(--y2) * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
+  56%, 64% { transform: translate(calc(50cqw - var(--x3) * var(--w) * var(--k)), calc(50cqh - var(--y3) * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
+  71%, 79% { transform: translate(calc(50cqw - var(--x4) * var(--w) * var(--k)), calc(50cqh - var(--y4) * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
+  86%, 91% { transform: translate(calc(50cqw - var(--x5) * var(--w) * var(--k)), calc(50cqh - var(--y5) * var(--w) * var(--k))) scale(var(--k)); animation-timing-function: ease-in-out; }
 }
 @keyframes denah-tempuh {
   0% { stroke-dashoffset: 1; }
-  11%, 19% { stroke-dashoffset: 0.9182; animation-timing-function: ease-in-out; }
+  11%, 19% { stroke-dashoffset: 0.9095; animation-timing-function: ease-in-out; }
   26%, 34% { stroke-dashoffset: 0.7744; animation-timing-function: ease-in-out; }
-  41%, 49% { stroke-dashoffset: 0.6305; animation-timing-function: ease-in-out; }
-  56%, 64% { stroke-dashoffset: 0.3695; animation-timing-function: ease-in-out; }
+  41%, 49% { stroke-dashoffset: 0.6394; animation-timing-function: ease-in-out; }
+  56%, 64% { stroke-dashoffset: 0.3606; animation-timing-function: ease-in-out; }
   71%, 79% { stroke-dashoffset: 0.2256; animation-timing-function: ease-in-out; }
-  86%, 91% { stroke-dashoffset: 0.0818; animation-timing-function: ease-in-out; }
-  100% { stroke-dashoffset: 0; }
+  86%, 91% { stroke-dashoffset: 0.0905; animation-timing-function: ease-in-out; }
+  100% { stroke-dashoffset: 0.03; }
 }
 @keyframes denah-kereta {
-  0% { offset-distance: 0%; }
-  11%, 19% { offset-distance: 8.18%; animation-timing-function: ease-in-out; }
+  0% { offset-distance: 1.5%; }
+  11%, 19% { offset-distance: 9.05%; animation-timing-function: ease-in-out; }
   26%, 34% { offset-distance: 22.56%; animation-timing-function: ease-in-out; }
-  41%, 49% { offset-distance: 36.95%; animation-timing-function: ease-in-out; }
-  56%, 64% { offset-distance: 63.05%; animation-timing-function: ease-in-out; }
+  41%, 49% { offset-distance: 36.06%; animation-timing-function: ease-in-out; }
+  56%, 64% { offset-distance: 63.94%; animation-timing-function: ease-in-out; }
   71%, 79% { offset-distance: 77.44%; animation-timing-function: ease-in-out; }
-  86%, 91% { offset-distance: 91.82%; animation-timing-function: ease-in-out; }
+  86%, 91% { offset-distance: 90.95%; animation-timing-function: ease-in-out; }
   100% { offset-distance: 97%; }
 }
 
