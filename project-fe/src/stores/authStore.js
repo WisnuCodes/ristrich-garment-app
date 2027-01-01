@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { storage } from '../utils/storage';
+import { hapusDraf } from '../utils/draf';
 import { authService } from '../services/authService';
 
 export const useAuthStore = create((set, get) => ({
@@ -66,7 +67,9 @@ export const useAuthStore = create((set, get) => ({
     } catch (e) {
       console.warn('Logout warning:', e);
     } finally {
+      const id = get().user?.id;
       storage.clearAuth();
+      if (id) await hapusDraf(id);
       set({ user: null, token: null, isAuthenticated: false, isLoading: false });
       window.location.href = '/login';
     }

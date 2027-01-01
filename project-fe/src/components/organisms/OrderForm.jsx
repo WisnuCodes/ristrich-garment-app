@@ -10,6 +10,7 @@ import BagianPesan from '../molecules/BagianPesan';
 import Busana from '../molecules/Busana';
 import SizeCounter from '../molecules/SizeCounter';
 import ColorPicker from '../molecules/ColorPicker';
+import { KartuDraf, StatusDraf } from '../molecules/DrafPesanan';
 import LangkahPesan from '../molecules/LangkahPesan';
 import MeteranJumlah from '../molecules/MeteranJumlah';
 import Pemberitahuan from '../molecules/Pemberitahuan';
@@ -34,6 +35,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { ALAMAT_WORKSHOP } from '../../constants/kontak';
 import { alamatService } from '../../services/alamatService';
 import { usePesanan } from '../../hooks/usePesanan';
+import { useSimpanDraf } from '../../hooks/useSimpanDraf';
 
 // Harus sama dengan aturan mimes file_desain di StorePesananRequest.
 const EKSTENSI_DESAIN = ['jpg', 'jpeg', 'png', 'pdf', 'zip'];
@@ -98,32 +100,38 @@ const idDari = (daftar, label = []) => daftar.filter((x) => label?.includes(x.la
 /** Pilihan dari tautan "Pesan", dipisah koma. Id yang tidak dikenal diabaikan. */
 const idDariTautan = (daftar, teks) => daftar.map((x) => x.id).filter((id) => teks?.split(',').includes(id));
 
-/** `awal` mengisi formulir dari pesanan lama; `ubah` menyimpan ke pesanan itu, bukan membuat yang baru. */
-export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarna, initialBahan, initialBordir, initialSablon, initialPosisi, initialTambahan, awal = null, ubah = false, children }) {
+/** `awal` mengisi formulir dari pesanan lama; `ubah` menyimpan ke pesanan itu, bukan membuat yang baru.
+ *  `draf` adalah isian yang belum dikirim; `drafDipakai` memasukkannya ke formulir, selain itu hanya ditawarkan. */
+export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarna, initialBahan, initialBordir, initialSablon, initialPosisi, initialTambahan, awal = null, ubah = false, draf: drafAda = null, drafDipakai = false, drafFokus = false, onGantiDraf, children }) {
   const fileInputRef = useRef(null);
   const { draftSizes, totalPcs, resetDraft, setSizes } = usePesananStore();
   const { submitOrder, loading, error, fieldErrors } = usePesanan();
 
+  const draf = drafDipakai ? drafAda : null;
   // Tautan dari portofolio membawa kategori ("Kemeja"), bukan nama produknya.
-  const jenisAwal = !awal && jenisProduk(initialKategori);
-  const produkAwal = produk.find((p) => p.nama_layanan === (awal?.kategori_pakaian || initialKategori))
+  const jenisAwal = !awal && !draf && jenisProduk(initialKategori);
+  const produkAwal = produk.find((p) => p.nama_layanan === (draf ? draf.kategori : awal?.kategori_pakaian || initialKategori))
     || (jenisAwal && produk.find((p) => jenisProduk(p.nama_layanan) === jenisAwal));
   const detail = awal?.detail_produksi || {};
   const [kategori, setKategori] = useState(produkAwal?.nama_layanan || '');
-  const [jenisBahan, setJenisBahan] = useState((produkAwal && awal?.jenis_bahan) || produkAwal?.bahan?.find((b) => b.nama === initialBahan)?.nama || produkAwal?.bahan?.[0]?.nama || '');
+  const [jenisBahan, setJenisBahan] = useState(() => {
+    // Bahan di draf bisa sudah dihapus admin. Dikosongkan supaya dipilih lagi, tidak diganti diam-diam.
+    if (draf) return produkAwal && (draf.bahanLain || produkAwal.bahan?.some((b) => b.nama === draf.jenisBahan)) ? draf.jenisBahan : '';
+    return (produkAwal && awal?.jenis_bahan) || produkAwal?.bahan?.find((b) => b.nama === initialBahan)?.nama || produkAwal?.bahan?.[0]?.nama || '';
+  });
   const [bahanLain, setBahanLain] = useState(
-    Boolean(produkAwal && awal && !produkAwal.bahan?.some((b) => b.nama === awal.jenis_bahan))
+    draf ? Boolean(produkAwal && draf.bahanLain) : Boolean(produkAwal && awal && !produkAwal.bahan?.some((b) => b.nama === awal.jenis_bahan))
   );
-  const [warnaUtama, setWarnaUtama] = useState(detail.warna_utama || FABRIC_COLORS.find((c) => c.name === initialWarna) || null);
-  const [warnaKombinasi, setWarnaKombinasi] = useState(detail.warna_kombinasi || null);
-  const [kombinasi, setKombinasi] = useState(Boolean(warnaKombinasi));
-  const [bordir, setBordir] = useState(awal ? idDari(BORDIR_POSISI, detail.bordir) : idDariTautan(BORDIR_POSISI, initialBordir));
-  const [jumlahEmblem, setJumlahEmblem] = useState(detail.jumlah_emblem || 0);
-  const [sablonJenis, setSablonJenis] = useState((awal ? idDari(SABLON_JENIS, [detail.sablon?.jenis]) : idDariTautan(SABLON_JENIS, initialSablon))[0] || 'tidak');
-  const [sablonPosisi, setSablonPosisi] = useState(awal ? idDari(SABLON_POSISI, detail.sablon?.posisi) : idDariTautan(SABLON_POSISI, initialPosisi));
-  const [tambahan, setTambahan] = useState(awal ? idDari(tambahanProduk(produkAwal), detail.tambahan) : idDariTautan(tambahanProduk(produkAwal), initialTambahan));
-  const [catatan, setCatatan] = useState(awal?.catatan_pesanan || '');
-  const [fileDesain, setFileDesain] = useState(null);
+  const [warnaUtama, setWarnaUtama] = useState(draf ? draf.warnaUtama : detail.warna_utama || FABRIC_COLORS.find((c) => c.name === initialWarna) || null);
+  const [warnaKombinasi, setWarnaKombinasi] = useState(draf ? draf.warnaKombinasi : detail.warna_kombinasi || null);
+  const [kombinasi, setKombinasi] = useState(draf ? draf.kombinasi : Boolean(warnaKombinasi));
+  const [bordir, setBordir] = useState(draf ? draf.bordir : awal ? idDari(BORDIR_POSISI, detail.bordir) : idDariTautan(BORDIR_POSISI, initialBordir));
+  const [jumlahEmblem, setJumlahEmblem] = useState(draf ? draf.jumlahEmblem : detail.jumlah_emblem || 0);
+  const [sablonJenis, setSablonJenis] = useState(draf ? draf.sablonJenis : (awal ? idDari(SABLON_JENIS, [detail.sablon?.jenis]) : idDariTautan(SABLON_JENIS, initialSablon))[0] || 'tidak');
+  const [sablonPosisi, setSablonPosisi] = useState(draf ? draf.sablonPosisi : awal ? idDari(SABLON_POSISI, detail.sablon?.posisi) : idDariTautan(SABLON_POSISI, initialPosisi));
+  const [tambahan, setTambahan] = useState(draf ? draf.tambahan.filter((id) => produkAwal?.tambahan?.includes(id)) : awal ? idDari(tambahanProduk(produkAwal), detail.tambahan) : idDariTautan(tambahanProduk(produkAwal), initialTambahan));
+  const [catatan, setCatatan] = useState(draf?.catatan || awal?.catatan_pesanan || '');
+  const [fileDesain, setFileDesain] = useState(draf?.berkas || null);
   const [filePreview, setFilePreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState({});
@@ -131,15 +139,16 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   const [lihatBaju, setLihatBaju] = useState(false);
   const tutupBaju = useCallback(() => setLihatBaju(false), []);
   const user = useAuthStore((s) => s.user);
-  const [metode, setMetode] = useState(awal?.metode_pengiriman || '');
-  const [penerima, setPenerima] = useState({
+  const [metode, setMetode] = useState(draf?.metode || awal?.metode_pengiriman || '');
+  const drafKirim = draf?.metode === 'kirim';
+  const [penerima, setPenerima] = useState(drafKirim ? draf.penerima : {
     nama: awal?.nama_penerima || user?.name || '',
     telepon: awal?.telepon_penerima || user?.phone_number || '',
     alamat: awal?.alamat_pengiriman || '',
   });
   const [daftarAlamat, setDaftarAlamat] = useState([]);
-  const [alamatDipilih, setAlamatDipilih] = useState(null);
-  const [simpanAlamat, setSimpanAlamat] = useState(false);
+  const [alamatDipilih, setAlamatDipilih] = useState(drafKirim ? draf.alamatDipilih : null);
+  const [simpanAlamat, setSimpanAlamat] = useState(Boolean(draf?.simpanAlamat));
   const pakaiAlamat = (a) => {
     setAlamatDipilih(a?.id ?? null);
     setPenerima(a
@@ -152,6 +161,10 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
     if (user?.role !== 'pelanggan') return;
     alamatService.daftar().then(({ data }) => {
       setDaftarAlamat(data);
+      if (drafKirim) {
+        setAlamatDipilih((id) => (data.some((a) => a.id === id) ? id : null));
+        return;
+      }
       const lama = awal?.alamat_pengiriman;
       const cocok = data.find((a) => (lama ? a.alamat === lama && a.nama_penerima === awal.nama_penerima && a.telepon === awal.telepon_penerima : a.utama));
       if (cocok) pakaiAlamat(cocok);
@@ -165,12 +178,26 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   };
 
   useEffect(() => {
-    if (!awal) return undefined;
-    setSizes(awal.rincian_ukuran);
+    setSizes(draf?.ukuran || awal?.rincian_ukuran);
     return resetDraft;
-  }, [awal, setSizes, resetDraft]);
+  }, [draf, awal, setSizes, resetDraft]);
 
-  useEffect(() => () => filePreview && URL.revokeObjectURL(filePreview), [filePreview]);
+  useEffect(() => {
+    if (!fileDesain?.type.startsWith('image/')) return undefined;
+    const alamatGambar = URL.createObjectURL(fileDesain);
+    setFilePreview(alamatGambar);
+    return () => {
+      URL.revokeObjectURL(alamatGambar);
+      setFilePreview(null);
+    };
+  }, [fileDesain]);
+
+  const isian = {
+    kategori, jenisBahan, bahanLain, warnaUtama, warnaKombinasi, kombinasi, bordir, jumlahEmblem, sablonJenis, sablonPosisi, tambahan, catatan,
+    metode, ukuran: draftSizes, asal: window.location.search,
+    ...(metode === 'kirim' && { penerima, alamatDipilih, simpanAlamat }),
+  };
+  const { status: statusDraf, hapus: hapusDraf } = useSimpanDraf(onGantiDraf && user?.id, isian, fileDesain, Boolean(draf));
 
   const desainLama = awal?.file_desain && !fieldErrors.file_desain ? awal.file_desain : null;
   const layananDipilih = produk.find((p) => p.nama_layanan === kategori);
@@ -231,13 +258,11 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
       return;
     }
     setFileDesain(file);
-    setFilePreview(file.type.startsWith('image/') ? URL.createObjectURL(file) : null);
     clearError('file');
   };
 
   const hapusFile = () => {
     setFileDesain(null);
-    setFilePreview(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -303,12 +328,19 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
           label: `Alamat ${daftarAlamat.length + 1}`, nama_penerima: penerima.nama.trim(), telepon: penerima.telepon.trim(), alamat: penerima.alamat.trim(),
         }).catch(() => {});
       }
+      await hapusDraf();
       resetDraft();
       onSuccess?.(createdOrder);
     } catch {
       refreshStock();
       keBagian('bagian-periksa');
     }
+  };
+
+  const gantiDraf = () => {
+    // Dikosongkan dulu. Kalau tidak, formulir baru sempat membaca ukuran lama dan menimpa draf dengan isian kosong.
+    resetDraft();
+    onGantiDraf(drafDipakai && { ...isian, berkas: fileDesain, waktu: Date.now() });
   };
 
   const pratinjau = { kategori, warna: warnaKain, bordir, sablon: sablonJenis === 'tidak' ? [] : sablonPosisi, tambahan };
@@ -350,6 +382,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
     <form onSubmit={handleSubmit} noValidate className="pesan" style={gayaKain(warnaKain)}>
       <div className="pesan-isi">
         {children}
+        {drafAda && <KartuDraf draf={drafAda} dipakai={drafDipakai} fokus={drafFokus} onGanti={gantiDraf} />}
+        {onGantiDraf && <StatusDraf status={statusDraf} />}
         <LangkahPesan langkah={LANGKAH.map(([id, label]) => ({ id, label, lengkap: !kurang(id), salah: salah(id) }))} />
 
         <BagianPesan id="bagian-pakaian" nomor={1} judul="Pakaian dan bahan" keterangan="Harga di bawah nama adalah harga dasar per pcs." lengkap={!kurang('bagian-pakaian')} salah={salah('bagian-pakaian')}>

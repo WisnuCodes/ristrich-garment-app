@@ -12,6 +12,7 @@ import { gayaKain } from '../components/molecules/AdeganLacak';
 import { useProduk } from '../hooks/useProduk';
 import { pesananService } from '../services/pesananService';
 import { useAuthStore } from '../stores/authStore';
+import { ambilDraf } from '../utils/draf';
 
 const PERSIAPAN = [
   { Ikon: IkonGantungan, judul: 'Jenis pakaian dan bahan', isi: 'Kemeja PDH, kaos, polo, jaket, rompi, atau jersey. Bahannya dipilih dari daftar atau ditulis sendiri.' },
@@ -38,6 +39,24 @@ export default function PesanPage() {
     }
   }, [idAwal, isAuthenticated]);
   useEffect(muatAwal, [muatAwal]);
+
+  const idDraf = isAuthenticated && !idAwal ? user?.id : null;
+  // `isi` undefined selama dibaca. Tautan dengan pilihan lain hanya menawarkan drafnya, tidak menimpanya.
+  const [draf, setDraf] = useState({});
+  useEffect(() => {
+    setDraf({});
+    if (!idDraf) return undefined;
+    let batal = false;
+    ambilDraf(idDraf).then((isi) => {
+      if (!batal) setDraf({ isi, dipakai: Boolean(isi) && (!window.location.search || isi.asal === window.location.search), putaran: 0 });
+    });
+    return () => { batal = true; };
+  }, [idDraf]);
+  // Yang dikosongkan tetap ditawarkan lagi, jadi salah tekan bisa dibatalkan.
+  const gantiDraf = (isi) => {
+    setDraf((d) => ({ isi: isi || d.isi, dipakai: !d.dipakai, putaran: d.putaran + 1 }));
+    window.scrollTo({ top: 0 });
+  };
 
   const failed = gagalProduk || gagalAwal;
   const awal = String(pesananAwal?.id) === idAwal ? pesananAwal : null;
@@ -119,7 +138,7 @@ export default function PesanPage() {
         <Button className="mt-5" size="lg" onClick={() => { refresh(); muatAwal(); }}>Muat ulang</Button>
       </div>
     );
-  } else if (!produk || (idAwal && !awal)) {
+  } else if (!produk || (idAwal && !awal) || (idDraf && draf.isi === undefined)) {
     isi = <div className="grid min-h-[40svh] place-items-center"><Spinner size={32} label="Memuat formulir..." /></div>;
   }
 
@@ -135,7 +154,7 @@ export default function PesanPage() {
           <PanggungPesan kategori={awal?.kategori_pakaian || kategori || (isAuthenticated ? '' : 'Kemeja')} warna={contoh} tampil={!isAuthenticated} />
         </div>
       ) : (
-        <OrderForm key={idAwal || 'baru'} produk={produk} awal={awal} ubah={Boolean(ubah)} onSuccess={handleSuccess} initialKategori={kategori} initialWarna={warna} initialBahan={searchParams.get('bahan')} initialBordir={searchParams.get('bordir')}
+        <OrderForm key={idAwal || `baru-${draf.putaran}`} produk={produk} awal={awal} ubah={Boolean(ubah)} onSuccess={handleSuccess} {...(idDraf && { draf: draf.isi, drafDipakai: draf.dipakai, drafFokus: draf.putaran > 0, onGantiDraf: gantiDraf })} initialKategori={kategori} initialWarna={warna} initialBahan={searchParams.get('bahan')} initialBordir={searchParams.get('bordir')}
           initialSablon={searchParams.get('sablon')} initialPosisi={searchParams.get('posisi')} initialTambahan={searchParams.get('tambahan')}>
           {kepala}
         </OrderForm>

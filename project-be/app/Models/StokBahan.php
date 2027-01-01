@@ -88,7 +88,7 @@ class StokBahan extends Model
             ));
         }
         $perubahan = $this->tersedia - ($totalLama ?? 0);
-        if ($perubahan || $selisih) {
+        if ($perubahan || $selisih || isset($data['catatan'])) {
             $this->riwayat()->create([
                 'jenis' => $jenis, 'perubahan' => $perubahan, 'sisa' => $this->tersedia,
                 'ukuran' => $selisih, 'user_id' => auth()->id(), ...$data,

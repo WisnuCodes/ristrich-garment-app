@@ -65,6 +65,7 @@ const PRIVASI = [
   ]],
   ['Penyimpanan di perangkat Anda', [
     'Browser menyimpan tanda masuk dan profil singkat supaya Anda tidak perlu masuk berulang kali. Data ini dihapus saat Anda keluar.',
+    'Isian pesanan yang belum dikirim, termasuk berkas desain dan alamat penerima, disimpan di browser Anda supaya tidak hilang kalau halaman tertutup. Isian ini tidak terkirim ke kami sebelum Anda menekan Kirim pesanan. Isian dihapus setelah pesanan terkirim atau saat Anda keluar, dan tidak dipakai lagi setelah 30 hari.',
   ]],
   ['Pilihan Anda', [
     'Profil, kata sandi, dan alamat bisa diubah di Akun Saya.',
