@@ -2,6 +2,27 @@
 .auth-panel::before, .auth-panel::after { content: ''; position: absolute; z-index: 1; inset: auto 0 7px; border-top: 3px dashed rgb(248 250 252 / 0.75); pointer-events: none; }
 .auth-panel::after { border-color: #fbbf24; clip-path: inset(0 calc(100% - var(--jadi) * 100%) 0 0); }
 .auth-panel .label-kain { z-index: 2; }
+
+/* Meja potong: bajunya dikerjakan di atas kain, labelnya menindih ujung bawahnya. */
+.auth-kain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.auth-kain rect { opacity: 0.45; }
+.auth-baju { position: absolute; left: 3%; top: 0.5rem; width: 34%; height: calc(100% - 1.25rem); }
+.auth-baju .busana-ukuran { display: none; stroke: #cbd5e1; }
+.auth-baju .busana-ukuran text { fill: #e2e8f0; }
+.auth-baju [data-tahap='4'] .busana-ukuran { opacity: 0; }
+.auth-rel { position: absolute; inset: 0.75rem 0 auto; height: 6px; background: #94a3b8; scale: 0 1; transform-origin: 0 50%; }
+.auth-panel[data-selesai] .auth-rel { scale: 1; }
+.auth .auth-panel .label-kain { justify-self: end; margin-right: 1rem; width: 58%; padding: 1.5rem 1.375rem; }
+.auth-formulir input { min-height: 3rem; font-size: 1rem; }
+/* Kolom yang sedang diisi terjahit di sisi dalamnya. */
+.auth-formulir .relative:has(> input)::after { content: ''; position: absolute; inset: 4px; border: 1px dashed #d97706; border-radius: 5px; clip-path: inset(0 100% 0 0); pointer-events: none; }
+.auth-formulir .relative:has(> input:focus)::after { clip-path: inset(0); }
+@media (min-width: 1024px) {
+  .auth-baju { inset: 2rem 2.5rem 4rem; width: auto; height: auto; }
+  .auth-baju .busana-ukuran { display: inline; }
+  .auth-rel { top: calc(2rem + 2px); }
+  .auth .auth-panel .label-kain { place-self: end center; margin: 0 0 2.5rem; width: min(27rem, 72%); padding: 2.25rem 2.5rem; }
+}
 @media (min-width: 1024px) {
   .auth-panel::before, .auth-panel::after { inset: 0 auto 0 9px; border-width: 0 0 0 3px; border-left-style: dashed; }
   .auth-panel::after { clip-path: inset(calc(100% - var(--jadi) * 100%) 0 0 0); }
@@ -20,8 +41,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .auth-panel::after { transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1); }
   .auth-panel .label-kain { animation: label-tempel 800ms cubic-bezier(0.16, 1, 0.3, 1) 160ms backwards; }
+  .auth-rel { transition: scale 620ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .auth-formulir .relative:has(> input)::after { transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .auth-baju .busana-kain { transition-delay: 120ms; }
+  .auth-baju { transform-origin: 50% 2%; animation: auth-baju 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .auth-panel[data-selesai] .auth-baju { animation: auth-gantung 1300ms cubic-bezier(0.22, 1, 0.36, 1); }
   .sandi-panjang > i > b { transition: background-color 180ms; }
   .sandi-panjang > i > b[data-isi] { animation: sandi-tusuk 260ms cubic-bezier(0.16, 1, 0.3, 1); }
   .sandi-cocok path { stroke-dasharray: 24; animation: tombol-cek 380ms cubic-bezier(0.65, 0, 0.35, 1) backwards; }
 }
 @keyframes sandi-tusuk { from { transform: scaleX(0.2) translateY(-5px); } }
+@keyframes auth-baju { from { opacity: 0; transform: scale(0.96); } }
+@keyframes auth-gantung { 25% { transform: rotate(4deg); } 50% { transform: rotate(-2.5deg); } 75% { transform: rotate(1deg); } }
