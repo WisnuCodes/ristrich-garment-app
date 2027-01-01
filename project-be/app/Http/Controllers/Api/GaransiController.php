@@ -103,6 +103,7 @@ class GaransiController extends Controller
             'success' => true,
             'data'    => KlaimGaransiResource::collection($klaim->items()),
             'meta'    => ['current_page' => $klaim->currentPage(), 'last_page' => $klaim->lastPage(), 'total' => $klaim->total()],
+            'jumlah'  => (object) KlaimGaransi::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status')->all(),
         ]);
     }
 

@@ -53,7 +53,8 @@ class GaransiTest extends TestCase
 
         $url = "/api/admin/garansi/{$id}";
         $this->actingAs($this->admin, 'sanctum')->getJson('/api/kabar')->assertJsonPath('data.notifikasi.0.tautan', "/admin/garansi?buka={$id}");
-        $this->getJson('/api/admin/garansi')->assertJsonPath('data.0.pesanan.pelanggan', 'Rina');
+        $this->getJson('/api/admin/garansi?status=Selesai')->assertJsonCount(0, 'data')->assertJsonPath('jumlah', ['Menunggu diperiksa' => 1]);
+        $this->getJson('/api/admin/garansi')->assertJsonPath('data.0.pesanan.pelanggan', 'Rina')->assertJsonPath('data.0.pesanan.warna_kain', 'Navy');
         $this->patchJson($url, ['status' => 'Selesai'])->assertConflict();
         $this->patchJson($url, ['status' => 'Disetujui'])->assertJsonValidationErrors('tanggapan');
         $this->patchJson($url, ['status' => 'Disetujui', 'tanggapan' => 'Kirim tiga kemeja itu ke workshop.'])->assertOk();
