@@ -72,6 +72,9 @@
 .papan-gantung { position: relative; display: block; transform-origin: 50% 2px; }
 .papan-gantung > svg, .papan-kosong > svg { display: block; width: 100%; }
 .papan-kosong { width: min(6.5rem, 52cqw); opacity: 0.45; }
+/* Sederet tahap yang semuanya kosong cukup setinggi gantungannya. */
+.papan-stasiun:not([data-isi]) { justify-content: space-between; }
+.papan-stasiun:not([data-isi]) > .papan-rel { height: 2.5rem; overflow: hidden; }
 .papan-label { position: absolute; z-index: 1; left: 50%; bottom: calc(0.25rem + var(--n) * 1.375rem); translate: -50% 0; padding: 1px 6px; border: 1px solid #94a3b8; border-radius: 4px; background: #fff; white-space: nowrap; font-size: 0.6875rem; line-height: 1rem; font-weight: 600; @apply text-slate-900; }
 .papan-label[data-nada='segera'] { @apply border-amber-500 bg-amber-300; }
 .papan-label[data-nada='telat'] { @apply border-rose-700 bg-rose-700 text-white; }
@@ -90,12 +93,16 @@
 .panel-kepala { @apply flex min-h-11 flex-wrap items-center justify-between gap-x-3; }
 .panel-kepala > a { margin-right: -0.75rem; }
 .tugas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-block: 0.75rem; }
+@media (max-width: 479px) {
+  /* Judul tugas memakai lebar penuh; tombolnya turun, sejajar dengan teks. */
+  .tugas > .flex-1 { flex-basis: calc(100% - 4rem); }
+  .tugas > .admin-action { margin-left: 4rem; }
+}
 
 .beban { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin-top: 1rem; }
 .beban > li { display: flex; flex-direction: column; }
 .beban-bidang { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.25rem; min-height: 9rem; border-bottom: 1px solid #94a3b8; }
 .beban-bidang > i { width: 100%; max-width: 2.25rem; height: calc(var(--tinggi) * (100% - 1.5rem)); min-height: 3px; border-radius: 3px 3px 0 0; background: #b45309; transform-origin: 50% 100%; }
-.beban[data-kosong] .beban-bidang { min-height: 1rem; }
 .beban-hari { display: block; padding-top: 0.5rem; text-align: center; font-size: 0.75rem; line-height: 1.125rem; }
 
 .angka-usaha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid #e2e5e9; border-radius: 12px; background: #e2e5e9; }

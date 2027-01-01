@@ -82,7 +82,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
   }
 
   const navigation = (
-    <div className="flex flex-col h-full overflow-y-auto px-3 pb-3">
+    <div className="relative flex flex-col h-full overflow-y-auto px-3 pb-3">
       <MenuAdmin aktif={activeTab} saatPilih={() => setOpen(false)} />
       <div className="mt-auto pt-8 text-sm">
         <Link to="/" className="flex gap-3 items-center min-h-11 px-3 rounded-lg font-medium hover:bg-slate-100">
@@ -116,7 +116,8 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
             {navigation}
           </div>
         </Drawer>
-        <main className="admin-lembar min-w-0 flex-1 bg-white border border-[#e8eaec] rounded-[16px] overflow-y-auto p-4 sm:p-6 xl:p-8">
+        {/* relative: teks sr-only yang absolut harus terpotong di sini, bukan memanjangkan halaman. */}
+        <main className="admin-lembar relative min-w-0 flex-1 bg-white border border-[#e8eaec] rounded-[16px] overflow-y-auto p-4 sm:p-6 xl:p-8">
           {children}
         </main>
       </div>

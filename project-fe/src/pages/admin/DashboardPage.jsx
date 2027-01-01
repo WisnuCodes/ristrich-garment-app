@@ -132,7 +132,7 @@ function BebanMinggu({ papan, hariIni }) {
           ))}
         </ul>
       )}
-      <ol className="beban" data-kosong={!total || undefined}>
+      {total > 0 && <ol className="beban">
         {hari.map((h, i) => (
           <li key={h.tanggal} title={h.isi.map((p) => `${p.kode_resi}, ${p.total_pcs} pcs`).join('\n') || undefined} style={{ '--i': i, '--tinggi': h.pcs / puncak }}>
             <span className="beban-bidang">
@@ -145,7 +145,7 @@ function BebanMinggu({ papan, hariIni }) {
             {!h.pcs && <span className="sr-only">Tidak ada target</span>}
           </li>
         ))}
-      </ol>
+      </ol>}
     </>
   );
 }
