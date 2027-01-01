@@ -27,6 +27,7 @@ class KlaimGaransiResource extends JsonResource
             'pesanan'     => $this->whenLoaded('pemesanan', fn () => [
                 'kode_resi'        => $this->pemesanan->kode_resi,
                 'kategori_pakaian' => $this->pemesanan->kategori_pakaian,
+                'warna_kain'       => $this->pemesanan->warna_kain,
                 'total_pcs'        => $this->pemesanan->total_pcs,
                 'pelanggan_id'     => $this->pemesanan->user_id,
                 'pelanggan'        => $this->pemesanan->user?->name,

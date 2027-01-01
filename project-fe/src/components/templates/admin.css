@@ -461,3 +461,105 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
 }
 @keyframes chat-sambung { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes chat-data-masuk { from { opacity: 0; transform: translateX(3rem); } }
+
+/* Klaim garansi. Daftar di kiri, meja periksa di kanan. Di layar sempit keduanya bergantian. */
+.klaim { display: flex; flex-direction: column; height: calc(100% - 2 * var(--atap)); min-height: 30rem; margin: var(--atap); overflow: clip; }
+.klaim-kepala { flex: none; padding: 1.25rem 1rem 0; }
+.klaim-meja { display: flex; flex: 1; min-height: 0; }
+.klaim-sisi { width: 100%; min-height: 0; overflow-y: auto; }
+.klaim-ruang { display: none; flex: 1; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; container-type: inline-size; }
+.klaim[data-terbuka] :is(.klaim-sisi, .klaim-kepala) { display: none; }
+.klaim[data-terbuka] .klaim-ruang { display: flex; }
+.klaim-kembali { @apply sticky top-0 z-10 flex min-h-12 flex-none items-center gap-2 border-b border-slate-200 bg-white px-4 text-sm font-semibold text-slate-950 hover:bg-slate-50; }
+.klaim-baris .baju-tambal { flex: none; width: 4rem; height: 4rem; padding: 0.25rem; border-radius: 6px; }
+.klaim-baris [aria-current='true'] span:is(.text-slate-900, .text-rose-800):not([aria-hidden]) { color: #fff; }
+
+.baju-tambal { display: grid; background: color-mix(in oklab, var(--kain) 24%, #eef1f4); }
+.baju-tambal > svg { width: 100%; height: 100%; min-height: 0; transform-origin: 50% 2%; }
+.tambal-sobek { fill: #0f172a; stroke: #f8fafc; stroke-width: 3.5; stroke-linejoin: round; }
+.tambal-kain { transform-box: fill-box; transform-origin: center; }
+.tambal-kain > rect:first-child { fill: #f59e0b; stroke: #78350f; stroke-width: 2.5; }
+.tambal-jahit { fill: none; stroke: #3f2a14; stroke-width: 5; stroke-dasharray: 11 8; clip-path: inset(-4px); }
+.baju-tambal:is([data-status='Menunggu diperiksa'], [data-status='Ditolak']) .tambal-kain { opacity: 0; transform: translate(46px, -70px) rotate(24deg); }
+.baju-tambal:not([data-status='Selesai']) .tambal-jahit { clip-path: inset(-4px -4px 50% -4px); }
+.baju-tambal:is([data-status='Menunggu diperiksa'], [data-status='Ditolak']) .tambal-jahit { clip-path: inset(-4px -4px 100% -4px); }
+
+.klaim-isi { flex: 1 0 auto; padding: 1.25rem 1rem 2rem; }
+.klaim-atas { display: grid; gap: 1.25rem; }
+.klaim-panggung { position: relative; height: 13rem; padding-top: 0.5rem; border-radius: 10px; overflow: clip; }
+.klaim-panggung::before, .klaim-alur .baju-tambal::before { content: ''; position: absolute; inset: 0.875rem 0 auto; height: 5px; background: #0f172a; }
+.klaim-panggung > svg, .klaim-alur .baju-tambal > svg { position: relative; }
+.klaim-bagian { height: 0.875rem; max-width: 26rem; margin-top: 0.75rem; border-radius: 3px; overflow: clip; background: repeating-linear-gradient(90deg, #e2e5e9 0 9px, #fff 9px 11px); }
+.klaim-bagian > i { display: block; width: max(calc(var(--b) * 100%), 9px); height: 100%; background: repeating-linear-gradient(90deg, #d97706 0 9px, #fff 9px 11px); }
+.klaim-data { display: grid; gap: 0.5rem; margin-top: 1.25rem; font-size: 0.9375rem; }
+.klaim-data > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); }
+.klaim-data dt { @apply text-slate-600; }
+.klaim-data a { @apply font-semibold underline decoration-slate-400 underline-offset-4 hover:decoration-slate-950; overflow-wrap: anywhere; }
+.klaim-benang { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 2.75rem; padding-top: 0.75rem; font-size: 0.875rem; @apply text-slate-600; }
+.klaim-benang::before, .klaim-benang::after { content: ''; position: absolute; inset: 0 0 auto; border-top: 3px dashed #cbd5e1; }
+.klaim-benang::after { border-color: #d97706; background: #fff; clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); }
+.klaim-benang > [data-nyala] { @apply text-slate-950; }
+.klaim-jarum { position: absolute; z-index: 1; inset: 0 auto auto 0; width: calc(var(--p) * 100%); @apply text-slate-950; }
+.klaim-jarum > svg { position: absolute; right: -2px; bottom: -4px; font-size: 26px; transform: scaleX(-1); }
+.klaim-bukti { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: 0.75rem; margin-top: 1rem; }
+.klaim-bukti > li { aspect-ratio: 4 / 3; }
+.klaim-bukti img { transition: scale 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.klaim-bukti button:hover img { scale: 1.04; }
+.klaim-tanggapan { margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 8px; @apply bg-slate-100 text-slate-900; }
+.klaim-putusan > label { flex-basis: 18rem; }
+.klaim-putusan { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 0.75rem; flex: none; padding: 0.875rem 1rem 1rem; border-top: 1px solid #cbd5e1; background: #f9fbfc; }
+.klaim-tunggu { display: grid; gap: 0.75rem; padding: 1rem; }
+.klaim-tunggu > i { height: 4.5rem; border-radius: 8px; background: #eceff2; }
+
+.klaim-kosong { flex: 1; display: grid; gap: 2.5rem; align-content: safe center; min-height: 0; overflow-y: auto; padding: 1.5rem 1rem 2rem; }
+.klaim-alur { display: grid; gap: 2rem; }
+.klaim-alur .baju-tambal { position: relative; height: 13rem; padding-top: 0.5rem; }
+@container (min-width: 24rem) {
+  .klaim-atas { grid-template-columns: 9rem minmax(0, 1fr); }
+  .klaim-data > div { grid-template-columns: 5.5rem minmax(0, 1fr); }
+}
+@container (min-width: 36rem) {
+  .klaim-atas { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.75rem; }
+}
+@media (min-width: 640px) {
+  .klaim-kepala { padding: 1.5rem 1.5rem 0; }
+  .klaim-isi, .klaim-kosong { padding-inline: 1.5rem; }
+  .klaim-putusan { padding-inline: 1.5rem; }
+  .klaim-alur { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .klaim-alur > li > :is(h3, p) { padding-right: 1.5rem; }
+  .klaim-alur .baju-tambal { height: clamp(13rem, 34vh, 22rem); }
+}
+@media (min-width: 1024px) {
+  .klaim[data-terbuka] .klaim-kepala { display: block; }
+  .klaim[data-terbuka] .klaim-sisi { display: block; }
+  .klaim-sisi { flex: none; width: 21rem; border-right: 1px solid #e2e5e9; }
+  .klaim-ruang { display: flex; overflow: clip; }
+  .klaim-isi { flex: 1; min-height: 0; overflow-y: auto; }
+  .klaim-kembali { display: none; }
+}
+@media (min-width: 1280px) {
+  .klaim-kepala, .klaim-kosong { padding-inline: 2rem; }
+  .klaim-sisi { width: 24rem; }
+  .klaim-isi { padding: 1.75rem 2rem 2.5rem; }
+  .klaim-putusan { padding-inline: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tambal-kain { transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease; }
+  .tambal-jahit { transition: clip-path 800ms cubic-bezier(0.65, 0, 0.35, 1) 420ms; }
+  .klaim-baris { animation: admin-naik 360ms cubic-bezier(0.16, 1, 0.3, 1) calc(min(var(--i), 8) * 45ms) backwards; }
+  .klaim-panggung > svg { animation: klaim-gantung 1000ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .klaim-bagian > i { animation: klaim-isi 800ms cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards; }
+  .klaim-benang::after { animation: klaim-benang 900ms cubic-bezier(0.65, 0, 0.35, 1) 200ms backwards; }
+  .klaim-jarum { animation: klaim-jarum 900ms cubic-bezier(0.65, 0, 0.35, 1) 200ms backwards; }
+  .klaim-bukti > li { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) calc(160ms + var(--i) * 70ms) backwards; }
+  .klaim-tanggapan { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .klaim-alur > li { animation: admin-naik 560ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 140ms) backwards; }
+  .klaim-alur .tambal-kain { animation: klaim-tambal 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(500ms + var(--i) * 200ms) backwards; }
+  .klaim-alur .tambal-jahit { animation: klaim-jahit 900ms cubic-bezier(0.65, 0, 0.35, 1) calc(1000ms + var(--i) * 200ms) backwards; }
+}
+@keyframes klaim-gantung { from { transform: translateY(-40%) rotate(7deg); } 55% { transform: rotate(-3deg); } 80% { transform: rotate(1deg); } }
+@keyframes klaim-isi { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes klaim-benang { from { clip-path: inset(0 100% 0 0); } }
+@keyframes klaim-jarum { from { width: 0; } }
+@keyframes klaim-tambal { from { opacity: 0; transform: translate(46px, -70px) rotate(24deg); } }
+@keyframes klaim-jahit { from { clip-path: inset(-4px -4px 100% -4px); } }
