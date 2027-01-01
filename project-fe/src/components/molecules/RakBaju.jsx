@@ -101,7 +101,8 @@ function buatRak(kanvas) {
     tunjuk = langsung ? -1 : cariTunjuk();
     tinggiRel += (tinggi / baris - tinggiRel) * ke(7);
     const lebarBaju = (tinggi * 0.96 * RASIO) / baris;
-    const serong = Math.max(0, 1.02 - baris * 0.2);
+    // Satu dua baju tidak berdesakan, jadi menghadap ke depan.
+    const serong = jumlah < 4 ? 0.12 : Math.max(0, 1.02 - baris * 0.2);
 
     baju.forEach((o, i) => {
       const keluar = i >= jumlah;

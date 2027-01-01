@@ -1,43 +1,173 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
+import { useMediaQuery } from '@mui/material';
 import MainLayout from '../components/templates/MainLayout';
 import { ProjectPhoto, fotoBesar, quantity } from '../components/organisms/PortfolioGrid';
 import Kata from '../components/atoms/Kata';
 import TautanPortofolio from '../components/atoms/TautanPortofolio';
 import { catalogService } from '../services/trackingService';
-import { IkonPanahKanan, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
+import { IkonJarum, IkonPanahKanan, IkonPanahKiri, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
 import BandingDesain from '../components/molecules/BandingDesain';
 import BagikanTautan from '../components/molecules/BagikanTautan';
-import { RakMasuk } from '../components/molecules/RakBaju';
+import RakBaju, { RakMasuk } from '../components/molecules/RakBaju';
 import { WARNA_JENIS } from '../components/molecules/Busana';
 import { FABRIC_COLORS, formatRupiah, hitungEstimasi } from '../constants/orderOptions';
+import { useGulir } from '../hooks/useGulir';
 import { useJudul } from '../hooks/useJudul';
 import { useProduk } from '../hooks/useProduk';
 import { waLink } from '../constants/kontak';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
-const BATAS_BAJU = 2000;
 const TANPA = [];
 
-/** Seluruh pesanan tergantung di rak, masuk saat bagiannya terlihat. */
-function RakPesanan({ item, jenis }) {
-  const jumlah = item.jumlah_produksi;
-  const perBaju = Math.ceil(jumlah / BATAS_BAJU);
-  const disebut = FABRIC_COLORS.find((c) => item.deskripsi_singkat?.toLowerCase().includes(`warna ${c.name.toLowerCase()}`));
+/** Kelim gelap di tepi atas bagian. Jarumnya menjahit ke kanan selama bagian itu naik. */
+function Kelim() {
+  return <span aria-hidden="true" className="porto-tepi"><i /><b><IkonJarum /></b></span>;
+}
+
+/** Label kain berisi data produksi. Tepinya dijahit keliling saat halaman dibuka. */
+function LabelProyek({ baris }) {
+  const id = useId();
+  return (
+    <div className="porto-label">
+      <svg aria-hidden="true" className="label-tepi">
+        <mask id={id} maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000">
+          <rect width="100%" height="100%" rx="4" pathLength="1" className="label-jadi" />
+        </mask>
+        <rect width="100%" height="100%" rx="4" className="label-jahitan" mask={`url(#${id})`} />
+      </svg>
+      <span aria-hidden="true" className="label-ujung"><IkonJarum /></span>
+      <dl>
+        {baris.map(([label, nilai]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{nilai}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Foto dan keterangan proyek. Di layar lebar, scroll melebarkan fotonya sampai memenuhi layar sementara keterangannya keluar ke kanan. */
+function Pembuka({ item, urutan, semua }) {
+  const bagian = useRef(null);
+  const isi = useRef(null);
+  const lebar = useGulir('(min-width: 1024px) and (min-height: 35rem)');
+  const [muat, setMuat] = useState(true);
+  const melebar = lebar && muat;
+  const tetangga = (geser) => semua[(urutan + geser + semua.length) % semua.length];
+
+  // Keterangan yang lebih tinggi dari layar tidak boleh ikut dipasang diam, bagian bawahnya tidak akan terbaca.
+  useLayoutEffect(() => {
+    const ukur = () => setMuat(isi.current.scrollHeight <= window.innerHeight - bagian.current.parentElement.offsetTop);
+    const pengamat = new ResizeObserver(ukur);
+    pengamat.observe(isi.current);
+    window.addEventListener('resize', ukur);
+    return () => {
+      pengamat.disconnect();
+      window.removeEventListener('resize', ukur);
+    };
+  }, []);
+
+  const fokus = (e) => {
+    if (melebar && window.scrollY > 0 && e.currentTarget.contains(e.target) && e.target.matches(':focus-visible')) window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   return (
-    <>
-      <div className={WADAH}>
-        <h2 id="rak-judul" className={JUDUL}><Kata>{`${quantity(item)} dalam satu pesanan`}</Kata></h2>
-        <p className="muncul mt-4 max-w-2xl text-base leading-relaxed lg:text-lg">
-          Satu baju di rak mewakili {perBaju.toLocaleString('id-ID')} pcs. Gerakkan kursor atau jari di atasnya untuk menggeser.
-        </p>
+    <section ref={bagian} data-kartu-foto data-melebar={melebar || undefined} onFocus={fokus} className="porto-detail bg-white text-slate-950">
+      <ProjectPhoto item={item} />
+      <div ref={isi} className="porto-isi porto-isi-detail min-w-0 break-words">
+        <nav aria-label="Navigasi portofolio" className="flex items-center justify-between gap-3 text-base">
+          <Link to="/portofolio" className="group -ml-1 inline-flex min-h-11 items-center gap-2 px-1 font-semibold text-slate-700 hover:text-slate-950">
+            <IkonPanahKiri fontSize="small" aria-hidden="true" className="porto-balik" />Semua portofolio
+          </Link>
+          {semua.length > 1 && urutan >= 0 && (
+            <div className="flex items-center gap-1">
+              <TautanPortofolio item={tetangga(-1)} aria-label={`Proyek sebelumnya: ${tetangga(-1).judul}`} className="porto-arah"><IkonPanahKiri fontSize="small" /></TautanPortofolio>
+              <span className="min-w-12 text-center font-semibold tabular-nums">{urutan + 1} / {semua.length}</span>
+              <TautanPortofolio item={tetangga(1)} aria-label={`Proyek berikutnya: ${tetangga(1).judul}`} className="porto-arah"><IkonPanahKanan fontSize="small" /></TautanPortofolio>
+            </div>
+          )}
+        </nav>
+        <h1 className="kata-muat text-balance font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-[2.5rem] min-[1700px]:text-5xl"><Kata>{item.judul}</Kata></h1>
+        <p className="hero-rise max-w-prose text-base leading-relaxed text-slate-800 lg:text-lg" style={{ '--i': 1 }}>{item.deskripsi_singkat}</p>
+        <LabelProyek baris={[
+          ['Jumlah', quantity(item)],
+          ['Jenis', item.kategori],
+          ['Klien', item.klien],
+          ['Bahan', item.bahan_terpakai],
+          ['Teknik', item.teknik_identitas],
+        ].filter(([, nilai]) => nilai)} />
+        <div className="hero-rise flex flex-wrap items-center gap-3" style={{ '--i': 5 }}>
+          <Link to={`/pesan?${new URLSearchParams({ kategori: item.kategori || '' })}`} className="tombol tombol-accent tombol-lg">Pesan model serupa</Link>
+          <a href={waLink('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + item.judul)} target="_blank" rel="noopener noreferrer" className="tombol tombol-secondary tombol-lg gap-2">
+            <IkonWhatsApp fontSize="small" aria-hidden="true" /> Tanya via WhatsApp
+          </a>
+          <BagikanTautan jenis="portofolio" id={item.id} judul={item.judul} />
+        </div>
       </div>
-      <div className="porto-rak mt-10 lg:mt-12">
-        <RakMasuk jumlah={Math.round(jumlah / perBaju)} jenis={jenis} warna={disebut?.name || WARNA_JENIS[jenis]} tambahan={TANPA} logo />
+    </section>
+  );
+}
+
+/** Bagian gulir yang dipakai untuk menambah baju, sisanya diam supaya rak penuhnya sempat dilihat. */
+const PENUH = 0.82;
+
+/** Rak berawal dari satu baju besar. Scroll menambah bajunya sampai sebanyak pesanannya, dan tiap baju mengecil supaya semuanya muat. */
+function RakPesanan({ item, jenis }) {
+  const bagian = useRef(null);
+  const gulir = useGulir();
+  const jumlah = item.jumlah_produksi;
+  // Lebih banyak dari ini, bajunya mengecil jadi titik. Satu baju lalu mewakili beberapa pcs.
+  const batasBaju = useMediaQuery('(min-width: 1024px)', { noSsr: true }) ? 600 : 240;
+  const perBaju = Math.ceil(jumlah / batasBaju);
+  const penuh = Math.round(jumlah / perBaju);
+  const [isi, setIsi] = useState(1);
+  const disebut = FABRIC_COLORS.find((c) => item.deskripsi_singkat?.toLowerCase().includes(`warna ${c.name.toLowerCase()}`));
+  const rak = { jenis, warna: disebut?.name || WARNA_JENIS[jenis], tambahan: TANPA, logo: true };
+
+  useEffect(() => {
+    if (!gulir) return undefined;
+    const hitung = () => {
+      const kotak = bagian.current.getBoundingClientRect();
+      const maju = Math.min(1, Math.max(0, -kotak.top / (kotak.height - window.innerHeight) / PENUH));
+      // Berlipat ganda, bukan bertambah rata: satu baju tambahan berarti besar di awal dan tidak terasa di akhir.
+      setIsi(Math.round(penuh ** maju));
+    };
+    hitung();
+    window.addEventListener('scroll', hitung, { passive: true });
+    window.addEventListener('resize', hitung);
+    return () => {
+      window.removeEventListener('scroll', hitung);
+      window.removeEventListener('resize', hitung);
+    };
+  }, [gulir, penuh]);
+
+  const tampil = !gulir || isi === penuh ? jumlah : isi * perBaju;
+
+  return (
+    <section ref={bagian} aria-labelledby="rak-judul" data-gulir={gulir || undefined} className="porto-hitung bg-slate-100 text-slate-950">
+      <Kelim />
+      <div className="porto-hitung-panggung">
+        <div className={`${WADAH} w-full`}>
+          <h2 id="rak-judul" className="font-display font-bold tracking-tight">
+            <span className="sr-only">{quantity(item)} dalam satu pesanan</span>
+            <span aria-hidden="true" className="flex flex-wrap items-baseline gap-x-5">
+              <span className="porto-angka tabular-nums">{tampil.toLocaleString('id-ID')}<small> pcs</small></span>
+              <span className="text-2xl lg:text-4xl">dari satu pesanan</span>
+            </span>
+          </h2>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed lg:text-lg">
+            {perBaju === 1 ? 'Satu baju di rak sama dengan satu baju pesanan.' : `Satu baju di rak mewakili ${perBaju.toLocaleString('id-ID')} pcs.`} Sentuh atau arahkan kursor untuk menggesernya.
+          </p>
+        </div>
+        <div className="porto-rak">
+          {gulir ? <RakBaju jumlah={isi} {...rak} /> : <RakMasuk jumlah={penuh} {...rak} />}
+        </div>
       </div>
-    </>
+    </section>
   );
 }
 
@@ -108,56 +238,38 @@ export default function PortofolioDetailPage() {
 
   return (
     <MainLayout activePage="/portofolio" fullWidth>
-      <section key={id} className="porto-detail bg-white text-slate-950">
-        <ProjectPhoto item={portofolio} />
-        <div className="porto-isi porto-isi-detail min-w-0 break-words">
-          <nav aria-label="Lokasi halaman">
-            <ol className="flex flex-wrap items-center gap-x-2 text-sm text-slate-700">
-              <li><Link to="/portofolio" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-slate-950 hover:underline">Portofolio</Link></li>
-              <li aria-hidden="true">/</li>
-              <li aria-current="page" className="font-semibold text-slate-950">{portofolio.judul}</li>
-            </ol>
-          </nav>
-          <h1 className="kata-muat text-balance font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-[2.5rem] min-[1700px]:text-5xl"><Kata>{portofolio.judul}</Kata></h1>
-          <p className="hero-rise text-base leading-relaxed text-slate-800 lg:text-lg" style={{ '--i': 1 }}>{portofolio.deskripsi_singkat}</p>
-          <dl className="hero-rise space-y-3 text-base" style={{ '--i': 2 }}>
-            {[
-              ['Jumlah', quantity(portofolio)],
-              ['Jenis', portofolio.kategori],
-              ['Klien', portofolio.klien],
-              ['Bahan', portofolio.bahan_terpakai],
-              ['Teknik', portofolio.teknik_identitas],
-            ].map(([label, value]) => value && (
-              <div key={label} className="flex items-baseline gap-2">
-                <dt className="text-slate-700">{label}</dt>
-                <span aria-hidden="true" className="nota-titik" />
-                <dd className="max-w-[70%] text-right font-bold tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="hero-rise mt-1 flex flex-wrap items-center gap-3" style={{ '--i': 3 }}>
-            <Link to={`/pesan?${new URLSearchParams({ kategori: portofolio.kategori || '' })}`} className="tombol tombol-accent tombol-lg">Pesan model serupa</Link>
-            <a href={waLink('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + portofolio.judul)} target="_blank" rel="noopener noreferrer" className="tombol tombol-secondary tombol-lg gap-2">
-              <IkonWhatsApp fontSize="small" aria-hidden="true" /> Tanya via WhatsApp
-            </a>
-            <BagikanTautan jenis="portofolio" id={portofolio.id} judul={portofolio.judul} />
-          </div>
-        </div>
-      </section>
+      <div key={id} className="porto-kisah">
+        <Pembuka item={portofolio} urutan={urutan} semua={semua} />
+        {jenis && portofolio.jumlah_produksi > 0 && <RakPesanan item={portofolio} jenis={jenis} />}
+      </div>
 
-      {jenis && portofolio.jumlah_produksi > 0 && (
-        <section aria-labelledby="rak-judul" className="overflow-clip bg-slate-100 py-20 text-slate-950 lg:py-28">
-          <RakPesanan key={id} item={portofolio} jenis={jenis} />
-          {estimasi && (
-            <div className={`${WADAH} mt-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5`}>
-              <p className="text-base leading-relaxed lg:text-lg">
-                Kalau dipesan sekarang, {quantity(portofolio)} {produk.nama_layanan} kira-kira
-                <span className="block font-display text-4xl font-bold tracking-tight tabular-nums lg:text-5xl">{formatRupiah(estimasi.hargaSatuan)}<span className="text-lg font-semibold tracking-normal"> /pcs</span></span>
-                <span className="mt-1 block text-base text-slate-700">Bahan {produk.bahan?.[0]?.nama || 'dasar'}, belum termasuk bordir dan sablon.</span>
+      {estimasi && (
+        <section aria-labelledby="harga-judul" className="overflow-clip bg-white py-20 text-slate-950 lg:py-28">
+          <div className={`${WADAH} grid items-center gap-10 lg:grid-cols-12 lg:gap-16`}>
+            <div className="lg:col-span-6">
+              <h2 id="harga-judul" className={JUDUL}><Kata>Kalau dipesan sekarang</Kata></h2>
+              <p className="muncul mt-4 max-w-prose text-base leading-relaxed text-slate-800 lg:text-lg">
+                Perkiraan untuk {quantity(portofolio)} {produk.nama_layanan} dengan bahan {produk.bahan?.[0]?.nama || 'dasar'}. Bordir dan sablon belum termasuk.
               </p>
-              <Link to={`/layanan/${produk.id}`} className="tombol tombol-primary tombol-lg">Atur bahan dan bordirnya</Link>
+              <Link to={`/layanan/${produk.id}`} className="muncul tombol tombol-primary tombol-lg mt-8">Atur bahan dan bordirnya</Link>
             </div>
-          )}
+            <div className="porto-harga lg:col-span-6">
+              <span aria-hidden="true" className="porto-harga-jahit" />
+              <p className="font-display text-5xl font-bold tracking-tight tabular-nums sm:text-6xl xl:text-7xl">{formatRupiah(estimasi.hargaSatuan)}<span className="text-xl font-semibold tracking-normal"> /pcs</span></p>
+              <dl className="mt-6 space-y-3 text-base lg:text-lg">
+                {[
+                  ['Jumlah', quantity(portofolio)],
+                  ['Total', formatRupiah(estimasi.total)],
+                ].map(([label, nilai]) => (
+                  <div key={label} className="flex items-baseline gap-2">
+                    <dt>{label}</dt>
+                    <span aria-hidden="true" className="porto-harga-titik" />
+                    <dd className="font-bold tabular-nums">{nilai}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
         </section>
       )}
 
@@ -178,20 +290,19 @@ export default function PortofolioDetailPage() {
       )}
 
       {berikutnya && (
-        <section data-kartu-foto aria-labelledby="lanjut-judul" className="-mb-24 overflow-clip bg-slate-950 text-white">
-          <TautanPortofolio item={berikutnya} className="porto-lanjut group focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-amber-400">
-            <div className="penutup-teks self-center py-14 lg:py-24">
-              <h2 id="lanjut-judul" className="kata-gulir">
-                <span className="block text-lg font-semibold text-slate-300">Proyek berikutnya</span>
-                <span className="mt-2 block font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-5xl"><Kata>{berikutnya.judul}</Kata></span>
-              </h2>
-              <p className="mt-6 flex items-center gap-4 text-lg font-semibold tabular-nums">
-                {quantity(berikutnya)}
-                <IkonPanahKanan aria-hidden="true" className="porto-panah text-amber-400" />
-              </p>
+        <section key={berikutnya.id} data-kartu-foto aria-labelledby="lanjut-judul" className="porto-sambung -mb-24 bg-slate-950 text-white">
+          <Kelim />
+          <TautanPortofolio item={berikutnya} className="porto-lanjut group focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-amber-400">
+            <div className="porto-lanjut-foto paralaks bg-slate-800">
+              {berikutnya.gambar_url && <img src={fotoBesar(berikutnya.gambar_url)} alt="" fetchpriority="low" className="h-full w-full object-cover" />}
+              <span aria-hidden="true" className="porto-jahit" />
             </div>
-            <div className="penutup-foto paralaks h-64 overflow-clip md:h-auto">
-              {berikutnya.gambar_url && <img src={fotoBesar(berikutnya.gambar_url)} alt="" loading="lazy" className="h-full w-full object-cover" />}
+            <div className="porto-isi">
+              <h2 id="lanjut-judul" className="kata-gulir font-display text-3xl font-bold leading-[1.1] tracking-tight lg:text-5xl"><Kata>{berikutnya.judul}</Kata></h2>
+              <p className="muncul text-lg tabular-nums text-slate-200 lg:text-xl">{[quantity(berikutnya), berikutnya.kategori].filter(Boolean).join(', ')}</p>
+              <p className="muncul flex items-center gap-3 text-base font-semibold lg:text-lg">
+                Buka proyek berikutnya <IkonPanahKanan aria-hidden="true" className="porto-panah text-amber-400" />
+              </p>
             </div>
           </TautanPortofolio>
         </section>

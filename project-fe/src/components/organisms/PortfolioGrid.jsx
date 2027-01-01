@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
-import { useMediaQuery } from '@mui/material';
 import Dialog from '@mui/material/Dialog';
 import { IkonJarum, IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
+import { useGulir } from '../../hooks/useGulir';
 import { useIngatGulir } from '../../hooks/useIngatGulir';
 import Kata from '../atoms/Kata';
 import TautanPortofolio from '../atoms/TautanPortofolio';
@@ -105,8 +105,7 @@ const TENGAH_GELAR = 0.7;
 /** Semua proyek bertumpuk di satu panggung. Scroll menggelar lembar berikutnya dari bawah, di atas lembar yang sekarang. */
 function Panggung({ items, onClickCapture }) {
   const bagian = useRef(null);
-  const gulir = useMediaQuery('(prefers-reduced-motion: no-preference) and (min-height: 35rem)', { noSsr: true })
-    && CSS.supports('animation-timeline: view()');
+  const gulir = useGulir();
   const [aktif, setAktif] = useState(0);
 
   useEffect(() => {
