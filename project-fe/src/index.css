@@ -212,8 +212,7 @@ fieldset {
   .hero-lacak > div { padding-right: calc(2rem + clamp(0px, 50rem - 50vw, 10rem)); }
 }
 @media (min-width: 768px) {
-  .penutup,
-  .porto-lanjut { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .penutup { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .penutup-foto { position: relative; }
   .penutup-foto img { position: absolute; inset: 0; }
 }
@@ -1060,13 +1059,65 @@ fieldset {
 @media (min-width: 1280px) { .porto-panel { min-height: calc(100svh - 4.5rem); } }
 .porto-utama { height: clamp(18rem, 56svh, 40rem); }
 .porto-utama img { position: absolute; inset: 0; }
-.porto-isi-detail { gap: 1rem; padding-block: 1rem 4rem; }
+.porto-isi-detail { gap: 1rem; padding-block: 0.75rem 4rem; }
+.porto-arah { @apply grid h-11 w-11 place-items-center rounded-lg text-slate-950 hover:bg-slate-950 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700; }
+
+/* Laptop pendek: keterangannya dirapatkan supaya tetap muat satu layar. */
+@media (min-width: 1024px) and (max-height: 780px) {
+  .porto-isi-detail { gap: 0.75rem; padding-block: 0.75rem; }
+  .porto-isi-detail h1 { font-size: 2.125rem; }
+  .porto-isi-detail > p { font-size: 1rem; line-height: 1.55; }
+  .porto-isi-detail .porto-label { padding-block: 1.125rem; }
+}
+@property --jadi { syntax: '<number>'; inherits: true; initial-value: 1; }
+/* Label kain gelap berisi data produksi, memakai jahitan keliling milik .label-kain. */
+.porto-label { --jadi: 1; position: relative; padding: 1.5rem 1.625rem; border-radius: 6px; @apply bg-slate-950 text-white; }
+.porto-label .label-tepi { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); stroke-width: 2.5; }
+.porto-label .label-jahitan { stroke: #f59e0b; }
+.porto-label .label-ujung { offset-path: inset(8px round 4px); opacity: 0; }
+.porto-label dl { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; }
+.porto-label dt { @apply text-sm text-slate-300; }
+.porto-label dd { @apply font-display text-lg font-bold leading-snug tabular-nums lg:text-xl; }
+
+/* Rak yang terisi mengikuti scroll. */
+.porto-hitung { position: relative; z-index: 1; }
+.porto-hitung-panggung { overflow: clip; padding-block: 4rem 5rem; }
+.porto-hitung .porto-rak { margin-top: 2rem; }
+.porto-angka { font-size: clamp(4rem, 11vw, 10rem); line-height: 1; }
+.porto-angka small { font-size: 0.35em; letter-spacing: 0; }
+.porto-hitung[data-gulir] {
+  height: 260svh;
+  .porto-hitung-panggung { position: sticky; top: var(--atas); display: flex; flex-direction: column; height: calc(100svh - var(--atas)); padding-block: clamp(1.5rem, 5svh, 3.5rem) 0; }
+  .porto-rak { flex: 1; min-height: 0; margin-top: clamp(1rem, 3svh, 2rem); }
+  .rak { height: 100%; }
+}
+
+/* Kelim di tepi atas bagian. */
+.porto-tepi { position: absolute; z-index: 2; inset: -7px 0 auto; height: 14px; overflow-x: clip; pointer-events: none; @apply bg-slate-950; }
+.porto-tepi > i { position: absolute; inset: 5.5px 0 auto; border-top: 3px dashed #f59e0b; }
+.porto-tepi > b { display: none; }
+
+/* Harga di atas lembar kain amber yang tepinya dijahit. */
+.porto-harga { position: relative; padding: 2.5rem 2rem; border-radius: 8px; @apply bg-amber-500 text-slate-950; }
+.porto-harga-jahit { position: absolute; inset: 0.75rem; border: 2px dashed #78350f; border-radius: 4px; pointer-events: none; }
+.porto-harga-titik { flex: 1; min-width: 1rem; border-bottom: 2px dotted #78350f; }
+@media (min-width: 640px) { .porto-harga { padding: 3.5rem; } }
+
+.porto-sambung { position: relative; }
+.porto-lanjut-foto { position: relative; height: 56svh; overflow: clip; }
+.porto-lanjut-foto img { position: absolute; inset: 0; }
+.porto-lanjut .porto-isi { padding-block: 3rem; }
+.porto-lanjut:is(:hover, :focus-visible) .porto-jahit { clip-path: inset(0); }
 @media (min-width: 1024px) {
   .porto-detail { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: calc(100svh - 4.5rem); }
   .porto-utama { height: auto; }
   .porto-isi-detail { gap: 1.25rem; padding-block: 1.5rem; }
+  .porto-lanjut { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: 86svh; }
+  .porto-lanjut-foto { height: auto; }
 }
 .porto-lensa { position: absolute; width: 11rem; height: 11rem; translate: -50% -50%; border-radius: 50%; border: 4px solid #fff; background-color: #e2e8f0; background-repeat: no-repeat; background-origin: border-box; pointer-events: none; }
+:root { --atas: 4rem; }
+@media (min-width: 1280px) { :root { --atas: 4.5rem; } }
 .porto-rak .rak { height: clamp(26rem, 74svh, 44rem); }
 .porto-lanjut { display: grid; }
 @media (prefers-reduced-motion: no-preference) {
@@ -1075,6 +1126,15 @@ fieldset {
   .porto-foto img,
   .porto-lanjut img { transition: scale 900ms cubic-bezier(0.16, 1, 0.3, 1); }
   :is(.porto-panel, .porto-lanjut):hover img { scale: 1.04; }
+  .porto-balik { transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .group:hover > .porto-balik { transform: translateX(-0.375rem); }
+  .porto-arah { transition: background-color 180ms, color 180ms; }
+  .porto-label { animation: porto-label-datang 800ms cubic-bezier(0.16, 1, 0.3, 1) 250ms backwards, porto-label-jahit 1500ms cubic-bezier(0.5, 0, 0.3, 1) 700ms backwards; }
+  .porto-label .label-ujung { animation: porto-label-jarum 1500ms linear 700ms; }
+  .porto-label dl > div { animation: hero-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .porto-label dl > div:nth-child(1) { animation-delay: 450ms; }
+  .porto-label dl > div:nth-child(2) { animation-delay: 540ms; }
+  .porto-label dl > div:nth-child(n + 3) { animation-delay: 630ms; }
   .porto-panah { transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1); }
   :is(.porto-panel, .porto-lanjut):hover .porto-panah { transform: translateX(1rem); }
   .porto-lensa { animation: spek-lensa 320ms cubic-bezier(0.34, 1.3, 0.5, 1); }
@@ -1087,6 +1147,40 @@ fieldset {
     .paralaks { view-timeline: --bingkai block; }
     .paralaks img { height: 125%; animation: porto-dalam linear both; animation-timeline: --bingkai; animation-range: cover; }
   }
+}
+@keyframes porto-label-datang { from { clip-path: inset(0 0 100% 0 round 6px); transform: translateY(20px); } to { clip-path: inset(-40px); } }
+@keyframes porto-label-jahit { from { --jadi: 0; } }
+@keyframes porto-label-jarum { 0%, 90% { opacity: 1; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .porto-hitung, .porto-sambung { view-timeline: --bagian block; }
+    .porto-tepi > i { animation: porto-benang linear both; animation-timeline: --bagian; animation-range: entry 0% entry 60svh; }
+    .porto-tepi { container-type: inline-size; }
+    .porto-tepi > b { display: block; position: absolute; left: 0; bottom: 4px; line-height: 0; color: #fff; filter: drop-shadow(0 2px 3px rgb(2 6 23 / 0.7)); animation: porto-jarum linear both; animation-timeline: --bagian; animation-range: entry 0% entry 60svh; }
+    .porto-tepi svg { font-size: 44px; }
+    .porto-harga { view-timeline: --harga block; }
+    .porto-harga-jahit { animation: porto-benang linear both; animation-timeline: --harga; animation-range: entry 40% cover 50%; }
+    .porto-lanjut-foto { animation: porto-benang linear both; animation-timeline: --bagian; animation-range: entry 0% entry 60svh; }
+  }
+}
+
+/* Foto detail melebar memenuhi layar, lalu rak naik menutupinya. Halamannya selalu mulai dari atas, jadi rentangnya dihitung dari guliran halaman. */
+.porto-detail[data-melebar] {
+  position: sticky; top: var(--atas); height: calc(100svh - var(--atas)); min-height: 0; overflow: clip;
+  .porto-utama { position: absolute; inset: 0 auto 0 0; width: calc(100% * 7 / 12); animation: porto-lebar cubic-bezier(0.45, 0, 0.55, 1) both; animation-timeline: scroll(root); animation-range: 0px 60svh; }
+  .porto-utama img { animation: porto-foto-pergi linear both; animation-timeline: scroll(root); animation-range: 65svh 165svh; }
+  .porto-isi-detail { grid-column: 2; @apply bg-white; animation: porto-minggir cubic-bezier(0.45, 0, 0.55, 1) both; animation-timeline: scroll(root); animation-range: 0px 60svh; }
+}
+.porto-detail[data-melebar] + .porto-hitung { margin-top: 65svh; }
+.porto-kisah:has(> [data-melebar]:last-child) { padding-bottom: 65svh; }
+@keyframes porto-lebar { to { width: 100%; } }
+@keyframes porto-minggir { to { transform: translateX(100%); } }
+
+/* Di HP, keterangannya naik menutupi foto. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .porto-detail > .porto-utama { position: sticky; top: var(--atas); }
+  .porto-detail > .porto-isi-detail { position: relative; @apply bg-white; }
 }
 @keyframes porto-dalam { from { translate: 0 -20%; } to { translate: 0 0; } }
 
