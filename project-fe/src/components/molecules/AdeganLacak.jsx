@@ -26,8 +26,10 @@ export const warnaJahitan = (kain) => (terang(kain) ? '#1e293b' : '#cbd5e1');
 
 /** Baju di gambar memakai warna dan jenis pesanan pelanggan. */
 export function gayaKain(warna = '') {
+  const cocok = FABRIC_COLORS.filter((c) => warna.includes(c.name));
+  // "Putih Tulang" juga memuat "Putih", jadi nama yang termuat di nama lain dilewati.
   const [utama = '#94a3b8', kedua = utama] =
-    warna.match(/#[0-9A-Fa-f]{6}/g) || FABRIC_COLORS.filter((c) => warna.includes(c.name)).map((c) => c.hex);
+    warna.match(/#[0-9A-Fa-f]{6}/g) || cocok.filter((c) => !cocok.some((d) => d !== c && d.name.includes(c.name))).map((c) => c.hex);
   return { '--kain': utama, '--kain-dua': kedua, '--jahitan': warnaJahitan(utama), '--jahitan-dua': warnaJahitan(kedua) };
 }
 
