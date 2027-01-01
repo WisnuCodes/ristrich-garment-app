@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -68,8 +69,37 @@ class StokBahan extends Model
         return $stock;
     }
 
+    public function riwayat(): HasMany
+    {
+        return $this->hasMany(RiwayatStok::class)->latest('id');
+    }
+
+    /**
+     * Catat selisih dari jumlah sebelumnya. Tidak ada catatan bila jumlahnya tetap.
+     */
+    public function catat(string $jenis, ?int $totalLama, ?array $ukuranLama, array $data = []): void
+    {
+        $selisih = null;
+        // Stok awal tanpa rincian ukuran tidak bisa dibandingkan per ukuran.
+        if ($this->ukuran !== null && ($ukuranLama !== null || $totalLama === null)) {
+            $selisih = array_filter(array_map(
+                fn ($size) => $this->ukuran[$size] - ($ukuranLama[$size] ?? 0),
+                array_combine(self::SIZES, self::SIZES)
+            ));
+        }
+        $perubahan = $this->tersedia - ($totalLama ?? 0);
+        if ($perubahan || $selisih) {
+            $this->riwayat()->create([
+                'jenis' => $jenis, 'perubahan' => $perubahan, 'sisa' => $this->tersedia,
+                'ukuran' => $selisih, 'user_id' => auth()->id(), ...$data,
+            ]);
+        }
+    }
+
     private function adjust(Pemesanan $order, int $direction): void
     {
+        $totalLama = $this->tersedia;
+        $ukuranLama = $this->ukuran;
         $menipisSebelumnya = $this->menipis;
         $kurangSebelumnya = $this->ukuran_kurang;
         $habisSebelumnya = $this->ukuranHabis();
@@ -83,6 +113,7 @@ class StokBahan extends Model
         $this->tersedia += $direction * $order->total_pcs;
         $this->versi++;
         $this->saveOrFail();
+        $this->catat($direction < 0 ? 'terima' : 'batal', $totalLama, $ukuranLama, ['kode_resi' => $order->kode_resi]);
 
         // Hanya saat baru melewati batas, supaya admin tidak menerima kabar yang sama di setiap pesanan.
         $habisBaru = array_diff($this->ukuranHabis(), $habisSebelumnya);
