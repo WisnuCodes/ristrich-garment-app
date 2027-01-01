@@ -4,6 +4,7 @@ import AuthLayout, { TautanAkun } from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
+import { CocokSandi, PanjangSandi } from '../components/molecules/KeteranganSandi';
 import { authService } from '../services/authService';
 import { useAuthStore } from '../stores/authStore';
 import { bacaGalat } from '../utils/formatters';
@@ -36,6 +37,7 @@ export default function AturSandiPage() {
   return (
     <AuthLayout
       title="Kata sandi baru"
+      gagal={galat.umum}
       label={{ judul: 'Pesanan Anda', baris: email || 'Dijahit di Cimahi', terjahit: ((form.password.length >= 8) + (!!form.password && form.password === form.password_confirmation)) / 2 }}
       bawah={<>Tautan tidak berlaku? <TautanAkun to="/lupa-sandi">Minta tautan baru</TautanAkun></>}
       subtitle={email ? `Untuk akun ${email}` : undefined}
@@ -48,7 +50,7 @@ export default function AturSandiPage() {
             name="password"
             type="password"
             autoComplete="new-password"
-            helperText="Minimal 8 karakter."
+            helperText={<PanjangSandi sandi={form.password} />}
             minLength={8}
             value={form.password}
             onChange={ubah}
@@ -61,6 +63,7 @@ export default function AturSandiPage() {
             name="password_confirmation"
             type="password"
             autoComplete="new-password"
+            helperText={<CocokSandi sandi={form.password} ulangan={form.password_confirmation} />}
             value={form.password_confirmation}
             onChange={ubah}
             required

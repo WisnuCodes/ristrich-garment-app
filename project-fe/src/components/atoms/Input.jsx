@@ -20,7 +20,9 @@ export const Input = forwardRef(function Input(
   const inputId = id || idBawaan;
   const keterangan = (error || helperText) && `${inputId}-ket`;
   const [tampil, setTampil] = useState(false);
+  const [kapital, setKapital] = useState(false);
   const sandi = type === 'password';
+  const cekKapital = (e) => setKapital(Boolean(e.getModifierState?.('CapsLock')));
 
   return (
     <div className="w-full">
@@ -52,6 +54,7 @@ export const Input = forwardRef(function Input(
               ? 'border-rose-400 text-rose-900 focus:border-rose-500 focus:ring-rose-200'
               : 'border-slate-400 text-slate-900 focus:border-slate-900 focus:ring-slate-300 hover:border-slate-600'
           } ${className}`}
+          {...(sandi && { onKeyDown: cekKapital, onKeyUp: cekKapital, onBlur: () => setKapital(false) })}
           {...props}
         />
         {sandi && (
@@ -66,6 +69,7 @@ export const Input = forwardRef(function Input(
           </div>
         )}
       </div>
+      {kapital && <p role="status" className="mt-1.5 text-[13px] font-medium text-amber-800">Caps Lock menyala.</p>}
       {error ? (
         <p id={keterangan} className="mt-1.5 text-[13px] text-rose-700 font-medium">{error}</p>
       ) : helperText ? (

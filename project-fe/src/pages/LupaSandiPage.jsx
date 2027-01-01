@@ -28,6 +28,7 @@ export default function LupaSandiPage() {
   return (
     <AuthLayout
       title={terkirim ? 'Cek email Anda' : 'Lupa kata sandi'}
+      gagal={gagal}
       subtitle="Kami kirim tautan ke email akun Anda untuk membuat kata sandi baru."
       label={{ judul: terkirim ? 'Tautan terkirim' : 'Pesanan Anda', baris: email || 'Dijahit di Cimahi', terjahit: terkirim ? 1 : /\S@\S/.test(email) / 2 }}
       bawah={<>Sudah ingat? <TautanAkun to="/login">Kembali masuk</TautanAkun></>}
