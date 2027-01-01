@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IkonCari, IkonCek, IkonHapus, IkonJarum, IkonLainnya, IkonLihat, IkonTruk, IkonTutup, IkonUang, IkonUbahStatus, IkonUnduh, jenisProduk } from '../atoms/ikon';
 import { beriTahu } from '../../stores/kabarStore';
@@ -12,6 +12,7 @@ import AdminButton from '../atoms/AdminButton';
 import { PembayaranDialog, PengirimanDialog } from './AdministrasiDialog';
 import UbahStatusDialog from './UbahStatusDialog';
 import StatusBadge from '../molecules/StatusBadge';
+import TabSaring from '../molecules/TabSaring';
 import { gayaKain } from '../molecules/AdeganLacak';
 import BagianDetail, { DaftarRincian } from '../molecules/BagianDetail';
 import BenangTahap from '../molecules/BenangTahap';
@@ -64,42 +65,6 @@ function FilterTanggal({ filters, onFilter }) {
           <input type="date" aria-label="Sampai tanggal" min={filters.dari || undefined} value={filters.sampai} onChange={(e) => onFilter({ sampai: e.target.value })} className={kelas} />
         </span>
       )}
-    </div>
-  );
-}
-
-/** Penyaring status. Jahitan kuning bergeser ke status yang dipilih. */
-function TabStatus({ aktif, jumlah, onPilih }) {
-  const daftar = useRef(null);
-
-  useLayoutEffect(() => {
-    const el = daftar.current;
-    const letakkan = () => {
-      const tab = el.querySelector('[aria-pressed="true"]');
-      if (!tab) return;
-      el.style.setProperty('--kiri', `${tab.offsetLeft}px`);
-      el.style.setProperty('--lebar', `${tab.offsetWidth}px`);
-    };
-    letakkan();
-    const tab = el.querySelector('[aria-pressed="true"]');
-    if (tab) el.scrollLeft = tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2;
-    const amati = new ResizeObserver(letakkan);
-    el.querySelectorAll('button').forEach((anak) => amati.observe(anak));
-    return () => amati.disconnect();
-  }, [aktif]);
-
-  return (
-    <div ref={daftar} role="group" aria-label="Saring menurut status" className="tab-status">
-      {TAB.map((status) => {
-        const n = status === 'Semua' ? Object.values(jumlah || {}).reduce((a, b) => a + b, 0) : jumlah?.[status] || 0;
-        return (
-          <button key={status} type="button" aria-pressed={aktif === status} onClick={() => onPilih(status)}>
-            {status === PENDING_ORDER ? 'Perlu konfirmasi' : getStatusTheme(status).label}
-            {jumlah && <span data-nol={!n || undefined} data-perlu={(status === PENDING_ORDER && n > 0) || undefined}>{formatNumber(n)}</span>}
-          </button>
-        );
-      })}
-      <i aria-hidden="true" />
     </div>
   );
 }
@@ -230,7 +195,13 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
 
   return (
     <div data-ui="admin-order-table">
-      <TabStatus aktif={filters.status} jumlah={perStatus} onPilih={(status) => onFilter({ status })} />
+      <TabSaring label="Saring menurut status" aktif={filters.status} onPilih={(status) => onFilter({ status })}
+        tab={TAB.map((status) => ({
+          nilai: status,
+          nama: status === PENDING_ORDER ? 'Perlu konfirmasi' : getStatusTheme(status).label,
+          jumlah: perStatus && (status === 'Semua' ? Object.values(perStatus).reduce((a, b) => a + b, 0) : perStatus[status] || 0),
+          perlu: status === PENDING_ORDER,
+        }))} />
 
       <div className="flex flex-wrap items-center gap-3 py-4">
         <div className="relative w-full sm:w-80">

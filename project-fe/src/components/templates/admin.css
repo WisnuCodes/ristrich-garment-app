@@ -296,3 +296,67 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
 @keyframes kalender-nama { from { opacity: 0; transform: translateX(calc(var(--arah) * 2rem)); } }
 @keyframes kalender-gantung { from { opacity: 0; transform: translateY(-10px) rotate(-14deg); } 55% { opacity: 1; transform: rotate(7deg); } 80% { transform: rotate(-2deg); } }
 @keyframes kalender-kini { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Stok bahan. Tiap ukuran adalah rak berisi lipatan baju; semua rak memakai skala yang sama. */
+.stok { container-type: inline-size; }
+.stok-kolom { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'nama aksi' 'total aksi' 'ukuran ukuran' 'laci laci'; column-gap: 1rem; align-items: center; }
+.stok-kepala { display: none; }
+.stok-produk { @apply flex items-center gap-2.5 pb-2 pt-7 text-base font-semibold text-slate-950; }
+.stok section:first-of-type > .stok-produk { padding-top: 1rem; }
+.stok-baris { position: relative; padding-block: 1rem; border-top: 1px solid #e2e5e9; }
+.stok-baris[data-edit] { @apply -mx-3 rounded-lg bg-slate-50 px-3; }
+.stok-baris[data-edit] .stok-rak { --i: 0; }
+.stok-nama { grid-area: nama; min-width: 0; }
+.stok-ukuran, .stok-ukuran-kosong { grid-area: ukuran; margin-top: 0.875rem; }
+.stok-ukuran { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem 0.5rem; }
+.stok-ukuran-kosong { @apply text-sm text-slate-600; }
+.stok-sel { display: grid; justify-items: center; min-width: 0; }
+.stok-rak { display: flex; flex-direction: column-reverse; align-items: center; gap: 1px; width: 3.25rem; height: 2.0625rem; padding-bottom: 1px; border-bottom: 2px solid #cbd5e1; }
+.stok-rak > i { width: 2.5rem; height: 4px; border-radius: 1px 2px 2px 1px; background: #475569; opacity: 0; translate: 0 -8px; }
+.stok-rak > i:nth-child(even) { width: 2.375rem; }
+.stok-rak > i[data-ada] { opacity: 1; translate: 0 0; }
+.stok-rak[data-berubah] > i { background: #b45309; }
+.stok-sel[data-nol] > .stok-rak { border-bottom: 2px dashed #be123c; }
+.stok-contoh { width: 2.5rem; height: auto; border: 0; padding: 0; }
+.stok-label { @apply mt-1 text-xs font-medium text-slate-600; }
+.stok-angka { font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.5rem; font-weight: 500; overflow-wrap: anywhere; @apply text-slate-950; }
+.stok-sel[data-nol] > .stok-angka { @apply font-semibold text-rose-800; }
+.stok-sel > input, .stok-batas { width: 100%; max-width: 6rem; height: 2.75rem; margin-top: 0.25rem; border: 1px solid #64748b; border-radius: 8px; background: #fff; text-align: center; font-family: var(--font-mono); font-size: 0.9375rem; appearance: textfield; @apply text-slate-950; }
+.stok-batas { width: 5rem; margin-top: 0; }
+:is(.stok-sel > input, .stok-batas)::-webkit-inner-spin-button { appearance: none; }
+.stok-total { grid-area: total; margin-top: 0.125rem; white-space: nowrap; @apply text-sm text-slate-600; }
+.stok-total > strong { font-family: var(--font-mono); font-size: 1.0625rem; font-weight: 600; @apply text-slate-950; }
+.stok-aksi { grid-area: aksi; align-self: start; }
+.stok-laci { grid-area: laci; margin-top: 0.875rem; display: grid; grid-template-rows: 1fr; }
+.stok-laci > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; min-height: 0; padding-top: 0.875rem; border-top: 1px solid #dfe3e8; }
+/* Jahitan yang lewat sekali di bawah baris setelah stoknya tersimpan. */
+.stok-baris[data-tersimpan]::after { content: ''; position: absolute; inset: auto 0 -2px; border-top: 3px dashed #d97706; clip-path: inset(0 100% 0 0); pointer-events: none; }
+@container (min-width: 480px) {
+  .stok-ukuran { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@container (min-width: 860px) {
+  .stok-kolom { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) 7rem 5.5rem; grid-template-areas: 'nama ukuran total aksi' 'laci laci laci laci'; column-gap: 1.5rem; }
+  .stok-kepala { position: sticky; z-index: 3; top: var(--atap); display: grid; min-height: 2.75rem; border-bottom: 1px solid #cbd5e1; background: #fff; @apply text-[13px] font-medium text-slate-600; }
+  .stok-kepala > .stok-ukuran { text-align: center; }
+  .stok-kepala > .stok-total { font-size: inherit; }
+  .stok-baris { padding-block: 0.75rem; }
+  .stok-ukuran, .stok-ukuran-kosong, .stok-total { margin-top: 0; }
+  .stok-total { text-align: right; }
+  .stok-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stok-aksi { align-self: center; justify-self: end; }
+  .stok section:first-of-type li:first-child, .stok-baris:first-child { border-top-color: #eef0f2; }
+}
+/* Kepala tabel menempel di tepi lembar, jadi dikurangi jarak dalam lembarnya. */
+.admin-lembar { --atap: -1rem; }
+@media (min-width: 640px) { .admin-lembar { --atap: -1.5rem; } }
+@media (min-width: 1280px) { .admin-lembar { --atap: -2rem; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stok-rak > i { transition: opacity 180ms ease-out, translate 260ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms; transition-delay: calc(var(--n) * 25ms); }
+  .stok-rak > i[data-ada] { animation: stok-lipat 320ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 30ms + var(--n, 0) * 45ms) backwards; }
+  .stok-laci { animation: stok-laci 240ms cubic-bezier(0.16, 1, 0.3, 1); overflow: clip; overflow-clip-margin: 4px; }
+  .stok-baris[data-tersimpan]::after { animation: stok-jahit 1100ms cubic-bezier(0.65, 0, 0.2, 1); }
+}
+@keyframes stok-lipat { from { opacity: 0; translate: 0 -12px; } }
+@keyframes stok-laci { from { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes stok-jahit { 55% { clip-path: inset(0); opacity: 1; } 100% { clip-path: inset(0); opacity: 0; } }
