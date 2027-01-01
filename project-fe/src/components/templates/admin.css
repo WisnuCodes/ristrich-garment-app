@@ -563,3 +563,58 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
 @keyframes klaim-jarum { from { width: 0; } }
 @keyframes klaim-tambal { from { opacity: 0; transform: translate(46px, -70px) rotate(24deg); } }
 @keyframes klaim-jahit { from { clip-path: inset(-4px -4px 100% -4px); } }
+
+/* Ulasan pelanggan. Nilainya tertulis di label yang dijahit ke kain pesanan. Kalau disembunyikan, jahitannya lepas. */
+.ulas { container: ulas / inline-size; }
+.ulas-susun { display: grid; gap: 1.5rem; }
+.ulas-ringkas { @apply text-slate-900; }
+.ulas-ringkas > div { display: grid; gap: 1.25rem 3rem; margin-top: 0; }
+.ulas-ringkas strong { font-size: 4.5rem; line-height: 1; font-family: inherit; font-weight: 700; letter-spacing: -0.04em; }
+.ulas-ringkas dl { margin-top: 0; max-width: 28rem; }
+.ulas-ringkas dd > span { border-radius: 1px; background: repeating-linear-gradient(90deg, #d97706 0 9px, transparent 9px 13px); }
+.ulas-daftar > li { --jadi: 1; display: grid; gap: 1.25rem; padding-block: 1.75rem; border-top: 1px solid #e2e5e9; }
+.ulas-daftar > li:first-child { border-top: 0; padding-top: 1.25rem; }
+.ulas-daftar > li[data-sembunyi] { --jadi: 0; }
+.ulas-kain { position: relative; display: grid; place-items: center; height: 11rem; border-radius: 8px; overflow: clip; background: var(--kain); }
+.ulas-tenun { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ulas-label { position: relative; display: grid; gap: 0.25rem; justify-items: center; width: 13.5rem; padding: 1.75rem 1rem 1.5rem; rotate: -2deg; border-radius: 4px; background: #f8fafc; box-shadow: 0 3px 0 rgb(2 6 23 / 0.35); transform-origin: 8% 10%; @apply text-slate-950; }
+.ulas-daftar > li[data-sembunyi] .ulas-label { transform: rotate(13deg) translateY(0.5rem); }
+.ulas-daftar > li[data-sembunyi] .ulas-tenun { opacity: 0.45; }
+.ulas .label-ujung > svg { font-size: 26px; left: -3px; bottom: -3px; }
+.ulas-balasan { --jadi: 1; position: relative; max-width: 46rem; margin-top: 1.25rem; padding: 1.5rem; border-radius: 6px; @apply bg-slate-100 text-slate-900; }
+.ulas-balasan[data-tulis] { --jadi: 0; }
+.ulas-balasan .label-lubang { stroke: #b6c0cc; }
+.ulas-balasan .label-ujung { display: none; }
+.ulas-tunggu { height: 11rem; margin-top: 1.25rem; border-radius: 8px; background: #eceff2; }
+.ulas-kosong { --jadi: 0; display: grid; gap: 2rem; align-items: center; margin-top: 2rem; }
+.ulas-kosong .ulas-kain { height: 17rem; }
+@container ulas (min-width: 40rem) {
+  .ulas-ringkas > div { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .ulas-daftar > li { grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; }
+  .ulas-kain { height: 13rem; }
+  .ulas-kosong { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
+}
+@container ulas (min-width: 68rem) {
+  .ulas-susun { grid-template-columns: 19rem minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+  .ulas-ringkas { position: sticky; top: 0; }
+  .ulas-ringkas > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ulas-ringkas dd > span { animation: klaim-isi 900ms cubic-bezier(0.65, 0, 0.35, 1) 200ms backwards; }
+  .ulas-daftar > li { --tunda: calc(min(var(--i), 4) * 110ms); }
+  .ulas-kain { animation: ulas-bentang 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--tunda, 0ms) backwards; }
+  .ulas-label { transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1); animation: ulas-label 620ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--tunda, 0ms) + 260ms) backwards; }
+  .ulas-tenun { transition: opacity 500ms ease; }
+  .ulas .label-jadi { transition: stroke-dashoffset 1100ms cubic-bezier(0.45, 0, 0.4, 1); }
+  .ulas .label-ujung { transition: offset-distance 1100ms cubic-bezier(0.45, 0, 0.4, 1); }
+  .ulas-daftar .ulas-label .label-jadi { animation: ulas-jahit 1300ms cubic-bezier(0.45, 0, 0.4, 1) calc(var(--tunda) + 700ms) backwards; }
+  .ulas-daftar .ulas-label .label-ujung { animation: ulas-jarum 1300ms cubic-bezier(0.45, 0, 0.4, 1) calc(var(--tunda) + 700ms) backwards; }
+  .ulas-daftar .ulas-label [role='img'] > svg { animation: ulas-bintang 360ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--tunda) + 520ms) backwards; }
+  .ulas-teks { animation: admin-naik 520ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--tunda) + 160ms) backwards; }
+  .ulas-balasan { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+}
+@keyframes ulas-bentang { from { clip-path: inset(0 100% 0 0 round 8px); } to { clip-path: inset(0 round 8px); } }
+@keyframes ulas-label { from { opacity: 0; transform: translateY(-2.5rem) rotate(9deg); } }
+@keyframes ulas-jahit { from { stroke-dashoffset: 1; } }
+@keyframes ulas-jarum { from { offset-distance: 0%; } }
+@keyframes ulas-bintang { from { opacity: 0; transform: scale(0.4) rotate(-40deg); } }

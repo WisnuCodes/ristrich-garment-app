@@ -1,7 +1,7 @@
 import { IkonBintang, IkonBintangKosong } from './ikon';
 
 const NILAI = [1, 2, 3, 4, 5];
-const ARTI = ['', 'Buruk', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'];
+export const ARTI = ['', 'Buruk', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'];
 
 export default function Bintang({ nilai, ukuran = 18 }) {
   return (

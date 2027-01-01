@@ -61,7 +61,11 @@ class UlasanTest extends TestCase
         $this->patchJson("/api/admin/ulasan/{$id}", ['tampil' => false])->assertForbidden();
         $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum');
         $this->patchJson("/api/admin/ulasan/{$id}", ['tampil' => false, 'balasan' => 'Mohon maaf, kami perbaiki.'])->assertOk()->assertJsonPath('data.tampil', false);
-        $this->getJson('/api/admin/ulasan')->assertJsonPath('meta.total', 2)->assertJsonPath('data.0.pelanggan', 'Rina Akun');
+        $this->getJson('/api/admin/ulasan')->assertJsonPath('meta.total', 2)->assertJsonPath('data.0.pelanggan', 'Rina Akun')
+            ->assertJsonPath('data.0.warna_kain', 'Navy')->assertJsonPath('meta.rata_rata', 4)
+            ->assertJsonPath('meta.jumlah', ['semua' => 2, 'perlu' => 1, 'dibalas' => 1, 'sembunyi' => 1]);
+        $this->getJson('/api/admin/ulasan?saring=sembunyi')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $id);
+        $this->getJson('/api/admin/ulasan?saring=perlu')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.balasan', null);
         $this->getJson('/api/ulasan')->assertJsonPath('meta.total', 1)->assertJsonPath('meta.rata_rata', 4);
 
         // Ulasan yang disembunyikan tetap tersembunyi walau pelanggan mengubahnya.
