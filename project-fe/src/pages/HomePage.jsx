@@ -89,8 +89,8 @@ export default function HomePage() {
               <h2 id="portofolio-title" className={JUDUL}><Kata>Pesanan yang sudah dikirim</Kata></h2>
               <Link to="/portofolio" className={TAUTAN}>Semua portofolio</Link>
             </div>
-            <PesananTerkirim items={portofolio.slice(0, 6)} />
           </div>
+          <PesananTerkirim items={portofolio.slice(0, 6)} />
         </section>
       )}
 
