@@ -88,6 +88,22 @@ class AdminApiTest extends TestCase
         $this->assertSame([false, true, false, false], array_column($data, 'terlambat'));
     }
 
+    public function test_order_list_counts_every_status_within_the_search(): void
+    {
+        $pelanggan = User::factory()->create(['role' => 'pelanggan']);
+        foreach ([['A1', 'Selesai', 'Biru'], ['A2', 'Selesai', 'Biru'], ['A3', 'Antrean Produksi', 'Biru'], ['A4', 'Selesai', 'Merah']] as [$kode, $status, $warna]) {
+            Pemesanan::create([
+                'kode_resi' => $kode, 'user_id' => $pelanggan->id, 'kategori_pakaian' => 'Kemeja PDH', 'jenis_bahan' => 'American Drill', 'warna_kain' => $warna,
+                'rincian_ukuran' => ['S' => 5], 'total_pcs' => 5, 'file_desain' => 'mockups/1.pdf', 'status_pemesanan' => $status,
+            ]);
+        }
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum')
+            ->getJson('/api/admin/pesanan?status=Antrean Produksi&search=Biru')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('meta.per_status', ['Antrean Produksi' => 1, 'Selesai' => 2]);
+    }
+
     public function test_admin_can_update_order_status_to_production(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

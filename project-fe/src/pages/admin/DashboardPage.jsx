@@ -7,6 +7,7 @@ import { IkonPanahKanan } from '../../components/atoms/ikon';
 import StatusBadge from '../../components/molecules/StatusBadge';
 import PapanRel from '../../components/organisms/PapanRel';
 import AdminLayout from '../../components/templates/AdminLayout';
+import { useKabarBaru } from '../../hooks/useKabarBaru';
 import { pesananService } from '../../services/pesananService';
 import { useKabarStore } from '../../stores/kabarStore';
 import { PENDING_ORDER, formatNumber, formatTanggal, selisihHari, waktuLalu } from '../../utils/formatters';
@@ -169,13 +170,8 @@ export default function DashboardPage() {
     }
   }, []);
 
-  useEffect(() => {
-    muat();
-    // Kabar baru, misalnya pesanan masuk, langsung terlihat di papan. Muatan kabar yang pertama tidak dihitung.
-    return useKabarStore.subscribe((kini, lama) => {
-      if (lama.notifikasi && kini.notifikasi && kini.notifikasi[0]?.id !== lama.notifikasi[0]?.id) muat();
-    });
-  }, [muat]);
+  useEffect(() => { muat(); }, [muat]);
+  useKabarBaru(muat);
 
   const tugas = data ? susunTugas(data, chat) : [];
 
