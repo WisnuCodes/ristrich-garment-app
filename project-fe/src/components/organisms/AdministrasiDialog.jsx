@@ -66,6 +66,7 @@ function useFormAdmin(awal, simpan, { onSaved, pesan, tunda = 0 }) {
     field: (name) => ({ value: form[name], onChange: (e) => ubah({ [name]: e.target.value }), error: errors[name] }),
     onSubmit: async (e) => {
       e.preventDefault();
+      if (saving) return;
       setSaving(true);
       setErrors({});
       try {
@@ -115,7 +116,7 @@ function Rangka({ judul, order, open, onClose, onSubmit, saving, tersimpan, gala
       </DialogContent>
       <DialogActions sx={{ padding: '16px 24px' }}>
         <AdminButton onClick={onClose} disabled={saving}>{bisaSimpan ? 'Batal' : 'Tutup'}</AdminButton>
-        {bisaSimpan && <AdminButton type="submit" variant="primary" loading={saving && !tersimpan} berhasil={tersimpan} disabled={tersimpan}>Simpan</AdminButton>}
+        {bisaSimpan && <AdminButton type="submit" variant="primary" loading={saving && !tersimpan} berhasil={tersimpan}>Simpan</AdminButton>}
       </DialogActions>
     </Dialog>
   );
