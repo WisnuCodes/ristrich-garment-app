@@ -1,47 +1,52 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 
 // Route Guards
 import { ProtectedRoute, GuestRoute } from './components/guards/RouteGuard';
 
-// Public & Customer Pages
+// Halaman yang sering dibuka pertama. Produk dan portofolio saling berpindah dengan animasi, jadi harus sudah siap.
 import HomePage from './pages/HomePage';
-import ProfilPage from './pages/ProfilPage';
 import LayananPage from './pages/LayananPage';
 import LayananDetailPage from './pages/LayananDetailPage';
 import PortofolioPage from './pages/PortofolioPage';
 import PortofolioDetailPage from './pages/PortofolioDetailPage';
-import LacakPage from './pages/LacakPage';
-import PesanPage from './pages/PesanPage';
-import SuksesPage from './pages/SuksesPage';
-import RiwayatPage from './pages/RiwayatPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import LupaSandiPage from './pages/LupaSandiPage';
-import AturSandiPage from './pages/AturSandiPage';
-import AkunPage from './pages/AkunPage';
-import UlasanPage from './pages/UlasanPage';
-import { PrivasiPage, SyaratPage } from './pages/KetentuanPage';
-import TidakDitemukanPage from './pages/TidakDitemukanPage';
-
-// Admin Pages
-import DashboardPage from './pages/admin/DashboardPage';
-import PesananPage from './pages/admin/PesananPage';
-import KalenderPage from './pages/admin/KalenderPage';
-import LaporanPage from './pages/admin/LaporanPage';
-import PelangganPage from './pages/admin/PelangganPage';
-import StokPage from './pages/admin/StokPage';
-import KontenPage from './pages/admin/KontenPage';
-import ChatPage from './pages/admin/ChatPage';
-import GaransiPage from './pages/admin/GaransiPage';
-import AdminUlasanPage from './pages/admin/UlasanPage';
 
 import { useJudulRute } from './hooks/useJudul';
+import Spinner from './components/atoms/Spinner';
 import KabarSekilas from './components/organisms/KabarSekilas';
-import { useKabarLangsung } from './hooks/useKabarLangsung';
+import { useAuthStore } from './stores/authStore';
+
+// Halaman lain diunduh hanya saat dibuka, supaya kunjungan pertama ringan.
+const ProfilPage = lazy(() => import('./pages/ProfilPage'));
+const LacakPage = lazy(() => import('./pages/LacakPage'));
+const PesanPage = lazy(() => import('./pages/PesanPage'));
+const SuksesPage = lazy(() => import('./pages/SuksesPage'));
+const RiwayatPage = lazy(() => import('./pages/RiwayatPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const LupaSandiPage = lazy(() => import('./pages/LupaSandiPage'));
+const AturSandiPage = lazy(() => import('./pages/AturSandiPage'));
+const AkunPage = lazy(() => import('./pages/AkunPage'));
+const UlasanPage = lazy(() => import('./pages/UlasanPage'));
+const TidakDitemukanPage = lazy(() => import('./pages/TidakDitemukanPage'));
+const PrivasiPage = lazy(() => import('./pages/KetentuanPage').then((m) => ({ default: m.PrivasiPage })));
+const SyaratPage = lazy(() => import('./pages/KetentuanPage').then((m) => ({ default: m.SyaratPage })));
+const DashboardPage = lazy(() => import('./pages/admin/DashboardPage'));
+const PesananPage = lazy(() => import('./pages/admin/PesananPage'));
+const KalenderPage = lazy(() => import('./pages/admin/KalenderPage'));
+const LaporanPage = lazy(() => import('./pages/admin/LaporanPage'));
+const PelangganPage = lazy(() => import('./pages/admin/PelangganPage'));
+const StokPage = lazy(() => import('./pages/admin/StokPage'));
+const KontenPage = lazy(() => import('./pages/admin/KontenPage'));
+const ChatPage = lazy(() => import('./pages/admin/ChatPage'));
+const GaransiPage = lazy(() => import('./pages/admin/GaransiPage'));
+const AdminUlasanPage = lazy(() => import('./pages/admin/UlasanPage'));
+
+// Sambungan langsung hanya dipakai pengguna yang sudah masuk.
+const KabarLangsung = lazy(() => import('./components/organisms/KabarLangsung'));
 
 export default function App() {
-  useKabarLangsung();
+  const masuk = useAuthStore((s) => Boolean(s.user?.id));
   const { pathname } = useLocation();
   useJudulRute(pathname);
   const tombolKembali = useNavigationType() === 'POP';
@@ -54,6 +59,8 @@ export default function App() {
   return (
     <>
     <KabarSekilas />
+    {masuk && <Suspense fallback={null}><KabarLangsung /></Suspense>}
+    <Suspense fallback={<div className="grid min-h-screen place-items-center"><Spinner label="Memuat halaman..." /></div>}>
     <Routes>
       {/* 1. RUTE INFORMASI PUBLIK (Bebas diakses tanpa login) */}
       <Route path="/" element={<HomePage />} />
@@ -203,6 +210,7 @@ export default function App() {
       {/* 5. FALLBACK / 404 NOT FOUND */}
       <Route path="*" element={<TidakDitemukanPage />} />
     </Routes>
+    </Suspense>
     </>
   );
 }

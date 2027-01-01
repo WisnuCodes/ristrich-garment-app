@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import Navbar from '../organisms/Navbar';
 import Footer from '../organisms/Footer';
-import ChatPelanggan from '../organisms/ChatPelanggan';
+import { useAuthStore } from '../../stores/authStore';
+
+const ChatPelanggan = lazy(() => import('../organisms/ChatPelanggan'));
 
 export function MainLayout({ children, activePage = '', fullWidth = false }) {
+  const pelanggan = useAuthStore((s) => s.user?.role === 'pelanggan');
   return (
     <div className="min-h-[100dvh] flex flex-col bg-slate-50 text-slate-900 selection:bg-amber-100 selection:text-amber-900">
       <Navbar activePage={activePage} />
@@ -17,7 +20,7 @@ export function MainLayout({ children, activePage = '', fullWidth = false }) {
         )}
       </main>
       <Footer />
-      <ChatPelanggan />
+      {pelanggan && <Suspense fallback={null}><ChatPelanggan /></Suspense>}
     </div>
   );
 }

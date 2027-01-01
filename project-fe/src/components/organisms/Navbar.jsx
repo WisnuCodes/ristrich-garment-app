@@ -30,12 +30,14 @@ export function Navbar() {
     jahitan.current.style.width = `${w}px`;
   };
   const tunjuk = (tautan) => jahit(tautan ? { x: tautan.offsetLeft + 12, w: tautan.offsetWidth - 24 } : { ...letak, w: 0 });
-  const kembali = () => tunjuk(menu.current.querySelector('[aria-current="page"]'));
+  // Pindah halaman melepas navbar selagi kursor atau fokus masih di dalamnya.
+  const kembali = () => menu.current && tunjuk(menu.current.querySelector('[aria-current="page"]'));
 
   useLayoutEffect(() => { jahit(letak); }, []);
 
   useEffect(() => {
     const amati = new ResizeObserver(() => {
+      if (!menu.current) return;
       const aktif = menu.current.querySelector('[aria-current="page"]');
       letak = aktif ? { x: aktif.offsetLeft + 12, w: aktif.offsetWidth - 24 } : { ...letak, w: 0 };
       jahit(letak);
