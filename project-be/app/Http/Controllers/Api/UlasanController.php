@@ -20,13 +20,21 @@ class UlasanController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        return $this->halaman(Ulasan::where('tampil', true)->with('pemesanan'), min($request->integer('per_page', 9), 30), $this->ringkasan());
+    }
+
+    /**
+     * Nilai rata-rata dan sebarannya, hanya dari ulasan yang tampil di situs.
+     */
+    private function ringkasan(): array
+    {
         $jumlah = Ulasan::where('tampil', true)->groupBy('nilai')->selectRaw('nilai, count(*) as jumlah')->pluck('jumlah', 'nilai');
         $total = $jumlah->sum();
 
-        return $this->halaman(Ulasan::where('tampil', true)->with('pemesanan'), min($request->integer('per_page', 9), 30), [
+        return [
             'rata_rata' => $total ? round($jumlah->map(fn ($n, $nilai) => $n * $nilai)->sum() / $total, 1) : null,
             'sebaran'   => collect([5, 4, 3, 2, 1])->map(fn ($nilai) => ['nilai' => $nilai, 'jumlah' => (int) ($jumlah[$nilai] ?? 0)]),
-        ]);
+        ];
     }
 
     /**
@@ -61,9 +69,18 @@ class UlasanController extends Controller
         return $this->successResponse(new UlasanResource($ulasan), 'Ulasan tersimpan.', $ulasan->wasRecentlyCreated ? 201 : 200);
     }
 
-    public function daftarAdmin(): JsonResponse
+    public function daftarAdmin(Request $request): JsonResponse
     {
-        return $this->halaman(Ulasan::with('pemesanan.user'), 20);
+        $saringan = [
+            'perlu'    => fn () => Ulasan::where('tampil', true)->whereNull('balasan'),
+            'dibalas'  => fn () => Ulasan::whereNotNull('balasan'),
+            'sembunyi' => fn () => Ulasan::where('tampil', false),
+        ];
+        $pilihan = $saringan[$request->string('saring')->value()] ?? fn () => Ulasan::query();
+
+        return $this->halaman($pilihan()->with('pemesanan.user'), 20, $this->ringkasan() + [
+            'jumlah' => ['semua' => Ulasan::count()] + array_map(fn ($query) => $query()->count(), $saringan),
+        ]);
     }
 
     /**

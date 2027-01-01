@@ -24,6 +24,8 @@ class UlasanResource extends JsonResource
             $this->mergeWhen($request->routeIs('admin.ulasan.*'), fn () => [
                 'tampil'       => $this->tampil,
                 'kode_resi'    => $this->pemesanan->kode_resi,
+                'jenis_bahan'  => $this->pemesanan->jenis_bahan,
+                'warna_kain'   => $this->pemesanan->warna_kain,
                 'pelanggan'    => $this->pemesanan->user?->name,
                 'pelanggan_id' => $this->pemesanan->user_id,
             ]),
