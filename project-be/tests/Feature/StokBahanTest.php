@@ -189,6 +189,7 @@ class StokBahanTest extends TestCase
         $this->patchJson($url, ['ukuran' => $sizes, 'versi' => 0, 'catatan' => 'Bentrok'])->assertConflict();
         $this->patchJson($url, ['ukuran' => $sizes, 'batas_menipis' => 5, 'versi' => 1])->assertOk();
         $this->patchJson($url, ['ukuran' => [...$sizes, 'S' => 12, 'M' => 18], 'versi' => 2])->assertOk();
+        $this->patchJson($url, ['ukuran' => [...$sizes, 'S' => 12, 'M' => 18], 'versi' => 3, 'catatan' => 'Sudah dihitung ulang'])->assertOk();
 
         $order = Pemesanan::create([
             'kode_resi' => 'RG-2027-7001', 'user_id' => $customer->id, 'kategori_pakaian' => 'Kemeja PDH', 'jenis_bahan' => $item->nama,
@@ -201,11 +202,12 @@ class StokBahanTest extends TestCase
         $this->deleteJson("/api/admin/pesanan/{$order->id}")->assertOk();
 
         $riwayat = $this->getJson("{$url}/riwayat")->assertOk()->assertJsonPath('meta.masuk', 37)->assertJsonPath('meta.keluar', 7)->json('data');
-        $this->assertSame([['batal', 7, 30], ['terima', -7, 23], ['ubah', 0, 30], ['ubah', 30, 30]],
+        $this->assertSame([['batal', 7, 30], ['terima', -7, 23], ['ubah', 0, 30], ['ubah', 0, 30], ['ubah', 30, 30]],
             array_map(fn ($r) => [$r['jenis'], $r['perubahan'], $r['sisa']], $riwayat));
         $this->assertSame(['S' => -2, 'M' => -5], $riwayat[1]['ukuran']);
-        $this->assertSame(['S' => 2, 'M' => -2], $riwayat[2]['ukuran']);
-        $this->assertSame(['RG-2027-7001', 'Wisnu', 'Belanja Januari'], [$riwayat[1]['kode_resi'], $riwayat[3]['oleh'], $riwayat[3]['catatan']]);
+        $this->assertSame(['S' => 2, 'M' => -2], $riwayat[3]['ukuran']);
+        $this->assertSame([null, 'Sudah dihitung ulang'], [$riwayat[2]['ukuran'], $riwayat[2]['catatan']]);
+        $this->assertSame(['RG-2027-7001', 'Wisnu', 'Belanja Januari'], [$riwayat[1]['kode_resi'], $riwayat[4]['oleh'], $riwayat[4]['catatan']]);
     }
 
     public function test_open_admin_pages_are_told_when_stock_or_orders_change(): void
