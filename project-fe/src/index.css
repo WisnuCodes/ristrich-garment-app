@@ -1342,10 +1342,6 @@ fieldset {
 
 .chat-kepala { position: relative; }
 .chat-kepala::after { content: ''; position: absolute; inset: auto 0 6px; border-top: 2px dashed #f59e0b; }
-.chat-orang { @apply flex items-center gap-3 rounded-lg px-3 py-3 text-slate-950 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700; }
-.chat-orang[aria-current='true'] { @apply bg-slate-950 text-white; }
-.chat-orang-redup { @apply text-slate-600; }
-.chat-orang[aria-current='true'] .chat-orang-redup { @apply text-slate-300; }
 .chat-benang { stroke-dasharray: 1; }
 .chat-kerangka { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.875rem; height: 100%; }
 .chat-kerangka > [style] { flex: none; height: 2.75rem; max-width: 22rem; border-radius: 1rem 1rem 1rem 0.25rem; background: #fff; border: 1px solid #cbd5e1; }

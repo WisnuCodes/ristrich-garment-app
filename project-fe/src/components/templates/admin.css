@@ -378,3 +378,56 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
 @keyframes stok-lipat { from { opacity: 0; translate: 0 -12px; } }
 @keyframes stok-laci { from { grid-template-rows: 0fr; opacity: 0; } }
 @keyframes stok-jahit { 55% { clip-path: inset(0); opacity: 1; } 100% { clip-path: inset(0); opacity: 0; } }
+
+/* Chat admin. Tiga kolom yang memenuhi lembar: daftar, percakapan, data pelanggan. */
+.chat-kerja { container-type: inline-size; position: relative; display: flex; height: calc(100% - 2 * var(--atap)); min-height: 24rem; margin: var(--atap); overflow: clip; }
+.chat-sisi { display: flex; flex-direction: column; min-height: 0; width: 100%; }
+.chat-ruang { display: none; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.chat-kerja[data-terbuka] > .chat-sisi { display: none; }
+.chat-kerja[data-terbuka] > .chat-ruang { display: flex; }
+.chat-orang { position: relative; isolation: isolate; @apply flex items-center gap-3 rounded-lg px-3 py-3 text-slate-950 hover:bg-slate-100; }
+.admin-frame .chat-orang:focus-visible { outline-offset: -2px; }
+.chat-orang-redup { @apply text-slate-600; }
+.chat-orang[aria-current='true'] { @apply text-white hover:bg-transparent; }
+.chat-orang[aria-current='true']::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; @apply bg-slate-950; }
+.chat-orang[aria-current='true'] .chat-orang-redup { @apply text-slate-300; }
+
+.chat-awal { display: grid; place-items: center; height: 100%; padding: 2rem; overflow-y: auto; @apply bg-slate-100; }
+.chat-jahitan { width: 13.75rem; max-width: 100%; }
+.chat-menunggu { display: flex; align-items: center; gap: 1rem; padding-block: 0.875rem; }
+
+.chat-data { position: absolute; z-index: 2; inset: 0; display: none; flex-direction: column; min-height: 0; background: #fff; }
+.chat-data[data-buka] { display: flex; }
+.chat-data-kepala { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 4rem; padding-inline: 1rem; }
+.chat-data-tutup { @apply grid h-11 w-11 place-items-center rounded-lg text-slate-700 hover:bg-slate-100; }
+.chat-kontak { display: grid; gap: 0.625rem; font-size: 0.875rem; }
+.chat-kontak > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 0.5rem; align-items: baseline; }
+.chat-kontak dt { @apply text-[13px] text-slate-600; }
+.chat-kontak dd { overflow-wrap: anywhere; }
+.chat-kontak a { @apply underline decoration-slate-400 underline-offset-4 hover:decoration-slate-950; }
+.chat-pesanan { padding-block: 1rem; border-bottom: 1px solid #e2e5e9; }
+.chat-pesanan .pesanan-baju { width: 3.5rem; height: 3.5rem; }
+.chat-pesanan .benang-kecil { max-width: none; }
+.chat-tunggu-daftar, .chat-tunggu-data { display: grid; gap: 0.75rem; padding: 1rem; }
+.chat-tunggu-data { padding-inline: 0; }
+:is(.chat-tunggu-daftar, .chat-tunggu-data) > i { height: 3.25rem; border-radius: 8px; background: #eceff2; }
+@container (min-width: 720px) {
+  .chat-kerja > .chat-sisi, .chat-kerja[data-terbuka] > .chat-sisi { display: flex; width: 20rem; flex: none; border-right: 1px solid #e2e5e9; }
+  .chat-kerja > .chat-ruang { display: flex; }
+  .chat-data { left: auto; width: 20rem; border-left: 1px solid #e2e5e9; }
+}
+@container (min-width: 1080px) {
+  .chat-data { position: static; display: flex; flex: none; width: 19rem; }
+  .chat-data-tutup, .chat-data-tombol { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-orang { transition: color 160ms; }
+  .chat-orang[aria-current='true']::before { animation: menu-geser 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .chat-jahitan-benang { animation: chat-sambung 1100ms cubic-bezier(0.65, 0, 0.2, 1) 200ms backwards; }
+  .chat-menunggu { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) calc(240ms + var(--i) * 70ms) backwards; }
+  .chat-pesanan { animation: admin-naik 360ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 60ms) backwards; }
+  .chat-data[data-buka] { animation: chat-data-masuk 280ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @container (min-width: 1080px) { .chat-data[data-buka] { animation: none; } }
+}
+@keyframes chat-sambung { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes chat-data-masuk { from { opacity: 0; transform: translateX(3rem); } }
