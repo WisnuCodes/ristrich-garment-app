@@ -4,40 +4,23 @@ import { IkonCari, IkonCek, IkonPeringatan, IkonProduk, IkonUbah } from '../../c
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import RupiahBergerak from '../../components/atoms/RupiahBergerak';
+import RakLipatan, { isiLipatan } from '../../components/molecules/RakLipatan';
 import TabSaring from '../../components/molecules/TabSaring';
 import { SIZE_CHART } from '../../constants/orderOptions';
+import { useKabarBaru } from '../../hooks/useKabarBaru';
 import { useProduk } from '../../hooks/useProduk';
-import { stockLabel, useStokBahan } from '../../hooks/useStokBahan';
+import { keteranganStok, stockLabel, useStokBahan } from '../../hooks/useStokBahan';
 import api from '../../services/api';
 import { formatNumber } from '../../utils/formatters';
 
 const UKURAN = SIZE_CHART.map((baris) => baris.size);
-const LIPATAN = [0, 1, 2, 3, 4, 5];
-const ukuranHabis = (item) => UKURAN.filter((u) => item.ukuran?.[u] === 0);
-const perluDiisi = (item) => item.menipis || ukuranHabis(item).length > 0;
-
-/** Isi satu lipatan, dibulatkan ke 1, 2, atau 5 kali kelipatan sepuluh supaya ukuran terbanyak muat dalam enam lipatan. */
-function isiLipatan(items) {
-  const perlu = Math.max(1, ...items.flatMap((item) => Object.values(item.ukuran || {}))) / LIPATAN.length;
-  const puluhan = 10 ** Math.floor(Math.log10(perlu));
-  return Math.max(1, [1, 2, 5, 10].map((n) => n * puluhan).find((n) => n >= perlu));
-}
-
-function Rak({ nilai, satuan, berubah }) {
-  return (
-    <span aria-hidden="true" className="stok-rak" data-berubah={berubah || undefined}>
-      {LIPATAN.map((n) => <i key={n} data-ada={nilai > n * satuan || undefined} style={{ '--n': n }} />)}
-    </span>
-  );
-}
 
 function Keadaan({ item }) {
-  const habis = ukuranHabis(item);
-  if (!perluDiisi(item)) return item.tersedia != null && <p className="text-[13px] text-slate-600">Batas {formatNumber(item.batas_menipis)} pcs</p>;
+  if (!item.menipis) return item.tersedia != null && <p className="text-[13px] text-slate-600">Batas {formatNumber(item.batas_menipis)} pcs</p>;
   return (
     <p className="flex items-start gap-1 text-[13px] font-semibold text-amber-900">
       <IkonPeringatan sx={{ fontSize: 17 }} className="mt-px shrink-0" aria-hidden="true" />
-      {item.tersedia === 0 ? 'Habis' : item.menipis ? `Menipis, batas ${formatNumber(item.batas_menipis)} pcs` : `Ukuran ${habis.join(', ')} habis`}
+      {keteranganStok(item)}
     </p>
   );
 }
@@ -108,8 +91,8 @@ function BarisStok({ item, satuan, urut, refresh }) {
             {UKURAN.map((u, i) => {
               const nilai = draft ? draft.values[u] : item.ukuran[u];
               return (
-                <label key={u} className="stok-sel" data-nol={(!draft && nilai === 0) || undefined}>
-                  <Rak nilai={Number(nilai)} satuan={satuan} berubah={draft && Number(nilai) !== item.ukuran?.[u]} />
+                <label key={u} className="stok-sel" data-nol={(!draft && nilai === 0) || undefined} data-kurang={(!draft && nilai > 0 && item.ukuran_kurang.includes(u)) || undefined}>
+                  <RakLipatan nilai={Number(nilai)} satuan={satuan} berubah={draft && Number(nilai) !== item.ukuran?.[u]} />
                   <span className="stok-label">{u}</span>
                   {draft ? (
                     <input type="number" inputMode="numeric" min="0" max="10000000" step="1" required disabled={saving} autoFocus={i === 0}
@@ -156,12 +139,13 @@ function BarisStok({ item, satuan, urut, refresh }) {
 export default function StokPage() {
   const { items, failed, refresh } = useStokBahan();
   const { items: produk, failed: produkGagal } = useProduk();
-  const [search, setSearch] = useState('');
   const [params, setParams] = useSearchParams();
+  const [search, setSearch] = useState(params.get('cari') || '');
+  useKabarBaru(refresh);
   const hanyaPerlu = params.get('menipis') === '1';
-  const jumlahPerlu = items?.filter(perluDiisi).length;
+  const jumlahPerlu = items?.filter((item) => item.menipis).length;
   const cari = search.trim().toLowerCase();
-  const tampil = items?.filter((item) => (!hanyaPerlu || perluDiisi(item)) && item.nama.toLowerCase().includes(cari));
+  const tampil = items?.filter((item) => (!hanyaPerlu || item.menipis) && item.nama.toLowerCase().includes(cari));
   const satuan = isiLipatan(items || []);
 
   const punyaProduk = (produk || []).map((p) => [p.nama_layanan, new Set(p.bahan?.map((b) => b.nama))]);
@@ -176,7 +160,7 @@ export default function StokPage() {
       <header className="mb-4 max-w-3xl">
         <h1 className="text-2xl font-bold tracking-tight">Stok bahan</h1>
         <p className="mt-1 min-h-6 text-base text-slate-700">
-          {items?.length > 0 && `${formatNumber(items.reduce((n, item) => n + (item.tersedia || 0), 0))} pcs siap dipesan dari ${items.length} bahan. ${jumlahPerlu ? `${jumlahPerlu} bahan perlu diisi.` : 'Semua ukuran masih tersedia.'}`}
+          {items?.length > 0 && `${formatNumber(items.reduce((n, item) => n + (item.tersedia || 0), 0))} pcs siap dipesan dari ${items.length} bahan. ${jumlahPerlu ? `${jumlahPerlu} bahan perlu diisi.` : 'Semua ukuran masih cukup.'}`}
         </p>
         <p className="mt-1 text-sm text-slate-600">Stok berkurang saat admin menerima pesanan dan kembali saat pesanan dibatalkan.</p>
       </header>
@@ -203,7 +187,7 @@ export default function StokPage() {
       {!memuat && tampil?.length === 0 && (
         <div className="px-4 py-14 text-center">
           <p className="font-semibold text-slate-950">{cari ? 'Bahan tidak ditemukan' : hanyaPerlu ? 'Tidak ada bahan yang perlu diisi' : 'Belum ada bahan'}</p>
-          <p className="mt-1 text-sm text-slate-600">{cari ? 'Periksa ejaan atau cari nama bahan lain.' : hanyaPerlu ? 'Semua stok di atas batas peringatan dan setiap ukuran masih ada.' : 'Tambahkan bahan lewat produk di halaman Konten situs.'}</p>
+          <p className="mt-1 text-sm text-slate-600">{cari ? 'Periksa ejaan atau cari nama bahan lain.' : hanyaPerlu ? 'Semua bahan dan ukurannya masih di atas batas peringatan.' : 'Tambahkan bahan lewat produk di halaman Konten situs.'}</p>
         </div>
       )}
 

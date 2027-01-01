@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useKabarStore } from '../stores/kabarStore';
 
-/** Menjalankan `muat` setiap ada kabar baru, misalnya pesanan masuk. Muatan kabar yang pertama tidak dihitung. */
+/** Menjalankan `muat` setiap data admin berubah atau ada kabar baru. Muatan kabar yang pertama tidak dihitung. */
 export function useKabarBaru(muat) {
   useEffect(() => useKabarStore.subscribe((kini, lama) => {
-    if (lama.notifikasi && kini.notifikasi && kini.notifikasi[0]?.id !== lama.notifikasi[0]?.id) muat();
+    const kabar = lama.notifikasi && kini.notifikasi && kini.notifikasi[0]?.id !== lama.notifikasi[0]?.id;
+    if (kabar || kini.tikData !== lama.tikData) muat();
   }), [muat]);
 }

@@ -80,7 +80,8 @@ class DashboardController extends Controller
             'total_pcs_produksi' => $totalPcsProduksi,
             'total_pelanggan'    => $totalPelanggan,
             'status_breakdown'   => $statuses,
-            'stok_menipis'       => StokBahan::whereColumn('tersedia', '<=', 'batas_menipis')->orderBy('tersedia')->get(['id', 'nama', 'tersedia', 'batas_menipis']),
+            'stok_menipis'       => StokBahan::orderBy('id')->get()->where('menipis')
+                ->sortBy(fn (StokBahan $s) => [min([$s->tersedia, ...array_values($s->ukuran ?? [])]), $s->tersedia])->values(),
             'pesanan_terbaru'    => PesananResource::collection($recentOrders),
         ], 'Data ringkasan statistik dashboard berhasil diambil.');
     }

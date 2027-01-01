@@ -13,11 +13,33 @@ class StokBahan extends Model
     protected $table = 'stok_bahan';
     public $timestamps = false;
     protected $casts = ['ukuran' => 'array', 'tersedia' => 'integer', 'versi' => 'integer', 'batas_menipis' => 'integer'];
-    protected $appends = ['menipis'];
+    protected $appends = ['menipis', 'ukuran_kurang'];
 
     public function getMenipisAttribute(): bool
     {
-        return $this->tersedia !== null && $this->tersedia <= $this->batas_menipis;
+        return $this->tersedia !== null && ($this->tersedia <= $this->batas_menipis || $this->ukuran_kurang);
+    }
+
+    /**
+     * Ukuran yang habis atau sisanya di bawah jatahnya dari batas peringatan (batas dibagi rata ke semua ukuran).
+     *
+     * @return list<string>
+     */
+    public function getUkuranKurangAttribute(): array
+    {
+        $jatah = intdiv($this->batas_menipis ?? 0, count(self::SIZES));
+
+        return array_values(array_filter(self::SIZES, fn ($size) => $this->ukuran !== null && $this->ukuran[$size] <= $jatah));
+    }
+
+    /**
+     * Ukuran yang sama sekali kosong.
+     *
+     * @return list<string>
+     */
+    private function ukuranHabis(): array
+    {
+        return array_values(array_filter($this->ukuran_kurang, fn ($size) => $this->ukuran[$size] <= 0));
     }
 
     public static function check(string $name, array $sizes, bool $lock = false): ?self
@@ -49,6 +71,8 @@ class StokBahan extends Model
     private function adjust(Pemesanan $order, int $direction): void
     {
         $menipisSebelumnya = $this->menipis;
+        $kurangSebelumnya = $this->ukuran_kurang;
+        $habisSebelumnya = $this->ukuranHabis();
         $sizes = $this->ukuran;
         if ($sizes !== null) {
             foreach (self::SIZES as $size) {
@@ -61,9 +85,17 @@ class StokBahan extends Model
         $this->saveOrFail();
 
         // Hanya saat baru melewati batas, supaya admin tidak menerima kabar yang sama di setiap pesanan.
-        if ($this->menipis && !$menipisSebelumnya) {
+        $habisBaru = array_diff($this->ukuranHabis(), $habisSebelumnya);
+        $kurangBaru = array_diff($this->ukuran_kurang, $kurangSebelumnya);
+        if (($this->menipis && !$menipisSebelumnya) || $habisBaru || $kurangBaru) {
+            $judul = match (true) {
+                !$this->tersedia  => "Stok {$this->nama} habis",
+                (bool) $habisBaru => "Stok {$this->nama} ukuran " . implode(', ', $habisBaru) . ' habis',
+                (bool) $kurangBaru => "Stok {$this->nama} ukuran " . implode(', ', $kurangBaru) . ' menipis',
+                default           => "Stok {$this->nama} menipis",
+            };
             DB::afterCommit(fn () => User::kabariAdmin(
-                $this->tersedia ? "Stok {$this->nama} menipis" : "Stok {$this->nama} habis",
+                $judul,
                 "Tersisa {$this->tersedia} pcs setelah pesanan {$order->kode_resi} diterima. Batas peringatannya {$this->batas_menipis} pcs.",
                 '/admin/stok?menipis=1'
             ));

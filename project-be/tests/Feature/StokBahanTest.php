@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Events\KabarPribadi;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
 use App\Models\User;
@@ -9,6 +10,7 @@ use Database\Seeders\StokBahanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -146,5 +148,43 @@ class StokBahanTest extends TestCase
             $this->assertSame($jumlah, $kabar());
         }
         $this->getJson('/api/admin/dashboard')->assertJsonPath('data.stok_menipis.0.tersedia', 55);
+    }
+
+    public function test_a_low_or_empty_size_is_reported_even_when_the_total_is_high(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $item = StokBahan::orderBy('id')->first();
+        $sizes = ['S' => 20, 'M' => 125, 'L' => 150, 'XL' => 90, 'XXL' => 50, '3XL' => 9];
+        $this->actingAs($admin, 'sanctum');
+        $this->patchJson("/api/admin/stok-bahan/{$item->id}", ['ukuran' => $sizes, 'batas_menipis' => 50, 'versi' => 0])
+            ->assertOk()->assertJsonPath('data.menipis', false)->assertJsonPath('data.ukuran_kurang', []);
+
+        $judul = fn () => $admin->notifications()->where('data', 'like', '%stok?menipis%')->get()->pluck('data.judul')->sort()->values()->all();
+        foreach ([['3XL' => 1], ['3XL' => 1], ['S' => 20]] as $i => $pesan) {
+            $order = Pemesanan::create([
+                'kode_resi' => "RG-2026-610{$i}", 'user_id' => User::factory()->create(['role' => 'pelanggan'])->id,
+                'kategori_pakaian' => 'Kemeja PDH', 'jenis_bahan' => $item->nama, 'warna_kain' => 'Navy', 'metode_pengiriman' => 'ambil',
+                'rincian_ukuran' => $pesan, 'total_pcs' => array_sum($pesan), 'file_desain' => 'mockups/uji.png', 'status_pemesanan' => Pemesanan::PENDING,
+            ]);
+            $this->patchJson("/api/admin/pesanan/{$order->id}/status", ['status_pemesanan' => 'Pesanan Diterima'])->assertOk();
+        }
+
+        $this->assertSame(["Stok {$item->nama} ukuran 3XL menipis", "Stok {$item->nama} ukuran S habis"], $judul());
+        $this->getJson('/api/admin/dashboard')->assertJsonCount(1, 'data.stok_menipis')
+            ->assertJsonPath('data.stok_menipis.0.ukuran_kurang', ['S', '3XL'])->assertJsonPath('data.stok_menipis.0.tersedia', 422);
+    }
+
+    public function test_open_admin_pages_are_told_when_stock_or_orders_change(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $item = StokBahan::orderBy('id')->first();
+        $this->actingAs($admin, 'sanctum');
+        Event::fake([KabarPribadi::class]);
+
+        $this->patchJson("/api/admin/stok-bahan/{$item->id}", ['tersedia' => 100, 'versi' => 0])->assertOk();
+        Event::assertDispatchedTimes(KabarPribadi::class, 1);
+        $this->patchJson("/api/admin/stok-bahan/{$item->id}", ['tersedia' => 90, 'versi' => 0])->assertConflict();
+        Event::assertDispatchedTimes(KabarPribadi::class, 1);
+        Event::assertDispatched(KabarPribadi::class, fn ($e) => $e->jenis === 'data' && $e->penerima === [$admin->id]);
     }
 }
