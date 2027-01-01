@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import AuthLayout, { TautanAkun } from '../components/templates/AuthLayout';
+import AuthLayout, { jedaSapa, TautanAkun } from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
 import { useAuth } from '../hooks/useAuth';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
+import { CocokSandi, PanjangSandi } from '../components/molecules/KeteranganSandi';
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -22,6 +23,14 @@ export default function RegisterPage() {
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState(null);
+  const [selesai, setSelesai] = useState(false);
+  const [ditolak, setDitolak] = useState(0);
+  const form = useRef(null);
+
+  // Setelah ditolak, langsung ke kolom pertama yang perlu dibetulkan.
+  useEffect(() => {
+    if (ditolak) form.current.querySelector('[aria-invalid]')?.focus();
+  }, [ditolak]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -33,6 +42,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (selesai) return;
     setGeneralError(null);
     setFieldErrors({});
 
@@ -41,11 +51,14 @@ export default function RegisterPage() {
         ...prev,
         password_confirmation: ['Konfirmasi kata sandi tidak cocok.'],
       }));
+      setDitolak((n) => n + 1);
       return;
     }
 
     try {
       await register(formData);
+      setSelesai(true);
+      await jedaSapa();
       if (redirect) {
         navigate(redirect);
       } else {
@@ -54,6 +67,7 @@ export default function RegisterPage() {
     } catch (err) {
       if (err.response?.status === 422 && err.response?.data?.errors) {
         setFieldErrors(err.response.data.errors);
+        setDitolak((n) => n + 1);
       } else if (!err.response) {
         setGeneralError('Tidak dapat terhubung ke server. Periksa koneksi atau coba beberapa saat lagi.');
       } else {
@@ -72,19 +86,21 @@ export default function RegisterPage() {
       foto="/foto/benang.webp"
       title="Buat akun"
       subtitle="Untuk memesan seragam dan memantau pengerjaannya."
-      label={{ judul: name.trim() || 'Nama Anda', baris: phone_number || email || 'Dijahit di Cimahi', terjahit: terisi / 5 }}
+      gagal={generalError}
+      label={{ judul: name.trim() || 'Nama Anda', baris: selesai ? 'Akun Anda jadi. Membuka situs.' : phone_number || email || 'Dijahit di Cimahi', terjahit: selesai ? 1 : terisi / 5 }}
       bawah={<>Sudah punya akun? <TautanAkun to={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'}>Masuk</TautanAkun></>}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form ref={form} onSubmit={handleSubmit} className="space-y-4">
+        <p role="status" className="sr-only">{selesai && 'Akun Anda jadi. Membuka situs.'}</p>
         <Pemberitahuan>{generalError}</Pemberitahuan>
         <Input label="Nama lengkap atau instansi" autoComplete="name" placeholder="PT Samudera" maxLength={255} autoFocus {...isian('name')} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Alamat email" type="email" autoComplete="email" placeholder="nama@instansi.com" {...isian('email')} />
           <Input label="Nomor WhatsApp" type="tel" autoComplete="tel" placeholder="081234567890" maxLength={30} {...isian('phone_number')} />
-          <Input label="Kata sandi" type="password" autoComplete="new-password" minLength={8} helperText="Minimal 8 karakter." {...isian('password')} />
-          <Input label="Ulangi kata sandi" type="password" autoComplete="new-password" {...isian('password_confirmation')} />
+          <Input label="Kata sandi" type="password" autoComplete="new-password" minLength={8} helperText={<PanjangSandi sandi={password} />} {...isian('password')} />
+          <Input label="Ulangi kata sandi" type="password" autoComplete="new-password" helperText={<CocokSandi sandi={password} ulangan={password_confirmation} />} {...isian('password_confirmation')} />
         </div>
-        <Button type="submit" size="lg" loading={isLoading} className="w-full">Buat akun</Button>
+        <Button type="submit" size="lg" loading={isLoading} berhasil={selesai} className="w-full">Buat akun</Button>
         <p className="text-sm leading-relaxed text-slate-600">
           Dengan mendaftar, Anda menyetujui{' '}
           <Link to="/syarat-layanan" target="_blank" className="font-semibold text-slate-900 underline underline-offset-4">Syarat layanan</Link> dan{' '}

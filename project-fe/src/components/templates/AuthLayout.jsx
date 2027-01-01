@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import './auth.css';
 import Inisial from '../atoms/Inisial';
 import Kata from '../atoms/Kata';
 import TautanMulus from '../atoms/TautanMulus';
@@ -17,11 +19,27 @@ export function TautanAkun({ to, ...props }) {
   );
 }
 
-/** Kerangka halaman masuk dan daftar. `label` adalah label kain yang ikut terisi selama formulir ditulis. */
-export default function AuthLayout({ children, title, subtitle, label, foto = '/foto/jahitan.webp', balik = false, bawah }) {
+/** Lama label menyapa setelah berhasil, sebelum halaman berpindah. */
+export const jedaSapa = () => new Promise((lanjut) => setTimeout(lanjut, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1300));
+
+/**
+ * Kerangka halaman masuk dan daftar. `label` adalah label kain yang ikut terisi selama formulir ditulis.
+ * `gagal` berisi galat terakhir; labelnya tersentak sekali tiap kali isinya berganti.
+ */
+export default function AuthLayout({ children, title, subtitle, label, foto = '/foto/jahitan.webp', balik = false, bawah, gagal }) {
   const { pathname } = useLocation();
+  const panel = useRef(null);
+
+  useEffect(() => {
+    if (!gagal || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    panel.current.querySelector('.label-kain').animate(
+      { transform: ['none', 'translateX(-14px) rotate(-1.5deg)', 'translateX(10px) rotate(1deg)', 'translateX(-5px)', 'none'] },
+      { duration: 420, easing: 'ease-out' },
+    );
+  }, [gagal]);
+
   return (
-    <div className="auth" data-balik={balik || undefined}>
+    <div className="auth" data-balik={balik || undefined} style={{ '--jadi': label.terjahit }}>
       <main className="auth-isi">
         <Link to="/" className="auth-merek inline-flex min-h-11 items-center gap-3 self-start rounded-lg">
           <Inisial />
@@ -37,7 +55,7 @@ export default function AuthLayout({ children, title, subtitle, label, foto = '/
           {bawah && <p className="mt-6 text-sm text-slate-600">{bawah}</p>}
         </div>
       </main>
-      <div className="auth-panel" data-halaman={pathname}>
+      <div ref={panel} className="auth-panel" data-halaman={pathname}>
         <img src={foto} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <LabelJahit {...label} />
       </div>

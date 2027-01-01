@@ -61,10 +61,11 @@ export function ProtectedRoute({ children, allowedRoles = null }) {
  * Jika pengguna SUDAH login, cegah akses form login dan arahkan langsung ke dashboard sesuai role.
  */
 export function GuestRoute({ children }) {
-  const { user, isAuthenticated } = useAuthStore();
-  const token = storage.getToken();
+  const user = useAuthStore((s) => s.user);
+  // Hanya diperiksa saat dibuka. Yang baru saja masuk diantar oleh halamannya sendiri ke alamat tujuannya.
+  const [sudahMasuk] = useState(() => Boolean(storage.getToken()));
 
-  if (isAuthenticated || token) {
+  if (sudahMasuk) {
     if (user?.role === 'admin') {
       return <Navigate to="/admin/dashboard" replace />;
     }

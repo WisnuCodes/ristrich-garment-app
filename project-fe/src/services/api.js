@@ -37,7 +37,7 @@ api.interceptors.response.use(
         if (!isPublicPage) {
           storage.clearAuth();
           const redirect = encodeURIComponent(currentPath + window.location.search);
-          window.location.href = `/login?redirect=${redirect}`;
+          window.location.href = `/login?sesi=habis&redirect=${redirect}`;
         }
       } else if (res.status === 403) {
         // Akses ditolak (misal pelanggan mengakses rute admin)

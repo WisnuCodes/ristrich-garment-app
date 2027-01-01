@@ -1,0 +1,27 @@
+/* Kelim antara foto dan formulir. Terjahit sejalan dengan isian, memakai --jadi yang sama dengan label. */
+.auth-panel::before, .auth-panel::after { content: ''; position: absolute; z-index: 1; inset: auto 0 7px; border-top: 3px dashed rgb(248 250 252 / 0.75); pointer-events: none; }
+.auth-panel::after { border-color: #fbbf24; clip-path: inset(0 calc(100% - var(--jadi) * 100%) 0 0); }
+.auth-panel .label-kain { z-index: 2; }
+@media (min-width: 1024px) {
+  .auth-panel::before, .auth-panel::after { inset: 0 auto 0 9px; border-width: 0 0 0 3px; border-left-style: dashed; }
+  .auth-panel::after { clip-path: inset(calc(100% - var(--jadi) * 100%) 0 0 0); }
+  .auth[data-balik] :is(.auth-panel)::before, .auth[data-balik] :is(.auth-panel)::after { left: auto; right: 9px; }
+}
+
+/* Panjang kata sandi: satu jahitan untuk tiap karakter sampai batas minimalnya. */
+.sandi-panjang { display: flex; align-items: center; gap: 0.625rem; }
+.sandi-panjang > i { display: flex; flex: 1; max-width: 9rem; gap: 4px; }
+.sandi-panjang > i > b { flex: 1; height: 3px; border-radius: 2px; background: #cbd5e1; }
+.sandi-panjang > i > b[data-isi] { background: #d97706; }
+.sandi-panjang[data-cukup] > i > b { background: #047857; }
+.sandi-cocok { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 500; color: #047857; }
+.sandi-cocok > svg { font-size: 1.125rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-panel::after { transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .auth-panel .label-kain { animation: label-tempel 800ms cubic-bezier(0.16, 1, 0.3, 1) 160ms backwards; }
+  .sandi-panjang > i > b { transition: background-color 180ms; }
+  .sandi-panjang > i > b[data-isi] { animation: sandi-tusuk 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .sandi-cocok path { stroke-dasharray: 24; animation: tombol-cek 380ms cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+}
+@keyframes sandi-tusuk { from { transform: scaleX(0.2) translateY(-5px); } }

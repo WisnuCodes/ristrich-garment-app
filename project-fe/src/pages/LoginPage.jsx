@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import AuthLayout, { TautanAkun } from '../components/templates/AuthLayout';
+import AuthLayout, { jedaSapa, TautanAkun } from '../components/templates/AuthLayout';
 import Input from '../components/atoms/Input';
 import Button from '../components/atoms/Button';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
@@ -16,9 +16,12 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [localError, setLocalError] = useState(null);
+  const [nama, setNama] = useState(null);
+  const sesiHabis = !nama && searchParams.get('sesi') === 'habis' && 'Sesi Anda sudah berakhir. Masuk lagi untuk melanjutkan.';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (nama) return;
     setLocalError(null);
 
     if (!email.trim() || !password.trim()) {
@@ -29,6 +32,8 @@ export default function LoginPage() {
     try {
       const res = await login({ email: email.trim(), password });
       const user = res.data?.user;
+      setNama(user?.name || 'Anda');
+      await jedaSapa();
 
       if (redirect) {
         navigate(redirect);
@@ -50,15 +55,19 @@ export default function LoginPage() {
     <AuthLayout
       title="Masuk"
       subtitle="Lihat tahap jahit, tagihan, dan pengiriman pesanan Anda."
-      label={{ judul: 'Pesanan Anda', baris: email || 'Dijahit di Cimahi', terjahit: (/\S@\S/.test(email) + !!password.trim()) / 2 }}
+      gagal={localError}
+      label={nama
+        ? { judul: `Halo, ${nama.split(' ')[0]}`, baris: 'Membuka akun Anda', terjahit: 1 }
+        : { judul: 'Pesanan Anda', baris: email || 'Dijahit di Cimahi', terjahit: (/\S@\S/.test(email) + !!password.trim()) / 2 }}
       bawah={<>Belum punya akun? <TautanAkun to={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : '/register'}>Daftar</TautanAkun></>}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {localError ? <Pemberitahuan>{localError}</Pemberitahuan> : <Pemberitahuan sukses>{state?.pesan}</Pemberitahuan>}
+        <p role="status" className="sr-only">{nama && `Halo, ${nama}. Membuka akun Anda.`}</p>
+        {localError ? <Pemberitahuan>{localError}</Pemberitahuan> : sesiHabis ? <Pemberitahuan>{sesiHabis}</Pemberitahuan> : <Pemberitahuan sukses>{state?.pesan}</Pemberitahuan>}
         <Input label="Alamat email" name="email" type="email" autoComplete="email" placeholder="nama@instansi.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
         <Input label="Kata sandi" name="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         <p className="text-sm"><TautanAkun to="/lupa-sandi">Lupa kata sandi?</TautanAkun></p>
-        <Button type="submit" size="lg" loading={isLoading} className="w-full">Masuk</Button>
+        <Button type="submit" size="lg" loading={isLoading} berhasil={Boolean(nama)} className="w-full">Masuk</Button>
       </form>
     </AuthLayout>
   );
