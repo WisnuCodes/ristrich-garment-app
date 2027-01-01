@@ -52,3 +52,86 @@
     flex: 1 1 auto;
   }
 }
+
+/* Menu samping. Latar menu aktif bergeser dari letak menu sebelumnya (--dari). */
+.menu-admin { @apply relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-200/60 lg:min-h-10; }
+.menu-admin[aria-current] { @apply text-white hover:bg-transparent; isolation: isolate; }
+.menu-admin[aria-current]::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; @apply bg-slate-900; }
+.menu-admin[aria-current] > svg { @apply text-amber-400; }
+.menu-admin > svg { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Papan rel dashboard. Rel tiap stasiun bersambung menjadi satu batang. */
+.papan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 1.25rem; border-radius: 12px; background: #eceff2; }
+.papan-stasiun { container-type: inline-size; position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding-bottom: 0.5rem; }
+.papan-stasiun:hover, .papan-stasiun:focus-within { z-index: 1; }
+.papan-rel { position: relative; display: flex; justify-content: center; height: 7.25rem; }
+.papan-rel::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; @apply bg-slate-900; transform-origin: 0 50%; }
+.papan-baju { display: block; width: min(6.5rem, 52cqw); flex: 0 0 auto; border-radius: 8px; }
+.papan-baju + .papan-baju { margin-left: max(-3.75rem, -30cqw); }
+.papan-baju:is(:hover, :focus-visible) { z-index: 2; }
+.papan-gantung { position: relative; display: block; transform-origin: 50% 2px; }
+.papan-gantung > svg, .papan-kosong > svg { display: block; width: 100%; }
+.papan-kosong { width: min(6.5rem, 52cqw); opacity: 0.45; }
+.papan-label { position: absolute; z-index: 1; left: 50%; bottom: calc(0.25rem + var(--n) * 1.375rem); translate: -50% 0; padding: 1px 6px; border: 1px solid #94a3b8; border-radius: 4px; background: #fff; white-space: nowrap; font-size: 0.6875rem; line-height: 1rem; font-weight: 600; @apply text-slate-900; }
+.papan-label[data-nada='segera'] { @apply border-amber-500 bg-amber-300; }
+.papan-label[data-nada='telat'] { @apply border-rose-700 bg-rose-700 text-white; }
+.papan-rincian { position: absolute; z-index: 3; top: calc(100% + 0.25rem); left: 0.5rem; right: 0.5rem; padding: 0.625rem 0.75rem; border-radius: 8px; font-size: 0.75rem; line-height: 1.125rem; pointer-events: none; opacity: 0; @apply bg-slate-950 text-white; }
+.papan-baju:is(:hover, :focus-visible) > .papan-rincian { opacity: 1; }
+.papan-nama { display: block; margin: 0.5rem 0.5rem 0; padding: 0.5rem; border-radius: 8px; }
+.papan-nama:hover { @apply bg-white; }
+@media (min-width: 768px) { .papan { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1180px) { .papan { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+.admin-panel { display: flex; flex-direction: column; min-width: 0; padding: 0.75rem 1.25rem 1.25rem; border: 1px solid #e2e5e9; border-radius: 12px; }
+@media (max-width: 639px) { .admin-panel { padding-inline: 1rem; } }
+.panel-kepala { @apply flex min-h-11 flex-wrap items-center justify-between gap-x-3; }
+.panel-kepala > a { margin-right: -0.75rem; }
+.tugas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-block: 0.75rem; }
+
+.beban { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin-top: 1rem; }
+.beban > li { display: flex; flex-direction: column; }
+.beban-bidang { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.25rem; min-height: 9rem; border-bottom: 1px solid #94a3b8; }
+.beban-bidang > i { width: 100%; max-width: 2.25rem; height: calc(var(--tinggi) * (100% - 1.5rem)); min-height: 3px; border-radius: 3px 3px 0 0; background: #b45309; transform-origin: 50% 100%; }
+.beban[data-kosong] .beban-bidang { min-height: 1rem; }
+.beban-hari { display: block; padding-top: 0.5rem; text-align: center; font-size: 0.75rem; line-height: 1.125rem; }
+
+.angka-usaha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid #e2e5e9; border-radius: 12px; background: #e2e5e9; }
+.angka-usaha > div { padding: 1rem 1.25rem; background: #fff; }
+@media (min-width: 900px) { .angka-usaha { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.sisa-stok { display: block; height: 6px; margin-block: 0.5rem 0.375rem; overflow: hidden; border-radius: 3px; background: #e2e8f0; }
+.sisa-stok > i { display: block; height: 100%; border-radius: inherit; background: #b45309; transform: scaleX(var(--isi)); transform-origin: 0 50%; }
+
+.baris-pesanan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding-block: 0.875rem; }
+.baris-pesanan > :is(td:nth-child(2), td:nth-child(3)) { width: 100%; }
+@media (min-width: 768px) {
+  .baris-pesanan { display: table-row; }
+  .baris-pesanan > td { padding: 0.75rem 1rem 0.75rem 0; vertical-align: middle; }
+  .baris-pesanan > :is(td:nth-child(2), td:nth-child(3)) { width: auto; }
+  .baris-pesanan:hover { @apply bg-slate-50; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-admin[aria-current]::before { animation: menu-geser 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .menu-admin:hover > svg { transform: translateX(2px); }
+  .admin-lembar > * { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .admin-panel { animation: admin-naik 520ms cubic-bezier(0.16, 1, 0.3, 1) calc(160ms + var(--i) * 80ms) backwards; }
+  .tugas { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) calc(320ms + var(--i) * 60ms) backwards; }
+  .papan-rel::before { animation: papan-batang 600ms cubic-bezier(0.65, 0, 0.2, 1) backwards; }
+  .papan-gantung { animation: papan-masuk 1100ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--i) * 80ms) backwards; }
+  .papan-baju:is(:hover, :focus-visible) > .papan-gantung > svg { transform-origin: 50% 2px; animation: rel-goyang 900ms ease-in-out; }
+  .papan-rincian { transition: opacity 140ms; }
+  .beban-bidang > i { animation: beban-tumbuh 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(400ms + var(--i) * 60ms) backwards; }
+  .sisa-stok > i { animation: stok-isi 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(480ms + var(--i) * 70ms) backwards; }
+}
+@keyframes menu-geser { from { transform: translateY(var(--dari, 0)); } }
+@keyframes admin-naik { from { opacity: 0; transform: translateY(12px); } }
+@keyframes papan-batang { from { transform: scaleX(0); } }
+@keyframes papan-masuk {
+  from { opacity: 0; transform: translateX(-6rem) rotate(10deg); }
+  45% { opacity: 1; transform: translateX(0) rotate(-7deg); }
+  65% { transform: rotate(4deg); }
+  83% { transform: rotate(-1.5deg); }
+}
+@keyframes beban-tumbuh { from { transform: scaleY(0); } }
+@keyframes stok-isi { from { transform: scaleX(0); } }

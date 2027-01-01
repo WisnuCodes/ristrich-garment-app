@@ -23,12 +23,7 @@ class KalenderController extends Controller
         $awal = Carbon::createFromFormat('!Y-m', $bulan);
 
         $pesanan = Pemesanan::with('user:id,name')->where('status_pemesanan', '!=', 'Dibatalkan')->orderBy('target_selesai')->orderBy('id');
-        $ringkas = fn (Pemesanan $p) => [
-            ...$p->only(['id', 'kode_resi', 'kategori_pakaian', 'total_pcs', 'status_pemesanan']),
-            'pelanggan'      => $p->user?->name,
-            'target_selesai' => $p->target_selesai->toDateString(),
-            'terlambat'      => $p->status_pemesanan !== 'Selesai' && $p->target_selesai->toDateString() < $hariIni,
-        ];
+        $ringkas = fn (Pemesanan $p) => $p->ringkas();
 
         return $this->successResponse([
             'hari_ini'  => $hariIni,

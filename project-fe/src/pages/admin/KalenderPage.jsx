@@ -6,7 +6,7 @@ import AdminButton from '../../components/atoms/AdminButton';
 import Spinner from '../../components/atoms/Spinner';
 import StatusBadge from '../../components/molecules/StatusBadge';
 import { pesananService } from '../../services/pesananService';
-import { formatTanggal, hariJakarta } from '../../utils/formatters';
+import { formatTanggal, hariJakarta, selisihHari } from '../../utils/formatters';
 
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const MUAT = 3;
@@ -15,7 +15,7 @@ const geser = (bulan, n) => {
   const [tahun, b] = bulan.split('-').map(Number);
   return new Date(Date.UTC(tahun, b - 1 + n, 1)).toISOString().slice(0, 7);
 };
-const telat = (p, hariIni) => Math.round((Date.parse(hariIni) - Date.parse(p.target_selesai)) / 86400000);
+const telat = (p, hariIni) => selisihHari(p.target_selesai, hariIni);
 
 function Kartu({ p }) {
   const warna = p.terlambat ? 'border-rose-700 bg-rose-50 hover:bg-rose-100'

@@ -13,7 +13,7 @@ export default function PesananPage() {
 
   const [params] = useSearchParams();
   const cari = params.get('cari') || '';
-  const [filters, setFilters] = useState({ status: 'Semua', search: cari, dari: '', sampai: '', page: 1 });
+  const [filters, setFilters] = useState({ status: params.get('status') || 'Semua', search: cari, dari: '', sampai: '', page: 1 });
   const [total, setTotal] = useState(null);
   const [lastPage, setLastPage] = useState(1);
   const [revision, setRevision] = useState(0);

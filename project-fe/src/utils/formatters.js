@@ -144,3 +144,6 @@ export const hariJakarta = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'A
 export function namaBulan(bulan, bentuk = 'long') {
   return formatTanggal(`${bulan}-01`, { month: bentuk, ...(bentuk === 'long' && { year: 'numeric' }) });
 }
+
+/** Jumlah hari dari `dari` ke `ke`, keduanya YYYY-MM-DD. Negatif bila `ke` sudah lewat. */
+export const selisihHari = (dari, ke) => Math.round((Date.parse(ke) - Date.parse(dari)) / 86400000);

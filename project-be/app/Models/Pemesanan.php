@@ -101,6 +101,22 @@ class Pemesanan extends Model
     }
 
     /**
+     * Data singkat untuk kalender dan papan dashboard. Hari ini memakai tanggal di workshop.
+     */
+    public function ringkas(): array
+    {
+        $target = $this->target_selesai?->toDateString();
+
+        return [
+            ...$this->only(['id', 'kode_resi', 'kategori_pakaian', 'warna_kain', 'total_pcs', 'status_pemesanan', 'metode_pengiriman']),
+            'pelanggan'      => $this->user?->name,
+            'target_selesai' => $target,
+            'terlambat'      => $target && $this->status_pemesanan !== 'Selesai' && $target < now('Asia/Jakarta')->toDateString(),
+            'created_at'     => $this->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
      * Produksi selesai dan, untuk pesanan kirim, paketnya sudah berangkat.
      */
     public function sudahDiTangan(): bool

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PesananResource;
+use App\Models\KlaimGaransi;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
 use App\Models\User;
@@ -60,7 +61,18 @@ class DashboardController extends Controller
             ->take(6)
             ->get();
 
+        // Pesanan yang masih dikerjakan, ditambah yang sudah selesai tetapi belum dikirim atau diambil.
+        $papan = Pemesanan::with('user:id,name')
+            ->where(fn ($q) => $q
+                ->whereNotIn('status_pemesanan', ['Selesai', 'Dibatalkan'])
+                ->orWhere(fn ($q) => $q->where('status_pemesanan', 'Selesai')->whereNull('dikirim_tanggal')->whereNull('diterima_tanggal')))
+            ->orderByRaw('target_selesai is null')->orderBy('target_selesai')->orderBy('id')
+            ->get()->map(fn (Pemesanan $p) => $p->ringkas());
+
         return $this->successResponse([
+            'hari_ini'           => now('Asia/Jakarta')->toDateString(),
+            'papan'              => $papan,
+            'garansi_menunggu'   => KlaimGaransi::where('status', KlaimGaransi::DIPERIKSA)->count(),
             'total_pesanan'      => $totalPesanan,
             'pesanan_aktif'      => $pesananAktif,
             'pesanan_selesai'    => $pesananSelesai,

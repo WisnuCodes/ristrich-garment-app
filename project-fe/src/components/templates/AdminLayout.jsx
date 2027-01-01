@@ -11,23 +11,67 @@ import MenuAkun from '../organisms/MenuAkun';
 import Hitungan from '../atoms/Hitungan';
 import { useKabarStore } from '../../stores/kabarStore';
 
+const MENU = [
+  ['Produksi', [
+    ['dashboard', 'Dashboard', IkonDasbor],
+    ['pesanan', 'Pesanan', IkonNota],
+    ['kalender', 'Kalender', IkonKalender],
+    ['stok', 'Stok bahan', IkonKain],
+  ]],
+  ['Pelanggan', [
+    ['chat', 'Chat pelanggan', IkonChat],
+    ['garansi', 'Garansi', IkonPerisai],
+    ['ulasan', 'Ulasan', IkonUlasan],
+    ['pelanggan', 'Data pelanggan', IkonOrang],
+  ]],
+  ['Usaha', [
+    ['laporan', 'Laporan', IkonGrafik],
+    ['konten', 'Konten situs', IkonFoto],
+  ]],
+];
+
+// Tiap halaman memasang layoutnya sendiri, jadi letak menu sebelumnya disimpan di luar komponen.
+let letakLama = null;
+
+function MenuAdmin({ aktif, saatPilih }) {
+  const nav = React.useRef(null);
+  const chatBelumDibaca = useKabarStore((s) => s.chatBelumDibaca);
+
+  React.useLayoutEffect(() => {
+    const tautan = nav.current.querySelector('[aria-current]');
+    if (!tautan?.offsetParent) return;
+    if (letakLama !== null && letakLama !== tautan.offsetTop) tautan.style.setProperty('--dari', `${letakLama - tautan.offsetTop}px`);
+    letakLama = tautan.offsetTop;
+  }, [aktif]);
+
+  return (
+    <nav ref={nav} aria-label="Menu admin" className="relative space-y-5 pt-4">
+      {MENU.map(([kelompok, isi]) => (
+        <div key={kelompok}>
+          <p id={`menu-${kelompok}`} className="px-3 pb-1 text-xs font-medium text-slate-600">{kelompok}</p>
+          <ul aria-labelledby={`menu-${kelompok}`} className="space-y-0.5">
+            {isi.map(([key, label, Ikon]) => {
+              const jumlah = key === 'chat' ? chatBelumDibaca : 0;
+              return (
+                <li key={key}>
+                  <Link to={`/admin/${key}`} onClick={saatPilih} aria-current={aktif === key ? 'page' : undefined} className="menu-admin">
+                    <Ikon fontSize="small" />{label}
+                    <Hitungan jumlah={jumlah} className="ml-auto" />
+                    {jumlah > 0 && <span className="sr-only">{jumlah} pesan belum dibaca</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
 export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashboard Administrator' }) {
   const { isLoading } = useAuth();
   const [open, setOpen] = React.useState(false);
-  const chatBelumDibaca = useKabarStore((s) => s.chatBelumDibaca);
-
-  const menuItems = [
-    { key: 'dashboard', label: 'Dashboard', path: '/admin/dashboard', icon: <IkonDasbor fontSize="small" /> },
-    { key: 'pesanan', label: 'Pesanan', path: '/admin/pesanan', icon: <IkonNota fontSize="small" /> },
-    { key: 'kalender', label: 'Kalender', path: '/admin/kalender', icon: <IkonKalender fontSize="small" /> },
-    { key: 'laporan', label: 'Laporan', path: '/admin/laporan', icon: <IkonGrafik fontSize="small" /> },
-    { key: 'chat', label: 'Chat pelanggan', path: '/admin/chat', icon: <IkonChat fontSize="small" />, jumlah: chatBelumDibaca },
-    { key: 'garansi', label: 'Garansi', path: '/admin/garansi', icon: <IkonPerisai fontSize="small" /> },
-    { key: 'ulasan', label: 'Ulasan', path: '/admin/ulasan', icon: <IkonUlasan fontSize="small" /> },
-    { key: 'stok', label: 'Stok bahan', path: '/admin/stok', icon: <IkonKain fontSize="small" /> },
-    { key: 'pelanggan', label: 'Pelanggan', path: '/admin/pelanggan', icon: <IkonOrang fontSize="small" /> },
-    { key: 'konten', label: 'Konten situs', path: '/admin/konten', icon: <IkonFoto fontSize="small" /> },
-  ];
 
   if (isLoading) {
     return (
@@ -39,17 +83,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
 
   const navigation = (
     <div className="flex flex-col h-full overflow-y-auto px-3 pb-3">
-      <nav aria-label="Menu admin" className="space-y-1 pt-5">
-        {menuItems.map(item => (
-          <Link key={item.key} to={item.path} onClick={() => setOpen(false)}
-            aria-current={activeTab === item.key ? 'page' : undefined}
-            className="flex items-center gap-3 min-h-11 px-3 rounded-lg font-medium text-sm text-slate-600 hover:bg-slate-100 aria-[current=page]:bg-slate-900 aria-[current=page]:text-white aria-[current=page]:[&>svg]:text-amber-400">
-            {item.icon}{item.label}
-            <Hitungan jumlah={item.jumlah} className="ml-auto" />
-            {item.jumlah > 0 && <span className="sr-only">{item.jumlah} pesan belum dibaca</span>}
-          </Link>
-        ))}
-      </nav>
+      <MenuAdmin aktif={activeTab} saatPilih={() => setOpen(false)} />
       <div className="mt-auto pt-8 text-sm">
         <Link to="/" className="flex gap-3 items-center min-h-11 px-3 rounded-lg font-medium hover:bg-slate-100">
           <IkonPanahKiri fontSize="small" /> Lihat situs
@@ -82,7 +116,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
             {navigation}
           </div>
         </Drawer>
-        <main className="min-w-0 flex-1 bg-white border border-[#e8eaec] rounded-[16px] overflow-y-auto p-4 sm:p-6 xl:p-8">
+        <main className="admin-lembar min-w-0 flex-1 bg-white border border-[#e8eaec] rounded-[16px] overflow-y-auto p-4 sm:p-6 xl:p-8">
           {children}
         </main>
       </div>
