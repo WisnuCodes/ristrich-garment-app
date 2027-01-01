@@ -60,6 +60,27 @@
 .menu-admin[aria-current] > svg { @apply text-amber-400; }
 .menu-admin > svg { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 
+/* Grup menu. Tiap baris setinggi --baris, jadi benang dan jarum cukup dihitung dari nomor urutnya. */
+.menu-grup { --baris: 2.875rem; }
+@media (min-width: 1024px) { .menu-grup { --baris: 2.5rem; } }
+.menu-kepala { @apply w-full text-left font-semibold text-slate-900; }
+.menu-ringkas { display: flex; flex: 1; align-items: center; justify-content: flex-end; }
+.menu-grup[data-buka] .menu-ringkas { opacity: 0; }
+.menu-grup:not([data-buka]) > .menu-kepala[data-di-sini] { @apply bg-slate-200/70; }
+.menu-grup:not([data-buka]) > .menu-kepala[data-di-sini] > svg:first-child { color: #b45309; }
+.admin-frame nav .menu-panah { font-size: 17px; @apply text-slate-600; }
+.menu-grup[data-buka] .menu-panah { rotate: 180deg; }
+.menu-lipat { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.menu-grup[data-buka] > .menu-lipat { grid-template-rows: 1fr; visibility: visible; }
+.menu-anak { position: relative; min-height: 0; overflow: hidden; }
+.menu-anak > li:not(.menu-benang) { height: var(--baris); padding: 1px 0 1px 2.25rem; }
+.menu-anak .menu-admin { min-height: 0; height: 100%; }
+.admin-frame .menu-anak .menu-admin:focus-visible { outline-offset: -2px; }
+.menu-anak::before, .menu-benang > i { content: ''; position: absolute; left: calc(1.375rem - 1px); top: 0; bottom: calc(var(--baris) / 2); border-left: 2px dashed #cbd5e1; }
+.menu-benang > i { bottom: 0; border-color: #d97706; background: #f9fbfc; clip-path: inset(0 0 calc(100% - (var(--n) + 0.5) * var(--baris)) 0); }
+.menu-benang > b { position: absolute; left: calc(1.375rem - 9px); top: calc((var(--n) + 0.5) * var(--baris) - 7px); line-height: 0; @apply text-slate-950; }
+.admin-frame nav .menu-benang svg { font-size: 18px; rotate: 180deg; }
+
 /* Papan rel dashboard. Rel tiap stasiun bersambung menjadi satu batang. */
 .papan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 1.25rem; border-radius: 12px; background: #eceff2; }
 .papan-stasiun { container-type: inline-size; position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding-bottom: 0.5rem; }
@@ -131,7 +152,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .menu-admin[aria-current]::before { animation: menu-geser 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-  .menu-admin:hover > svg { transform: translateX(2px); }
+  .menu-admin:hover > svg:not(.menu-panah) { transform: translateX(2px); }
+  .menu-panah { transition: rotate 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .menu-ringkas { transition: opacity 180ms; }
+  .menu-lipat { transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), visibility 280ms; }
+  .menu-anak > li:not(.menu-benang) > .menu-admin { transition: translate 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms; }
+  .menu-grup:not([data-buka]) .menu-anak > li > .menu-admin { translate: 0 -0.5rem; opacity: 0; }
+  .menu-benang > i { animation: menu-benang 420ms cubic-bezier(0.65, 0, 0.2, 1) backwards; }
+  .menu-benang > b { animation: menu-jarum 420ms cubic-bezier(0.65, 0, 0.2, 1) backwards; }
   .admin-lembar > * { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .admin-panel { animation: admin-naik 520ms cubic-bezier(0.16, 1, 0.3, 1) calc(160ms + var(--i) * 80ms) backwards; }
   .tugas { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) calc(320ms + var(--i) * 60ms) backwards; }
@@ -141,6 +169,8 @@
   .papan-rincian { transition: opacity 140ms; }
   .beban-bidang > i { animation: beban-tumbuh 640ms cubic-bezier(0.22, 1, 0.36, 1) calc(400ms + var(--i) * 60ms) backwards; }
 }
+@keyframes menu-benang { from { clip-path: inset(0 0 calc(100% - (var(--dari-n) + 0.5) * var(--baris)) 0); } }
+@keyframes menu-jarum { from { translate: 0 calc((var(--dari-n) - var(--n)) * var(--baris)); } }
 @keyframes menu-geser { from { transform: translateY(var(--dari, 0)); } }
 @keyframes admin-naik { from { opacity: 0; transform: translateY(12px); } }
 @keyframes papan-batang { from { transform: scaleX(0); } }
