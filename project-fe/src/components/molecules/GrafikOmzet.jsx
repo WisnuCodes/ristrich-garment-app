@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
 import { formatRupiah } from '../../constants/orderOptions';
-import { namaBulan } from '../../utils/formatters';
+import { formatNumber, namaBulan } from '../../utils/formatters';
+import { IkonJarum } from '../atoms/ikon';
 
-const TINGGI = 260;
-const TEPI = { atas: 28, kanan: 20, bawah: 30, kiri: 58 };
 const ringkas = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
+const SERI = [['omzet', 'Omzet'], ['uang_masuk', 'Uang masuk']];
 
 /** Jarak antar garis sumbu dibulatkan ke 1, 2, 2,5, atau 5 kali pangkat sepuluh. */
 function langkahSumbu(maks) {
@@ -13,83 +12,69 @@ function langkahSumbu(maks) {
   return pangkat * [1, 2, 2.5, 5, 10].find((k) => k * pangkat >= kasar);
 }
 
-/** Garis omzet per bulan, tergambar dari kiri ke kanan. Angka lengkapnya ada di tabel halaman laporan. */
-export default function GrafikOmzet({ data }) {
-  const wadah = useRef(null);
-  const [lebar, setLebar] = useState(0);
-  const [pilih, setPilih] = useState(null);
-
-  useEffect(() => {
-    const amati = new ResizeObserver(([e]) => setLebar(e.contentRect.width));
-    amati.observe(wadah.current);
-    return () => amati.disconnect();
-  }, []);
-
-  const langkah = langkahSumbu(Math.max(...data.map((d) => d.omzet)));
+/**
+ * Omzet dan uang masuk tiap bulan dalam satu tahun. Bulan yang belum tiba tetap punya tempat, dan jarum
+ * di bawahnya berhenti di bulan terakhir. `pilih` dipegang halaman supaya baris tabelnya ikut menyala.
+ */
+export default function GrafikOmzet({ data, pilih, onPilih, children }) {
+  const maks = Math.max(...data.flatMap((d) => [d.omzet, d.uang_masuk]));
+  const langkah = maks > 0 ? langkahSumbu(maks) : 0;
+  const garis = langkah && Math.ceil(maks / langkah);
   const puncak = data.reduce((a, d, i) => (d.omzet > data[a].omzet ? i : a), 0);
-  const garis = Math.ceil(data[puncak].omzet / langkah);
-  const bidang = TINGGI - TEPI.atas - TEPI.bawah;
-  const dasar = TINGGI - TEPI.bawah;
-  const x = (i) => TEPI.kiri + ((i + 0.5) * (lebar - TEPI.kiri - TEPI.kanan)) / 12;
-  const y = (n) => dasar - (n / (garis * langkah)) * bidang;
-  const jalur = data.map((d, i) => `${i ? 'L' : 'M'}${x(i)} ${y(d.omzet)}`).join('');
-  const aktif = data[pilih];
+  const tampil = pilih ?? puncak;
+  const baca = data[tampil];
 
-  const tunjuk = (e) => {
-    const { left } = wadah.current.getBoundingClientRect();
-    const i = Math.round(((e.clientX - left - TEPI.kiri) * 12) / (lebar - TEPI.kiri - TEPI.kanan) - 0.5);
-    setPilih(Math.min(data.length - 1, Math.max(0, i)));
-  };
   const tombol = (e) => {
     const geser = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!geser) return;
     e.preventDefault();
-    setPilih((i) => Math.min(data.length - 1, Math.max(0, (i ?? data.length - 1) + geser)));
+    onPilih(Math.min(data.length - 1, Math.max(0, tampil + (pilih === null ? 0 : geser))));
   };
 
   return (
-    <div ref={wadah} tabIndex={0} role="group" aria-label="Grafik omzet per bulan. Tekan panah kiri atau kanan untuk membaca tiap bulan."
-      onPointerMove={tunjuk} onPointerDown={tunjuk} onPointerLeave={() => setPilih(null)} onKeyDown={tombol} onBlur={() => setPilih(null)}
-      className="relative touch-pan-y rounded-lg" style={{ height: TINGGI }}>
-      {lebar > 0 && (
-        <>
-          <svg aria-hidden="true" width={lebar} height={TINGGI} className="absolute inset-0">
-            {Array.from({ length: garis + 1 }, (_, i) => (
-              <g key={i}>
-                <line x1={TEPI.kiri} x2={lebar - TEPI.kanan} y1={y(i * langkah)} y2={y(i * langkah)} stroke={i ? '#e8eaec' : '#94a3b8'} />
-                <text x={TEPI.kiri - 10} y={y(i * langkah) + 4} textAnchor="end" className="fill-slate-600 text-xs tabular-nums">{ringkas.format(i * langkah)}</text>
-              </g>
-            ))}
-            {Array.from({ length: 12 }, (_, i) => (lebar > 520 || i % 2 === 0) && (
-              <text key={i} x={x(i)} y={TINGGI - 8} textAnchor="middle" className={`text-xs ${i === pilih ? 'fill-slate-950 font-semibold' : 'fill-slate-600'}`}>
-                {namaBulan(`${data[0].bulan.slice(0, 5)}${String(i + 1).padStart(2, '0')}`, 'short')}
-              </text>
-            ))}
-            {aktif && <line x1={x(pilih)} x2={x(pilih)} y1={TEPI.atas} y2={dasar} stroke="#64748b" />}
-          </svg>
-          <svg aria-hidden="true" width={lebar} height={TINGGI} className="grafik-gambar absolute inset-0" fill="none">
-            <path d={`${jalur}L${x(data.length - 1)} ${dasar}L${x(0)} ${dasar}z`} fill="#b45309" fillOpacity="0.1" />
-            <path d={jalur} stroke="#b45309" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-            {[...new Set([puncak, data.length - 1, pilih ?? puncak])].map((i) => (
-              <circle key={i} cx={x(i)} cy={y(data[i].omzet)} r={i === pilih ? 6 : 4.5} fill="#b45309" stroke="#fff" strokeWidth="2" />
-            ))}
-            {!aktif && (
-              <text x={x(puncak)} y={y(data[puncak].omzet) - 12} textAnchor={puncak === 0 ? 'start' : puncak === 11 ? 'end' : 'middle'} className="fill-slate-950 text-xs font-semibold">
-                Rp {ringkas.format(data[puncak].omzet)}
-              </text>
-            )}
-          </svg>
-        </>
-      )}
-      <div aria-live="polite">
-        {aktif && (
-          <div className="pointer-events-none absolute top-0 z-10 w-44 rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-white"
-            style={{ left: Math.min(lebar - 176, Math.max(0, x(pilih) > lebar / 2 ? x(pilih) - 188 : x(pilih) + 12)) }}>
-            <p className="text-slate-300">{namaBulan(aktif.bulan)}</p>
-            <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatRupiah(aktif.omzet)}</p>
-            <p className="mt-0.5 tabular-nums text-slate-300">{aktif.pesanan} pesanan, {aktif.pcs.toLocaleString('id-ID')} pcs</p>
-          </div>
+    <div className="grafik">
+      <div className="grafik-baca">
+        {maks > 0 && (
+          <p aria-live="polite" className="min-w-0 text-sm text-slate-700">
+            <strong className="block text-lg font-semibold text-slate-950">{namaBulan(baca.bulan)}</strong>
+            {pilih === null && baca.omzet ? 'Omzet tertinggi' : `${formatNumber(baca.pesanan)} pesanan, ${formatNumber(baca.pcs)} pcs`}
+          </p>
         )}
+        <dl className="grafik-nilai">
+          {SERI.map(([kunci, nama]) => (
+            <div key={kunci}>
+              <dt><i aria-hidden="true" data-seri={kunci} />{nama}</dt>
+              {maks > 0 && <dd>{formatRupiah(baca[kunci])}</dd>}
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div tabIndex={maks > 0 ? 0 : undefined} role="group" aria-label="Grafik omzet dan uang masuk per bulan. Tekan panah kiri atau kanan untuk membaca tiap bulan. Angka lengkapnya ada di tabel."
+        onKeyDown={maks > 0 ? tombol : undefined} onBlur={() => onPilih(null)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && onPilih(null)} className="grafik-lembar">
+        <div aria-hidden="true" className="grafik-sumbu">
+          {garis > 0 && Array.from({ length: garis + 1 }, (_, i) => (
+            <span key={i} style={{ bottom: `${(i / garis) * 100}%` }}>{ringkas.format(i * langkah)}</span>
+          ))}
+        </div>
+        <div aria-hidden="true" className="grafik-bidang">
+          {Array.from({ length: 12 }, (_, i) => {
+            const d = data[i];
+            const sorot = d && maks > 0 ? () => onPilih(i) : undefined;
+            const nama = namaBulan(`${data[0].bulan.slice(0, 5)}${String(i + 1).padStart(2, '0')}`, 'short');
+            return (
+              <div key={i} className="grafik-bulan" data-pilih={i === pilih || undefined} data-nanti={!d || undefined} style={{ '--i': i }} onPointerEnter={sorot} onPointerDown={sorot}>
+                <div className="grafik-batang">
+                  {d && SERI.map(([kunci]) => <i key={kunci} data-seri={kunci} style={{ height: d[kunci] ? `max(2px, ${(d[kunci] / (langkah * garis)) * 100}%)` : 0 }} />)}
+                </div>
+                <span>{nama[0]}<span className="grafik-sisa">{nama.slice(1)}</span></span>
+              </div>
+            );
+          })}
+          <div className="grafik-benang" style={{ '--p': data.length / 12 }}><span><IkonJarum /></span></div>
+        </div>
+        {children && <div className="grafik-pesan">{children}</div>}
       </div>
     </div>
   );
