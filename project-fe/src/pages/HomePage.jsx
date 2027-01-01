@@ -94,31 +94,27 @@ export default function HomePage() {
         </section>
       )}
 
-      <section aria-labelledby="pengadaan-title" className="overflow-clip bg-white pb-20 lg:pb-28">
-        <div className={WADAH}>
-          <h2 id="pengadaan-title" className={JUDUL}><Kata>Siap untuk pengadaan instansi</Kata></h2>
-          <BerkasPengadaan produk={produk} jenis={jenis} warna={warna} />
-          <div className="mt-20 empty:hidden lg:mt-28"><UlasanBeranda /></div>
-        </div>
-      </section>
+      <BerkasPengadaan produk={produk} jenis={jenis} warna={warna} />
+
+      <UlasanBeranda />
 
       <section aria-labelledby="faq-title" className="bg-slate-100 py-20 lg:py-28">
         <div className={`${WADAH} grid gap-10 lg:grid-cols-12 lg:gap-16`}>
           <div className="self-start lg:sticky lg:top-28 lg:col-span-4">
-            <h2 id="faq-title" className={`${JUDUL} lg:!text-4xl`}><Kata>Sebelum Anda pesan</Kata></h2>
+            <h2 id="faq-title" className={JUDUL}><Kata>Sebelum Anda pesan</Kata></h2>
             <a href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pengadaan seragam')} target="_blank" rel="noopener noreferrer" className={`${TAUTAN} mt-4`}>
               <IkonWhatsApp sx={{ fontSize: 20, color: '#15803d' }} aria-hidden="true" />
               Tanya admin di WhatsApp
             </a>
           </div>
-          <div className="space-y-3 lg:col-span-8">
+          <div className="lg:col-span-8">
             {FAQ_LIST.map(({ q, a }) => (
-              <details key={q} name="tanya-jawab" className="tanya muncul group rounded-lg bg-white">
-                <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-4 rounded-lg px-5 py-4 text-base font-semibold text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 lg:text-lg">
+              <details key={q} name="tanya-jawab" className="tanya tanya-baris group">
+                <summary className="flex min-h-20 cursor-pointer items-center justify-between gap-6 rounded-lg py-5 font-display text-lg font-bold leading-snug tracking-tight text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 lg:text-2xl">
                   {q}
                   <IkonSudutBawah aria-hidden="true" className="shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
                 </summary>
-                <p className="max-w-2xl px-5 pb-6 text-base leading-relaxed text-slate-800">{a}</p>
+                <p className="max-w-2xl pb-8 text-base leading-relaxed text-slate-800 lg:text-lg">{a}</p>
               </details>
             ))}
           </div>

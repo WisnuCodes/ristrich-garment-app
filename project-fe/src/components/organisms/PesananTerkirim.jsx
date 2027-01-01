@@ -38,7 +38,7 @@ export default function PesananTerkirim({ items }) {
     <div className="kirim mt-10 lg:mt-12" style={{ '--arah': arah }}>
       <p aria-live="polite" className="sr-only">{lalu !== null && `${item.judul}, ${kini + 1} dari ${items.length}`}</p>
       <div data-kartu-foto className="grid lg:grid-cols-12">
-        <div className="kirim-bingkai relative col-start-1 row-start-1 h-80 overflow-clip rounded-lg bg-slate-200 sm:h-[28rem] lg:col-end-10 lg:h-auto lg:min-h-[clamp(26rem,64vh,38rem)]"
+        <div className="kirim-bingkai relative col-start-1 row-start-1 h-80 overflow-clip rounded-lg bg-slate-200 sm:h-[28rem] lg:col-end-10 lg:h-auto lg:min-h-[clamp(28rem,74vh,46rem)]"
           onTouchStart={(e) => { sentuh.current = [e.touches[0].clientX, e.touches[0].clientY]; }} onTouchEnd={items.length > 1 ? lepas : undefined}>
           <TautanPortofolio key={item.id} item={item} aria-label={`Lihat detail ${item.judul}`} data-ganti={lalu !== null || undefined}
             className="kirim-foto absolute inset-0 z-10 block overflow-clip focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-blue-700">
@@ -47,7 +47,7 @@ export default function PesananTerkirim({ items }) {
           {sebelumnya && <img key={`lalu-${kini}`} src={sebelumnya.gambar_url} alt="" className="kirim-lalu absolute inset-0 h-full w-full object-cover" />}
           {sebelumnya && <span key={`jahit-${kini}`} aria-hidden="true" className="kirim-jahit" />}
           {items.length > 1 && (
-            <div className="absolute bottom-14 left-4 z-20 flex gap-2 lg:bottom-4">
+            <div className="kirim-tombol absolute bottom-14 left-4 z-20 flex gap-2 lg:bottom-6">
               <button type="button" aria-label="Pesanan sebelumnya" onClick={() => pilih(kini - 1, -1)} className="tombol tombol-secondary tombol-lg tombol-ikon"><IkonPanahKiri /></button>
               <button type="button" aria-label="Pesanan berikutnya" onClick={() => pilih(kini + 1, 1)} className="tombol tombol-secondary tombol-lg tombol-ikon"><IkonPanahKanan /></button>
             </div>

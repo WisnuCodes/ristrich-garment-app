@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Kata from '../atoms/Kata';
 import Busana from '../molecules/Busana';
 import { IkonWhatsApp } from '../atoms/ikon';
 import { waLink } from '../../constants/kontak';
+import { useGulir } from '../../hooks/useGulir';
 
 const LANGKAH = [
   { judul: 'PO atau SPK disepakati', isi: 'Jenis, jumlah per ukuran, harga, dan jadwal ditulis di surat perintah kerja, lalu ditandatangani kedua pihak.', dibayar: 0 },
@@ -31,9 +33,32 @@ function Paraf({ nama, d }) {
   );
 }
 
-/** Lima langkah pengadaan. Langkah yang dipilih menarik dokumennya keluar dari map. */
+/** Jarak scroll untuk satu langkah, dalam bagian tinggi layar. Sama dengan --langkah di index.css. */
+const JARAK = 0.5;
+
+/** Lima langkah pengadaan. Langkah yang dipilih menarik dokumennya keluar dari map. Di layar lebar, scroll yang memilih langkahnya. */
 export default function BerkasPengadaan({ produk, jenis, warna }) {
   const [aktif, setAktif] = useState(0);
+  const gulir = useGulir('(min-width: 1024px) and (min-height: 40rem)');
+  const bagian = useRef(null);
+
+  const mulai = () => bagian.current.getBoundingClientRect().top - parseFloat(getComputedStyle(bagian.current.firstElementChild).top);
+
+  useEffect(() => {
+    if (!gulir) return undefined;
+    const ikuti = () => setAktif(Math.min(LANGKAH.length - 1, Math.max(0, Math.floor(-mulai() / (window.innerHeight * JARAK)))));
+    ikuti();
+    window.addEventListener('scroll', ikuti, { passive: true });
+    window.addEventListener('resize', ikuti);
+    return () => {
+      window.removeEventListener('scroll', ikuti);
+      window.removeEventListener('resize', ikuti);
+    };
+  }, [gulir]);
+
+  const pilih = (i) => (gulir
+    ? window.scrollBy({ top: mulai() + (i + 0.5) * window.innerHeight * JARAK, behavior: 'smooth' })
+    : setAktif(i));
   const dibayar = LANGKAH[aktif].dibayar;
   const pakaian = produk?.nama_layanan || 'Seragam';
 
@@ -72,52 +97,55 @@ export default function BerkasPengadaan({ produk, jenis, warna }) {
   ];
 
   return (
-    <div className="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-12">
-      <div className="lg:col-span-5 lg:self-center">
-        <ol>
-          {LANGKAH.map(({ judul, isi }, i) => (
-            <li key={judul} data-lewat={i < aktif || undefined} data-kini={i === aktif || undefined} className="berkas-langkah relative pl-9 lg:pl-11">
-              <h3>
-                <button type="button" aria-expanded={i === aktif} aria-controls={`berkas-${i}`} onClick={() => setAktif(i)}
-                  className="block min-h-12 w-full rounded-lg py-2.5 text-left font-display text-lg font-bold leading-snug tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 lg:text-xl">
-                  {judul}
-                </button>
-              </h3>
-              <div id={`berkas-${i}`} className="berkas-isi">
-                <p className="max-w-md text-base leading-relaxed text-slate-800"><span className="block pb-5">{isi}</span></p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <a href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pengadaan seragam untuk instansi')} target="_blank" rel="noopener noreferrer"
-          className="tombol tombol-primary tombol-lg mt-6 gap-2">
-          <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Konsultasi pengadaan
-        </a>
-      </div>
+    <section ref={bagian} aria-labelledby="pengadaan-title" className="adaan bg-slate-950 text-white" data-gulir={gulir || undefined}>
+      <div className="adaan-panggung">
+        <h2 id="pengadaan-title" className="adaan-judul kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]"><Kata>Siap untuk pengadaan instansi</Kata></h2>
+        <div className="adaan-langkah">
+          <ol>
+            {LANGKAH.map(({ judul, isi }, i) => (
+              <li key={judul} data-lewat={i < aktif || undefined} data-kini={i === aktif || undefined} className="berkas-langkah relative pl-9 lg:pl-11">
+                <h3>
+                  <button type="button" aria-expanded={i === aktif} aria-controls={`berkas-${i}`} onClick={() => pilih(i)}
+                    className="block min-h-12 w-full rounded-lg py-2.5 text-left font-display text-lg font-bold leading-snug tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 lg:text-xl">
+                    {judul}
+                  </button>
+                </h3>
+                <div id={`berkas-${i}`} className="berkas-isi">
+                  <p className="max-w-md text-base leading-relaxed text-slate-200"><span className="block pb-5">{isi}</span></p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <a href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pengadaan seragam untuk instansi')} target="_blank" rel="noopener noreferrer"
+            className="tombol tombol-accent tombol-lg mt-6 gap-2">
+            <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Konsultasi pengadaan
+          </a>
+        </div>
 
-      <div aria-hidden="true" className="berkas order-first lg:order-none lg:col-span-7">
-        <div className="berkas-belakang" />
-        {lembar.map(([judul, isi], i) => (
-          <div key={judul} data-aktif={i === aktif || undefined} className="berkas-lembar" style={{ '--i': i - 2 }}>
-            <div className="berkas-kertas">
-              <div className="flex items-baseline justify-between gap-3 border-b-2 border-slate-950 pb-2">
-                <p className="whitespace-nowrap font-display text-base font-bold tracking-tight sm:text-lg">{judul}</p>
-                <p className="text-slate-600">Contoh</p>
+        <div aria-hidden="true" className="berkas">
+          <div className="berkas-belakang" />
+          {lembar.map(([judul, isi], i) => (
+            <div key={judul} data-aktif={i === aktif || undefined} className="berkas-lembar" style={{ '--i': i - 2 }}>
+              <div className="berkas-kertas">
+                <div className="flex items-baseline justify-between gap-3 border-b-2 border-slate-950 pb-2">
+                  <p className="whitespace-nowrap font-display text-base font-bold tracking-tight sm:text-lg">{judul}</p>
+                  <p className="text-slate-600">Contoh</p>
+                </div>
+                <div className="pt-1.5">{isi}</div>
               </div>
-              <div className="pt-1.5">{isi}</div>
-            </div>
-          </div>
-        ))}
-        <div className="berkas-depan">
-          {['DP', 'Pelunasan'].map((nama, i) => (
-            <div key={nama} data-bayar={dibayar > i || undefined} className="berkas-bayar">
-              <p className="text-sm font-semibold sm:text-base">{nama}</p>
-              <p className="font-display text-5xl font-bold leading-none tracking-tight tabular-nums sm:text-7xl">50%</p>
-              <p className="mt-2 text-sm font-semibold">{dibayar > i ? 'Sudah dibayar' : 'Belum dibayar'}</p>
             </div>
           ))}
+          <div className="berkas-depan">
+            {['DP', 'Pelunasan'].map((nama, i) => (
+              <div key={nama} data-bayar={dibayar > i || undefined} className="berkas-bayar">
+                <p className="text-sm font-semibold sm:text-base">{nama}</p>
+                <p className="font-display text-5xl font-bold leading-none tracking-tight tabular-nums sm:text-7xl">50%</p>
+                <p className="mt-2 text-sm font-semibold">{dibayar > i ? 'Sudah dibayar' : 'Belum dibayar'}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

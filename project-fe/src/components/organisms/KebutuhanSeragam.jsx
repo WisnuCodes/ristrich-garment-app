@@ -30,10 +30,10 @@ export default function KebutuhanSeragam({ daftar, produk, onPilih }) {
                 <button type="button" aria-expanded={terbuka} aria-controls={`butuh-${jenis}`} className="butuh-tombol">{nama}</button>
               </h3>
               <div id={`butuh-${jenis}`} className="butuh-rinci">
-                <p className="max-w-md text-base leading-relaxed text-slate-200">{isi}</p>
+                <p className="max-w-md text-base leading-relaxed">{isi}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
                   <p className="text-base font-semibold tabular-nums">mulai {formatRupiah(p.harga_dasar)}</p>
-                  <Link to={`/layanan/${p.id}`} className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-white">Bahan dan ukuran</Link>
+                  <Link to={`/layanan/${p.id}`} className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 hover:no-underline">Bahan dan ukuran</Link>
                 </div>
               </div>
             </div>
