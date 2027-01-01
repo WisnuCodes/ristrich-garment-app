@@ -14,6 +14,7 @@ import LangkahPesan from '../molecules/LangkahPesan';
 import MeteranJumlah from '../molecules/MeteranJumlah';
 import Pemberitahuan from '../molecules/Pemberitahuan';
 import Pilihan from '../molecules/Pilihan';
+import { TepiJahit } from '../molecules/LabelJahit';
 import PratinjauBaju, { BajuBertitik } from '../molecules/PratinjauBaju';
 import RincianHarga from '../molecules/RincianHarga';
 import Tenunan, { anyamanKain } from '../molecules/Tenunan';
@@ -126,6 +127,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   const [filePreview, setFilePreview] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState({});
+  const [intip, setIntip] = useState('');
   const [lihatBaju, setLihatBaju] = useState(false);
   const tutupBaju = useCallback(() => setLihatBaju(false), []);
   const user = useAuthStore((s) => s.user);
@@ -325,6 +327,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
     lanjut = [SECTION_OF[k], ajakan];
   }
 
+  const maju = LANGKAH.filter(([id]) => !kurang(id)).length / LANGKAH.length;
+
   const pekerjaan = [
     ...BORDIR_POSISI.filter((p) => bordir.includes(p.id)).map((p) => `Bordir ${p.label.toLowerCase()}`),
     jumlahEmblem > 0 && `${jumlahEmblem} emblem tempel`,
@@ -351,12 +355,12 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
         <BagianPesan id="bagian-pakaian" nomor={1} judul="Pakaian dan bahan" keterangan="Harga di bawah nama adalah harga dasar per pcs." lengkap={!kurang('bagian-pakaian')} salah={salah('bagian-pakaian')}>
           <fieldset>
             <legend className="sr-only">Jenis pakaian</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {produk.map(({ id, nama_layanan: nama, harga_dasar: harga }) => {
+            <div className="pakaian-lembar">
+              {produk.map(({ id, nama_layanan: nama, harga_dasar: harga }, i) => {
                 const jenis = jenisProduk(nama);
                 const dipilih = kategori === nama;
                 return (
-                  <label key={id} className="pakaian-kartu">
+                  <label key={id} className="pakaian-kartu" style={{ '--i': i }} onPointerEnter={() => !kategori && setIntip(jenis)} onFocus={() => !kategori && setIntip(jenis)}>
                     <input type="radio" name="kategori" value={nama} checked={dipilih} onChange={() => handleKategoriChange(nama)} className="sr-only" />
                     <span className="pakaian-gambar">
                       {jenis ? <Busana jenis={jenis} warna={warnaKain} tahap={dipilih ? 4 : 0} logo={false} gantungan viewBox="20 -8 360 408" /> : <IkonProduk nama={nama} sx={{ fontSize: 56 }} />}
@@ -380,7 +384,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
               <p className="text-[15px] text-slate-700">Pilih pakaian dulu, bahannya menyesuaikan.</p>
             ) : (
               <>
-                <div key={kategori} className="mt-1 grid gap-2 sm:grid-cols-2">
+                <div key={kategori} className="mt-2 grid gap-2 sm:grid-cols-2">
                   {[...daftarBahan, {}].map(({ nama, selisih }, i) => {
                     const habis = nama && findStock(nama)?.tersedia === 0;
                     return (
@@ -435,6 +439,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
           )}
           <ColorPicker
             label="Warna utama"
+            bahan={jenisBahan}
             required
             value={warnaUtama}
             onChange={(c) => {
@@ -452,13 +457,13 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
               <span aria-hidden="true" className="saklar-kancing" />
               Tambah warna kombinasi
             </label>
-            {kombinasi && <div className="spek-muncul mt-4"><ColorPicker label="Warna kombinasi" value={warnaKombinasi} onChange={setWarnaKombinasi} /></div>}
+            {kombinasi && <div className="spek-muncul mt-4"><ColorPicker label="Warna kombinasi" bahan={jenisBahan} value={warnaKombinasi} onChange={setWarnaKombinasi} /></div>}
           </div>
         </BagianPesan>
 
         <BagianPesan id="bagian-ukuran" nomor={3} judul="Jumlah per ukuran" keterangan="Angka di bawah ukuran adalah lebar dada kali panjang badan." lengkap={!kurang('bagian-ukuran') && !insufficient} salah={salah('bagian-ukuran') || (insufficient && remaining > 0)}>
           <div>
-            <SizeCounter fabric={jenisBahan} stock={selectedStock} stockMessage={stockMessage} error={errors.ukuran || fieldErrors.rincian_ukuran?.[0]} />
+            <SizeCounter jenis={jenisProduk(kategori)} warna={warnaKain} fabric={jenisBahan} stock={selectedStock} stockMessage={stockMessage} error={errors.ukuran || fieldErrors.rincian_ukuran?.[0]} />
             <MeteranJumlah jumlah={totalPcs} minimal={minimalOrder} potongan={Boolean(layananDipilih?.harga_dasar)} />
           </div>
         </BagianPesan>
@@ -655,10 +660,11 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
 
         <BagianPesan id="bagian-periksa" nomor={7} judul={ubah ? 'Periksa lalu simpan' : 'Periksa lalu kirim'} lengkap={!lanjut}>
           <Pemberitahuan>{error}</Pemberitahuan>
-          <div>
-            <dl className="border-t-2 border-slate-950 text-[15px] leading-6">
+          <div className="pesan-nota" data-tuntas={maju === 1 || undefined} style={{ '--jadi': maju }}>
+            <TepiJahit />
+            <dl className="text-[15px] leading-6">
               {rangkuman.map(([nama, nilai, id]) => (
-                <div key={nama} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-slate-200 py-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-baseline">
+                <div key={nama} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-slate-300 py-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-baseline">
                   <dt className="text-slate-700">{nama}</dt>
                   <dd className="col-start-1 font-semibold tabular-nums text-slate-950 [overflow-wrap:anywhere] sm:col-start-2">{nilai || <span className="text-rose-700">Belum diisi</span>}</dd>
                   <dd className="col-start-2 row-span-2 row-start-1 self-center sm:col-start-3 sm:row-span-1 sm:self-baseline">
@@ -667,7 +673,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
                 </div>
               ))}
               {layananDipilih && (
-                <div className="grid border-b border-slate-200 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-4">
+                <div className="grid py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-4">
                   <dt className="text-slate-700">Pengerjaan</dt>
                   <dd className="font-semibold tabular-nums text-slate-950">Sekitar {layananDipilih.estimasi_hari} hari kerja (Senin-Sabtu) setelah disetujui admin</dd>
                 </div>
@@ -698,8 +704,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
         </BagianPesan>
       </div>
 
-      <PanggungPesan {...pratinjau} bahan={!bahanLain && jenisBahan} estimasi={estimasi} onTitik={alihBordir} buka={lihatBaju} onTutup={tutupBaju}>
-        <div className="spek-bayar pesan-bayar">
+      <PanggungPesan {...pratinjau} bahan={!bahanLain && jenisBahan} estimasi={estimasi} intip={intip} onTitik={alihBordir} buka={lihatBaju} onTutup={tutupBaju}>
+        <div className="spek-bayar pesan-bayar" style={{ '--t': maju }}>
           {jenisProduk(kategori) && (
             <button type="button" aria-expanded={lihatBaju} aria-controls="panggung-pesan" aria-label="Lihat gambar baju" onClick={() => setLihatBaju(!lihatBaju)} className="pesan-mini">
               <BajuBertitik {...pratinjau} jenis={jenisProduk(kategori)} viewBox="30 30 340 366" className="h-full w-full" />

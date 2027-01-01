@@ -1,12 +1,13 @@
 import { useId } from 'react';
 import { FABRIC_COLORS } from '../../constants/orderOptions';
 import { warnaJahitan } from './AdeganLacak';
+import Tenunan, { anyamanKain } from './Tenunan';
 
 /**
  * Pemilih warna kain. `value` berbentuk { name, hex } atau null.
  * Warna di luar palet dipilih lewat input color bawaan browser dan bisa diberi nama sendiri.
  */
-export function ColorPicker({ label, value, onChange, required = false, error }) {
+export function ColorPicker({ label, bahan, value, onChange, required = false, error }) {
   const groupId = useId();
   const isCustom = value && !FABRIC_COLORS.some((c) => c.hex === value.hex);
 
@@ -20,7 +21,7 @@ export function ColorPicker({ label, value, onChange, required = false, error })
         {FABRIC_COLORS.map((c) => (
           <label key={c.hex} className="warna-kain" style={{ '--warna': c.hex, '--benang': warnaJahitan(c.hex) }}>
             <input type="radio" name={groupId} value={c.hex} checked={value?.hex === c.hex} onChange={() => onChange({ name: c.name, hex: c.hex })} className="sr-only" />
-            <span className="warna-kain-lembar" />
+            <span className="warna-kain-lembar"><Tenunan anyaman={anyamanKain(bahan)} /></span>
             {c.name}
           </label>
         ))}

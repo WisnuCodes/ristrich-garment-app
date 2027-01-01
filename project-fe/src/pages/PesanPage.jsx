@@ -5,6 +5,7 @@ import Button from '../components/atoms/Button';
 import Kata from '../components/atoms/Kata';
 import { IkonFotoTambah, IkonGantungan, IkonMeteran } from '../components/atoms/ikon';
 import OrderForm from '../components/organisms/OrderForm';
+import Tenunan from '../components/molecules/Tenunan';
 import PanggungPesan from '../components/organisms/PanggungPesan';
 import Spinner from '../components/atoms/Spinner';
 import { gayaKain } from '../components/molecules/AdeganLacak';
@@ -49,10 +50,12 @@ export default function PesanPage() {
   };
 
   const kepala = (
-    <header className="lg:pb-14">
-      <h1 className="kata-muat font-display text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 lg:text-[3.25rem]"><Kata>{judul}</Kata></h1>
-      {awal && <p className="mt-1 font-display text-xl font-bold tabular-nums text-slate-950">{awal.kode_resi}</p>}
-      <p className="mt-3 max-w-prose text-base leading-relaxed text-slate-800">
+    <header className="pesan-judul">
+      <Tenunan anyaman="drill" warna="#1e3a5f" className="pesan-judul-kain" />
+      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="pesan-judul-jahit"><path d="M0 100 100 0" /></svg>
+      <h1 className="kata-muat font-display text-4xl font-bold leading-[1.1] tracking-tight lg:text-[3.5rem]"><Kata>{judul}</Kata></h1>
+      {awal && <p className="mt-1 font-display text-xl font-bold tabular-nums">{awal.kode_resi}</p>}
+      <p className="mt-3 max-w-prose text-base leading-relaxed">
         {ubah
           ? 'Ganti yang perlu, lalu simpan. Nomor pesanan tetap sama.'
           : idAwal
@@ -60,11 +63,11 @@ export default function PesanPage() {
           : 'Baju dan perkiraan harganya berubah setiap kali Anda mengganti pilihan.'}
       </p>
       {isAuthenticated && (
-        <p className="mt-3 text-[15px] leading-6 text-slate-700 [overflow-wrap:anywhere]">
-          Memesan sebagai <strong className="font-semibold text-slate-950">{user?.name}</strong>
+        <p className="mt-3 text-[15px] leading-6 text-slate-200 [overflow-wrap:anywhere]">
+          Memesan sebagai <strong className="font-semibold text-white">{user?.name}</strong>
           {user?.phone_number
             ? <>, <span className="tabular-nums">{user.phone_number}</span></>
-            : <>. <Link to="/akun" className="font-semibold text-slate-950 underline underline-offset-4">Tambahkan nomor WhatsApp</Link> supaya admin bisa menghubungi Anda.</>}
+            : <>. <Link to="/akun" className="font-semibold text-white underline underline-offset-4">Tambahkan nomor WhatsApp</Link> supaya admin bisa menghubungi Anda.</>}
         </p>
       )}
     </header>

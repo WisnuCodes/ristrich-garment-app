@@ -1,9 +1,12 @@
 import { IkonKurang, IkonSudutBawah, IkonTambah } from '../atoms/ikon';
+import { gayaKain } from './AdeganLacak';
 import { usePesananStore } from '../../stores/pesananStore';
+import Busana from './Busana';
 import { SIZE_CHART } from '../../constants/orderOptions';
 
-export function SizeCounter({ error, fabric, stock, stockMessage }) {
+export function SizeCounter({ jenis = 'kemeja', warna, error, fabric, stock, stockMessage }) {
   const { draftSizes, setSize, incrementSize, decrementSize, totalPcs } = usePesananStore();
+  const terlebar = SIZE_CHART.at(-1);
   const shared = stock?.ukuran == null ? stock?.tersedia : null;
   const sharedLimit = shared != null && totalPcs >= shared;
   let ketersediaan = fabric && stockMessage;
@@ -23,7 +26,8 @@ export function SizeCounter({ error, fabric, stock, stockMessage }) {
           const limit = available != null && qty >= available;
           return (
             <li key={size} className="ukuran-kartu" data-isi={qty > 0 || undefined} data-lebih={over || undefined}>
-              <label htmlFor={`qty-${size}`} className="block">
+              <Busana jenis={jenis} warna={warna} tahap={qty ? 4 : 0} logo={false} viewBox="30 30 340 366" className="ukuran-baju" style={{ ...gayaKain(warna), scale: `${dada / terlebar.dada} ${badan / terlebar.badan}` }} />
+              <label htmlFor={`qty-${size}`} className="relative block">
                 <span className="font-display text-2xl font-bold leading-none tracking-tight">{size}</span>
                 <span className="mt-1.5 block text-[13px] leading-5 tabular-nums text-slate-700">
                   <span className="sr-only">Lebar dada kali panjang badan </span>{dada} x {badan} cm
