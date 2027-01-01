@@ -4,8 +4,11 @@ import './auth.css';
 import Inisial from '../atoms/Inisial';
 import Kata from '../atoms/Kata';
 import TautanMulus from '../atoms/TautanMulus';
+import Busana, { Ukuran } from '../molecules/Busana';
 import LabelJahit from '../molecules/LabelJahit';
+import Tenunan from '../molecules/Tenunan';
 
+const BAJU = { jenis: 'kemeja', warna: 'Khaki' };
 const TAUTAN = 'font-semibold text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700';
 
 /** Tautan antarhalaman akun. Panel fotonya bergeser ke sisi halaman tujuan. */
@@ -24,11 +27,13 @@ export const jedaSapa = () => new Promise((lanjut) => setTimeout(lanjut, window.
 
 /**
  * Kerangka halaman masuk dan daftar. `label` adalah label kain yang ikut terisi selama formulir ditulis.
+ * `baju` dikerjakan sejalan dengan isian: sketsa kapur, dipotong, dibordir, dijahit, lalu digantung saat `selesai`.
  * `gagal` berisi galat terakhir; labelnya tersentak sekali tiap kali isinya berganti.
  */
-export default function AuthLayout({ children, title, subtitle, label, foto = '/foto/jahitan.webp', balik = false, bawah, gagal }) {
+export default function AuthLayout({ children, title, subtitle, label, baju = BAJU, selesai = false, balik = false, bawah, gagal }) {
   const { pathname } = useLocation();
   const panel = useRef(null);
+  const tahap = selesai ? 4 : Math.ceil(label.terjahit * 3);
 
   useEffect(() => {
     if (!gagal || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -55,8 +60,12 @@ export default function AuthLayout({ children, title, subtitle, label, foto = '/
           {bawah && <p className="mt-6 text-sm text-slate-600">{bawah}</p>}
         </div>
       </main>
-      <div ref={panel} className="auth-panel" data-halaman={pathname}>
-        <img src={foto} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <div ref={panel} className="auth-panel" data-halaman={pathname} data-selesai={selesai || undefined}>
+        <Tenunan anyaman="drill" warna="#1e3a5f" className="auth-kain" />
+        <span aria-hidden="true" className="auth-rel" />
+        <div aria-hidden="true" className="auth-baju">
+          <Busana {...baju} tahap={tahap} gantungan={selesai} viewBox="0 -12 410 470" className="h-full w-full"><Ukuran /></Busana>
+        </div>
         <LabelJahit {...label} />
       </div>
     </div>

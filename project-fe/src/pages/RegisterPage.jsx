@@ -7,6 +7,8 @@ import { useAuth } from '../hooks/useAuth';
 import Pemberitahuan from '../components/molecules/Pemberitahuan';
 import { CocokSandi, PanjangSandi } from '../components/molecules/KeteranganSandi';
 
+const BAJU = { jenis: 'polo', warna: 'Putih Tulang' };
+
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect') || '';
@@ -83,7 +85,8 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       balik
-      foto="/foto/benang.webp"
+      baju={BAJU}
+      selesai={selesai}
       title="Buat akun"
       subtitle="Untuk memesan seragam dan memantau pengerjaannya."
       gagal={generalError}

@@ -56,6 +56,7 @@ export default function LoginPage() {
       title="Masuk"
       subtitle="Lihat tahap jahit, tagihan, dan pengiriman pesanan Anda."
       gagal={localError}
+      selesai={Boolean(nama)}
       label={nama
         ? { judul: `Halo, ${nama.split(' ')[0]}`, baris: 'Membuka akun Anda', terjahit: 1 }
         : { judul: 'Pesanan Anda', baris: email || 'Dijahit di Cimahi', terjahit: (/\S@\S/.test(email) + !!password.trim()) / 2 }}
