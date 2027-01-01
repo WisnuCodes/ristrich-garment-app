@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { IkonCari, IkonCek, IkonPeringatan, IkonProduk, IkonUbah } from '../../components/atoms/ikon';
+import { IkonCari, IkonCek, IkonJam, IkonPeringatan, IkonProduk, IkonUbah } from '../../components/atoms/ikon';
 import AdminLayout from '../../components/templates/AdminLayout';
 import AdminButton from '../../components/atoms/AdminButton';
 import RupiahBergerak from '../../components/atoms/RupiahBergerak';
 import RakLipatan, { isiLipatan } from '../../components/molecules/RakLipatan';
 import TabSaring from '../../components/molecules/TabSaring';
+import RiwayatStok from '../../components/organisms/RiwayatStok';
 import { SIZE_CHART } from '../../constants/orderOptions';
 import { useKabarBaru } from '../../hooks/useKabarBaru';
 import { useProduk } from '../../hooks/useProduk';
@@ -25,7 +26,7 @@ function Keadaan({ item }) {
   );
 }
 
-function BarisStok({ item, satuan, urut, refresh }) {
+function BarisStok({ item, satuan, urut, refresh, onRiwayat }) {
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -40,7 +41,7 @@ function BarisStok({ item, satuan, urut, refresh }) {
 
   function edit() {
     const values = Object.fromEntries(UKURAN.map((u) => [u, item.ukuran?.[u] ?? '']));
-    setDraft({ values, batas: item.batas_menipis, version: item.versi });
+    setDraft({ values, batas: item.batas_menipis, catatan: '', version: item.versi });
     setMessage('');
   }
 
@@ -54,7 +55,7 @@ function BarisStok({ item, satuan, urut, refresh }) {
     event.preventDefault();
     setSaving(true);
     try {
-      await api.patch('/admin/stok-bahan/' + item.id, { ukuran: draft.values, batas_menipis: draft.batas, versi: draft.version });
+      await api.patch('/admin/stok-bahan/' + item.id, { ukuran: draft.values, batas_menipis: draft.batas, versi: draft.version, catatan: draft.catatan.trim() || null });
       await refresh();
       setDraft(null);
       setMessage('Tersimpan');
@@ -110,7 +111,10 @@ function BarisStok({ item, satuan, urut, refresh }) {
           {selisih !== 0 && <span className="block text-[13px] font-semibold text-amber-800">{selisih > 0 ? '+' : '−'}{formatNumber(Math.abs(selisih))} pcs</span>}
         </p>
 
-        <div className="stok-aksi">{!draft && <AdminButton compact onClick={edit}><IkonUbah /> Edit<span className="sr-only"> stok {item.nama}</span></AdminButton>}</div>
+        <div className="stok-aksi">
+          {!draft && <AdminButton compact onClick={edit}><IkonUbah /> Edit<span className="sr-only"> stok {item.nama}</span></AdminButton>}
+          <AdminButton compact variant="subtle" onClick={onRiwayat}><IkonJam /> Riwayat<span className="sr-only"> stok {item.nama}</span></AdminButton>
+        </div>
 
         {draft && (
           <div className="stok-laci">
@@ -120,6 +124,11 @@ function BarisStok({ item, satuan, urut, refresh }) {
                 <input type="number" inputMode="numeric" min="0" max="10000000" step="1" required disabled={saving} aria-label={`Batas peringatan stok ${item.nama} dalam pcs`}
                   value={draft.batas} onChange={(e) => setDraft({ ...draft, batas: e.target.value })} className="stok-batas" />
                 pcs
+              </label>
+              <label className="flex min-w-0 flex-1 basis-72 items-center gap-2 text-sm">
+                Catatan
+                <input type="text" maxLength={200} disabled={saving} placeholder="Contoh: belanja 20 rol" value={draft.catatan} onChange={(e) => setDraft({ ...draft, catatan: e.target.value })}
+                  className="min-h-11 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 text-[15px] text-slate-900 placeholder:text-slate-600" />
               </label>
               <p className="min-w-0 flex-1 basis-56 text-[13px] text-slate-600">
                 Isi 0 untuk ukuran yang habis.{!item.ukuran && item.tersedia != null && ` Jumlah baru menggantikan stok awal ${formatNumber(item.tersedia)} pcs.`}
@@ -142,6 +151,13 @@ export default function StokPage() {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('cari') || '');
   useKabarBaru(refresh);
+  const riwayat = items?.find((item) => item.id === Number(params.get('riwayat')));
+  const bukaRiwayat = (id) => setParams((lama) => {
+    const baru = new URLSearchParams(lama);
+    if (id) baru.set('riwayat', id);
+    else baru.delete('riwayat');
+    return baru;
+  }, { replace: !id });
   const hanyaPerlu = params.get('menipis') === '1';
   const jumlahPerlu = items?.filter((item) => item.menipis).length;
   const cari = search.trim().toLowerCase();
@@ -202,11 +218,12 @@ export default function StokPage() {
           {kelompok.map(([nama, baris]) => (
             <section key={nama} aria-label={nama}>
               <h2 className="stok-produk"><IkonProduk nama={nama} />{nama}</h2>
-              <ul>{baris.map((item) => <BarisStok key={item.id} item={item} satuan={satuan} urut={Math.min(urut++, 10)} refresh={refresh} />)}</ul>
+              <ul>{baris.map((item) => <BarisStok key={item.id} item={item} satuan={satuan} urut={Math.min(urut++, 10)} refresh={refresh} onRiwayat={() => bukaRiwayat(item.id)} />)}</ul>
             </section>
           ))}
         </div>
       )}
+      <RiwayatStok item={riwayat} onClose={() => bukaRiwayat(null)} />
     </AdminLayout>
   );
 }

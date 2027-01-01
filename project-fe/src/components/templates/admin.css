@@ -345,7 +345,7 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
 
 /* Stok bahan. Tiap ukuran adalah rak berisi lipatan baju; semua rak memakai skala yang sama. */
 .stok { container-type: inline-size; }
-.stok-kolom { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'nama aksi' 'total aksi' 'ukuran ukuran' 'laci laci'; column-gap: 1rem; align-items: center; }
+.stok-kolom { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'nama nama' 'total aksi' 'ukuran ukuran' 'laci laci'; column-gap: 1rem; align-items: center; }
 .stok-kepala { display: none; }
 .stok-produk { @apply flex items-center gap-2.5 pb-2 pt-7 text-base font-semibold text-slate-950; }
 .stok section:first-of-type > .stok-produk { padding-top: 1rem; }
@@ -374,7 +374,7 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
 :is(.stok-sel > input, .stok-batas)::-webkit-inner-spin-button { appearance: none; }
 .stok-total { grid-area: total; margin-top: 0.125rem; white-space: nowrap; @apply text-sm text-slate-600; }
 .stok-total > strong { font-family: var(--font-mono); font-size: 1.0625rem; font-weight: 600; @apply text-slate-950; }
-.stok-aksi { grid-area: aksi; align-self: start; }
+.stok-aksi { grid-area: aksi; align-self: start; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
 .stok-laci { grid-area: laci; margin-top: 0.875rem; display: grid; grid-template-rows: 1fr; }
 .stok-laci > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; min-height: 0; padding-top: 0.875rem; border-top: 1px solid #dfe3e8; }
 /* Jahitan yang lewat sekali di bawah baris setelah stoknya tersimpan. */
@@ -383,7 +383,7 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
   .stok-ukuran { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @container (min-width: 860px) {
-  .stok-kolom { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) 7rem 5.5rem; grid-template-areas: 'nama ukuran total aksi' 'laci laci laci laci'; column-gap: 1.5rem; }
+  .stok-kolom { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) 6rem 11.75rem; grid-template-areas: 'nama ukuran total aksi' 'laci laci laci laci'; column-gap: 1.5rem; }
   .stok-kepala { position: sticky; z-index: 3; top: var(--atap); display: grid; min-height: 2.75rem; border-bottom: 1px solid #cbd5e1; background: #fff; @apply text-[13px] font-medium text-slate-600; }
   .stok-kepala > .stok-ukuran { text-align: center; }
   .stok-kepala > .stok-total { font-size: inherit; }
@@ -807,3 +807,33 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
 @media (prefers-reduced-motion: no-preference) {
   .menu-terkunci::before { animation: klaim-benang 700ms cubic-bezier(0.45, 0, 0.4, 1) 160ms backwards; }
 }
+
+/* Riwayat stok. Tiap perubahan satu setik di benang yang sama, jarumnya di perubahan terbaru. */
+.riwayat-kepala { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1rem 0.875rem 1.25rem; border-bottom: 1px solid #cbd5e1; background: #fff; }
+.riwayat-isi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; justify-items: stretch; padding: 1.25rem 1.25rem 2rem; container-type: inline-size; }
+.riwayat-angka { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.riwayat-angka dt { @apply text-sm text-slate-600; }
+.riwayat-angka dd { @apply text-lg font-semibold text-slate-950; line-height: 2.25rem; white-space: nowrap; }
+.riwayat-angka > :first-child dd { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
+@container (max-width: 20rem) { .riwayat-angka > :first-child { flex-basis: 100%; } }
+.riwayat-grafik > div { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 6.5rem; border-bottom: 1px solid #94a3b8; }
+.riwayat-grafik i { flex: 1 1 0; max-width: 1.5rem; border-radius: 3px 3px 0 0; background: #2a5591; }
+.riwayat-grafik i[data-kurang] { background: #d97706; }
+.riwayat-batas { position: absolute; inset-inline: 0; z-index: 1; border-top: 2px dashed #0f172a; }
+.riwayat-grafik figcaption { @apply mt-2 text-[13px] leading-5 text-slate-600; }
+.riwayat-hari { @apply text-sm font-semibold text-slate-700; }
+.riwayat-daftar > li { position: relative; display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0.875rem; padding: 0.75rem 0 0.75rem 1.375rem; }
+.riwayat-daftar > li::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0.25rem; border-left: 3px dashed #d97706; }
+.riwayat-daftar > li + li > * { box-shadow: 0 -0.75rem 0 #fff, 0 calc(-0.75rem - 1px) 0 #e2e5e9; }
+.riwayat-jumlah { font-family: var(--font-mono); text-align: right; white-space: nowrap; @apply text-base font-semibold text-slate-950; }
+.riwayat-daftar > li[data-masuk] .riwayat-jumlah { @apply text-emerald-800; }
+.riwayat-ukuran { display: flex; flex-wrap: wrap; gap: 0 0.875rem; font-family: var(--font-mono); @apply text-[13px] leading-6 text-slate-700; }
+.riwayat-benang-kosong { position: relative; display: block; border-top: 3px dashed #cbd5e1; margin-top: 1rem; }
+.riwayat-benang-kosong > svg { position: absolute; left: 0; bottom: 0; font-size: 26px; @apply text-slate-950; }
+@media (prefers-reduced-motion: no-preference) {
+  .riwayat-grafik i { transform-origin: 50% 100%; animation: grafik-tumbuh 480ms cubic-bezier(0.22, 1, 0.36, 1) calc(180ms + var(--i) * 28ms) backwards; }
+  .riwayat-batas { animation: klaim-benang 800ms cubic-bezier(0.45, 0, 0.4, 1) 300ms backwards; }
+  .riwayat-daftar > li { animation: admin-naik 380ms cubic-bezier(0.16, 1, 0.3, 1) calc(220ms + var(--i) * 60ms) backwards; }
+  .riwayat-daftar > li::before { animation: riwayat-jahit 420ms linear calc(260ms + var(--i) * 110ms) backwards; }
+}
+@keyframes riwayat-jahit { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }

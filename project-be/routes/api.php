@@ -110,6 +110,7 @@ Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1,alamat'])
 // ========================================================
 Route::middleware(['auth:sanctum', 'role:admin', 'throttle:120,1'])->prefix('admin')->group(function () {
     Route::patch('/stok-bahan/{id}', [StokBahanController::class, 'update']);
+    Route::get('/stok-bahan/{id}/riwayat', [StokBahanController::class, 'riwayat'])->whereNumber('id');
 
     // Ringkasan Statistik
     Route::get('/dashboard', [DashboardController::class, 'index']);
