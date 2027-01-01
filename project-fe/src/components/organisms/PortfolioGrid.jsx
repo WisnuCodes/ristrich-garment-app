@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
+import { useMediaQuery } from '@mui/material';
 import Dialog from '@mui/material/Dialog';
-import { IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
+import { IkonJarum, IkonPanahKanan, IkonPerbesar, IkonTutup } from '../atoms/ikon';
 import { useIngatGulir } from '../../hooks/useIngatGulir';
-import { keDepan } from '../../utils/keDepan';
 import Kata from '../atoms/Kata';
 import TautanPortofolio from '../atoms/TautanPortofolio';
 
@@ -13,6 +14,8 @@ export function quantity(item) {
 
 /** Foto contoh dari Unsplash disimpan selebar 800 px, terlalu kecil untuk tampil besar. Foto unggahan tidak berubah. */
 export const fotoBesar = (url) => (url?.includes('images.unsplash.com') ? url.replace('w=800', 'w=1600').replace('q=80', 'q=55') : url);
+
+const fotoKecil = (url) => (url.includes('images.unsplash.com') ? url.replace('w=800', 'w=200') : url);
 
 function Foto({ item, ...props }) {
   const [rusak, setRusak] = useState(false);
@@ -67,32 +70,87 @@ export function ProjectPhoto({ item }) {
   );
 }
 
-function Proyek({ item, utama }) {
+function Proyek({ item, urut, aktif, onFocus }) {
   return (
-    <li data-kartu-foto className="porto-proyek">
-      <TautanPortofolio item={item} onFocus={keDepan} className="porto-panel group focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-amber-500">
-        <span className="porto-foto relative block overflow-clip bg-slate-300 text-slate-950">
-          <Foto item={item} loading={utama ? 'eager' : 'lazy'} />
-          <span aria-hidden="true" className="porto-jahit" />
-        </span>
-        <div className="porto-isi">
-          {quantity(item) && (
-            <p className="porto-jumlah font-display font-bold tracking-tight tabular-nums" style={{ '--i': 0 }}>
-              <span className="block">{item.jumlah_produksi.toLocaleString('id-ID')}<small> pcs</small></span>
+    <li data-kartu-foto data-aktif={aktif || undefined} className="porto-proyek" style={{ '--i': urut }}>
+      <div className="porto-lembar">
+        <TautanPortofolio item={item} onFocus={onFocus} className="porto-panel group focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-amber-500">
+          <span className="porto-foto relative block overflow-clip bg-slate-300 text-slate-950">
+            <span className="porto-lapis"><Foto item={item} loading={urut === 0 ? 'eager' : 'lazy'} /></span>
+            <span aria-hidden="true" className="porto-jahit" />
+          </span>
+          <div className="porto-isi">
+            {quantity(item) && (
+              <p className="porto-geser porto-jumlah font-display font-bold tracking-tight tabular-nums" style={{ '--d': 0 }}>
+                <span className="block">{item.jumlah_produksi.toLocaleString('id-ID')}<small> pcs</small></span>
+              </p>
+            )}
+            <h2 className="porto-geser porto-judul break-words font-display text-2xl font-bold leading-tight tracking-tight lg:text-4xl" style={{ '--d': 1 }}><Kata>{item.judul}</Kata></h2>
+            {item.deskripsi_singkat && <p className="porto-geser line-clamp-3 max-w-prose text-base leading-relaxed lg:line-clamp-5 lg:text-lg" style={{ '--d': 2 }}>{item.deskripsi_singkat}</p>}
+            <p className="porto-geser flex items-center gap-3 text-base font-semibold lg:text-lg" style={{ '--d': 3 }}>
+              Lihat detail proyek <IkonPanahKanan aria-hidden="true" className="porto-panah" />
             </p>
-          )}
-          <h2 className="porto-judul break-words font-display text-2xl font-bold leading-tight tracking-tight lg:text-4xl"><Kata>{item.judul}</Kata></h2>
-          {item.deskripsi_singkat && <p className="porto-muncul line-clamp-3 max-w-prose text-base leading-relaxed lg:line-clamp-5 lg:text-lg" style={{ '--i': 2 }}>{item.deskripsi_singkat}</p>}
-          <p className="porto-muncul flex items-center gap-3 text-base font-semibold lg:text-lg" style={{ '--i': 3 }}>
-            Lihat detail proyek <IkonPanahKanan aria-hidden="true" className="porto-panah" />
-          </p>
-        </div>
-      </TautanPortofolio>
+          </div>
+        </TautanPortofolio>
+      </div>
+      {urut > 0 && <span aria-hidden="true" className="porto-kelim"><i /><b><IkonJarum /></b></span>}
     </li>
   );
 }
 
-/** Galeri proyek. Tiap proyek mengisi layar, tertahan selama isinya muncul, lalu ditutup proyek berikutnya. */
+/** Jarak gulir tiap proyek dalam tinggi layar, sama dengan --langkah di CSS. */
+const LANGKAH = 1.2;
+const TENGAH_GELAR = 0.7;
+
+/** Semua proyek bertumpuk di satu panggung. Scroll menggelar lembar berikutnya dari bawah, di atas lembar yang sekarang. */
+function Panggung({ items, onClickCapture }) {
+  const bagian = useRef(null);
+  const gulir = useMediaQuery('(prefers-reduced-motion: no-preference) and (min-height: 35rem)', { noSsr: true })
+    && CSS.supports('animation-timeline: view()');
+  const [aktif, setAktif] = useState(0);
+
+  useEffect(() => {
+    if (!gulir) return undefined;
+    const hitung = () => {
+      const maju = -bagian.current.getBoundingClientRect().top / window.innerHeight;
+      setAktif(Math.min(items.length - 1, Math.max(0, Math.floor((maju - TENGAH_GELAR) / LANGKAH) + 1)));
+    };
+    hitung();
+    window.addEventListener('scroll', hitung, { passive: true });
+    window.addEventListener('resize', hitung);
+    return () => {
+      window.removeEventListener('scroll', hitung);
+      window.removeEventListener('resize', hitung);
+    };
+  }, [gulir, items.length]);
+
+  const ke = (i, behavior) => window.scrollTo({ top: window.scrollY + bagian.current.getBoundingClientRect().top + i * LANGKAH * window.innerHeight, behavior });
+
+  return (
+    <div ref={bagian} data-gulir={gulir || undefined} className="porto-galeri mt-8 lg:mt-10" style={{ '--n': items.length }}>
+      <div className="porto-panggung">
+        <ul onClickCapture={onClickCapture}>
+          {items.map((item, i) => (
+            <Proyek key={item.id} item={item} urut={i} aktif={!gulir || i === aktif}
+              // Tab bisa sampai ke proyek yang masih tertutup, jadi panggungnya ikut digulir ke sana.
+              onFocus={(e) => { if (gulir && i !== aktif && e.currentTarget.matches(':focus-visible')) ke(i, 'instant'); }} />
+          ))}
+        </ul>
+        {gulir && items.length > 1 && (
+          <nav aria-label="Pilih proyek" className="porto-pilih" style={{ '--aktif': aktif }}>
+            {items.map((item, i) => (
+              <button key={item.id} type="button" onClick={() => ke(i, 'smooth')} aria-current={i === aktif ? 'true' : undefined} aria-label={item.judul}>
+                {item.gambar_url && <img src={fotoKecil(item.gambar_url)} alt="" />}
+              </button>
+            ))}
+          </nav>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Galeri proyek dengan saringan jenis pakaian. */
 export default function PortfolioGrid({ items }) {
   const [params, setParams] = useSearchParams();
   const categories = ['Semua', ...new Set(items.map((item) => item.kategori).filter(Boolean))];
@@ -101,21 +159,25 @@ export default function PortfolioGrid({ items }) {
 
   const ingatGulir = useIngatGulir('portofolio', true);
 
+  const saring = (cat) => {
+    const ganti = () => setParams(cat === 'Semua' ? {} : { kategori: cat }, { replace: true, preventScrollReset: true });
+    if (cat === selected || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) ganti();
+    else document.startViewTransition(() => flushSync(ganti)).ready.catch(() => {});
+  };
+
   return (
     <>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div role="group" aria-label="Saring jenis pakaian" className="porto-saring hero-rise" style={{ '--i': 2 }}>
           {categories.map((cat) => (
-            <button key={cat} type="button" aria-pressed={cat === selected} onClick={() => setParams(cat === 'Semua' ? {} : { kategori: cat }, { replace: true, preventScrollReset: true })}>
+            <button key={cat} type="button" aria-pressed={cat === selected} onClick={() => saring(cat)}>
               {cat} <span className="text-base font-semibold tabular-nums tracking-normal">{cat === 'Semua' ? items.length : items.filter((item) => item.kategori === cat).length}</span>
             </button>
           ))}
         </div>
         <p aria-live="polite" className="sr-only">{visible.length} proyek ditampilkan</p>
       </div>
-      <ul key={selected} onClickCapture={ingatGulir} className="mt-8 lg:mt-10">
-        {visible.map((item, i) => <Proyek key={item.id} item={item} utama={i === 0} />)}
-      </ul>
+      <Panggung key={selected} items={visible} onClickCapture={ingatGulir} />
     </>
   );
 }

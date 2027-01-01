@@ -411,8 +411,8 @@ fieldset {
 /* Foto portofolio membesar dari kartu ke halaman detail, lihat TautanPortofolio.jsx. */
 ::view-transition-group(foto-portofolio) {
   overflow: clip;
-  animation-duration: 560ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1);
 }
 ::view-transition-old(foto-portofolio),
 ::view-transition-new(foto-portofolio) { width: 100%; height: 100%; object-fit: cover; }
@@ -1041,9 +1041,12 @@ fieldset {
 .porto-saring button[aria-pressed='true']::after { clip-path: inset(0); }
 /* Satu proyek satu layar. Tanpa animasi, panelnya bertumpuk biasa ke bawah. */
 .porto-panel { @apply bg-white text-slate-950; display: flex; flex-direction: column; min-height: calc(100svh - 4rem); }
-.porto-proyek:nth-child(even) .porto-panel { @apply bg-slate-950 text-white; }
+.porto-proyek:nth-child(4n + 2) .porto-panel { @apply bg-slate-950 text-white; }
+.porto-proyek:nth-child(4n + 3) .porto-panel { @apply bg-amber-500; }
+.porto-proyek:nth-child(4n) .porto-panel { @apply bg-slate-800 text-white; }
+.porto-lapis { position: absolute; inset: 0; display: block; }
+.porto-kelim { display: none; }
 .porto-foto { flex: 1 1 14rem; min-height: 0; }
-.porto-foto img { position: absolute; top: 0; left: 0; }
 .porto-isi { display: grid; gap: 0.75rem; padding: 1.25rem 1rem 1.5rem; }
 .porto-jumlah { overflow: clip; font-size: clamp(3rem, 8.5vw, 8.5rem); line-height: 1.1; }
 .porto-jumlah small { font-size: 0.35em; letter-spacing: 0; }
@@ -1052,10 +1055,7 @@ fieldset {
 @media (min-width: 640px) { .porto-isi { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) {
   .porto-panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .porto-proyek:nth-child(even) .porto-panel { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .porto-proyek:nth-child(even) .porto-foto { order: 1; }
   .porto-isi { align-content: center; gap: 1.5rem; padding: 2rem max(2rem, calc(50vw - 38rem)) 2rem 4rem; }
-  .porto-proyek:nth-child(even) .porto-isi { padding: 2rem 4rem 2rem max(2rem, calc(50vw - 38rem)); }
 }
 @media (min-width: 1280px) { .porto-panel { min-height: calc(100svh - 4.5rem); } }
 .porto-utama { height: clamp(18rem, 56svh, 40rem); }
@@ -1080,51 +1080,79 @@ fieldset {
   .porto-lensa { animation: spek-lensa 320ms cubic-bezier(0.34, 1.3, 0.5, 1); }
   /* Proyek pertama sudah terlihat saat halaman dibuka, jadi isinya muncul menurut waktu. */
   .porto-proyek:first-child .porto-foto { animation: hero-buka 1000ms cubic-bezier(0.76, 0, 0.24, 1) backwards; }
-  .porto-proyek:first-child :is(.porto-jumlah > span, .porto-muncul) { animation: muncul 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(400ms + var(--i) * 140ms) backwards; }
-  .porto-proyek:first-child .porto-jumlah > span { animation-name: kata-naik; }
+  .porto-proyek:first-child .porto-jumlah > span { animation: kata-naik 900ms cubic-bezier(0.16, 1, 0.3, 1) 400ms backwards; }
   .porto-proyek:first-child .porto-judul .kata > span { animation: kata-naik 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(520ms + var(--k) * 70ms) backwards; }
 
-  /* Panel tertahan 90svh untuk memunculkan isinya, lalu panel berikutnya naik menutupinya selama 100svh.
-     Layar yang terlalu pendek memakai tumpukan biasa, supaya teksnya tidak terpotong. */
-  @media (min-height: 35rem) {
-    .porto-proyek { height: 290svh; scroll-margin-top: 4rem; }
-    .porto-proyek + .porto-proyek { margin-top: -100svh; }
-    .porto-proyek:last-child { height: 190svh; }
-    .porto-panel { position: sticky; top: 4rem; height: calc(100dvh - 4rem); min-height: 0; overflow: clip; }
-    @media (min-width: 1280px) {
-      .porto-proyek { scroll-margin-top: 4.5rem; }
-      .porto-panel { top: 4.5rem; height: calc(100dvh - 4.5rem); }
-    }
-    @supports (animation-timeline: view()) {
-      .porto-proyek { view-timeline: --proyek block; }
-      .porto-panel, .porto-foto, .porto-foto img { will-change: transform; }
-      .porto-foto img { height: 125%; animation: porto-dalam linear both; animation-timeline: --proyek; animation-range: entry 0% contain 100%; }
-      .porto-proyek:not(:first-child) .porto-foto { animation: porto-susul linear both; animation-timeline: --proyek; animation-range: entry 0% entry 100%; }
-      /* Teks masuk satu per satu, lalu terdorong ke atas saat panel berikutnya datang. */
-      .porto-proyek :is(.porto-jumlah > span, .porto-judul .kata > span, .porto-muncul) {
-        --masuk: calc(var(--i, 1) * 16svh + var(--k, 0) * 4svh); --keluar: calc(88svh + var(--i, 1) * 3svh + var(--k, 0) * 2svh);
-        animation: var(--naik, kata-naik) cubic-bezier(0.16, 1, 0.3, 1) both, var(--pergi, kata-pergi) cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
-        animation-timeline: --proyek; animation-range: contain var(--masuk) contain calc(var(--masuk) + 22svh), contain var(--keluar) contain calc(var(--keluar) + 24svh);
-      }
-      .porto-muncul { --naik: muncul; --pergi: porto-pudar; }
-      .porto-proyek:first-child :is(.porto-jumlah > span, .porto-judul .kata > span, .porto-muncul) {
-        animation-duration: 900ms, auto; animation-delay: calc(400ms + var(--i, 1) * 140ms + var(--k, 0) * 70ms), 0s; animation-timeline: auto, --proyek; animation-range: normal, contain var(--keluar) contain calc(var(--keluar) + 24svh);
-      }
-      .porto-proyek:last-child :is(.porto-jumlah > span, .porto-judul .kata > span, .porto-muncul) { animation-name: var(--naik, kata-naik), none; }
-      .porto-proyek:not(:last-child) .porto-panel { animation: porto-mundur linear both; animation-timeline: --proyek; animation-range: contain 90svh contain 100%; }
-      /* Tab bisa sampai ke panel sebelum isinya muncul. */
-      .porto-proyek .porto-panel:focus-visible :is(.porto-jumlah > span, .kata > span, .porto-muncul) { animation: none; }
-    }
-  }
   @supports (animation-timeline: view()) {
     .paralaks { view-timeline: --bingkai block; }
     .paralaks img { height: 125%; animation: porto-dalam linear both; animation-timeline: --bingkai; animation-range: cover; }
   }
 }
 @keyframes porto-dalam { from { translate: 0 -20%; } to { translate: 0 0; } }
-@keyframes porto-susul { from { translate: 0 30%; } }
-@keyframes porto-pudar { to { opacity: 0; transform: translateY(-28px); } }
-@keyframes porto-mundur { to { transform: scale(0.92); } }
+
+/* Panggung portofolio, hanya dipasang komponennya bila browser dan layarnya sanggup. Tiap proyek mendapat 120svh gulir:
+   lembarnya digelar selama 80svh, sisanya diam untuk dibaca. Tepi lembar, jarum, foto, dan teks memakai rentang yang sama. */
+.porto-galeri[data-gulir] {
+  --atas: 4rem; --langkah: 120svh; --tinggi: calc(100svh - var(--atas));
+  view-timeline: --galeri block; height: calc(100svh + (var(--n) - 1) * var(--langkah) + 20svh);
+  &[style*='--n: 1;'] { height: var(--tinggi); }
+  .porto-panggung { position: sticky; top: var(--atas); height: var(--tinggi); overflow: clip; container-type: inline-size; }
+  .porto-proyek {
+    --mulai: calc((var(--i) - 1) * var(--langkah) + 30svh); --pergi: calc(var(--i) * var(--langkah) + 30svh);
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .porto-proyek[data-aktif] { pointer-events: auto; }
+  .porto-lembar,
+  .porto-panel { height: 100%; }
+  .porto-panel { min-height: 0; }
+  .porto-lapis, .porto-lapis img, .porto-geser { will-change: transform; }
+
+  .porto-proyek:not(:first-child) {
+    .porto-lembar { animation: porto-gelar cubic-bezier(0.45, 0, 0.55, 1) both; animation-timeline: --galeri; animation-range: contain var(--mulai) contain calc(var(--mulai) + 80svh); }
+    .porto-kelim { display: block; animation: porto-kelim cubic-bezier(0.45, 0, 0.55, 1) both; animation-timeline: --galeri; animation-range: contain var(--mulai) contain calc(var(--mulai) + 80svh); }
+    .porto-kelim > i { animation: porto-benang linear both; animation-timeline: --galeri; animation-range: contain var(--mulai) contain calc(var(--mulai) + 74svh); }
+    .porto-kelim > b { animation: porto-jarum linear both; animation-timeline: --galeri; animation-range: contain var(--mulai) contain calc(var(--mulai) + 74svh); }
+    /* Foto masih menyusut pelan setelah lembarnya terbuka, jadi tidak berhenti mendadak. */
+    .porto-lapis img { animation: porto-foto-datang linear both; animation-timeline: --galeri; animation-range: contain var(--mulai) contain calc(var(--mulai) + 120svh); }
+  }
+  .porto-proyek:not(:last-child) .porto-lapis { animation: porto-foto-pergi linear both; animation-timeline: --galeri; animation-range: contain var(--pergi) contain calc(var(--pergi) + 80svh); }
+  .porto-geser {
+    --jauh: calc(14svh + var(--d) * 9svh);
+    animation: porto-teks-datang cubic-bezier(0.2, 0.6, 0.35, 1) both, porto-teks-pergi cubic-bezier(0.5, 0, 0.9, 0.7) forwards; animation-timeline: --galeri;
+    animation-range: contain var(--mulai) contain calc(var(--mulai) + 92svh), contain var(--pergi) contain calc(var(--pergi) + 80svh);
+  }
+  .porto-proyek:first-child .porto-geser { animation-name: muncul, porto-teks-pergi; animation-duration: 800ms, auto; animation-delay: calc(400ms + var(--d) * 140ms), 0s; animation-fill-mode: backwards, forwards; animation-timeline: auto, --galeri; animation-range: normal, contain var(--pergi) contain calc(var(--pergi) + 80svh); }
+  .porto-proyek:last-child .porto-geser { animation-name: porto-teks-datang, none; }
+  .porto-proyek:only-child .porto-geser { animation-name: muncul, none; }
+
+  /* Kelim gelap di tepi lembar, dijahit jarum yang berjalan dari kiri ke kanan. */
+  .porto-kelim { position: absolute; z-index: 1; inset: -7px 0 auto; height: 14px; pointer-events: none; @apply bg-slate-950; }
+  .porto-kelim > i { position: absolute; inset: 5.5px 0 auto; border-top: 3px dashed #f59e0b; }
+  .porto-kelim > b { position: absolute; left: 0; bottom: 4px; line-height: 0; color: #fff; filter: drop-shadow(0 2px 3px rgb(2 6 23 / 0.7)); }
+  .porto-kelim svg { font-size: 44px; }
+
+  .porto-pilih { position: absolute; z-index: 2; left: 1rem; bottom: calc(var(--isi, 0px) + 1rem); display: flex; max-width: calc(100% - 2rem); padding: 0.375rem 0.375rem 0.75rem; border-radius: 8px; @apply bg-slate-950; }
+  .porto-pilih > button { flex: 0 1 4.25rem; min-width: 0; height: 2.75rem; padding-inline: 0.1875rem; cursor: pointer; }
+  .porto-pilih > button:focus-visible { outline: 2px solid #fbbf24; outline-offset: 1px; border-radius: 6px; }
+  .porto-pilih img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; opacity: 0.5; transition: opacity 300ms ease; }
+  .porto-pilih > button:is(:hover, [aria-current]) img { opacity: 1; }
+  .porto-pilih::after { content: ''; position: absolute; left: 0.5625rem; bottom: 0.3125rem; width: calc((100% - 0.75rem) / var(--n) - 0.375rem); border-top: 3px dashed #f59e0b; transform: translateX(calc(var(--aktif) * (100% + 0.375rem))); transition: transform 500ms cubic-bezier(0.65, 0, 0.2, 1); }
+
+  @media (max-width: 1023px) {
+    .porto-panel { display: grid; grid-template-rows: minmax(0, 1fr) 21rem; }
+    .porto-pilih { --isi: 21rem; }
+    .porto-isi { align-content: start; }
+  }
+  @media (min-width: 1280px) { --atas: 4.5rem; }
+}
+@keyframes porto-gelar { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+@keyframes porto-kelim { from { translate: 0 var(--tinggi); opacity: 0; } 4%, 90% { opacity: 1; } to { translate: 0; opacity: 0; } }
+@keyframes porto-benang { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes porto-jarum { from { translate: -44px 0; } to { translate: 100cqw 0; } }
+@keyframes porto-foto-datang { 0% { transform: translateY(18%) scale(1.25); } 67% { transform: translateY(0) scale(1.07); } 100% { transform: none; } }
+@keyframes porto-foto-pergi { to { transform: translateY(-22%) scale(1.08); filter: brightness(0.55); } }
+@keyframes porto-teks-datang { from { translate: 0 var(--jauh); } }
+@keyframes porto-teks-pergi { to { translate: 0 calc(-34svh + var(--d) * 5svh); } }
 
 /* Halaman lacak. Lima adegan menyatu menjadi satu ruang kerja. Jarum menjahit satu garis melewati lima kancing,
    dan lampu di atas kancing yang terpasang menyala lalu mewarnai mejanya. --dari dan --ujung dihitung dalam lebar tahap. */
