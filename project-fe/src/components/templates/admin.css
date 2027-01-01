@@ -671,3 +671,93 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
 @keyframes konten-bentang { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes konten-foto { from { transform: scale(1.12); } }
 @keyframes konten-kain { from { opacity: 0; transform: scaleY(0.4); } }
+
+/* Laporan penjualan. Omzet biru, uang masuk kuning, di grafik maupun tabel. */
+.laporan { --omzet: #2a5591; --masuk: #d97706; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; container: laporan / inline-size; }
+.laporan-angka { display: grid; }
+.laporan-angka > :not(:first-child) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; padding-block: 0.75rem; border-top: 1px solid #e2e5e9; }
+.laporan-angka > :not(:first-child) > .laporan-nilai { grid-area: 1 / 2 / span 2; }
+.laporan-angka > :first-child { padding-bottom: 1rem; }
+.laporan-angka dt { @apply text-sm font-medium text-slate-700; }
+.laporan-nilai { @apply text-xl font-semibold text-slate-950; letter-spacing: -0.025em; white-space: nowrap; }
+.laporan-angka > :first-child .laporan-nilai { font-size: clamp(1.75rem, 11cqi, 2.5rem); line-height: 3rem; font-weight: 700; letter-spacing: -0.035em; }
+.grafik-baca { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; min-height: 3.5rem; margin-top: 0.25rem; }
+.grafik-nilai { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+.grafik-nilai dt { @apply flex items-center gap-2 text-sm text-slate-700; }
+.grafik-nilai dt > i { width: 0.75rem; height: 0.75rem; border-radius: 2px; }
+.grafik-nilai dd { @apply text-lg font-semibold text-slate-950; }
+.grafik [data-seri='omzet'] { background: var(--omzet); }
+.grafik [data-seri='uang_masuk'] { background: var(--masuk); }
+.grafik-lembar { position: relative; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); margin-top: 1rem; touch-action: pan-y; border-radius: 6px; }
+.grafik-sumbu, .grafik-batang { height: 16rem; }
+.grafik-sumbu { position: relative; }
+.grafik-sumbu > span { position: absolute; right: 0.625rem; transform: translateY(50%); @apply text-xs text-slate-600; }
+/* Garis sumbu memanjang melewati kolom angka sampai tepi kanan grafik. */
+.grafik-sumbu > span::after { content: ''; position: absolute; top: 50%; left: calc(100% + 0.625rem); width: 100cqi; border-top: 1px solid #e8eaec; }
+.grafik-lembar { overflow: clip; overflow-clip-margin: 4px; padding-top: 0.5rem; }
+/* Sela kanan untuk jarum, supaya tidak menimpa batang Desember. */
+.grafik-bidang { position: relative; margin-right: 1.5rem; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.grafik-bulan { position: relative; border-radius: 6px; }
+.grafik-bulan[data-pilih] { background: rgb(15 23 42 / 0.07); }
+.grafik-sisa { display: none; }
+.grafik-bulan > span { display: block; padding-block: 0.875rem 0.5rem; text-align: center; @apply text-[13px] text-slate-700; }
+.grafik-bulan[data-pilih] > span { @apply font-semibold text-slate-950; }
+.grafik-bulan[data-nanti] > span { @apply text-slate-500; }
+.grafik-batang { display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.grafik-batang > i { width: min(1.25rem, 36%); border-radius: 4px 4px 0 0; }
+.grafik-benang { pointer-events: none; position: absolute; top: 16rem; right: 0; left: 0; border-top: 3px dashed #cbd5e1; margin-top: -1px; }
+.grafik-benang::before { content: ''; position: absolute; inset: -3px 0 auto; border-top: 3px dashed #0f172a; background: #fff; clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); }
+.grafik-benang > span { position: absolute; top: 0; left: 0; width: calc(var(--p) * 100%); @apply text-slate-950; }
+.grafik-benang svg { position: absolute; right: -26px; bottom: -1px; font-size: 24px; transform: scaleX(-1); }
+.grafik-pesan { position: absolute; inset: 0 0 3rem 3.25rem; display: grid; place-content: center; padding: 1rem; text-align: center; }
+.laporan-bawah { display: grid; gap: 2.5rem; align-items: start; }
+.laporan-tabel { width: 100%; @apply text-[15px]; }
+.laporan-tabel :is(th, td) { padding: 0.625rem 0.25rem; text-align: right; white-space: nowrap; font-weight: 400; }
+.laporan-tabel :is(th, td):first-child { text-align: left; white-space: normal; }
+.laporan-tabel tr > :first-child { border-radius: 6px 0 0 6px; }
+.laporan-tabel tr > :last-child { border-radius: 0 6px 6px 0; }
+.laporan-tabel thead th { @apply text-sm font-medium text-slate-600; }
+.laporan-tabel tbody th { @apply font-medium text-slate-950; }
+.laporan-tabel tbody tr { box-shadow: inset 0 1px #e2e5e9; }
+.laporan-tabel tbody tr[data-pilih] { background: #eef1f4; }
+.laporan-tabel tfoot { border-top: 2px solid #0f172a; }
+.laporan-tabel tfoot :is(th, td) { font-weight: 600; }
+.laporan-tabel small { display: block; @apply text-[13px] font-normal text-slate-600; }
+.laporan-tabel :is([data-kolom='pesanan'], [data-kolom='pcs'], [data-kolom='uang_masuk']) { display: none; }
+.laporan-produk > li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1rem; align-items: center; padding-block: 0.75rem; border-top: 1px solid #e2e5e9; @apply text-[15px]; }
+.laporan-baju { display: grid; height: 3.5rem; padding: 0.25rem; border-radius: 6px; background: #dde4ec; }
+.laporan-baju > svg { width: 100%; height: 100%; min-height: 0; }
+.laporan-pita { display: block; height: 0.5rem; min-width: 4px; margin-top: 0.375rem; border-radius: 0 4px 4px 0; background: var(--omzet); }
+.laporan-tunggu { display: grid; gap: 1.5rem; }
+.laporan-tunggu > i { height: 5rem; border-radius: 8px; background: #eceff2; }
+.laporan-tunggu > i:last-child { height: 20rem; }
+@container laporan (min-width: 34rem) {
+  .laporan-angka { grid-template-columns: repeat(3, auto); gap: 1rem; justify-content: space-between; }
+  .laporan-angka > :first-child { grid-column: 1 / -1; padding: 0; }
+  .laporan-angka > :not(:first-child) { display: block; padding: 0; border: 0; }
+  .laporan-nilai { @apply text-2xl; letter-spacing: -0.025em; }
+  .grafik-sisa { display: inline; }
+  .laporan-tabel small { display: none; }
+  .laporan-tabel :is([data-kolom='pesanan'], [data-kolom='pcs'], [data-kolom='uang_masuk']) { display: table-cell; }
+  .laporan-tabel :is(th, td) { padding-inline: 0.75rem; }
+}
+@container laporan (min-width: 60rem) {
+  .laporan-bawah { grid-template-columns: minmax(max-content, 1.5fr) minmax(0, 1fr); gap: 3rem; }
+}
+@container laporan (min-width: 74rem) {
+  .laporan-angka { grid-template-columns: 1fr repeat(3, auto); gap: 3rem; align-items: end; }
+  .laporan-angka > :first-child { grid-column: auto; }
+  .laporan-angka > :first-child .laporan-nilai { font-size: 3.25rem; line-height: 3.75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grafik-bulan { transition: background-color 150ms ease; }
+  .laporan-tabel tbody tr { transition: background-color 150ms ease; }
+  .grafik-batang > i { transform-origin: 50% 100%; animation: grafik-tumbuh 620ms cubic-bezier(0.22, 1, 0.36, 1) calc(120ms + var(--i) * 75ms) backwards; }
+  .grafik-batang > i + i { animation-delay: calc(220ms + var(--i) * 75ms); }
+  .grafik-benang::before { animation: klaim-benang 1000ms cubic-bezier(0.45, 0, 0.4, 1) 120ms backwards; }
+  .grafik-benang > span { animation: klaim-jarum 1000ms cubic-bezier(0.45, 0, 0.4, 1) 120ms backwards; }
+  .grafik-pesan { animation: admin-naik 480ms cubic-bezier(0.16, 1, 0.3, 1) 500ms backwards; }
+  .laporan-produk > li { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 70ms) backwards; }
+  .laporan-pita { animation: klaim-isi 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--i) * 70ms) backwards; }
+}
+@keyframes grafik-tumbuh { from { transform: scaleY(0); } }
