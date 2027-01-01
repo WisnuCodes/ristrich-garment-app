@@ -1,23 +1,22 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
-import SearchResiInput from '../components/molecules/SearchResiInput';
-import TambalanJumlah from '../components/molecules/TambalanJumlah';
-import Tenunan from '../components/molecules/Tenunan';
+import Kata from '../components/atoms/Kata';
 import { WARNA_JENIS } from '../components/molecules/Busana';
 import BerkasPengadaan from '../components/organisms/BerkasPengadaan';
 import KebutuhanSeragam from '../components/organisms/KebutuhanSeragam';
 import KalkulatorHarga from '../components/organisms/KalkulatorHarga';
+import PembukaBeranda from '../components/organisms/PembukaBeranda';
 import Perakitan from '../components/organisms/Perakitan';
 import PesananTerkirim from '../components/organisms/PesananTerkirim';
 import UlasanBeranda from '../components/organisms/UlasanBeranda';
-import { IkonGunting, IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
+import { IkonSudutBawah, IkonWhatsApp, jenisProduk } from '../components/atoms/ikon';
 import { formatRupiah } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
 import { useProduk } from '../hooks/useProduk';
 
-const JUDUL = 'muncul font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
+const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
 const TAUTAN = 'inline-flex min-h-11 items-center gap-2 text-base font-semibold text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950';
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 
@@ -45,7 +44,6 @@ const FAQ_LIST = [
 ];
 
 export default function HomePage() {
-  const navigate = useNavigate();
   const { items: portofolio } = usePortofolio();
   const { items, failed, refresh } = useProduk();
   const daftar = (items || []).filter((p) => p.harga_dasar);
@@ -63,57 +61,13 @@ export default function HomePage() {
 
   return (
     <MainLayout activePage="/" fullWidth>
-      <section aria-labelledby="hero-title" className="hero bg-white text-slate-950">
-        <div className="hero-teks flex flex-col justify-center py-10 lg:py-8">
-          <h1 id="hero-title" className="font-display text-[clamp(1.8rem,9vw,3.75rem)] font-bold leading-[1.06] tracking-tight lg:text-[clamp(2.5rem,3.6vw,3.4rem)]">
-            <span className="hero-rise block">Seragam satu tim,</span>{' '}
-            <span className="hero-rise block whitespace-nowrap [--i:1]">
-              mulai{' '}
-              <TambalanJumlah jumlah={minimal} />
-            </span>
-          </h1>
-          <p className="hero-rise mt-8 max-w-lg text-base leading-relaxed text-slate-800 [--i:2] lg:text-lg">
-            Kemeja dinas, polo, jaket, rompi, kaos, dan jersey dengan logo Anda. Dijahit di workshop kami di Cimahi, sekitar {produk?.estimasi_hari || 14} hari kerja.
-          </p>
-          <div className="hero-rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 [--i:3]">
-            <Link to={pesan} className="tombol tombol-accent tombol-lg lg:px-8">Mulai pesan</Link>
-            <a href="#estimasi" className={TAUTAN}>{termurah ? `Hitung harga, mulai ${formatRupiah(termurah)}` : 'Hitung harga'}</a>
-          </div>
-          <p className="hero-rise mt-6 max-w-md text-base leading-relaxed text-slate-700 [--i:4]">
-            Pesanan 100 pcs ke atas dapat 1 sampel jadi untuk Anda setujui sebelum kain dipotong.
-          </p>
-        </div>
-
-        <div className="hero-foto h-64 overflow-clip bg-slate-200 sm:h-96 lg:h-auto">
-          <img src="/foto/hero-1800.webp" srcSet="/foto/hero-900.webp 900w, /foto/hero-1800.webp 1800w" sizes="(min-width: 1024px) 60vw, 100vw"
-            width="1800" height="1200" fetchpriority="high" alt="Gunting penjahit di antara pola karton dan penggaris kayu" className="h-full w-full object-cover" />
-          <div aria-hidden="true" className="hero-potong">
-            <Tenunan anyaman="drill" warna="#1e3a5f" />
-            <Tenunan anyaman="drill" warna="#1e3a5f" />
-            <span className="hero-kapur" />
-            <IkonGunting />
-          </div>
-        </div>
-
-        <div className="hero-lacak bg-slate-950 py-6 text-white">
-          <div className={`${WADAH} grid items-center gap-x-10 gap-y-3 lg:grid-cols-12`}>
-            <div className="lg:col-span-5">
-              <h2 className="font-display text-xl font-bold tracking-tight">Sudah pesan? Lacak di sini</h2>
-              <p className="mt-1 text-base text-slate-300">Lihat tahap jahit dan posisi paketnya.</p>
-            </div>
-            <div className="lg:col-span-7">
-              <label htmlFor="hero-resi" className="sr-only">Nomor resi pesanan</label>
-              <SearchResiInput inputId="hero-resi" onSearch={(resi) => navigate(`/lacak?resi=${encodeURIComponent(resi)}`)} placeholder="Nomor resi, contoh RG-2026-8812" banner />
-            </div>
-          </div>
-        </div>
-      </section>
+      <PembukaBeranda minimal={minimal} termurah={termurah} hari={produk?.estimasi_hari || 14} pesan={pesan} />
 
       {daftar.length > 0 && (
         <section aria-labelledby="kebutuhan-title" className="overflow-clip bg-white pt-20 text-slate-950 lg:pt-28">
           <div className={`${WADAH} pb-10 lg:pb-12`}>
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-              <h2 id="kebutuhan-title" className={JUDUL}>Siapa yang akan memakainya?</h2>
+              <h2 id="kebutuhan-title" className={JUDUL}><Kata>Siapa yang akan memakainya?</Kata></h2>
               <Link to="/layanan" className={TAUTAN}>Semua produk dan harga</Link>
             </div>
             <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-700 lg:text-lg">
@@ -132,39 +86,35 @@ export default function HomePage() {
         <section aria-labelledby="portofolio-title" className="overflow-clip bg-white py-20 lg:py-28">
           <div className={WADAH}>
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-              <h2 id="portofolio-title" className={JUDUL}>Pesanan yang sudah dikirim</h2>
+              <h2 id="portofolio-title" className={JUDUL}><Kata>Pesanan yang sudah dikirim</Kata></h2>
               <Link to="/portofolio" className={TAUTAN}>Semua portofolio</Link>
             </div>
-            <PesananTerkirim items={portofolio.slice(0, 6)} />
           </div>
+          <PesananTerkirim items={portofolio.slice(0, 6)} />
         </section>
       )}
 
-      <section aria-labelledby="pengadaan-title" className="overflow-clip bg-white pb-20 lg:pb-28">
-        <div className={WADAH}>
-          <h2 id="pengadaan-title" className={JUDUL}>Siap untuk pengadaan instansi</h2>
-          <BerkasPengadaan produk={produk} jenis={jenis} warna={warna} />
-          <div className="mt-20 empty:hidden lg:mt-28"><UlasanBeranda /></div>
-        </div>
-      </section>
+      <BerkasPengadaan produk={produk} jenis={jenis} warna={warna} />
+
+      <UlasanBeranda />
 
       <section aria-labelledby="faq-title" className="bg-slate-100 py-20 lg:py-28">
         <div className={`${WADAH} grid gap-10 lg:grid-cols-12 lg:gap-16`}>
           <div className="self-start lg:sticky lg:top-28 lg:col-span-4">
-            <h2 id="faq-title" className={`${JUDUL} lg:!text-4xl`}>Sebelum Anda pesan</h2>
+            <h2 id="faq-title" className={JUDUL}><Kata>Sebelum Anda pesan</Kata></h2>
             <a href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pengadaan seragam')} target="_blank" rel="noopener noreferrer" className={`${TAUTAN} mt-4`}>
               <IkonWhatsApp sx={{ fontSize: 20, color: '#15803d' }} aria-hidden="true" />
               Tanya admin di WhatsApp
             </a>
           </div>
-          <div className="space-y-3 lg:col-span-8">
+          <div className="lg:col-span-8">
             {FAQ_LIST.map(({ q, a }) => (
-              <details key={q} name="tanya-jawab" className="tanya muncul group rounded-lg bg-white">
-                <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-4 rounded-lg px-5 py-4 text-base font-semibold text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 lg:text-lg">
+              <details key={q} name="tanya-jawab" className="tanya tanya-baris group">
+                <summary className="flex min-h-20 cursor-pointer items-center justify-between gap-6 rounded-lg py-5 font-display text-lg font-bold leading-snug tracking-tight text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700 lg:text-2xl">
                   {q}
                   <IkonSudutBawah aria-hidden="true" className="shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
                 </summary>
-                <p className="max-w-2xl px-5 pb-6 text-base leading-relaxed text-slate-800">{a}</p>
+                <p className="max-w-2xl pb-8 text-base leading-relaxed text-slate-800 lg:text-lg">{a}</p>
               </details>
             ))}
           </div>
@@ -172,9 +122,9 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="cta-title" className="-mb-24 overflow-clip bg-amber-500 text-slate-950">
-        <div className="penutup grid">
+        <div className="penutup penutup-potong grid">
           <div className="penutup-teks self-center py-16 lg:py-24">
-            <h2 id="cta-title" className={JUDUL}>Kirim desainnya, kami hitung harganya</h2>
+            <h2 id="cta-title" className={JUDUL}><Kata>Kirim desainnya, kami hitung harganya</Kata></h2>
             <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">
               Isi formulir dan unggah logo atau gambarnya. Nomor resi langsung terbit, harga final menyusul dari admin.
             </p>

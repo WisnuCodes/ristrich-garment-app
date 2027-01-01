@@ -1,13 +1,15 @@
+import Kata from '../atoms/Kata';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IkonProduk, jenisProduk } from '../atoms/ikon';
 import RupiahBergerak from '../atoms/RupiahBergerak';
 import PitaJumlah from '../molecules/PitaJumlah';
 import PratinjauBaju from '../molecules/PratinjauBaju';
+import Tenunan from '../molecules/Tenunan';
 import { BORDIR_POSISI, formatRupiah, getQtyDiscount, hitungEstimasi } from '../../constants/orderOptions';
 
 const TANPA = [];
-const PILIHAN = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px] text-slate-900 transition-colors hover:bg-white/60 has-[:checked]:bg-white has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-700';
+const PILIHAN = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px] text-slate-900 transition-colors hover:bg-slate-100 has-[:checked]:bg-slate-200/70 has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-700';
 
 /** Jenis dan warna pakaian dipilih bersama bagian lain di beranda, jadi keduanya datang dari halaman. */
 export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gagal, onUlang }) {
@@ -30,11 +32,12 @@ export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gag
   const hemat = -(estimasi?.rincian.find((r) => r.nilai < 0)?.nilai || 0) * jumlah;
 
   return (
-    <section id="estimasi" aria-labelledby="estimasi-title" className="scroll-mt-16 overflow-clip bg-slate-100 py-20 text-slate-950 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="estimasi" aria-labelledby="estimasi-title" className="hitung relative z-10 scroll-mt-16 pb-20 pt-28 text-slate-950 lg:pb-28 lg:pt-44">
+      <div aria-hidden="true" className="hitung-kain"><Tenunan anyaman="drill" warna="#1e3a5f" className="h-full w-full" /></div>
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-end xl:gap-12">
-          <h2 id="estimasi-title" className="muncul font-display text-3xl font-bold tracking-tight lg:text-5xl">Hitung perkiraan harga</h2>
-          <p className="muncul text-base leading-relaxed text-slate-800">
+          <h2 id="estimasi-title" className="kata-gulir font-display text-3xl font-bold tracking-tight text-white lg:text-6xl"><Kata>Hitung perkiraan harga</Kata></h2>
+          <p className="muncul text-base leading-relaxed text-white">
             Tarifnya sama dengan formulir pesanan. Sablon dan tambahan lain dipilih nanti di formulir.
           </p>
         </div>
@@ -53,42 +56,44 @@ export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gag
                 <legend className="sr-only">Jenis pakaian</legend>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {daftar.map(({ id, nama_layanan: nama }) => (
-                    <label key={id} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold leading-snug text-slate-900 transition-colors hover:bg-slate-200 has-[:checked]:bg-slate-950 has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-700">
-                      <input type="radio" name="calc-kategori" value={nama} checked={produk.nama_layanan === nama} onChange={() => onKategori(nama)} className="peer sr-only" />
-                      <span className="peer-checked:text-amber-400"><IkonProduk nama={nama} /></span>
+                    <label key={id} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold leading-snug text-slate-950 transition-colors hover:bg-slate-200 has-[:checked]:bg-amber-500 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white">
+                      <input type="radio" name="calc-kategori" value={nama} checked={produk.nama_layanan === nama} onChange={() => onKategori(nama)} className="sr-only" />
+                      <IkonProduk nama={nama} />
                       {nama}
                     </label>
                   ))}
                 </div>
               </fieldset>
 
-              <div className="mt-8 grid gap-8 md:grid-cols-2">
-                <PratinjauBaju kategori={produk.nama_layanan} warna={warna} bordir={bordir} sablon={TANPA} tambahan={TANPA} onTitik={alihBordir} className="muncul self-start" />
-                <div className="space-y-6">
-                  <fieldset>
-                    <legend className="mb-2 text-base font-bold">Bahan</legend>
-                    {(produk.bahan || []).map(({ nama, selisih }) => (
-                      <label key={nama} className={PILIHAN}>
-                        <input type="radio" name="calc-bahan" value={nama} checked={bahanDipilih === nama} onChange={() => setBahan(nama)} className="h-4 w-4 accent-slate-950" />
-                        <span className="flex-1">{nama}</span>
-                        <span className="tabular-nums">{selisih > 0 ? `+${formatRupiah(selisih)}` : 'harga dasar'}</span>
-                      </label>
-                    ))}
-                  </fieldset>
-                  <fieldset>
-                    <legend className="mb-2 text-base font-bold">Bordir logo</legend>
-                    {BORDIR_POSISI.map((pos) => (
-                      <label key={pos.id} className={PILIHAN}>
-                        <input type="checkbox" checked={bordir.includes(pos.id)} onChange={() => alihBordir(pos.id)} className="h-4 w-4 accent-slate-950" />
-                        <span className="flex-1">{pos.label}</span>
-                        <span className="tabular-nums">+{formatRupiah(pos.harga)}</span>
-                      </label>
-                    ))}
-                  </fieldset>
+              <div className="hitung-kertas mt-4 rounded-lg bg-white p-4 sm:p-6 lg:p-8">
+                <div className="grid gap-8 md:grid-cols-2">
+                  <PratinjauBaju kategori={produk.nama_layanan} warna={warna} bordir={bordir} sablon={TANPA} tambahan={TANPA} onTitik={alihBordir} className="self-start" />
+                  <div className="space-y-6">
+                    <fieldset>
+                      <legend className="mb-2 text-base font-bold">Bahan</legend>
+                      {(produk.bahan || []).map(({ nama, selisih }) => (
+                        <label key={nama} className={PILIHAN}>
+                          <input type="radio" name="calc-bahan" value={nama} checked={bahanDipilih === nama} onChange={() => setBahan(nama)} className="h-4 w-4 accent-slate-950" />
+                          <span className="flex-1">{nama}</span>
+                          <span className="tabular-nums">{selisih > 0 ? `+${formatRupiah(selisih)}` : 'harga dasar'}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                    <fieldset>
+                      <legend className="mb-2 text-base font-bold">Bordir logo</legend>
+                      {BORDIR_POSISI.map((pos) => (
+                        <label key={pos.id} className={PILIHAN}>
+                          <input type="checkbox" checked={bordir.includes(pos.id)} onChange={() => alihBordir(pos.id)} className="h-4 w-4 accent-slate-950" />
+                          <span className="flex-1">{pos.label}</span>
+                          <span className="tabular-nums">+{formatRupiah(pos.harga)}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  </div>
                 </div>
-              </div>
 
-              <div className="mt-10"><PitaJumlah jumlah={jumlah} onChange={setJumlah} /></div>
+                <div className="mt-10"><PitaJumlah jumlah={jumlah} onChange={setJumlah} /></div>
+              </div>
             </div>
 
             <aside aria-labelledby="hasil-estimasi-title" className="nota mx-auto w-full max-w-md self-start xl:sticky xl:top-24">

@@ -1,7 +1,10 @@
+import Kata from '../atoms/Kata';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IkonJarum } from '../atoms/ikon';
+import { gayaKain } from '../molecules/AdeganLacak';
 import Busana, { Ukuran } from '../molecules/Busana';
+import Tenunan from '../molecules/Tenunan';
 
 const TAHAP = [
   {
@@ -47,47 +50,49 @@ export default function Perakitan({ jenis, warna }) {
   }, []);
 
   return (
-    <section aria-labelledby="produksi-title" className="bg-slate-950 text-white">
-      <div className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8 lg:pt-28">
-        <h2 id="produksi-title" className="muncul max-w-3xl font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">
-          Lima tahap sampai siap kirim
+    <section aria-labelledby="produksi-title" className="rakit bg-white text-slate-950">
+      <div className="rakit-judul pb-8 pt-20 lg:pb-0 lg:pt-28">
+        <h2 id="produksi-title" className="kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">
+          <Kata>Lima tahap sampai siap kirim</Kata>
         </h2>
-        <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-300">
+        <p className="muncul mt-4 max-w-md text-base leading-relaxed text-slate-700 lg:text-lg">
           Semua dikerjakan di satu workshop di Cimahi, dan tiap tahapnya bisa Anda pantau lewat nomor resi. Baju di gambar mengikuti pilihan Anda.
         </p>
-        <div className="mt-8 lg:mt-0 lg:grid lg:grid-cols-2 lg:gap-16">
-          <div className="sticky top-16 z-10 -mx-4 h-[42svh] bg-slate-950 px-4 py-4 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-[calc(100svh-4.5rem)] lg:py-12 xl:top-[72px]">
-            <Busana jenis={jenis} warna={warna} tahap={tahap} viewBox="-12 -16 424 466" className="busana-gelap mx-auto h-full w-full">
-              <Ukuran />
-              <g className="busana-label">
-                <path d="M238 62C264 84 294 92 320 104" fill="none" stroke="#f8fafc" strokeWidth="1.6" />
-                <path d="M320 98 358 120V186H282V120Z" fill="#f8fafc" />
-                <circle cx="320" cy="114" r="4" fill="#0f172a" />
-                <path d="M306 138 316 148 335 128" fill="none" stroke="#047857" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-                <text x="320" y="173" textAnchor="middle">Lolos QC</text>
-              </g>
-            </Busana>
-          </div>
-          <ol ref={daftar} className="lg:pb-12">
-            {TAHAP.map(({ judul, isi, alat }, i) => (
-              <li key={judul} data-urutan={i} data-lewat={tahap > i || undefined} data-kini={tahap === i || undefined}
-                className="rakit-tahap relative flex min-h-[44svh] flex-col justify-center py-8 pl-10 lg:min-h-[62svh] lg:pl-14">
-                <span aria-hidden="true" className="rakit-jalur" />
-                <span aria-hidden="true" className="rakit-benang" />
-                {tahap === i && <IkonJarum className="rakit-jarum absolute text-white" />}
-                <h3 className="font-display text-2xl font-bold tracking-tight lg:text-4xl">{judul}</h3>
-                <p className="mt-3 max-w-md text-base leading-relaxed text-slate-200 lg:text-lg">{isi}</p>
-                <p className="mt-3 text-sm font-semibold text-amber-400">{alat}</p>
-                {i === TAHAP.length - 1 && (
-                  <Link to="/lacak" className="mt-3 inline-flex min-h-11 items-center self-start text-base font-semibold underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-white">
-                    Cek status resi
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
       </div>
+      <div className="rakit-meja baju-panggung" style={gayaKain(warna)}>
+        <div aria-hidden="true" className="rakit-kain" data-gelar={tahap === 1 || tahap === 2 || undefined}>
+          <Tenunan anyaman="drill" warna="color-mix(in oklab, var(--kain) 62%, #dde3ea)" className="h-full w-full" />
+        </div>
+        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="rakit-sisi"><path d="M100 0 0 100" /></svg>
+        <Busana jenis={jenis} warna={warna} tahap={tahap} viewBox="-12 -16 424 466" className="relative mx-auto h-full w-full">
+          <Ukuran />
+          <g className="busana-label">
+            <path d="M238 62C264 84 294 92 320 104" fill="none" stroke="#0f172a" strokeWidth="1.6" />
+            <path d="M320 98 358 120V186H282V120Z" fill="#f8fafc" />
+            <circle cx="320" cy="114" r="4" fill="#0f172a" />
+            <path d="M306 138 316 148 335 128" fill="none" stroke="#047857" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="320" y="173" textAnchor="middle">Lolos QC</text>
+          </g>
+        </Busana>
+      </div>
+      <ol ref={daftar} className="rakit-daftar">
+        {TAHAP.map(({ judul, isi, alat }, i) => (
+          <li key={judul} data-urutan={i} data-lewat={tahap > i || undefined} data-kini={tahap === i || undefined}
+            className="rakit-tahap relative flex min-h-[44svh] flex-col justify-center py-8 pl-10 lg:min-h-[74svh] lg:pl-14">
+            <span aria-hidden="true" className="rakit-jalur" />
+            <span aria-hidden="true" className="rakit-benang" />
+            {tahap === i && <IkonJarum className="rakit-jarum absolute text-slate-950" />}
+            <h3 className="font-display text-2xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">{judul}</h3>
+            <p className="mt-3 max-w-md text-base leading-relaxed lg:text-lg">{isi}</p>
+            <p className="mt-3 text-sm font-semibold lg:text-base">{alat}</p>
+            {i === TAHAP.length - 1 && (
+              <Link to="/lacak" className="mt-3 inline-flex min-h-11 items-center self-start text-base font-semibold underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950">
+                Cek status resi
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
