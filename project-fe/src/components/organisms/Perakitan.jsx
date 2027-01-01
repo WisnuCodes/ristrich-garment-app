@@ -1,3 +1,4 @@
+import Kata from '../atoms/Kata';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IkonJarum } from '../atoms/ikon';
@@ -49,8 +50,8 @@ export default function Perakitan({ jenis, warna }) {
   return (
     <section aria-labelledby="produksi-title" className="bg-slate-950 text-white">
       <div className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8 lg:pt-28">
-        <h2 id="produksi-title" className="muncul max-w-3xl font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">
-          Lima tahap sampai siap kirim
+        <h2 id="produksi-title" className="kata-gulir max-w-3xl font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">
+          <Kata>Lima tahap sampai siap kirim</Kata>
         </h2>
         <p className="muncul mt-4 max-w-xl text-base leading-relaxed text-slate-300">
           Semua dikerjakan di satu workshop di Cimahi, dan tiap tahapnya bisa Anda pantau lewat nomor resi. Baju di gambar mengikuti pilihan Anda.

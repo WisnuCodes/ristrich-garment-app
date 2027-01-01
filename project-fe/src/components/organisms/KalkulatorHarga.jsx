@@ -1,3 +1,4 @@
+import Kata from '../atoms/Kata';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IkonProduk, jenisProduk } from '../atoms/ikon';
@@ -33,7 +34,7 @@ export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gag
     <section id="estimasi" aria-labelledby="estimasi-title" className="scroll-mt-16 overflow-clip bg-slate-100 py-20 text-slate-950 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-end xl:gap-12">
-          <h2 id="estimasi-title" className="muncul font-display text-3xl font-bold tracking-tight lg:text-5xl">Hitung perkiraan harga</h2>
+          <h2 id="estimasi-title" className="kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl"><Kata>Hitung perkiraan harga</Kata></h2>
           <p className="muncul text-base leading-relaxed text-slate-800">
             Tarifnya sama dengan formulir pesanan. Sablon dan tambahan lain dipilih nanti di formulir.
           </p>

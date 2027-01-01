@@ -197,17 +197,10 @@ fieldset {
 @keyframes rakit-jarum { from { top: 20%; opacity: 0; } }
 
 /* Hero satu layar: janji di kiri, foto meja potong di kanan, bilah lacak selebar halaman di bawah. */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr); }
-.hero-teks,
 .penutup-teks { padding-inline: 1rem; }
-@media (min-width: 640px) { .hero-teks, .penutup-teks { padding-inline: 1.5rem; } }
+@media (min-width: 640px) { .penutup-teks { padding-inline: 1.5rem; } }
 /* Pengurang rem membuat tepi kiri teks segaris dengan wadah 80rem. */
 @media (min-width: 1024px) {
-  .hero { grid-template: minmax(0, 1fr) auto / calc(50% - 4rem) minmax(0, 1fr); min-height: clamp(38rem, calc(100svh - 4.5rem), 56rem); }
-  .hero-teks { padding-left: max(2rem, calc(100% - 34rem)); padding-right: 2rem; }
-  .hero-foto { position: relative; }
-  .hero-foto img { position: absolute; inset: 0; }
-  .hero-lacak { grid-column: 1 / -1; }
   /* Ruang kanan untuk tombol chat yang melayang, hilang saat layar cukup lebar. */
   .hero-lacak > div { padding-right: calc(2rem + clamp(0px, 50rem - 50vw, 10rem)); }
 }
@@ -253,7 +246,6 @@ fieldset {
   .butuh-rinci { width: calc(50cqw - 3rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-foto img { animation: foto-mundur 2200ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   .butuh-panel { transition: flex 800ms cubic-bezier(0.22, 1, 0.36, 1); }
   .butuh-foto { transition: left 800ms cubic-bezier(0.22, 1, 0.36, 1), bottom 800ms cubic-bezier(0.22, 1, 0.36, 1); }
   .butuh-foto img { transition: translate 800ms cubic-bezier(0.22, 1, 0.36, 1), scale 700ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -2096,7 +2088,7 @@ fieldset {
 @keyframes kaki-jarum { from { offset-distance: 0%; } }
 
 /* Jumlah minimal di hero: potongan kain bergerigi yang dijahitkan ke judul. */
-.tambalan { position: relative; isolation: isolate; display: inline-block; margin-left: 0.06em; padding: 0.1em 0.42em; rotate: -2deg; }
+.tambalan { position: relative; color: #020617; isolation: isolate; display: inline-block; margin-left: 0.06em; padding: 0.1em 0.42em; rotate: -2deg; }
 .tambalan-kain {
   position: absolute; inset: 0; z-index: -1; background: #f59e0b;
   mask: conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) 0 0 / 51% 0.17em repeat-y, conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) 100% 0 / 51% 0.17em repeat-y;
@@ -2110,31 +2102,88 @@ fieldset {
 .tambalan-benang { stroke: #78350f; stroke-width: max(1.5px, 0.035em); stroke-dasharray: 7 5; }
 .tambalan-jadi { stroke: #fff; stroke-width: 10; stroke-dasharray: 1 2; }
 .tambalan-jarum { position: absolute; width: 0; height: 0; left: 0.16em; top: 0.08em; right: 0.16em; bottom: 0.08em; opacity: 0; }
-.hero-potong { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .tambalan-kain { animation: tambalan-gelar 620ms cubic-bezier(0.22, 1, 0.36, 1) 350ms backwards; }
+  .tambalan { animation: tambalan-gelar 620ms cubic-bezier(0.22, 1, 0.36, 1) 350ms backwards; }
   .tambalan-angka::after { animation: tambalan-putar 1300ms cubic-bezier(0.16, 1, 0.3, 1) calc(450ms + var(--i) * 160ms) backwards; }
   .tambalan-jadi { animation: tambalan-jahit 1500ms cubic-bezier(0.5, 0, 0.3, 1) 850ms backwards; }
   .tambalan-jarum { width: auto; height: auto; animation: tambalan-tampak 1900ms linear 850ms; }
-  .tambalan-jarum > svg { position: absolute; font-size: 0.62em; color: #1e3a5f; offset-path: inset(0 round 3px); offset-anchor: 15% 85%; offset-rotate: 0deg; animation: tambalan-jarum 1500ms cubic-bezier(0.5, 0, 0.3, 1) 850ms both; }
-  /* Kain di atas foto digunting mengikuti garis kapur, lalu dua belahannya terbuka. */
-  .hero-foto { position: relative; }
-  .hero-potong { display: block; position: absolute; inset: 0; pointer-events: none; }
-  .hero-potong > svg { position: absolute; inset: 0 -4%; width: 108%; height: 100%; }
-  .hero-potong > svg:nth-child(1) { clip-path: polygon(0 0, 100% 0, 100% 37%, 0 63%); animation: hero-atas 1050ms cubic-bezier(0.76, 0, 0.24, 1) 800ms both; }
-  .hero-potong > svg:nth-child(2) { clip-path: polygon(0 63%, 100% 37%, 100% 100%, 0 100%); animation: hero-bawah 1050ms cubic-bezier(0.76, 0, 0.24, 1) 800ms both; }
-  .hero-kapur { position: absolute; inset: 0; clip-path: polygon(0 61.6%, 100% 37.6%, 100% 38.4%, 0 62.4%); background: repeating-linear-gradient(90deg, #f8fafc 0 14px, transparent 14px 24px); animation: hero-kapur 760ms cubic-bezier(0.45, 0, 0.4, 1) 120ms both; }
-  .hero-potong > .MuiSvgIcon-root { right: auto; bottom: auto; width: 1em; height: 1em; font-size: 4rem; color: #f8fafc; translate: -50% -50%; rotate: 81deg; animation: hero-gunting 760ms cubic-bezier(0.45, 0, 0.4, 1) 120ms both; }
+  .tambalan-jarum > svg { position: absolute; font-size: 0.62em; color: #f8fafc; offset-path: inset(0 round 3px); offset-anchor: 15% 85%; offset-rotate: 0deg; animation: tambalan-jarum 1500ms cubic-bezier(0.5, 0, 0.3, 1) 850ms both; }
 }
-@keyframes tambalan-gelar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes tambalan-gelar { from { clip-path: inset(-1em 100% -1em 0); } to { clip-path: inset(-1em); } }
 @keyframes tambalan-putar { from { translate: 0 0; } }
 @keyframes tambalan-jahit { from { stroke-dashoffset: 1; } }
 @keyframes tambalan-jarum { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes tambalan-tampak { 0%, 82% { opacity: 1; } }
-@keyframes hero-atas { to { transform: translate(-2%, -66%) rotate(-4deg); } }
-@keyframes hero-bawah { to { transform: translate(2%, 66%) rotate(-4deg); } }
-@keyframes hero-kapur { from { mask: linear-gradient(#000 0 0) 100% 0 / 100% 100% no-repeat; } to { mask: linear-gradient(#000 0 0) 100% 0 / 0% 100% no-repeat; } }
-@keyframes hero-gunting { from { left: -6%; top: 63.4%; } to { left: 120%; top: 33.2%; } }
+
+/* Pembuka beranda. Di layar lebar, dua belahan kain menutupi foto dan guntingan berhenti di 43% lebar.
+   Bilah gunting di foto persis di bawah ujung guntingan itu, jadi seolah gunting itulah yang memotongnya. */
+.robek-meja { position: relative; isolation: isolate; display: grid; overflow: clip; background: #1e3a5f; }
+.robek-lembar { position: absolute; inset: 0; z-index: -1; }
+.robek-lembar > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.robek-lembar > svg > rect { opacity: 0.5; }
+.robek-jahitan, .robek-kapur { fill: none; stroke-width: 3; }
+.robek-jahitan path, .robek-kapur path { vector-effect: non-scaling-stroke; }
+.robek-jahitan { stroke: #f59e0b; stroke-dasharray: 11 7; }
+.robek-kapur { stroke: #f8fafc; stroke-width: 2; stroke-dasharray: 14 10; }
+.robek-teks { padding-inline: 1rem; }
+.robek-atas > .robek-teks { padding-top: 3rem; font-size: clamp(1.8rem, 9vw, 4.25rem); }
+.robek-bawah > .robek-teks { padding-block: 1.75rem 1rem; }
+.robek-foto { overflow: clip; }
+.robek-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 640px) { .robek-teks { padding-inline: 1.5rem; } }
+@media (max-width: 1023px) {
+  .robek-bawah > .robek-lembar, .robek-atas .robek-jahitan { display: none; }
+  .robek-foto { height: clamp(18rem, 78vw, 34rem); clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%); }
+}
+@media (min-width: 1024px) {
+  .robek-panggung { display: flex; flex-direction: column; min-height: max(38rem, calc(100svh - var(--atas))); }
+  .robek-meja { flex: 1; background: #d9dadc; }
+  .robek-atas, .robek-bawah { position: absolute; inset: 0; z-index: 1; isolation: isolate; pointer-events: none; filter: drop-shadow(0 6px 10px rgb(2 6 23 / 0.45)); }
+  .robek-atas .robek-lembar { clip-path: polygon(0 0, 100% 0, 100% 4%, 43% 50%, 0 50%); }
+  .robek-bawah .robek-lembar { clip-path: polygon(0 50%, 43% 50%, 100% 96%, 100% 100%, 0 100%); }
+  .robek-teks { position: absolute; left: max(2rem, calc(50% - 38rem)); padding: 0; pointer-events: auto; }
+  .robek-atas > .robek-teks { bottom: calc(50% + clamp(1.5rem, 4.5svh, 3.5rem)); padding: 0; font-size: min(4.3vw, 10svh, 4.625rem); }
+  .robek-bawah > .robek-teks { top: calc(50% + clamp(1.25rem, 3.5svh, 2.75rem)); padding: 0; }
+  .robek-foto { position: absolute; inset: 0; }
+  .robek-foto img { position: absolute; inset: 0; object-position: 50% 40%; }
+}
+.robek[data-gulir] {
+  height: calc(200svh - var(--atas));
+  .robek-panggung { position: sticky; top: var(--atas); height: calc(100svh - var(--atas)); min-height: 0; }
+  .robek-atas, .robek-bawah, .robek-foto img { will-change: transform; animation: linear both; animation-timeline: scroll(root); animation-range: 0px 75svh; }
+  .robek-atas { animation-name: robek-naik; animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  .robek-bawah { animation-name: robek-turun; animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  .robek-foto img { animation-name: robek-mundur; transform-origin: 45% 50%; animation-range: 0px 100svh; }
+  .robek-pesan { position: absolute; left: max(2rem, calc(50% - 38rem)); bottom: clamp(2rem, 7svh, 4.5rem); width: 25rem; padding: 2rem; border-radius: 6px; @apply bg-slate-950 text-white; }
+  .robek-pesan::before { content: ''; position: absolute; inset: 8px; border: 2px dashed #f59e0b; border-radius: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  /* Guntingan berjalan dari kanan ke kiri sambil membuka kainnya. */
+  .robek-atas .robek-lembar { animation: robek-buka-atas 1500ms cubic-bezier(0.5, 0, 0.15, 1) 250ms backwards; }
+  .robek-bawah .robek-lembar { animation: robek-buka-bawah 1500ms cubic-bezier(0.5, 0, 0.15, 1) 250ms backwards; }
+  .robek-jahitan { animation: robek-jahit 900ms cubic-bezier(0.5, 0, 0.2, 1) 1350ms backwards; }
+  .robek-kapur { animation: robek-jahit 900ms cubic-bezier(0.5, 0, 0.2, 1) 300ms backwards; }
+}
+@keyframes robek-buka-atas { from { clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 50%, 0 50%); } }
+@keyframes robek-buka-bawah { from { clip-path: polygon(0 50%, 100% 50%, 100% 50%, 100% 100%, 0 100%); } }
+@keyframes robek-jahit { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes robek-naik { to { transform: translateY(-58%); } }
+@keyframes robek-turun { to { transform: translateY(58%); } }
+@keyframes robek-mundur { from { transform: scale(1.14); } }
+
+/* Penutup beranda: kain amber dipotong miring di atas foto jahitan, kemiringannya bertambah selama bagian ini naik. */
+@media (min-width: 768px) {
+  .penutup-potong .penutup-teks { padding-right: 7rem; }
+  .penutup-potong .penutup-foto { --miring: clamp(5rem, 9vw, 9rem); margin-left: calc(-1 * var(--miring)); clip-path: polygon(var(--miring) 0, 100% 0, 100% 100%, 0 100%); }
+  .penutup-potong .penutup-foto::after { content: ''; position: absolute; inset: 0; clip-path: polygon(calc(var(--miring) + 14px) 0, calc(var(--miring) + 17px) 0, 17px 100%, 14px 100%); background: repeating-linear-gradient(#f59e0b 0 12px, transparent 12px 20px); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .penutup-potong { view-timeline: --penutup block; }
+    .penutup-potong .penutup-foto { animation: penutup-potong linear both; animation-timeline: --penutup; animation-range: entry 20% cover 55%; }
+  }
+}
+@keyframes penutup-potong { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); } }
 
 /* Navbar dari kain yang sama dengan kaki halaman. Jahitan kuning bergeser ke menu yang aktif atau ditunjuk. */
 .atas { background: #0f172a; color: #fff; }
