@@ -800,3 +800,10 @@ td[data-lewat] > .kalender-angka { @apply text-slate-500; }
   .gantungan a > span { animation: admin-naik 420ms cubic-bezier(0.16, 1, 0.3, 1) calc(420ms + var(--i) * 80ms) backwards; }
   .gantungan-kosong > svg { animation: klaim-gantung 1000ms cubic-bezier(0.22, 1, 0.36, 1) calc(300ms + var(--i) * 120ms) backwards; }
 }
+
+/* Tindakan yang dikunci di menu pesanan, dipisah jahitan dari tindakan lain. */
+.menu-terkunci.menu-terkunci { position: relative; margin-top: 0.5rem; padding-block: 0.625rem; background: transparent; @apply text-slate-700; }
+.menu-terkunci::before { content: ''; position: absolute; inset: -0.25rem 1rem auto; border-top: 2px dashed #d97706; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-terkunci::before { animation: klaim-benang 700ms cubic-bezier(0.45, 0, 0.4, 1) 160ms backwards; }
+}

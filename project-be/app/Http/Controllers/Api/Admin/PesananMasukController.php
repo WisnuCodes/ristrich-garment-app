@@ -275,10 +275,8 @@ class PesananMasukController extends Controller
             if (!$pesanan) {
                 return $this->errorResponse('Pesanan tidak ditemukan.', 404);
             }
-            if (!$pesanan->bisaDihapus()) {
-                return $this->errorResponse($pesanan->dp_tanggal || $pesanan->lunas_tanggal
-                    ? 'Pesanan ini sudah menerima pembayaran, jadi catatannya tidak bisa dihapus.'
-                    : 'Batalkan pesanan ini dulu. Pesanan yang diproduksi atau selesai tidak bisa dihapus.', 422);
+            if ($alasan = $pesanan->alasanTidakBisaDihapus()) {
+                return $this->errorResponse("Pesanan tidak bisa dihapus. {$alasan}", 422);
             }
 
             $disk = $pesanan->diskDesain();
