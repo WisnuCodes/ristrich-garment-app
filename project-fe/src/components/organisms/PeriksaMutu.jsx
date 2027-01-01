@@ -35,8 +35,8 @@ const PERIKSA = [
 export default function PeriksaMutu() {
   return (
     <ol className="mutu">
-      {PERIKSA.map(({ judul, isi, anyaman, warna, gambar }) => (
-        <li key={judul} className="mutu-kolom">
+      {PERIKSA.map(({ judul, isi, anyaman, warna, gambar }, i) => (
+        <li key={judul} className="mutu-kolom" style={{ '--i': i }}>
           <div className="mutu-kain" aria-hidden="true">
             <Tenunan anyaman={anyaman} warna={warna} className="absolute inset-0 h-full w-full" />
             <svg viewBox="-200 -200 400 400" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">{gambar}</svg>
@@ -44,7 +44,7 @@ export default function PeriksaMutu() {
           </div>
           <div className="mutu-teks">
             <h3 className="font-display text-xl font-bold tracking-tight lg:text-2xl">{judul}</h3>
-            <p className="mt-2 max-w-md text-base leading-relaxed text-slate-700">{isi}</p>
+            <p className="mt-2 max-w-md text-base leading-relaxed text-slate-200">{isi}</p>
           </div>
         </li>
       ))}
