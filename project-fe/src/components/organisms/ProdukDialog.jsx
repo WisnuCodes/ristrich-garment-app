@@ -7,6 +7,7 @@ import { IkonHapus, IkonTambah } from '../atoms/ikon';
 import AdminButton from '../atoms/AdminButton';
 import Input from '../atoms/Input';
 import Textarea from '../atoms/Textarea';
+import PilihFoto from '../molecules/PilihFoto';
 import { TAMBAHAN, formatRupiah } from '../../constants/orderOptions';
 import { catalogService } from '../../services/trackingService';
 
@@ -64,8 +65,8 @@ export default function ProdukDialog({ produk, onClose, onSaved }) {
     if (gambar) data.append('gambar', gambar);
     if (!baru) data.append('_method', 'PUT');
     try {
-      await (baru ? catalogService.createLayanan(data) : catalogService.updateLayanan(produk.id, data));
-      onSaved();
+      const res = await (baru ? catalogService.createLayanan(data) : catalogService.updateLayanan(produk.id, data));
+      onSaved(res.data);
     } catch (err) {
       setSalah(err.response?.data?.errors || {});
       setGagal(err.response?.data?.errors ? 'Belum tersimpan. Periksa isian yang ditandai.' : err.response?.data?.message || 'Belum tersimpan. Periksa koneksi, lalu coba lagi.');
@@ -84,22 +85,8 @@ export default function ProdukDialog({ produk, onClose, onSaved }) {
           <Bagian judul="Data produk">
             <Input label="Nama produk" placeholder="Contoh: Kemeja PDH & PDL Instansi" maxLength={100} required {...isian('nama_layanan')} />
             <Textarea label="Deskripsi" placeholder="Jenis jahitan, kegunaan, dan ciri produk" rows={3} required {...isian('deskripsi')} />
-            <div>
-              <label htmlFor="produk-gambar" className="mb-1.5 block text-sm font-semibold text-slate-800">
-                Foto produk {baru && <span className="text-rose-500">*</span>}
-              </label>
-              <div className="flex flex-wrap items-center gap-3">
-                {produk.gambar_url && !gambar && (
-                  <img src={produk.gambar_url} alt="Foto yang dipakai sekarang" className="h-14 w-14 rounded-lg border border-slate-200 object-cover" />
-                )}
-                <input id="produk-gambar" type="file" accept="image/*" required={baru} aria-describedby="produk-gambar-ket"
-                  onChange={(e) => setGambar(e.target.files[0] || null)}
-                  className="min-w-0 flex-1 text-sm text-slate-600 file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:text-sm file:font-semibold file:text-slate-700 hover:file:bg-slate-200" />
-              </div>
-              <p id="produk-gambar-ket" className={`mt-1.5 text-xs ${salah.gambar ? 'font-medium text-rose-600' : 'text-slate-500'}`}>
-                {salah.gambar?.[0] || `JPG atau PNG, maksimal 5 MB.${baru ? '' : ' Kosongkan jika foto tidak diganti.'}`}
-              </p>
-            </div>
+            <PilihFoto id="produk-gambar" label="Foto produk" required={baru} sekarang={produk.gambar_url} berkas={gambar} onPilih={setGambar} error={salah.gambar?.[0]}
+              ket={`JPG atau PNG, maksimal 5 MB.${baru ? '' : ' Kosongkan jika foto tidak diganti.'}`} />
           </Bagian>
 
           <Bagian judul="Harga dan bahan" ket="Harga ini langsung dipakai di formulir pesanan, kalkulator beranda, dan halaman produk. Pesanan yang sudah masuk tidak berubah.">
