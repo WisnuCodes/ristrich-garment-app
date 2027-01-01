@@ -1,12 +1,12 @@
-/** Panel bertumpuk bisa tertutup panel berikutnya saat isinya mendapat fokus Tab, jadi panelnya digulir ke depan dulu. */
-export function keDepan(e) {
-  const rel = e.currentTarget.closest('li');
-  if (!e.target.matches(':focus-visible') || getComputedStyle(e.currentTarget).position !== 'sticky') return;
-  const { top } = rel.getBoundingClientRect();
-  if (top > 80 || top < window.innerHeight * -0.25) rel.scrollIntoView({ block: 'start' });
-}
+/** Jarak gulir tiap produk dalam tinggi layar, sama dengan angka 160 di CSS .rel. */
+export const LANGKAH = 1.6;
 
-const LANGKAH = 1.6;
+/** Menggulir halaman ke produk nomor `urutan`, baik panelnya bergeser di panggung maupun tersusun ke bawah. */
+export function kePeraga(panggung, urutan) {
+  if (getComputedStyle(panggung).position === 'sticky') {
+    window.scrollTo({ top: panggung.parentElement.getBoundingClientRect().top + window.scrollY + urutan * LANGKAH * window.innerHeight + 1, behavior: 'smooth' });
+  } else panggung.children[urutan].scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
 
 /** Di rel produk, panel yang lain ada di luar layar. Fokus Tab menggulir halaman sampai panelnya di tengah rel. */
 export function geserRel(e) {
