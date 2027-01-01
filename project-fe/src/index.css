@@ -1672,6 +1672,8 @@ section > .lacak-kain > rect { opacity: 0.28; }
 /* Label kain di halaman masuk, daftar, dan akun. Tepinya terjahit sebanyak --jadi. */
 .label-kain { position: relative; width: min(30rem, 84%); padding: 2.5rem 2.25rem; rotate: -2deg; border-radius: 4px; background: #f8fafc; color: #020617; box-shadow: 0 3px 0 rgb(2 6 23 / 0.35); container-type: inline-size; }
 .label-tepi { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); overflow: visible; fill: none; stroke-width: 3; }
+/* Jahitannya hiasan. Tanpa ini ia menutupi kolom isian dan tombol di dalam label. */
+.label-tepi, .label-ujung { pointer-events: none; }
 .label-lubang { stroke: #cbd5e1; stroke-dasharray: 9 6; }
 .label-jahitan { stroke: #d97706; stroke-dasharray: 9 6; }
 .label-jadi { stroke: #fff; stroke-width: 12; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--jadi)); }
