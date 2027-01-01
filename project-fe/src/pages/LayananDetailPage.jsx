@@ -159,7 +159,7 @@ function Rincian({ id }) {
                 <li key={item.id} data-produk>
                   <TautanProduk item={item} style={gayaKain(WARNA_JENIS[j])}
                     className="lain baju-panggung flex h-full items-center gap-4 overflow-clip px-4 py-4 text-slate-950 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-blue-700 sm:px-6 md:flex-col md:items-stretch md:px-8 md:pb-10 md:pt-0">
-                    {j ? <Busana jenis={j} warna={WARNA_JENIS[j]} gantungan data-baju viewBox="20 0 360 400" className="lain-baju w-24 shrink-0 md:mx-auto md:w-full md:max-w-64" />
+                    {j ? <Busana jenis={j} warna={WARNA_JENIS[j]} gantungan data-baju viewBox="20 -12 360 412" className="lain-baju w-24 shrink-0 md:mx-auto md:w-full md:max-w-64" />
                       : <img src={item.gambar_url} alt="" loading="lazy" className="h-24 w-24 shrink-0 object-cover md:h-72 md:w-full" />}
                     <span className="md:mt-4">
                       <span className="block font-display text-lg font-bold leading-snug lg:text-xl">{item.nama_layanan}</span>

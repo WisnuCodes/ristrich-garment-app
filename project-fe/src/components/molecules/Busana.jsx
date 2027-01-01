@@ -148,7 +148,7 @@ export function PolaBertingkat({ jenis, warna, daftar, ukuran, label }) {
             </g>
           );
         })}
-        <g className="busana-ukuran" fill="none" strokeWidth="1.6">
+        <g key={ukuran} className="busana-ukuran" fill="none" strokeWidth="1.6">
           <path d={`M${kiri} 424H${kanan}M${kiri} 417V431M${kanan} 417V431M402 48V${bawah}M395 48H409M395 ${bawah}H409`} />
           <text x="200" y="444" textAnchor="middle">Lebar {pilih.dada} cm</text>
           <text transform={`translate(390 ${bawah - 60}) rotate(-90)`} textAnchor="middle">Panjang {pilih.badan} cm</text>
