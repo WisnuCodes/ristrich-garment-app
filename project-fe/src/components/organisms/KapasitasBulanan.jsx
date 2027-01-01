@@ -17,7 +17,7 @@ export default function KapasitasBulanan() {
           <div key={nama} className="kapasitas">
             <div>
               <dt className="text-base font-semibold text-slate-800 lg:text-lg">{nama}</dt>
-              <dd className="font-display text-3xl font-bold tabular-nums tracking-tight text-slate-950 lg:text-4xl">{pcs.toLocaleString('id-ID')} <span className="text-base font-semibold tracking-normal">pcs</span></dd>
+              <dd className="font-display text-4xl font-bold tabular-nums leading-tight tracking-tight text-slate-950 lg:text-6xl lg:leading-tight">{pcs.toLocaleString('id-ID')} <span className="text-base font-semibold tracking-normal">pcs</span></dd>
             </div>
             <div aria-hidden="true" className="kapasitas-rel" style={{ color: warna }}>
               {Array.from({ length: pcs / PER_GANTUNGAN }, (_, i) => (
@@ -27,7 +27,7 @@ export default function KapasitasBulanan() {
           </div>
         ))}
       </dl>
-      <p className="mt-6 text-base text-slate-700">Satu gantungan mewakili {PER_GANTUNGAN} pcs. Angka perkiraan untuk tiap jenis.</p>
+      <p className="mx-auto mt-6 max-w-7xl px-4 text-base text-slate-700 sm:px-6 lg:px-8">Satu gantungan mewakili {PER_GANTUNGAN} pcs. Angka perkiraan untuk tiap jenis.</p>
     </>
   );
 }

@@ -27,6 +27,11 @@ const KAMERA = Object.fromEntries(STASIUN.flatMap(({ x, y }, i) => {
   return [[`--x${i}`, (a - BIDANG.x) / BIDANG.lebar], [`--y${i}`, (b - BIDANG.y) / BIDANG.lebar]];
 }));
 
+/* Elemen tetap di luar komponen: React melewatinya saat langkah berganti, jadi dua ribuan bentuknya tidak dihitung ulang. */
+const RUANGAN = <Ruangan sabuk={SABUK} />;
+const MESIN = STASIUN.map(({ Gambar }) => <Gambar />);
+const KOTAK = `${BIDANG.x} ${BIDANG.y} ${BIDANG.lebar} ${BIDANG.tinggi}`;
+
 /** Workshop berisi semua mesin sesuai jumlahnya. Scroll membawa kain dan kamera dari satu meja ke meja berikutnya. */
 export default function DenahWorkshop() {
   const bagian = useRef(null);
@@ -37,8 +42,14 @@ export default function DenahWorkshop() {
 
   useEffect(() => {
     if (!gulir) return undefined;
+    const el = bagian.current;
+    let tiba;
     const hitung = () => {
-      const { top, height } = bagian.current.getBoundingClientRect();
+      /* Mesin baru menyala setelah scroll berhenti. Menggerakkan kamera dan mesin sekaligus berat di komputer pelan. */
+      delete el.dataset.tiba;
+      clearTimeout(tiba);
+      tiba = setTimeout(() => { el.dataset.tiba = ''; }, 200);
+      const { top, height } = el.getBoundingClientRect();
       const maju = -top / (height - window.innerHeight);
       if (maju < 0.05) setLangkah(-1);
       else if (maju > AKHIR) setLangkah(STASIUN.length);
@@ -48,6 +59,7 @@ export default function DenahWorkshop() {
     window.addEventListener('scroll', hitung, { passive: true });
     window.addEventListener('resize', hitung);
     return () => {
+      clearTimeout(tiba);
       window.removeEventListener('scroll', hitung);
       window.removeEventListener('resize', hitung);
     };
@@ -96,18 +108,21 @@ export default function DenahWorkshop() {
         </div>
         <div className="denah-jendela">
           <div className="denah-lantai" style={KAMERA}>
-            <svg viewBox={`${BIDANG.x} ${BIDANG.y} ${BIDANG.lebar} ${BIDANG.tinggi}`} role="img" aria-label="Gambar tiga dimensi workshop: enam kelompok mesin dihubungkan satu ban berjalan" data-utuh={utuh || undefined} className="block h-auto w-full">
+            <svg viewBox={KOTAK} role="img" aria-label="Gambar tiga dimensi workshop: enam kelompok mesin dihubungkan satu ban berjalan" data-utuh={utuh || undefined} className="block h-auto w-full">
+              {RUANGAN}
+              {STASIUN.map(({ nama, x, y }, i) => (
+                <Taruh key={nama} x={x} y={y} className="denah-stasiun" data-kini={i === langkah || undefined} data-lewat={!gulir || i <= langkah || undefined}>
+                  <Rebah x={4} y={318}><text className="denah-tanda">{nama}</text></Rebah>
+                  {MESIN[i]}
+                </Taruh>
+              ))}
+            </svg>
+            {/* Yang bergerak mengikuti scroll ada di lapisan sendiri, supaya ruangan dan mesinnya tidak ikut dilukis ulang. */}
+            <svg viewBox={KOTAK} aria-hidden="true" className="denah-lapis">
               <defs>
                 <mask id="denah-jejak" maskUnits="userSpaceOnUse" x={BIDANG.x} y={BIDANG.y} width={BIDANG.lebar} height={BIDANG.tinggi}><path className="denah-tempuh" pathLength="1" d={JALUR_SABUK} /></mask>
               </defs>
-              <Ruangan sabuk={SABUK} />
               <path className="denah-jahitan" mask="url(#denah-jejak)" d={JALUR_SABUK} />
-              {STASIUN.map(({ nama, x, y, Gambar }, i) => (
-                <Taruh key={nama} x={x} y={y} className="denah-stasiun" data-kini={i === langkah || undefined} data-lewat={!gulir || i <= langkah || undefined}>
-                  <Rebah x={4} y={318}><text className="denah-tanda">{nama}</text></Rebah>
-                  <Gambar />
-                </Taruh>
-              ))}
               <g className="denah-kereta"><Muatan tahap={gulir ? Math.max(0, langkah) : STASIUN.length} /></g>
             </svg>
           </div>
