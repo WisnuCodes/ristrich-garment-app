@@ -1,0 +1,49 @@
+.galat { display: grid; align-items: center; gap: 2rem; padding-block: 1.5rem 3.5rem; overflow-x: clip; }
+.galat-kain { position: relative; width: min(100%, 36rem); aspect-ratio: 520 / 300; margin-inline: auto; rotate: 1.5deg; --gigi: 14px;
+  /* Tepi bergerigi, seperti kain contoh yang dipotong gunting zigzag. */
+  mask: conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) 50% 0 / var(--gigi) 51% repeat-x, conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% 100% / var(--gigi) 51% repeat-x; }
+.galat-tenun { position: absolute; inset: 0; width: 100%; height: 100%; }
+.galat-bordir { position: relative; display: block; width: 100%; overflow: visible; fill: none; stroke-linejoin: round; }
+.galat-kapur { stroke: #e2e8f0; stroke-opacity: 0.6; stroke-width: 2.5; stroke-dasharray: 3 8; stroke-linecap: round; }
+.galat-benang { stroke: #fbbf24; stroke-width: 11; stroke-dasharray: 15 5; }
+.galat-buka { stroke: #fff; stroke-width: 26; stroke-dasharray: 1 2; }
+.galat-ekor { stroke: #fbbf24; stroke-width: 4; stroke-linecap: round; }
+.galat-batang { stroke: #f8fafc; stroke-width: 5; stroke-linecap: round; }
+.galat-lubang { stroke: #1e3a5f; stroke-width: 2; stroke-linecap: round; }
+.galat-isi { min-width: 0; }
+.galat-aksi { position: relative; display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.5rem; padding-top: 2.5rem; }
+.galat-aksi::before { content: ''; position: absolute; left: 2rem; right: -50vw; top: 0; height: 2.5rem; border: 3px dashed #d97706; border-width: 3px 0 0 3px; border-top-left-radius: 1.25rem; pointer-events: none; }
+@media (min-width: 1024px) {
+  .galat { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 4rem; min-height: min(38rem, calc(100svh - 7.5rem)); }
+  .galat-isi { order: -1; }
+  /* Benangnya masuk ke bawah kain, jadi kainnya di atas. */
+  .galat-kain { z-index: 1; margin-inline: 0; }
+  .galat-aksi::before { right: -6rem; }
+}
+.galat-lepas { min-height: 100dvh; padding: 1.25rem 1rem; background: #f8fafc; color: #020617; }
+.galat-lepas > * { max-width: 80rem; margin-inline: auto; }
+@media (min-width: 640px) { .galat-lepas { padding-inline: 2rem; } }
+
+/* Kabar sambungan internet di tepi bawah. Kedua ujung benangnya bertemu lagi saat tersambung. */
+.koneksi { position: fixed; z-index: 1390; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 0.875rem; width: max-content; max-width: calc(100vw - 2rem); padding: 0.75rem 1.125rem; border-radius: 10px; background: #020617; color: #f8fafc; font-size: 0.9375rem; line-height: 1.375rem; font-weight: 500; box-shadow: 0 8px 24px rgb(2 6 23 / 0.25); }
+.koneksi-benang { position: relative; flex: none; width: 3rem; height: 3px; }
+.koneksi-benang::before, .koneksi-benang::after { content: ''; position: absolute; inset: 0 62% 0 0; border-top: 3px dashed #fbbf24; }
+.koneksi-benang::after { inset: 0 0 0 62%; }
+.koneksi[data-sambung] .koneksi-benang::before { inset: 0 50% 0 0; }
+.koneksi[data-sambung] .koneksi-benang::after { inset: 0 0 0 50%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .galat-kain { animation: galat-taruh 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .galat-buka { animation: galat-jahit 520ms cubic-bezier(0.5, 0, 0.3, 1) calc(320ms + var(--i) * 440ms) backwards; }
+  /* Jarum jatuh tepat setelah benang putus, lalu ayunannya mereda. */
+  .galat-jarum { transform-origin: 0 0; animation: galat-ayun 2200ms cubic-bezier(0.37, 0, 0.63, 1) calc(820ms + var(--i) * 440ms) backwards; }
+  .galat-aksi::before { animation: galat-sambung 900ms cubic-bezier(0.65, 0, 0.35, 1) calc(500ms + var(--n) * 440ms) backwards; }
+  .galat-isi > :is(div) { animation: muncul 700ms cubic-bezier(0.16, 1, 0.3, 1) 260ms backwards; }
+  .koneksi { animation: koneksi-naik 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .koneksi-benang::before, .koneksi-benang::after { transition: inset 420ms cubic-bezier(0.34, 1.3, 0.5, 1); }
+}
+@keyframes galat-taruh { from { opacity: 0; rotate: -3deg; transform: translateY(24px) scale(1.04); } }
+@keyframes galat-jahit { from { stroke-dashoffset: 1; } }
+@keyframes galat-ayun { 0% { opacity: 0; transform: rotate(-70deg); } 6% { opacity: 1; } 22% { transform: rotate(42deg); } 42% { transform: rotate(-26deg); } 62% { transform: rotate(14deg); } 82% { transform: rotate(-6deg); } }
+@keyframes galat-sambung { from { clip-path: inset(-4px 0 -4px 100%); } to { clip-path: inset(-4px 0 -4px -4px); } }
+@keyframes koneksi-naik { from { opacity: 0; transform: translateY(150%); } }

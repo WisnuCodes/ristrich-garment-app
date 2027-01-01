@@ -9,6 +9,8 @@
 .benang-muat { position: fixed; z-index: 1400; inset: 0 0 auto; height: 3px; pointer-events: none; opacity: 0; }
 .benang-muat::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #f59e0b 0 12px, transparent 12px 18px); clip-path: inset(0 60% 0 0); }
 .benang-muat[data-jalan] { opacity: 1; }
+/* Layar tunggu sudah menjelaskan hal yang sama. */
+body:has(.tunggu-layar) .benang-muat { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Kedua separuh bergeser sejauh satu jahitan, jadi putarannya tidak terlihat tersambung. */

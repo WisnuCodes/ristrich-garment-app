@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import AksesDitolakPage from '../../pages/AksesDitolakPage';
 import { useAuthStore } from '../../stores/authStore';
 import { storage } from '../../utils/storage';
 import { LayarTunggu } from '../atoms/Spinner';
@@ -44,10 +45,7 @@ export function ProtectedRoute({ children, allowedRoles = null }) {
 
   // Jika role dibatasi dan user tidak memenuhi role yang diizinkan
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    // Jika pelanggan mencoba mengakses panel admin, kembalikan ke beranda/riwayat
-    if (user.role === 'pelanggan') {
-      return <Navigate to="/riwayat" replace />;
-    }
+    if (user.role === 'pelanggan') return <AksesDitolakPage />;
     // Jika admin mengakses rute khusus pelanggan, arahkan ke dashboard admin
     if (user.role === 'admin') {
       return <Navigate to="/admin/dashboard" replace />;

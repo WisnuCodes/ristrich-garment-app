@@ -1,6 +1,6 @@
-import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
+import HalamanGalat from '../components/organisms/HalamanGalat';
 import Button from '../components/atoms/Button';
 import { useJudul } from '../hooks/useJudul';
 import { useAuthStore } from '../stores/authStore';
@@ -15,18 +15,14 @@ export default function TidakDitemukanPage() {
 
   return (
     <MainLayout>
-      <section className="max-w-xl py-12 sm:py-20">
-        <p className="text-sm font-semibold text-slate-600 tabular-nums">Galat 404</p>
-        <h1 className="mt-2 font-display text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Halaman tidak ditemukan</h1>
-        <p className="mt-4 leading-relaxed text-slate-600">
-          Tidak ada halaman di <span className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{pathname}</span>. Tautannya mungkin salah ketik atau halamannya sudah dipindah.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-2">
-          {tujuan.map(([to, label], i) => (
-            <Button key={to} component={Link} to={to} size="lg" variant={i ? 'secondary' : 'primary'}>{label}</Button>
-          ))}
-        </div>
-      </section>
+      <HalamanGalat
+        judul="Halaman tidak ditemukan"
+        aksi={tujuan.map(([to, label], i) => (
+          <Button key={to} component={Link} to={to} size="lg" variant={i ? 'secondary' : 'primary'}>{label}</Button>
+        ))}
+      >
+        Tidak ada halaman di <span className="font-semibold text-slate-950 [overflow-wrap:anywhere]">{pathname}</span>. Tautannya mungkin salah ketik atau halamannya sudah dipindah.
+      </HalamanGalat>
     </MainLayout>
   );
 }
