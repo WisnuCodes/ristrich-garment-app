@@ -190,11 +190,14 @@ class Pemesanan extends Model
     /**
      * Pesanan yang berjalan, selesai, atau sudah menerima uang adalah catatan usaha.
      */
-    public function bisaDihapus(): bool
+    public function alasanTidakBisaDihapus(): ?string
     {
-        return in_array($this->status_pemesanan, [self::PENDING, 'Dibatalkan'], true)
-            && !$this->dp_tanggal
-            && !$this->lunas_tanggal;
+        return match (true) {
+            $this->dp_tanggal || $this->lunas_tanggal => 'Sudah ada pembayaran yang tercatat.',
+            $this->status_pemesanan === 'Selesai' => 'Pesanan selesai disimpan sebagai catatan usaha.',
+            !in_array($this->status_pemesanan, [self::PENDING, 'Dibatalkan'], true) => 'Batalkan pesanan ini dulu.',
+            default => null,
+        };
     }
 
     /**

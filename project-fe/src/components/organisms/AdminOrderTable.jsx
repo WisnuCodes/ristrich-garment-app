@@ -88,7 +88,7 @@ function MenuTindakan({ order, pilihan }) {
       <Menu className="admin-frame" open={Boolean(jangkar)} anchorEl={jangkar} onClose={tutup} marginThreshold={12}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{
-          paper: { sx: { width: 224, mt: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)' } },
+          paper: { sx: { width: 248, mt: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)' } },
           list: { 'aria-label': `Tindakan ${order.kode_resi}`, sx: { py: 0.75 } },
         }}>
         {pilihan.filter(Boolean).map(([nama, Ikon, aksi, bahaya]) => (
@@ -96,6 +96,13 @@ function MenuTindakan({ order, pilihan }) {
             <Ikon fontSize="small" className={bahaya ? '' : 'text-slate-500'} /> {nama}
           </MenuItem>
         ))}
+        {/* Tetap bisa disorot papan ketik supaya alasannya ikut terbaca. */}
+        {order.alasan_tidak_dihapus && (
+          <MenuItem disableRipple aria-disabled="true" className="menu-terkunci" sx={{ ...barisMenu, whiteSpace: 'normal', alignItems: 'flex-start', cursor: 'default' }}>
+            <IkonHapus fontSize="small" className="mt-px text-slate-500" />
+            <span><span className="block">Tidak bisa dihapus</span><span className="block text-[13px] font-normal leading-5">{order.alasan_tidak_dihapus}</span></span>
+          </MenuItem>
+        )}
       </Menu>
     </>
   );
@@ -158,7 +165,7 @@ function BarisPesanan({ order, urut, onDetail, onStatus, onBayar, onKirim, onUnd
             order.file_desain && ['Unduh desain', IkonUnduh, onUnduh],
             !batal && ['Pembayaran', IkonUang, onBayar],
             !batal && ['Pengiriman', IkonTruk, onKirim],
-            order.bisa_dihapus && ['Hapus pesanan', IkonHapus, onHapus, true],
+            !order.alasan_tidak_dihapus && ['Hapus pesanan', IkonHapus, onHapus, true],
           ]} />
         </div>
       </td>

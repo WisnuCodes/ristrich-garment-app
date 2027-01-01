@@ -60,7 +60,7 @@ class PesananResource extends JsonResource
             'dibatalkan_oleh'  => $this->status_pemesanan === 'Dibatalkan' ? ($this->dibatalkan_oleh ?? 'admin') : null,
             'bisa_batal'       => $this->bisaDibatalkanPelanggan(),
             'bisa_ubah'        => $this->bisaDiubahPelanggan(),
-            'bisa_dihapus'     => $this->bisaDihapus(),
+            'alasan_tidak_dihapus' => $this->alasanTidakBisaDihapus(),
             'garansi'          => KlaimGaransiResource::collection($this->whenLoaded('klaimGaransi')),
             'bisa_klaim'       => $this->whenLoaded('klaimGaransi', fn () => $this->bisaKlaim()),
             'ulasan'           => $this->whenLoaded('ulasan', fn () => new UlasanResource($this->ulasan)),

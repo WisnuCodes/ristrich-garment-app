@@ -129,7 +129,7 @@ class AdministrasiPesananTest extends TestCase
     {
         Storage::fake('local');
         $id = $this->pesan(User::factory()->create(['role' => 'pelanggan']))->assertCreated()
-            ->assertJsonPath('data.bisa_dihapus', true)->json('data.id');
+            ->assertJsonPath('data.alasan_tidak_dihapus', null)->json('data.id');
         $pesanan = Pemesanan::find($id);
         $url = "/api/admin/pesanan/{$id}";
         $this->deleteJson($url)->assertForbidden();
@@ -138,9 +138,10 @@ class AdministrasiPesananTest extends TestCase
         foreach (['Pesanan Diterima', 'Antrean Produksi', 'Sedang Dipotong & Dijahit', 'QC & Finishing', 'Selesai'] as $status) {
             $pesanan->update(['status_pemesanan' => $status]);
             $this->deleteJson($url)->assertUnprocessable();
+            $this->getJson($url)->assertJsonPath('data.alasan_tidak_dihapus', $status === 'Selesai' ? 'Pesanan selesai disimpan sebagai catatan usaha.' : 'Batalkan pesanan ini dulu.');
         }
         $pesanan->update(['status_pemesanan' => 'Dibatalkan', 'harga_final' => 1000, 'dp_nominal' => 500, 'dp_tanggal' => '2026-12-01']);
-        $this->deleteJson($url)->assertUnprocessable();
+        $this->deleteJson($url)->assertUnprocessable()->assertJsonPath('message', 'Pesanan tidak bisa dihapus. Sudah ada pembayaran yang tercatat.');
         Storage::disk('local')->assertExists($pesanan->file_desain);
         $this->assertModelExists($pesanan);
 
