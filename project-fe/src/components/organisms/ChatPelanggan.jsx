@@ -3,7 +3,6 @@ import { IkonChat, IkonMeteran, IkonNota, IkonPaket, IkonTutup } from '../atoms/
 import Hitungan from '../atoms/Hitungan';
 import Inisial from '../atoms/Inisial';
 import RuangChat, { SedangMengetik } from './RuangChat';
-import { useAuthStore } from '../../stores/authStore';
 import { useKabarStore } from '../../stores/kabarStore';
 import { pindahkan } from '../../utils/perpindahan';
 
@@ -47,7 +46,6 @@ function Pembuka() {
 }
 
 export default function ChatPelanggan() {
-  const pelanggan = useAuthStore((s) => s.user?.role === 'pelanggan');
   const { chatTerbuka, chatBelumDibaca, bukaChat, tutupChat } = useKabarStore();
   const pembuka = useRef(null);
   const pernahBuka = useRef(false);
@@ -58,8 +56,6 @@ export default function ChatPelanggan() {
   }, [chatTerbuka]);
 
   const tutup = () => pindahkan('chat-admin', '#chat-pelanggan', '#tombol-chat', tutupChat);
-
-  if (!pelanggan) return null;
 
   if (!chatTerbuka) {
     return (
