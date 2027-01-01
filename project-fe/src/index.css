@@ -1572,7 +1572,8 @@ section > .lacak-kain > rect { opacity: 0.28; }
 
 /* Pesanan saya. Baju tiap pesanan ada di papan pola, meja potong, atau gantungan menurut tahapnya. */
 .baju-pesanan { position: relative; height: 15rem; overflow: clip; container-type: size; background: color-mix(in oklab, var(--kain, #cbd5e1) 30%, #dde3ea); }
-.baju-pesanan[data-tahap-baju='0'] { @apply bg-slate-950; }
+.baju-pesanan[data-tahap-baju='0'] { background: #e6c79c; }
+.baju-pesanan[data-tahap-baju='0'] .busana-kain { stroke: #3f2a14; }
 .baju-pesanan > .busana { --sisi: min(100cqw, 100cqh); position: absolute; top: 0; left: 50%; width: var(--sisi); height: var(--sisi); translate: -50% 0; transform-origin: 50% 3%; }
 .baju-pesanan:is([data-tahap-baju='0'], [data-tahap-baju='1']) > .busana { top: calc((100% - var(--sisi)) / 2); }
 .baju-kain { position: absolute; right: 1rem; bottom: 1rem; display: flex; gap: 0.25rem; opacity: 0; }
@@ -1582,15 +1583,40 @@ section > .lacak-kain > rect { opacity: 0.28; }
 .baju-pesanan[data-tahap-baju='1'] > .busana { scale: 0.86; transform-origin: 50% 60%; }
 .baju-pesanan::before { content: ''; position: absolute; inset: calc(min(100cqw, 100cqh) * 0.016) 0 auto; height: 5px; background: #0f172a; transform: scaleX(0); transform-origin: 0 50%; }
 .baju-pesanan:is([data-tahap-baju='3'], [data-tahap-baju='4'])::before { transform: none; }
-.pesanan-kartu { @apply overflow-hidden rounded-2xl border border-slate-200 bg-white; }
+/* Setiap pesanan selebar layar. Pita kainnya miring bergantian, jadi dari atas ke bawah membentuk satu jahitan zigzag. */
+.riwayat-kepala { position: relative; isolation: isolate; overflow: clip; @apply text-white; }
+.riwayat-kepala .porto-saring button { @apply text-slate-300 hover:text-white aria-pressed:text-white focus-visible:outline-amber-400; }
+.pesanan-kartu { position: relative; overflow: clip; @apply bg-white; }
+.pesanan-kartu:nth-child(even) { @apply bg-slate-100; }
+.pesanan-kartu:nth-child(even) .benang > li[data-nyala]::after { @apply bg-slate-100; }
+.pesanan-rinci { min-width: 0; padding: 1.5rem 1rem 2.5rem; }
+.bentang { position: relative; }
+li.pesanan-kartu .bentang { cursor: pointer; }
+.bentang .baju-kain { display: none; }
+.bentang-pita { position: relative; height: 1.75rem; overflow: clip; }
+.bentang-kain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bentang-kain-dua { clip-path: inset(0 0 0 50%); }
+.bentang-jahit { display: none; }
+@media (min-width: 640px) { .pesanan-rinci { padding-inline: 1.5rem; } }
 @media (min-width: 768px) {
-  .pesanan-kartu .baju-pesanan { height: 100%; }
-  .pesanan-kartu { display: grid; grid-template-columns: 13rem minmax(0, 1fr); }
-  .pesanan-kartu[data-berjalan] { grid-template-columns: 17rem minmax(0, 1fr); }
+  .pesanan-kartu { --pita: 3rem; --miring: 3rem; display: grid; grid-template-columns: 33vw minmax(0, 1fr); min-height: 21rem; }
+  .pesanan-kartu[data-berjalan] { min-height: 27rem; }
+  .pesanan-rinci { align-self: center; padding: 2.5rem 2rem; }
+  .pesanan-kartu .bentang { --tepi: polygon(0 0, 100% 0, calc(100% - var(--miring)) 100%, 0 100%); clip-path: var(--tepi); }
+  .pesanan-kartu .bentang .baju-pesanan { position: absolute; inset: 0; height: auto; }
+  .pesanan-kartu .bentang .baju-pesanan > .busana { --sisi: min(100cqw - var(--pita) - var(--miring) / 2, 100cqh); left: calc(50% - (var(--pita) + var(--miring) / 2) / 2); }
+  .pesanan-kartu .bentang-pita { position: absolute; inset: 0; height: auto; clip-path: polygon(calc(100% - var(--pita)) 0, 100% 0, calc(100% - var(--miring)) 100%, calc(100% - var(--miring) - var(--pita)) 100%); }
+  .pesanan-kartu .bentang-kain-dua { clip-path: inset(50% 0 0 0); }
+  .pesanan-kartu .bentang-jahit { display: block; position: absolute; right: 9px; top: 0; width: var(--miring); height: 100%; overflow: visible; }
+  .pesanan-kartu .bentang-jahit + .bentang-jahit { right: calc(var(--pita) - 9px); }
+  .pesanan-kartu .bentang-jahit path { fill: none; stroke: var(--jahitan); stroke-width: 2.5; stroke-dasharray: 10 7; vector-effect: non-scaling-stroke; }
+  .pesanan-kartu:nth-child(even) .bentang { --tepi: polygon(0 0, calc(100% - var(--miring)) 0, 100% 100%, 0 100%); }
+  .pesanan-kartu:nth-child(even) .bentang-pita { clip-path: polygon(calc(100% - var(--miring) - var(--pita)) 0, calc(100% - var(--miring)) 0, 100% 100%, calc(100% - var(--pita)) 100%); }
+  .pesanan-kartu:nth-child(even) .bentang-jahit { transform: scaleX(-1); }
 }
 @media (min-width: 1024px) {
-  .pesanan-kartu { grid-template-columns: 19rem minmax(0, 1fr); }
-  .pesanan-kartu[data-berjalan] { grid-template-columns: 25rem minmax(0, 1fr); }
+  .pesanan-kartu { --pita: 4.5rem; --miring: 5.5rem; grid-template-columns: 38vw minmax(0, 1fr); }
+  .pesanan-rinci { padding: 2.75rem max(2rem, calc(50vw - 38rem)) 2.75rem 3rem; }
 }
 
 .benang { --bagian: calc(100% / 5); position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 0.875rem; line-height: 1.25rem; @apply text-slate-600; }
@@ -1646,9 +1672,13 @@ section > .lacak-kain > rect { opacity: 0.28; }
   .baju-pesanan > .busana { transition: scale 900ms cubic-bezier(0.76, 0, 0.24, 1); }
   .baju-pesanan:is([data-tahap-baju='3'], [data-tahap-baju='4']) > .busana { animation: rel-goyang 1600ms ease-in-out 500ms; }
   .pesanan-kartu:hover .baju-pesanan:is([data-tahap-baju='3'], [data-tahap-baju='4']) > .busana { animation: pesanan-goyang 1600ms ease-in-out; }
-  .pesanan-kartu { animation: muncul 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .pesanan-kartu:nth-child(2) { animation-delay: 110ms; }
-  .pesanan-kartu:nth-child(n + 3) { animation-delay: 200ms; }
+  /* Kain ditarik masuk dari kiri dengan pitanya di depan, lalu keterangannya menyusul. */
+  .bentang { transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .pesanan-kartu:not([data-terlihat]) .bentang { transform: translateX(-100%); }
+  .pesanan-rinci > * { transition: opacity 500ms ease, transform 800ms cubic-bezier(0.16, 1, 0.3, 1); transition-delay: 240ms; }
+  .pesanan-rinci > :nth-child(n + 3) { transition-delay: 320ms; }
+  .pesanan-rinci > :nth-child(n + 5) { transition-delay: 400ms; }
+  .pesanan-kartu:not([data-terlihat]) .pesanan-rinci > * { opacity: 0; transform: translateX(3rem); }
   .benang > li[data-nyala]::after { clip-path: inset(0 100% 0 0); }
   .benang[data-tegak] > li[data-nyala]::after { clip-path: inset(0 0 100% 0); }
   .benang[data-mulai] > li[data-nyala]::after { clip-path: inset(0); transition: clip-path 320ms linear calc(400ms + var(--i) * 320ms); }
