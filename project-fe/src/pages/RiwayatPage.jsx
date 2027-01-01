@@ -4,7 +4,9 @@ import MainLayout from '../components/templates/MainLayout';
 import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
 import Kata from '../components/atoms/Kata';
+import BentangPesanan from '../components/molecules/BentangPesanan';
 import Busana from '../components/molecules/Busana';
+import Tenunan from '../components/molecules/Tenunan';
 import DetailPesanan from '../components/organisms/DetailPesanan';
 import KartuPesanan from '../components/organisms/KartuPesanan';
 import { useAuth } from '../hooks/useAuth';
@@ -35,10 +37,10 @@ function ringkasan(orders) {
 
 function Memuat() {
   return (
-    <div role="status" className="pesanan-kartu" data-berjalan>
+    <div role="status" className="pesanan-kartu" data-berjalan data-terlihat>
       <span className="sr-only">Memuat pesanan</span>
-      <div className="baju-pesanan" data-tahap-baju="0"><Busana jenis="kemeja" tahap={0} viewBox="-20 -24 440 440" className="pesanan-tunggu" /></div>
-      <div className="pesanan-tunggu space-y-4 p-5 sm:p-6 lg:px-8">
+      <BentangPesanan warna="#cbd5e1"><div className="baju-pesanan" data-tahap-baju="0"><Busana jenis="kemeja" tahap={0} viewBox="-20 -24 440 440" className="pesanan-tunggu" /></div></BentangPesanan>
+      <div className="pesanan-rinci pesanan-tunggu space-y-4">
         {['w-40 h-5', 'w-72 h-10', 'w-56 h-5', 'w-full h-16', 'w-2/3 h-11'].map((u) => <div key={u} className={`max-w-full rounded bg-slate-200 ${u}`} />)}
       </div>
     </div>
@@ -47,11 +49,11 @@ function Memuat() {
 
 function BelumAda() {
   return (
-    <div className="pesanan-kartu" data-berjalan>
-      <div className="baju-pesanan" data-tahap-baju="0"><Busana jenis="kemeja" tahap={0} viewBox="-20 -24 440 440" /></div>
-      <div className="self-center p-5 sm:p-6 lg:px-8">
-        <h2 className="font-display text-3xl font-bold tracking-tight lg:text-4xl">Belum ada pesanan</h2>
-        <p className="mt-2 max-w-xl leading-relaxed text-slate-600">Setelah formulir pemesanan dikirim, pesanan muncul di sini lengkap dengan tahap produksi, tagihan, dan pengirimannya.</p>
+    <div className="pesanan-kartu" data-berjalan data-terlihat>
+      <BentangPesanan bahan="drill"><div className="baju-pesanan" data-tahap-baju="0"><Busana jenis="kemeja" tahap={0} viewBox="-20 -24 440 440" /></div></BentangPesanan>
+      <div className="pesanan-rinci">
+        <h2 className="font-display text-4xl font-bold tracking-tight lg:text-5xl">Belum ada pesanan</h2>
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-700 lg:text-lg">Setelah formulir pemesanan dikirim, pesanan muncul di sini lengkap dengan tahap produksi, tagihan, dan pengirimannya.</p>
         <Button size="lg" className="mt-5" component={Link} to="/pesan">Buat pesanan pertama</Button>
       </div>
     </div>
@@ -102,13 +104,14 @@ export default function RiwayatPage() {
 
   return (
     <MainLayout activePage="/riwayat" fullWidth>
-      <section aria-labelledby="riwayat-judul" className="border-b border-slate-200 bg-white">
-        <div className={`${WADAH} pt-7 lg:pt-8`}>
-          <h1 id="riwayat-judul" className="kata-muat font-display text-4xl font-bold tracking-tight text-slate-950 lg:text-5xl"><Kata>Pesanan saya</Kata></h1>
-          <p className="mt-2 min-h-7 text-base leading-relaxed text-slate-700 lg:text-lg">
+      <section aria-labelledby="riwayat-judul" className="riwayat-kepala">
+        <Tenunan anyaman="drill" warna="#1e3a5f" className="lacak-kain" />
+        <div className={`${WADAH} pt-8 lg:pt-9`}>
+          <h1 id="riwayat-judul" className="kata-muat font-display text-4xl font-bold tracking-tight lg:text-[clamp(3rem,4.6vw,4.5rem)] lg:leading-[1.05]"><Kata>Pesanan saya</Kata></h1>
+          <p className="mt-3 min-h-7 text-base leading-relaxed lg:text-lg">
             {!memuat && orders.length > 0 && <span className="hero-rise block tabular-nums">{ringkasan(orders)}</span>}
           </p>
-          <div className="flex min-h-16 flex-wrap lg:-mt-3 items-end justify-between gap-x-10 gap-y-3">
+          <div className="mt-3 flex min-h-16 flex-wrap items-end lg:mt-0 justify-between gap-x-10 gap-y-3">
             {!memuat && orders.length > 0 && (
               <>
                 <div role="group" aria-label="Saring pesanan" className="porto-saring">
@@ -127,21 +130,21 @@ export default function RiwayatPage() {
         </div>
       </section>
 
-      <section aria-label="Daftar pesanan" className={`${WADAH} py-6`}>
+      <section aria-label="Daftar pesanan" className="-mb-24 min-h-[50svh] overflow-clip bg-white">
         {memuat ? <Memuat /> : error && !orders.length ? (
-          <div role="alert" className="py-12">
+          <div role="alert" className={`${WADAH} py-16`}>
             <h2 className="font-display text-3xl font-bold tracking-tight">Pesanan belum bisa dimuat</h2>
             <p className="mt-2 text-slate-700">{error}</p>
             <Button className="mt-5" onClick={cobaLagi}>Coba lagi</Button>
           </div>
         ) : !orders.length ? <BelumAda /> : !tampil.length ? (
-          <div className="py-12">
+          <div className={`${WADAH} py-16`}>
             <h2 className="font-display text-3xl font-bold tracking-tight">Tidak ada pesanan yang cocok</h2>
             <p className="mt-2 text-slate-700">{term ? `Tidak ada hasil untuk "${search.trim()}"${saring === 'Semua' ? '' : ` di ${saring}`}.` : `Tidak ada pesanan di ${saring}.`}</p>
             <Button className="mt-5" variant="secondary" onClick={() => { setSearch(''); setSaring('Semua'); }}>Tampilkan semua pesanan</Button>
           </div>
         ) : (
-          <ul className="grid gap-5">
+          <ul>
             {tampil.map((order) => (
               <KartuPesanan key={order.id} order={order} onBuka={() => pindahkanBaju(order.id, 'main', '[role=dialog]', () => setSelectedOrder(order))} />
             ))}

@@ -5,6 +5,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import { IkonTutup } from '../atoms/ikon';
 import Button from '../atoms/Button';
 import BajuPesanan from '../molecules/BajuPesanan';
+import BentangPesanan from '../molecules/BentangPesanan';
 import BenangTahap from '../molecules/BenangTahap';
 import BagianDetail, { DaftarRincian } from '../molecules/BagianDetail';
 import DokumenPesanan from '../molecules/DokumenPesanan';
@@ -114,7 +115,7 @@ function RingkasanStatus({ order }) {
   const batal = order.status_pemesanan === 'Dibatalkan';
   return (
     <div className="pesanan-status">
-      <BajuPesanan order={order} langsung />
+      <BentangPesanan bahan={order.jenis_bahan} warna={order.warna_kain}><BajuPesanan order={order} langsung /></BentangPesanan>
       <div className="px-5 py-5 text-sm leading-6 text-slate-700 sm:px-6">
         <p className={`font-display text-2xl font-bold leading-tight tracking-tight ${batal ? 'text-rose-800' : 'text-slate-950'}`}>{getStatusTheme(order.status_pemesanan).label}</p>
         {batal && (
