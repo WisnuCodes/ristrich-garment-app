@@ -1,0 +1,103 @@
+/* Halaman rincian produk. Aturan .spek dasarnya ada di index.css dan dipakai juga oleh formulir pesan. */
+.rinci .spek-panggung { --rel: 0.75rem; }
+.rinci .spek-panggung::before, .lain::before { content: ''; position: absolute; inset: var(--rel) 0 auto; height: 6px; background: #475569; }
+/* Kait gantungan melingkari relnya, jadi kotak gambarnya mulai sedikit di atas rel. */
+.rinci .spek-balik { top: calc(var(--rel) - 0.5rem); }
+.rinci .spek-baju { animation: none; }
+.rinci-gantung { transform-origin: 50% 0; }
+.rinci-gantung, .rinci-celup, .rinci-gelar, .rinci-dasar { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rinci-rol { display: none; }
+
+.rinci-opsi { display: grid; gap: 0.375rem; }
+.rinci-opsi .peraga-bahan { position: relative; min-height: 3.25rem; padding: 0.5rem 2.75rem 0.5rem 0.75rem; }
+.rinci-opsi .peraga-bahan > .rinci-awal { flex: none; width: 2.25rem; height: 2.25rem; }
+.rinci-opsi .peraga-bahan > .rinci-awal + span { flex: 1; }
+.rinci-contoh { overflow: clip; border-radius: 5px; border: 1px solid rgb(2 6 23 / 0.35); }
+.rinci-opsi .peraga-bahan:has(:checked) .rinci-contoh { border-color: #fff; }
+/* Kotak untuk pilihan yang boleh lebih dari satu, bulat untuk yang hanya satu. */
+.rinci-opsi .peraga-bahan::after { content: ''; position: absolute; right: 0.75rem; top: 50%; width: 1.25rem; height: 1.25rem; margin-top: -0.625rem; border: 1.5px solid #64748b; border-radius: 5px; background: #fff center / 0.875rem no-repeat; }
+.rinci-opsi .peraga-bahan:has([type='radio'])::after { border-radius: 50%; }
+.rinci-opsi .peraga-bahan:has(:checked)::after { border-color: #fbbf24; background-color: #fbbf24; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23020617' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5'/%3E%3C/svg%3E"); }
+.rinci-opsi .peraga-bahan::before { content: ''; position: absolute; inset: 3px; border: 1px dashed #fbbf24; border-radius: 6px; clip-path: inset(0 100% 0 0); pointer-events: none; }
+.rinci-opsi .peraga-bahan:has(:checked)::before { clip-path: inset(0); }
+.rinci-letak { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rinci-letak .peraga-bahan { display: grid; justify-items: start; gap: 0.25rem; padding-right: 0.75rem; }
+.rinci-letak .peraga-bahan::after { top: 0.75rem; margin-top: 0; }
+
+.rinci .pilih-warna { width: 3rem; height: 3rem; }
+.rinci .pilih-warna > span { width: 2.125rem; height: 2.125rem; border-radius: 6px; outline: 2px solid transparent; outline-offset: 0; }
+.rinci .pilih-warna:has(:checked) > span { outline-color: #020617; outline-offset: 3px; }
+
+.rinci-fakta { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 1.25rem; padding-block: 1rem; border-block: 1px solid #cbd5e1; }
+.rinci-selisih { display: none; }
+
+@media (min-width: 640px) {
+  .rinci-opsi:not(.rinci-letak) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Jumlah pilihan ganjil: yang terakhir melebar supaya tidak menyisakan lubang. */
+  .rinci-opsi:not(.rinci-letak) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .rinci-opsi:not(.rinci-letak) .peraga-bahan { display: grid; align-content: center; gap: 0 0.75rem; min-height: 3.75rem; }
+  .rinci-opsi:not(.rinci-letak) .peraga-bahan:has(.rinci-awal) { grid-template-columns: auto minmax(0, 1fr); }
+  .rinci-opsi .peraga-bahan > .rinci-awal { grid-row: span 2; align-self: center; }
+  .rinci-selisih { display: block; position: absolute; left: calc(100% + 0.875rem); top: 50%; white-space: nowrap; font-size: 1rem; font-weight: 600; color: #fbbf24; opacity: 0; }
+}
+@media (max-width: 639.98px) {
+  .rinci .spek-bahan { font-size: 0.75rem; padding-inline: 0.625rem; }
+}
+@media (min-width: 1024px) {
+  .rinci .spek-panggung { --rel: 1.5rem; }
+}
+@media (min-width: 1280px) {
+  .rinci .spek-panggung:has(.spek-label)::after { display: none; }
+  .rinci .spek-label { top: calc(var(--rel) + 4rem); padding: 0; max-height: none; overflow: visible; background: none; filter: drop-shadow(0 6px 8px rgb(2 6 23 / 0.14)); transform-origin: 50% -4rem; }
+  .rinci .spek-label::before { content: ''; position: absolute; z-index: 1; left: calc(50% - 1px); top: -4rem; width: 2px; height: 5rem; background: #0f172a; }
+  .rinci-tag { max-height: calc(100svh - var(--lantai) - 17rem); overflow-y: auto; padding: 2.25rem 1.25rem 1.25rem; border-radius: 0 0 8px 8px; clip-path: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%, 0 1.5rem); background: radial-gradient(circle at 50% 1rem, #0f172a 0.3rem, #fff 0.35rem); }
+}
+.rinci-total { display: flex; justify-content: space-between; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #64748b; font-weight: 700; color: #020617; }
+
+/* Harga bertingkat: satu lempeng gelap yang berpindah ke jenjang terpilih. */
+.jenjang-papan { position: relative; display: grid; grid-auto-rows: 1fr; overflow: clip; border-radius: 12px; background: #fff; }
+.jenjang-papan::before { content: ''; position: absolute; inset: 0 0 auto; height: calc(100% / var(--n)); translate: 0 calc(var(--pilih) * 100%); border-radius: 12px; background: #020617; }
+.jenjang-papan::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(100% / var(--n)); translate: 0 calc(var(--pilih) * 100%); outline: 1px dashed #fbbf24; outline-offset: -5px; border-radius: 12px; pointer-events: none; }
+.jenjang-papan .jenjang { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; border-radius: 12px; padding: 1rem 1.25rem; background: none; }
+.jenjang-papan .jenjang-harga { grid-column: 2; grid-row: 1 / 3; }
+.jenjang-papan .jenjang:not(:has(:checked)):hover .jenjang-harga { text-decoration: underline; text-decoration-color: #d97706; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+@media (min-width: 1024px) {
+  .jenjang-papan { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .jenjang-papan::before, .jenjang-papan::after { inset: 0 auto 0 0; width: calc(100% / var(--n)); height: auto; translate: calc(var(--pilih) * 100%) 0; }
+  .jenjang-papan .jenjang { display: block; padding: 1.5rem; }
+}
+
+.lain { --rel: 1.25rem; position: relative; }
+.lain::before { display: none; }
+@media (min-width: 768px) {
+  .lain::before { display: block; }
+  .lain-baju { margin-top: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rinci:not([data-mulus]) .rinci-gantung { animation: spek-datang 1200ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  /* Warna baru naik dari ujung bawah, seperti kain yang dicelup. */
+  .rinci-celup[data-ganti] { animation: rinci-celup 760ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .rinci .spek-lantai svg, .rinci-contoh { transition: background-color 760ms ease; }
+  .rinci-gelar[data-ganti] { animation: rinci-gelar 900ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .rinci-rol { display: block; position: absolute; inset: 0; animation: rinci-rol 900ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .rinci-rol::before { content: ''; position: absolute; inset: -4px auto -4px -1.5rem; width: 3rem; background: linear-gradient(90deg, rgb(2 6 23 / 0.55), rgb(255 255 255 / 0.35) 40%, rgb(2 6 23 / 0.6)) var(--kain); }
+  .rinci .baju-logo { animation: rinci-jahit 560ms steps(9) backwards; }
+  .rinci-opsi .peraga-bahan::before { transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .rinci-opsi .peraga-bahan::after { transition: background-color 180ms, border-color 180ms; }
+  .rinci-opsi .peraga-bahan:has(:checked)::after { animation: rinci-tanda 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .rinci-opsi .peraga-bahan:active { transform: scale(0.985); }
+  .rinci .pilih-warna > span { transition: transform 160ms, outline-color 200ms, outline-offset 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .rinci-selisih { animation: rinci-selisih 1700ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .jenjang-papan::before, .jenjang-papan::after { transition: translate 620ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .jenjang-papan .jenjang { transition: color 320ms; }
+  .ukur .busana-ukuran { animation: rinci-ukur 420ms ease 260ms backwards; }
+  .ukuran-baris { transition: background-color 220ms, color 220ms; }
+}
+@keyframes rinci-celup { from { clip-path: inset(100% -5% 0); } to { clip-path: inset(-5%); } }
+@keyframes rinci-gelar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes rinci-rol { to { transform: translateX(calc(100% + 1.5rem)); } }
+@keyframes rinci-jahit { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes rinci-tanda { from { background-size: 0; } }
+@keyframes rinci-selisih { from { opacity: 0; transform: translateY(0.75rem); } 18%, 70% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-0.5rem); } }
+@keyframes rinci-ukur { from { opacity: 0; } }

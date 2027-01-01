@@ -4,6 +4,7 @@ import RupiahBergerak from '../atoms/RupiahBergerak';
 import { jenisProduk } from '../atoms/ikon';
 import RakBaju from '../molecules/RakBaju';
 import { POTONGAN_KUANTITAS, formatRupiah, hitungEstimasi } from '../../constants/orderOptions';
+import './rinci.css';
 
 /** Harga per jumlah pesanan. Rel gantungannya makin penuh, lalu berhenti di jumlah terbanyak kecuali pengunjung memilih sendiri. */
 export default function HargaBertingkat({ item, pilihan }) {
@@ -56,15 +57,15 @@ export default function HargaBertingkat({ item, pilihan }) {
       <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
         <fieldset>
           <legend className="sr-only">Jumlah pesanan</legend>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="jenjang-papan" style={{ '--n': jenjang.length, '--pilih': pilih }}>
             {jenjang.map((n, i) => {
               const satuan = harga(n);
               return (
                 <label key={n} className="jenjang">
                   <input type="radio" name="jenjang" className="sr-only" checked={i === pilih} onClick={() => setOtomatis(false)} onChange={() => setPilih(i)} />
                   <span className="block text-base font-semibold">{i ? 'Mulai' : 'Minimal'} {n} pcs</span>
-                  <span className="jenjang-harga mt-1 block font-display text-3xl font-bold tracking-tight tabular-nums lg:text-4xl"><RupiahBergerak nilai={satuan} /></span>
-                  <span className="mt-2 block text-base tabular-nums">{satuan < normal ? `Total hemat ${formatRupiah((normal - satuan) * n)}` : 'Harga normal per pcs'}</span>
+                  <span className="jenjang-harga block font-display text-2xl sm:text-3xl lg:mt-1 font-bold tracking-tight tabular-nums lg:text-4xl"><RupiahBergerak nilai={satuan} /></span>
+                  <span className="block text-sm tabular-nums sm:text-base lg:mt-2">{satuan < normal ? `Total hemat ${formatRupiah((normal - satuan) * n)}` : 'Harga normal per pcs'}</span>
                 </label>
               );
             })}
