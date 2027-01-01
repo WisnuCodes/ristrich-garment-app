@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IkonCari, IkonCek, IkonHapus, IkonJarum, IkonLainnya, IkonLihat, IkonTruk, IkonTutup, IkonUang, IkonUbahStatus, IkonUnduh, jenisProduk } from '../atoms/ikon';
 import { beriTahu } from '../../stores/kabarStore';
@@ -75,6 +75,28 @@ function keteranganBaris(order) {
   if (order.status_pemesanan === 'Selesai') return keteranganPengiriman(order);
   if (order.status_pemesanan === PENDING_ORDER) return order.estimasi_hari ? `Pengerjaan sekitar ${order.estimasi_hari} hari kerja` : null;
   return order.target_selesai ? `Target ${formatTanggal(order.target_selesai, PENDEK)}` : 'Target belum ditetapkan';
+}
+
+/** Baris yang berpindah meluncur ke tempat barunya, dan yang statusnya baru berganti disorot sebentar. */
+function useGerakBaris(orders) {
+  const isi = useRef(null);
+  const lama = useRef(new Map());
+  useLayoutEffect(() => {
+    const diam = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const baru = new Map();
+    orders.forEach(({ id, status_pemesanan: status }, i) => {
+      const baris = isi.current?.rows[i];
+      if (!baris) return;
+      baru.set(id, { atas: baris.offsetTop, status });
+      const dulu = lama.current.get(id);
+      if (!dulu) return;
+      const geser = dulu.atas - baris.offsetTop;
+      if (geser && !diam) baris.animate({ transform: [`translateY(${geser}px)`, 'none'] }, { duration: 480, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      if (dulu.status !== status) baris.animate({ backgroundColor: ['#fde68a', '#fef3c7', 'transparent'] }, { duration: 2200, easing: 'ease-out' });
+    });
+    lama.current = baru;
+  }, [orders]);
+  return isi;
 }
 
 function MenuTindakan({ order, pilihan }) {
@@ -178,6 +200,7 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
   const [administrasi, setAdministrasi] = useState(null);
   const [hapus, setHapus] = useState(null);
   const [detailOrder, setDetailOrder] = useState(null);
+  const isiTabel = useGerakBaris(orders);
   const selesaiDetail = keteranganSelesai(detailOrder);
   const disaring = filters.status !== 'Semua' || filters.search || filters.dari || filters.sampai;
 
@@ -229,13 +252,13 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
                 <th scope="col">Pemesan</th><th scope="col">Pakaian dan bahan</th><th scope="col">Jumlah</th><th scope="col">Progres</th><th scope="col">Pembayaran</th><th scope="col"><span className="sr-only">Tindakan</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody ref={isiTabel}>
               {orders.map((order, i) => (
                 <BarisPesanan key={order.id} order={order} urut={i}
                   onDetail={() => setDetailOrder(order)}
                   onStatus={() => setUbah({ order, buka: true, kunci: Date.now() })}
-                  onBayar={() => setAdministrasi({ order, Form: PembayaranDialog })}
-                  onKirim={() => setAdministrasi({ order, Form: PengirimanDialog })}
+                  onBayar={() => setAdministrasi({ order, Form: PembayaranDialog, buka: true, kunci: Date.now() })}
+                  onKirim={() => setAdministrasi({ order, Form: PengirimanDialog, buka: true, kunci: Date.now() })}
                   onUnduh={() => handleUnduh(order)}
                   onHapus={() => setHapus({ order })} />
               ))}
@@ -255,10 +278,12 @@ export function AdminOrderTable({ orders = [], loading, onOrderUpdated, filters,
 
       {administrasi && (
         <administrasi.Form
+          key={administrasi.kunci}
           order={administrasi.order}
-          onClose={() => setAdministrasi(null)}
+          open={administrasi.buka}
+          onClose={() => setAdministrasi((a) => ({ ...a, buka: false }))}
           onSaved={() => {
-            setAdministrasi(null);
+            setAdministrasi((a) => ({ ...a, buka: false }));
             onOrderUpdated?.();
           }}
         />

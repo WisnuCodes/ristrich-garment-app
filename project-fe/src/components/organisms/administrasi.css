@@ -1,0 +1,50 @@
+.urus-kepala { display: flex; align-items: center; gap: 0.875rem; }
+
+/* Lembar tagihan: sisa yang harus dibayar, dengan benang sepanjang uang yang sudah masuk. */
+.bayar-lembar { position: relative; padding: 1.125rem 1.25rem 1rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #020617; }
+.bayar-sisa { display: block; margin-top: 0.125rem; font-size: clamp(1.625rem, 8vw, 2.25rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+.bayar-lembar .benang-kecil { max-width: none; margin: 1.25rem 0 0.75rem; }
+.bayar-cap { position: absolute; top: 1rem; right: 1rem; padding: 0.25rem 0.75rem; border: 3px solid #047857; border-radius: 6px; background: #f8fafc; color: #047857; font-size: 1.125rem; line-height: 1.5rem; font-weight: 700; rotate: -7deg; }
+@media (max-width: 379px) { .bayar-cap { top: 0.5rem; right: 0.5rem; font-size: 0.9375rem; } }
+
+/* Langkah yang dicentang. Yang berurutan dirangkai benang di kirinya. */
+.urus-langkah { position: relative; padding-left: 2.5rem; }
+.urus-langkah > label { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; cursor: pointer; font-size: 0.9375rem; font-weight: 600; color: #020617; }
+.urus-langkah > label > input { appearance: none; position: absolute; z-index: 1; left: 0; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; margin: 0; border: 2px solid #64748b; border-radius: 6px; background: #fff; cursor: pointer; }
+.urus-langkah > label > input::after { content: ''; width: 0.875rem; height: 0.5rem; margin-top: -0.1875rem; border: solid #fff; border-width: 0 0 2.5px 2.5px; rotate: -45deg; clip-path: inset(-2px 100% -2px -2px); }
+.urus-langkah > label > input:checked { border-color: #0f172a; background: #0f172a; }
+.urus-langkah > label > input:checked::after { clip-path: inset(-2px); }
+.urus-langkah > label > input:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.urus-langkah[data-terkunci] > label { cursor: not-allowed; color: #475569; }
+.urus-langkah[data-terkunci] > label > input { border-color: #cbd5e1; background: #f1f5f9; cursor: not-allowed; }
+.urus-langkah:has(+ .urus-langkah)::before { content: ''; position: absolute; left: calc(0.8125rem - 1px); top: 2.25rem; bottom: -0.5rem; border-left: 2px dashed #cbd5e1; }
+.urus-langkah[data-sudah]:has(+ .urus-langkah)::before { border-color: #d97706; }
+.urus-isian { padding-block: 0.25rem 1rem; }
+
+/* Jalur paket dari workshop ke pelanggan. --p adalah letak paketnya. */
+.kirim-jalur { position: relative; overflow: clip; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding-top: 3.25rem; }
+.kirim-rel { position: absolute; top: 2.375rem; left: calc(50% / var(--n)); right: calc(50% / var(--n)); height: 3px; }
+.kirim-rel::before, .kirim-rel > i { content: ''; position: absolute; inset: 0; border-top: 3px dashed #cbd5e1; }
+.kirim-rel > i { border-color: #d97706; clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.kirim-rel > b { position: absolute; inset: 0; translate: var(--p) 0; }
+.kirim-rel > b > svg { position: absolute; left: -1.125rem; bottom: 0.125rem; font-size: 2.25rem; color: #020617; }
+.kirim-henti { text-align: center; font-size: 0.8125rem; line-height: 1.25rem; color: #475569; }
+.kirim-henti > strong { display: block; font-weight: 600; color: #020617; }
+.kirim-henti::before { content: ''; display: block; width: 0.875rem; height: 0.875rem; margin: -1.25rem auto 0.5rem; position: relative; border: 3px solid #94a3b8; border-radius: 50%; background: #fff; }
+.kirim-henti[data-sudah]::before { border-color: #d97706; background: #d97706; }
+.kirim-alamat { padding: 0.875rem 1rem; border: 2px dashed #94a3b8; border-radius: 8px; font-size: 0.875rem; line-height: 1.375rem; color: #1e293b; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .urus-langkah > label > input { transition: background-color 160ms, border-color 160ms; }
+  .urus-langkah > label > input::after { transition: clip-path 260ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .urus-isian { animation: urus-buka 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .bayar-lembar .benang-kecil > i, .bayar-lembar .benang-kecil > b { transition-duration: 620ms; animation-delay: 220ms; }
+  .bayar-cap { animation: bayar-cap 460ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .bayar-lembar:has(> .bayar-cap[data-baru]) { animation: bayar-tekan 260ms ease-out 170ms; }
+  .kirim-rel > i { transition: clip-path 900ms cubic-bezier(0.65, 0, 0.2, 1); }
+  .kirim-rel > b { transition: translate 900ms cubic-bezier(0.65, 0, 0.2, 1); }
+  .kirim-henti::before { transition: border-color 200ms 700ms, background-color 200ms 700ms; }
+}
+@keyframes urus-buka { from { opacity: 0; clip-path: inset(0 0 100% 0); margin-bottom: -2.5rem; } to { clip-path: inset(-4px); } }
+@keyframes bayar-cap { from { opacity: 0; scale: 2.1; rotate: -16deg; } 55% { opacity: 1; } }
+@keyframes bayar-tekan { 40% { transform: translateY(2px) rotate(0.3deg); } }
