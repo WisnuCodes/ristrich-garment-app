@@ -8,14 +8,13 @@ import TautanProduk from '../components/atoms/TautanProduk';
 import { jenisProduk } from '../components/atoms/ikon';
 import { gayaKain } from '../components/molecules/AdeganLacak';
 import Busana, { PolaBertingkat, WARNA_JENIS } from '../components/molecules/Busana';
+import HalamanGalat from '../components/organisms/HalamanGalat';
 import HargaBertingkat from '../components/organisms/HargaBertingkat';
 import SpesifikasiProduk from '../components/organisms/SpesifikasiProduk';
 import { useJudul } from '../hooks/useJudul';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
-const btnPrimary = 'tombol tombol-accent tombol-md';
-const btnSecondary = 'tombol tombol-secondary tombol-md gap-2';
 
 /** Pilihan awal: bahan dan warna yang dibawa dari daftar produk, atau bawaan produknya. */
 const pilihanAwal = (item, bawaan) => ({
@@ -81,26 +80,18 @@ function Rincian({ id }) {
     const notFound = error !== 'network';
     return (
       <MainLayout activePage="/layanan">
-        <div className="pt-6 pb-4 max-w-xl">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            {notFound ? 'Produk ini tidak ditemukan' : 'Detail produk belum bisa dimuat'}
-          </h1>
-          <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-            {notFound
-              ? 'Mungkin sudah dihapus atau tautannya salah ketik. Daftar lengkapnya ada di Produk & Harga.'
-              : 'Koneksi ke server terputus. Coba muat ulang beberapa saat lagi.'}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {!notFound && (
-              <button type="button" onClick={() => loadData()} className={btnPrimary}>
-                Muat ulang
-              </button>
-            )}
-            <Link to="/layanan" className={notFound ? btnPrimary : btnSecondary}>
-              Lihat semua produk
-            </Link>
-          </div>
-        </div>
+        <HalamanGalat
+          kode={notFound ? '404' : 'putus'}
+          judul={notFound ? 'Produk ini tidak ditemukan' : 'Detail produk belum bisa dimuat'}
+          aksi={<>
+            {!notFound && <button type="button" onClick={() => loadData()} className="tombol tombol-primary tombol-lg">Muat ulang</button>}
+            <Link to="/layanan" className={`tombol tombol-lg tombol-${notFound ? 'primary' : 'secondary'}`}>Lihat semua produk</Link>
+          </>}
+        >
+          {notFound
+            ? 'Mungkin sudah dihapus atau tautannya salah ketik. Daftar lengkapnya ada di Produk & Harga.'
+            : 'Koneksi ke server terputus. Coba muat ulang beberapa saat lagi.'}
+        </HalamanGalat>
       </MainLayout>
     );
   }

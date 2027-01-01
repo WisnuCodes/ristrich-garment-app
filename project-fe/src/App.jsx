@@ -14,6 +14,8 @@ import PortofolioDetailPage from './pages/PortofolioDetailPage';
 import { useJudulRute } from './hooks/useJudul';
 import { LayarTunggu } from './components/atoms/Spinner';
 import BenangMuat, { malas } from './components/atoms/BenangMuat';
+import PenangkapGalat from './components/guards/PenangkapGalat';
+import StatusKoneksi from './components/organisms/StatusKoneksi';
 import KabarSekilas from './components/organisms/KabarSekilas';
 import { useAuthStore } from './stores/authStore';
 
@@ -43,8 +45,8 @@ const ChatPage = malas(() => import('./pages/admin/ChatPage'));
 const GaransiPage = malas(() => import('./pages/admin/GaransiPage'));
 const AdminUlasanPage = malas(() => import('./pages/admin/UlasanPage'));
 
-// Sambungan langsung hanya dipakai pengguna yang sudah masuk.
-const KabarLangsung = lazy(() => import('./components/organisms/KabarLangsung'));
+// Sambungan langsung hanya dipakai pengguna yang sudah masuk. Kalau gagal diunduh, halamannya tetap jalan.
+const KabarLangsung = lazy(() => import('./components/organisms/KabarLangsung').catch(() => ({ default: () => null })));
 
 export default function App() {
   const masuk = useAuthStore((s) => Boolean(s.user?.id));
@@ -60,8 +62,10 @@ export default function App() {
   return (
     <>
     <BenangMuat />
+    <StatusKoneksi />
     <KabarSekilas />
     {masuk && <Suspense fallback={null}><KabarLangsung /></Suspense>}
+    <PenangkapGalat alamat={pathname}>
     <Suspense fallback={<LayarTunggu label="Memuat halaman..." />}>
     <Routes>
       {/* 1. RUTE INFORMASI PUBLIK (Bebas diakses tanpa login) */}
@@ -213,6 +217,7 @@ export default function App() {
       <Route path="*" element={<TidakDitemukanPage />} />
     </Routes>
     </Suspense>
+    </PenangkapGalat>
     </>
   );
 }

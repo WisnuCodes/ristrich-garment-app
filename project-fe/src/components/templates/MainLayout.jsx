@@ -3,7 +3,8 @@ import Navbar from '../organisms/Navbar';
 import Footer from '../organisms/Footer';
 import { useAuthStore } from '../../stores/authStore';
 
-const ChatPelanggan = lazy(() => import('../organisms/ChatPelanggan'));
+// Kalau gagal diunduh, halamannya tetap jalan tanpa tombol chat.
+const ChatPelanggan = lazy(() => import('../organisms/ChatPelanggan').catch(() => ({ default: () => null })));
 
 export function MainLayout({ children, activePage = '', fullWidth = false }) {
   const pelanggan = useAuthStore((s) => s.user?.role === 'pelanggan');

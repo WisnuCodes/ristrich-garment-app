@@ -3,6 +3,7 @@ import { useParams, useLocation, Link } from 'react-router-dom';
 import { useMediaQuery } from '@mui/material';
 import MainLayout from '../components/templates/MainLayout';
 import { ProjectPhoto, fotoBesar, quantity } from '../components/organisms/PortfolioGrid';
+import HalamanGalat from '../components/organisms/HalamanGalat';
 import Kata from '../components/atoms/Kata';
 import TautanPortofolio from '../components/atoms/TautanPortofolio';
 import { catalogService } from '../services/trackingService';
@@ -187,7 +188,7 @@ export default function PortofolioDetailPage() {
   const estimasi = produk && portofolio.jumlah_produksi >= (produk.minimal_order || 24) && hitungEstimasi({
     produk, jenisBahan: produk.bahan?.[0]?.nama, bordir: [], jumlahEmblem: 0, sablonJenis: 'tidak', sablonPosisi: [], tambahan: [], totalPcs: portofolio.jumlah_produksi,
   });
-  useJudul(error ? 'Portofolio tidak ditemukan' : portofolio?.judul, portofolio?.deskripsi_singkat);
+  useJudul(error ? (error === '404' ? 'Portofolio tidak ditemukan' : 'Portofolio belum bisa dimuat') : portofolio?.judul, portofolio?.deskripsi_singkat);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -205,7 +206,7 @@ export default function PortofolioDetailPage() {
         }
       } catch (err) {
         if (isMounted) {
-          setError(err.response?.data?.message || 'Data portofolio hasil produksi tidak ditemukan.');
+          setError(err.response?.status === 404 ? '404' : 'putus');
         }
       }
     }
@@ -227,11 +228,18 @@ export default function PortofolioDetailPage() {
   if (error) {
     return (
       <MainLayout activePage="/portofolio">
-        <div role="alert" className="max-w-xl py-10">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-950">Proyek ini tidak bisa dibuka</h1>
-          <p className="mt-3 text-base leading-relaxed text-slate-800">{error}</p>
-          <Link to="/portofolio" className="tombol tombol-accent tombol-lg mt-6">Lihat semua portofolio</Link>
-        </div>
+        <HalamanGalat
+          kode={error}
+          judul={error === '404' ? 'Proyek ini tidak ditemukan' : 'Proyek ini belum bisa dimuat'}
+          aksi={<>
+            {error === 'putus' && <button type="button" onClick={() => window.location.reload()} className="tombol tombol-primary tombol-lg">Muat ulang</button>}
+            <Link to="/portofolio" className={`tombol tombol-lg tombol-${error === '404' ? 'primary' : 'secondary'}`}>Lihat semua portofolio</Link>
+          </>}
+        >
+          {error === '404'
+            ? 'Mungkin sudah dihapus atau tautannya salah ketik. Hasil produksi lainnya ada di Portofolio.'
+            : 'Koneksi ke server terputus. Coba muat ulang beberapa saat lagi.'}
+        </HalamanGalat>
       </MainLayout>
     );
   }
