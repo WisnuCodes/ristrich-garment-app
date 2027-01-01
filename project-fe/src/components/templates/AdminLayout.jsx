@@ -4,7 +4,7 @@ import { IkonDasbor, IkonGrafik, IkonJarum, IkonMenu, IkonMesinJahit, IkonOrang,
 import Drawer from '@mui/material/Drawer';
 import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
-import Spinner from '../atoms/Spinner';
+import { LayarTunggu } from '../atoms/Spinner';
 import Inisial from '../atoms/Inisial';
 import Lonceng from '../organisms/Lonceng';
 import MenuAkun from '../organisms/MenuAkun';
@@ -113,11 +113,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
   const [open, setOpen] = React.useState(false);
 
   if (isLoading) {
-    return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-slate-900 text-white">
-        <Spinner size={36} label="Memverifikasi izin akses admin..." />
-      </div>
-    );
+    return <LayarTunggu label="Memeriksa akun Anda..." />;
   }
 
   const navigation = (

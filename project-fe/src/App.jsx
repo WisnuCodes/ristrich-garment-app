@@ -12,35 +12,36 @@ import PortofolioPage from './pages/PortofolioPage';
 import PortofolioDetailPage from './pages/PortofolioDetailPage';
 
 import { useJudulRute } from './hooks/useJudul';
-import Spinner from './components/atoms/Spinner';
+import { LayarTunggu } from './components/atoms/Spinner';
+import BenangMuat, { malas } from './components/atoms/BenangMuat';
 import KabarSekilas from './components/organisms/KabarSekilas';
 import { useAuthStore } from './stores/authStore';
 
 // Halaman lain diunduh hanya saat dibuka, supaya kunjungan pertama ringan.
-const ProfilPage = lazy(() => import('./pages/ProfilPage'));
-const LacakPage = lazy(() => import('./pages/LacakPage'));
-const PesanPage = lazy(() => import('./pages/PesanPage'));
-const SuksesPage = lazy(() => import('./pages/SuksesPage'));
-const RiwayatPage = lazy(() => import('./pages/RiwayatPage'));
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const LupaSandiPage = lazy(() => import('./pages/LupaSandiPage'));
-const AturSandiPage = lazy(() => import('./pages/AturSandiPage'));
-const AkunPage = lazy(() => import('./pages/AkunPage'));
-const UlasanPage = lazy(() => import('./pages/UlasanPage'));
-const TidakDitemukanPage = lazy(() => import('./pages/TidakDitemukanPage'));
-const PrivasiPage = lazy(() => import('./pages/KetentuanPage').then((m) => ({ default: m.PrivasiPage })));
-const SyaratPage = lazy(() => import('./pages/KetentuanPage').then((m) => ({ default: m.SyaratPage })));
-const DashboardPage = lazy(() => import('./pages/admin/DashboardPage'));
-const PesananPage = lazy(() => import('./pages/admin/PesananPage'));
-const KalenderPage = lazy(() => import('./pages/admin/KalenderPage'));
-const LaporanPage = lazy(() => import('./pages/admin/LaporanPage'));
-const PelangganPage = lazy(() => import('./pages/admin/PelangganPage'));
-const StokPage = lazy(() => import('./pages/admin/StokPage'));
-const KontenPage = lazy(() => import('./pages/admin/KontenPage'));
-const ChatPage = lazy(() => import('./pages/admin/ChatPage'));
-const GaransiPage = lazy(() => import('./pages/admin/GaransiPage'));
-const AdminUlasanPage = lazy(() => import('./pages/admin/UlasanPage'));
+const ProfilPage = malas(() => import('./pages/ProfilPage'));
+const LacakPage = malas(() => import('./pages/LacakPage'));
+const PesanPage = malas(() => import('./pages/PesanPage'));
+const SuksesPage = malas(() => import('./pages/SuksesPage'));
+const RiwayatPage = malas(() => import('./pages/RiwayatPage'));
+const LoginPage = malas(() => import('./pages/LoginPage'));
+const RegisterPage = malas(() => import('./pages/RegisterPage'));
+const LupaSandiPage = malas(() => import('./pages/LupaSandiPage'));
+const AturSandiPage = malas(() => import('./pages/AturSandiPage'));
+const AkunPage = malas(() => import('./pages/AkunPage'));
+const UlasanPage = malas(() => import('./pages/UlasanPage'));
+const TidakDitemukanPage = malas(() => import('./pages/TidakDitemukanPage'));
+const PrivasiPage = malas(() => import('./pages/KetentuanPage').then((m) => ({ default: m.PrivasiPage })));
+const SyaratPage = malas(() => import('./pages/KetentuanPage').then((m) => ({ default: m.SyaratPage })));
+const DashboardPage = malas(() => import('./pages/admin/DashboardPage'));
+const PesananPage = malas(() => import('./pages/admin/PesananPage'));
+const KalenderPage = malas(() => import('./pages/admin/KalenderPage'));
+const LaporanPage = malas(() => import('./pages/admin/LaporanPage'));
+const PelangganPage = malas(() => import('./pages/admin/PelangganPage'));
+const StokPage = malas(() => import('./pages/admin/StokPage'));
+const KontenPage = malas(() => import('./pages/admin/KontenPage'));
+const ChatPage = malas(() => import('./pages/admin/ChatPage'));
+const GaransiPage = malas(() => import('./pages/admin/GaransiPage'));
+const AdminUlasanPage = malas(() => import('./pages/admin/UlasanPage'));
 
 // Sambungan langsung hanya dipakai pengguna yang sudah masuk.
 const KabarLangsung = lazy(() => import('./components/organisms/KabarLangsung'));
@@ -58,9 +59,10 @@ export default function App() {
 
   return (
     <>
+    <BenangMuat />
     <KabarSekilas />
     {masuk && <Suspense fallback={null}><KabarLangsung /></Suspense>}
-    <Suspense fallback={<div className="grid min-h-screen place-items-center"><Spinner label="Memuat halaman..." /></div>}>
+    <Suspense fallback={<LayarTunggu label="Memuat halaman..." />}>
     <Routes>
       {/* 1. RUTE INFORMASI PUBLIK (Bebas diakses tanpa login) */}
       <Route path="/" element={<HomePage />} />

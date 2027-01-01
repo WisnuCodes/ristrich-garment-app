@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { storage } from '../../utils/storage';
-import Spinner from '../atoms/Spinner';
+import { LayarTunggu } from '../atoms/Spinner';
 
 /**
  * ProtectedRoute: Memastikan pengguna sudah login.
@@ -11,7 +11,7 @@ import Spinner from '../atoms/Spinner';
 export function ProtectedRoute({ children, allowedRoles = null }) {
   const location = useLocation();
   const { user, isAuthenticated, isLoading, initAuth } = useAuthStore();
-  const [hasInitialized, setHasInitialized] = useState(false);
+  const [hasInitialized, setHasInitialized] = useState(() => Boolean(user) || !storage.getToken());
 
   useEffect(() => {
     let isMounted = true;
@@ -33,11 +33,7 @@ export function ProtectedRoute({ children, allowedRoles = null }) {
 
   // Tampilkan loading saat proses verifikasi token/profil berlangsung
   if (!hasInitialized || isLoading) {
-    return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-slate-50 text-slate-900">
-        <Spinner size={36} label="Memverifikasi izin akses pengguna..." />
-      </div>
-    );
+    return <LayarTunggu label="Memeriksa akun Anda..." />;
   }
 
   // Jika tidak memiliki token / belum login
