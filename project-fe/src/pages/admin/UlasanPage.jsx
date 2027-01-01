@@ -4,12 +4,11 @@ import AdminButton from '../../components/atoms/AdminButton';
 import Badge from '../../components/atoms/Badge';
 import Bintang, { ARTI } from '../../components/atoms/Bintang';
 import { IkonSembunyi } from '../../components/atoms/ikon';
-import { gayaKain } from '../../components/molecules/AdeganLacak';
+import KainBerlabel from '../../components/molecules/KainBerlabel';
 import { TepiJahit } from '../../components/molecules/LabelJahit';
 import PindahHalaman from '../../components/molecules/PindahHalaman';
 import RingkasanUlasan from '../../components/molecules/RingkasanUlasan';
 import TabSaring from '../../components/molecules/TabSaring';
-import Tenunan, { anyamanKain } from '../../components/molecules/Tenunan';
 import AdminLayout from '../../components/templates/AdminLayout';
 import { useKabarBaru } from '../../hooks/useKabarBaru';
 import { purnaJualService } from '../../services/purnaJualService';
@@ -23,15 +22,6 @@ const KOSONG = {
   sembunyi: 'Tidak ada ulasan yang disembunyikan.',
 };
 const TANGGAL = { day: 'numeric', month: 'long', year: 'numeric' };
-
-function KainBerlabel({ bahan, warna, children }) {
-  return (
-    <div className="ulas-kain" style={gayaKain(warna)}>
-      <Tenunan anyaman={anyamanKain(bahan)} className="ulas-tenun" />
-      <div className="ulas-label"><TepiJahit />{children}</div>
-    </div>
-  );
-}
 
 function BarisUlasan({ ulasan, urutan, onBerubah }) {
   const [balasan, setBalasan] = useState(null);

@@ -1,482 +1,251 @@
-﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { IkonChat, IkonHapus, IkonLihat, IkonOrang, IkonOrangTambah, IkonUbah } from '../../components/atoms/ikon';
-import AdminLayout from '../../components/templates/AdminLayout';
-import Spinner from '../../components/atoms/Spinner';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import AdminButton from '../../components/atoms/AdminButton';
-import Input from '../../components/atoms/Input';
+import Inisial from '../../components/atoms/Inisial';
+import RupiahBergerak from '../../components/atoms/RupiahBergerak';
+import { IkonCari, IkonChat, IkonHapus, IkonOrangTambah, IkonPanahKiri, IkonUbah, jenisProduk } from '../../components/atoms/ikon';
+import Busana from '../../components/molecules/Busana';
+import KainBerlabel from '../../components/molecules/KainBerlabel';
 import ModalConfirm from '../../components/molecules/ModalConfirm';
-import Pemberitahuan from '../../components/molecules/Pemberitahuan';
 import PindahHalaman from '../../components/molecules/PindahHalaman';
 import StatusBadge from '../../components/molecules/StatusBadge';
+import PelangganDialog from '../../components/organisms/PelangganDialog';
+import AdminLayout from '../../components/templates/AdminLayout';
+import { useKabarBaru } from '../../hooks/useKabarBaru';
 import { pesananService } from '../../services/pesananService';
-import { formatDateIndo } from '../../utils/formatters';
 import { beriTahu } from '../../stores/kabarStore';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
+import { bacaGalat, formatNumber, formatTanggal } from '../../utils/formatters';
+
+const TANGGAL = { day: 'numeric', month: 'long', year: 'numeric' };
+const TAMPIL = 12;
+const nomorWa = (telepon) => telepon.replace(/\D/g, '').replace(/^0/, '62');
+
+const RelKosong = () => (
+  <div aria-hidden="true" className="gantungan-kosong">
+    {[0, 1, 2].map((i) => <Busana key={i} gantungan viewBox="130 -12 140 80" style={{ '--i': i }} />)}
+  </div>
+);
+
+function GantunganPesanan({ pesanan }) {
+  const [semua, setSemua] = useState(false);
+  return (
+    <>
+      <ul className="gantungan">
+        {(semua ? pesanan : pesanan.slice(0, TAMPIL)).map((p, i) => (
+          <li key={p.id} style={{ '--i': i % TAMPIL }} data-batal={p.status_pemesanan === 'Dibatalkan' || undefined}>
+            <Link to={`/admin/pesanan?cari=${p.kode_resi}`}>
+              <Busana jenis={jenisProduk(p.kategori_pakaian) || 'kaos'} warna={p.warna_kain} logo={false} gantungan viewBox="20 -12 360 412" />
+              <span className="gantungan-resi">{p.kode_resi}</span>
+              <span className="text-[15px] font-semibold leading-5 [overflow-wrap:anywhere]">{p.kategori_pakaian}</span>
+              <span className="text-sm text-slate-600">{formatNumber(p.total_pcs)} pcs, {formatTanggal(p.created_at, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              <StatusBadge status={p.status_pemesanan} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {!semua && pesanan.length > TAMPIL && <p className="mt-4"><AdminButton onClick={() => setSemua(true)}>Tampilkan semua {formatNumber(pesanan.length)} pesanan</AdminButton></p>}
+    </>
+  );
+}
+
+function IsiPelanggan({ id, versi, onUbah, onHapus }) {
+  const [p, setP] = useState(null);
+  const [galat, setGalat] = useState(null);
+
+  const muat = useCallback(async () => {
+    try {
+      setP((await pesananService.getPelangganDetail(id)).data);
+      setGalat(null);
+    } catch (err) {
+      setGalat(bacaGalat(err).umum);
+    }
+  }, [id]);
+  useEffect(() => { muat(); }, [muat, versi]);
+  useKabarBaru(muat);
+
+  if (!p) return galat
+    ? <p role="alert" className="flex flex-wrap items-center gap-3 p-6 text-sm text-rose-800">{galat} <AdminButton compact onClick={muat}>Coba lagi</AdminButton></p>
+    : <div role="status" className="klaim-tunggu"><span className="sr-only">Memuat data pelanggan...</span><i /><i /><i /></div>;
+
+  const pesanan = p.riwayat_pemesanan;
+  const berjalan = pesanan.filter((o) => o.status_pemesanan !== 'Dibatalkan');
+  const jumlah = (kunci) => berjalan.reduce((n, o) => n + (o.tagihan?.[kunci] || 0), 0);
+
+  return (
+    <>
+      <div className="klaim-isi">
+        <div className="pelanggan-label" style={{ '--jadi': pesanan.length ? 1 : 0 }}>
+          <KainBerlabel bahan={pesanan[0]?.jenis_bahan} warna={pesanan[0]?.warna_kain || 'Abu-abu'}>
+            <h2 className="text-2xl font-bold leading-8 tracking-tight [overflow-wrap:anywhere]">{p.name}</h2>
+            <p className="text-sm text-slate-700">Terdaftar {formatTanggal(p.created_at, TANGGAL)}</p>
+          </KainBerlabel>
+        </div>
+
+        <dl className="pelanggan-data">
+          <div><dt>Email</dt><dd><a href={`mailto:${p.email}`}>{p.email}</a></dd></div>
+          <div><dt>WhatsApp</dt><dd>{p.phone_number ? <a href={`https://wa.me/${nomorWa(p.phone_number)}`} target="_blank" rel="noopener noreferrer">{p.phone_number}</a> : 'Belum diisi'}</dd></div>
+        </dl>
+
+        {pesanan.length > 0 && (
+          <dl className="pelanggan-angka">
+            {[['Pesanan', p.total_pesanan, formatNumber], ['Pakaian dipesan', Number(p.total_pcs), (n) => `${formatNumber(n)} pcs`], ['Nilai pesanan', jumlah('harga_final')], ['Sisa tagihan', jumlah('sisa')]].map(([nama, nilai, format]) => (
+              <div key={nama}><dt>{nama}</dt><dd><RupiahBergerak nilai={nilai} awal={0} format={format} /></dd></div>
+            ))}
+          </dl>
+        )}
+
+        <section aria-labelledby="pelanggan-pesanan" className="mt-8">
+          <h3 id="pelanggan-pesanan" className="text-lg font-bold">Riwayat pesanan</h3>
+          {pesanan.length > 0 ? <GantunganPesanan pesanan={pesanan} /> : (
+            <>
+              <RelKosong />
+              <p className="mt-4 text-lg font-semibold">Belum pernah memesan</p>
+              <p className="mt-1 max-w-prose text-base text-slate-700">Setelah pelanggan ini mengirim pesanan, bajunya tergantung di sini.</p>
+            </>
+          )}
+        </section>
+      </div>
+
+      <div className="klaim-putusan">
+        {pesanan.length > 0
+          ? <p className="mr-auto self-center text-sm text-slate-600">Akun yang punya pesanan tidak bisa dihapus.</p>
+          : <AdminButton variant="danger" onClick={() => onHapus(p)}><IkonHapus />Hapus</AdminButton>}
+        <AdminButton onClick={() => onUbah(p)}><IkonUbah />Ubah data</AdminButton>
+        <AdminButton as={Link} to={`/admin/chat?pelanggan=${p.id}`} variant="primary"><IkonChat />Kirim chat</AdminButton>
+      </div>
+    </>
+  );
+}
 
 export default function PelangganPage() {
-  const [customers, setCustomers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const buka = Number(params.get('buka')) || null;
+  const lebar = useMediaQuery('(min-width: 1024px)', { noSsr: true });
   const [filter, setFilter] = useState({ search: '', page: 1 });
-  const [lastPage, setLastPage] = useState(1);
+  const [hasil, setHasil] = useState(null);
+  const [gagal, setGagal] = useState(false);
+  const [versi, setVersi] = useState(0);
+  const [isian, setIsian] = useState(null);
   const [hapus, setHapus] = useState(null);
-
-  // Modals state
-  const [modalCreateOpen, setModalCreateOpen] = useState(false);
-  const [modalEditOpen, setModalEditOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Form Create state
-  const [createForm, setCreateForm] = useState({
-    name: '',
-    email: '',
-    phone_number: '',
-    password: '',
-  });
-
-  // Form Edit state
-  const [editingCustomer, setEditingCustomer] = useState(null);
-  const [editForm, setEditForm] = useState({
-    name: '',
-    email: '',
-    phone_number: '',
-    password: '',
-  });
-
-  // Customer Detail Modal
-  const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [loadingDetail, setLoadingDetail] = useState(false);
-  const [customerOrders, setCustomerOrders] = useState([]);
-
+  const [menghapus, setMenghapus] = useState(false);
   const permintaan = useRef(0);
-  const fetchCustomers = useCallback(async () => {
+
+  const muat = useCallback(async () => {
     const nomor = ++permintaan.current;
-    setLoading(true);
-    setError(null);
     try {
-      const res = await pesananService.getPelanggan(filter);
-      if (permintaan.current !== nomor) return;
-      const last = res.meta?.last_page || 1;
-      setLastPage(last);
-      if (filter.page > last) {
-        setFilter((prev) => ({ ...prev, page: last }));
+      const baru = await pesananService.getPelanggan(filter);
+      if (nomor !== permintaan.current) return;
+      if (filter.page > baru.meta.last_page) {
+        setFilter({ ...filter, page: baru.meta.last_page });
         return;
       }
-      setCustomers(res.data || []);
-      setLoading(false);
-    } catch (err) {
-      if (permintaan.current !== nomor) return;
-      setError(err.response?.data?.message || 'Gagal memuat daftar pelanggan.');
-      setLoading(false);
+      setHasil({ ...baru, ...filter });
+      setGagal(false);
+    } catch {
+      if (nomor === permintaan.current) setGagal(true);
     }
   }, [filter]);
-
   useEffect(() => {
-    const delay = setTimeout(() => {
-      fetchCustomers();
-    }, filter.search ? 300 : 0);
-    return () => clearTimeout(delay);
-  }, [fetchCustomers, filter.search]);
+    const tunda = setTimeout(muat, filter.search ? 300 : 0);
+    return () => clearTimeout(tunda);
+  }, [muat, filter.search]);
+  useKabarBaru(muat);
 
-  const handleCreateCustomer = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+  const daftar = hasil?.data;
+  const kosong = daftar?.length === 0 && !hasil.search;
+  const aktif = buka || (lebar ? daftar?.[0]?.id : null);
+
+  const saring = (baru) => {
+    setFilter(baru);
+    if (buka) setParams({}, { replace: true });
+  };
+
+  const tersimpan = ({ data, message }) => {
+    beriTahu(message);
+    if (!isian.id) setFilter({ search: '', page: 1 });
+    else muat();
+    setIsian(null);
+    setVersi((v) => v + 1);
+    setParams({ buka: data.id }, { replace: true });
+  };
+
+  const jalankanHapus = async () => {
+    setMenghapus(true);
     try {
-      const { message } = await pesananService.createPelanggan(createForm);
-      beriTahu(message);
-      setModalCreateOpen(false);
-      setCreateForm({ name: '', email: '', phone_number: '', password: '' });
-      setIsSubmitting(false);
-      fetchCustomers();
+      await pesananService.deletePelanggan(hapus.id);
+      beriTahu(`Akun ${hapus.name} dihapus.`);
+      setParams({}, { replace: true });
+      await muat();
     } catch (err) {
-      setIsSubmitting(false);
-      beriTahu(err.response?.data?.message || 'Gagal mendaftarkan akun pelanggan.', true);
+      beriTahu(bacaGalat(err).umum || 'Akun gagal dihapus.', true);
     }
-  };
-
-  const openEditModal = (cust) => {
-    setEditingCustomer(cust);
-    setEditForm({
-      name: cust.name || '',
-      email: cust.email || '',
-      phone_number: cust.phone_number || '',
-      password: '',
-    });
-    setModalEditOpen(true);
-  };
-
-  const handleUpdateCustomer = async (e) => {
-    e.preventDefault();
-    if (!editingCustomer) return;
-
-    setIsSubmitting(true);
-    try {
-      const payload = { ...editForm };
-      if (!payload.password) delete payload.password;
-
-      await pesananService.updatePelanggan(editingCustomer.id, payload);
-      setModalEditOpen(false);
-      setEditingCustomer(null);
-      setIsSubmitting(false);
-      beriTahu('Data pelanggan diperbarui.');
-      fetchCustomers();
-    } catch (err) {
-      setIsSubmitting(false);
-      beriTahu(err.response?.data?.message || 'Gagal memperbarui data pelanggan.', true);
-    }
-  };
-
-  const handleDeleteCustomer = (cust) => {
-    if (cust.pemesanan_count > 0) {
-      beriTahu(`Pelanggan "${cust.name}" tidak dapat dihapus karena memiliki riwayat ${cust.pemesanan_count} pesanan di workshop.`, true);
-      return;
-    }
-
-    setHapus(cust);
-  };
-
-  const hapusPelanggan = async (cust) => {
+    setMenghapus(false);
     setHapus(null);
-    try {
-      await pesananService.deletePelanggan(cust.id);
-      beriTahu(`Akun ${cust.name} dihapus.`);
-      fetchCustomers();
-    } catch (err) {
-      beriTahu(err.response?.data?.message || 'Gagal menghapus akun pelanggan.', true);
-    }
-  };
-
-  const handleOpenDetail = async (cust) => {
-    setSelectedCustomer(cust);
-    setLoadingDetail(true);
-    try {
-      const res = await pesananService.getPelangganDetail(cust.id);
-      setCustomerOrders(res.data?.riwayat_pemesanan || []);
-      setLoadingDetail(false);
-    } catch (err) {
-      setLoadingDetail(false);
-      setCustomerOrders(null);
-    }
   };
 
   return (
-    <AdminLayout activeTab="pelanggan" title="Data Pelanggan & Mitra">
-      {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-6 mb-6 gap-4" data-ui="page-header">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Data pelanggan</h1>
-          <p className="mt-1 text-sm text-slate-600">Lihat kontak, jumlah pesanan, dan total pakaian tiap pelanggan.</p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="w-full sm:w-64">
-            <Input
-              placeholder="Cari nama, email, no HP..."
-              id="cari-pelanggan"
-              aria-label="Cari pelanggan"
-              value={filter.search}
-              onChange={(e) => setFilter({ search: e.target.value, page: 1 })}
-              className="text-xs"
-            />
-          </div>
-          <AdminButton
-            variant="primary"
-            onClick={() => setModalCreateOpen(true)}
-          >
-            <IkonOrangTambah />
-            Tambah pelanggan
-          </AdminButton>
-        </div>
-      </div>
-
-
-      {/* Customer Table */}
-      {loading ? (
-        <div className="py-24 flex justify-center bg-white rounded-2xl border border-slate-200" data-ui="loading-state">
-          <Spinner size={36} label="Memuat database pelanggan..." />
-        </div>
-      ) : error ? (
-        <Pemberitahuan>{error}</Pemberitahuan>
-      ) : customers.length === 0 ? (
-        <div data-ui="feedback-state" className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-500">
-          <IkonOrang sx={{ fontSize: 44, color: '#cbd5e1', mb: 1 }} />
-          <h3 className="text-sm font-bold text-slate-800 mt-2">
-            Tidak Ada Data Pelanggan
-          </h3>
-          <p className="text-2xs text-slate-400 mt-1">
-            {filter.search ? `Tidak ada yang cocok dengan "${filter.search}".` : 'Belum ada pelanggan yang terdaftar.'}
-          </p>
-        </div>
-      ) : (
-        <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden" data-ui="customer-table">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead data-ui="table-head" className="bg-slate-50 border-b border-slate-200 text-slate-500 text-2xs font-bold">
-                <tr>
-                  <th className="py-3 px-4">Nama Pelanggan</th>
-                  <th className="py-3 px-4">Kontak (Email / WhatsApp)</th>
-                  <th className="py-3 px-4 text-center">Frekuensi PO</th>
-                  <th className="py-3 px-4 text-center">Total Volume (Pcs)</th>
-                  <th className="py-3 px-4">Terdaftar Sejak</th>
-                  <th className="py-3 px-4 text-right">Aksi Manajemen</th>
-                </tr>
-              </thead>
-              <tbody data-ui="table-body" className="divide-y divide-slate-100">
-                {customers.map((cust) => (
-                  <tr key={cust.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-slate-900">
-                      {cust.name}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="text-slate-800 font-medium">{cust.email}</div>
-                      <div className="text-3xs text-slate-500 mt-0.5 tabular-nums">{cust.phone_number || '-'}</div>
-                    </td>
-                    <td className="py-3.5 px-4 text-center">
-                      <span className="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded tabular-nums">
-                        {cust.pemesanan_count || 0} PO
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-center font-bold text-amber-700 tabular-nums">
-                      {(cust.total_pcs_dipesan || 0).toLocaleString('id-ID')} pcs
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-500 text-2xs tabular-nums">
-                      {formatDateIndo(cust.created_at)}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <AdminButton as={Link} to={`/admin/chat?pelanggan=${cust.id}`} compact>
-                          <IkonChat />
-                          <span>Chat</span>
-                        </AdminButton>
-                        <AdminButton
-                          variant="secondary"
-                          compact
-                          onClick={() => handleOpenDetail(cust)}
-                        >
-                          <IkonLihat />
-                          <span>Riwayat</span>
-                        </AdminButton>
-                        <AdminButton
-                          variant="secondary"
-                          compact
-                          onClick={() => openEditModal(cust)}
-                        >
-                          <IkonUbah />
-                          <span>Edit</span>
-                        </AdminButton>
-                        <AdminButton
-                          variant="danger"
-                          compact
-                          onClick={() => handleDeleteCustomer(cust)}
-                        >
-                          <IkonHapus />
-                          <span>Hapus</span>
-                        </AdminButton>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      <PindahHalaman label="Halaman pelanggan" page={filter.page} last={lastPage} disabled={loading}
-        onPage={(page) => setFilter({ ...filter, page })} />
-
-      {/* Modal Tambah Pelanggan */}
-      <Dialog className="admin-dialog"
-        open={modalCreateOpen}
-        onClose={() => setModalCreateOpen(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: '16px', padding: '12px' } }}
-      >
-        <form onSubmit={handleCreateCustomer}>
-          <DialogTitle sx={{ px: 2, py: 1, fontWeight: 800, fontSize: '1.125rem' }}>
-            Daftarkan Akun Pelanggan Baru
-          </DialogTitle>
-          <DialogContent sx={{ px: 2, py: 2 }}>
-            <div className="space-y-3.5">
-              <Input
-                label="Nama Lengkap / Instansi"
-                placeholder="Contoh: PT Angkasa Pura / Bpk. Heru"
-                value={createForm.name}
-                onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                required
-              />
-              <Input
-                label="Alamat Email Resmi"
-                type="email"
-                placeholder="Contoh: pengadaan@angkasapura.co.id"
-                value={createForm.email}
-                onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
-                required
-              />
-              <Input
-                label="Nomor Telepon / WhatsApp"
-                placeholder="Contoh: 081234567890"
-                value={createForm.phone_number}
-                onChange={(e) => setCreateForm({ ...createForm, phone_number: e.target.value })}
-                required
-              />
-              <Input
-                label="Kata sandi awal (opsional)"
-                type="password"
-                placeholder="Minimal 8 karakter"
-                autoComplete="new-password"
-                helperText="Kosongkan agar pelanggan membuat sandinya sendiri lewat tautan di email."
-                value={createForm.password}
-                onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
-              />
+    <AdminLayout activeTab="pelanggan" title="Data pelanggan">
+      <div className="klaim pelanggan" data-terbuka={buka ? true : undefined}>
+        <header className="klaim-kepala">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pb-4">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">Data pelanggan</h1>
+              <p className="mt-1 min-h-6 text-base text-slate-700">{hasil && !kosong && `${formatNumber(hasil.meta.total)} pelanggan ${hasil.search ? 'ditemukan' : 'terdaftar'}.`}</p>
             </div>
-          </DialogContent>
-          <DialogActions sx={{ px: 2, pb: 1 }}>
-            <AdminButton variant="secondary" onClick={() => setModalCreateOpen(false)} disabled={isSubmitting}>
-              Batal
-            </AdminButton>
-            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
-              Daftarkan pelanggan
-            </AdminButton>
-          </DialogActions>
-        </form>
-      </Dialog>
+            <AdminButton variant="primary" onClick={() => setIsian({})}><IkonOrangTambah />Tambah pelanggan</AdminButton>
+          </div>
+        </header>
 
-      {/* Modal Edit Pelanggan */}
-      <Dialog className="admin-dialog"
-        open={modalEditOpen}
-        onClose={() => setModalEditOpen(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: '16px', padding: '12px' } }}
-      >
-        <form onSubmit={handleUpdateCustomer}>
-          <DialogTitle sx={{ px: 2, py: 1, fontWeight: 800, fontSize: '1.125rem' }}>
-            Edit Data Akun Pelanggan
-          </DialogTitle>
-          <DialogContent sx={{ px: 2, py: 2 }}>
-            <div className="space-y-3.5">
-              <Input
-                label="Nama Lengkap / Instansi"
-                placeholder="Contoh: PT Angkasa Pura"
-                value={editForm.name}
-                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                required
-              />
-              <Input
-                label="Alamat Email"
-                type="email"
-                placeholder="Contoh: pengadaan@angkasapura.co.id"
-                value={editForm.email}
-                onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                required
-              />
-              <Input
-                label="Nomor Telepon / WhatsApp"
-                placeholder="Contoh: 081234567890"
-                value={editForm.phone_number}
-                onChange={(e) => setEditForm({ ...editForm, phone_number: e.target.value })}
-                required
-              />
-              <Input
-                label="Reset Kata Sandi (Kosongkan jika tidak ingin mengubah)"
-                type="password"
-                placeholder="Minimal 8 karakter baru"
-                value={editForm.password}
-                onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
-              />
-            </div>
-          </DialogContent>
-          <DialogActions sx={{ px: 2, pb: 1 }}>
-            <AdminButton variant="secondary" onClick={() => setModalEditOpen(false)} disabled={isSubmitting}>
-              Batal
-            </AdminButton>
-            <AdminButton type="submit" variant="primary" loading={isSubmitting}>
-              Simpan perubahan
-            </AdminButton>
-          </DialogActions>
-        </form>
-      </Dialog>
-
-      {/* Detail Riwayat Dialog */}
-      <Dialog className="admin-dialog"
-        open={Boolean(selectedCustomer)}
-        onClose={() => setSelectedCustomer(null)}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: '16px', padding: '12px' } }}
-      >
-        {selectedCustomer && (
-          <div>
-            <DialogTitle sx={{ px: 2, py: 1, fontWeight: 800, fontSize: '1.125rem' }}>
-              Riwayat Pesanan: {selectedCustomer.name}
-            </DialogTitle>
-            <DialogContent sx={{ px: 2, py: 2 }}>
-              <div className="mb-4 p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 text-xs flex flex-wrap gap-4 text-slate-700">
-                <div>Email: <strong className="text-slate-900">{selectedCustomer.email}</strong></div>
-                <div>WhatsApp: <strong className="text-slate-900 tabular-nums">{selectedCustomer.phone_number || '-'}</strong></div>
-                <div>Total Pesanan: <strong className="text-slate-900 tabular-nums">{selectedCustomer.pemesanan_count} order</strong></div>
+        {kosong ? (
+          <div className="konten-kosong">
+            <RelKosong />
+            <h2 className="mt-8 text-3xl font-bold tracking-tight">Belum ada pelanggan</h2>
+            <p className="mt-2 max-w-prose text-base leading-7 text-slate-700">Pelanggan muncul di sini setelah mendaftar di situs atau Anda tambahkan sendiri.</p>
+          </div>
+        ) : (
+          <div className="klaim-meja">
+            <section aria-label="Daftar pelanggan" className="klaim-sisi">
+              <div className="pelanggan-cari">
+                <IkonCari className="pointer-events-none absolute left-7 top-1/2 -translate-y-1/2 text-slate-600" />
+                <input type="search" aria-label="Cari pelanggan" placeholder="Cari nama, email, atau nomor" value={filter.search} onChange={(e) => saring({ search: e.target.value, page: 1 })}
+                  className="min-h-11 w-full rounded-lg border border-slate-500 bg-white pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-600" />
               </div>
+              {gagal && <p role="alert" className="flex flex-wrap items-center gap-3 p-4 text-sm text-rose-800">Pelanggan gagal dimuat. Periksa koneksi. <AdminButton compact onClick={muat}>Coba lagi</AdminButton></p>}
+              {!hasil && !gagal && <div role="status" className="klaim-tunggu"><span className="sr-only">Memuat pelanggan...</span><i /><i /><i /></div>}
+              {daftar?.length === 0 && <p className="p-4 text-sm text-slate-700 [overflow-wrap:anywhere]">Tidak ada pelanggan yang cocok dengan “{hasil.search}”.</p>}
+              <ul key={`${hasil?.search}-${hasil?.page}`} className="px-2 pb-2">
+                {daftar?.map((c, i) => (
+                  <li key={c.id} className="klaim-baris" style={{ '--i': i }}>
+                    <Link to={`/admin/pelanggan?buka=${c.id}`} replace={lebar} aria-current={c.id === aktif ? 'true' : undefined} className="chat-orang">
+                      <Inisial nama={c.name} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold">{c.name}</span>
+                        <span className="chat-orang-redup block truncate text-[13px]">{c.email}</span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className={c.pemesanan_count ? 'block text-sm font-semibold' : 'chat-orang-redup block text-[13px]'}>{c.pemesanan_count ? `${formatNumber(c.pemesanan_count)} pesanan` : 'Belum pesan'}</span>
+                        {c.pemesanan_count > 0 && <span className="chat-orang-redup block text-[13px]">{formatNumber(c.total_pcs_dipesan)} pcs</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="px-4 pb-4"><PindahHalaman label="Halaman pelanggan" page={filter.page} last={hasil?.meta.last_page || 1} onPage={(page) => saring({ ...filter, page })} /></div>
+            </section>
 
-              {loadingDetail ? (
-                <div className="py-12 flex justify-center">
-                  <Spinner size={28} label="Memuat riwayat pemesanan pelanggan..." />
-                </div>
-              ) : !customerOrders ? (
-                <p role="alert" className="py-8 text-center text-sm text-rose-800">
-                  Riwayat belum bisa dimuat.{' '}
-                  <AdminButton compact onClick={() => handleOpenDetail(selectedCustomer)}>Coba lagi</AdminButton>
-                </p>
-              ) : customerOrders.length === 0 ? (
-                <div className="py-8 text-center text-slate-400 text-xs">
-                  Pelanggan ini belum memiliki riwayat pemesanan yang tercatat.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead data-ui="table-head" className="bg-slate-50 border-b border-slate-200 text-slate-500 text-2xs font-bold">
-                      <tr>
-                        <th className="py-2.5 px-3">Kode Resi</th>
-                        <th className="py-2.5 px-3">Kategori</th>
-                        <th className="py-2.5 px-3 text-center">Qty (Pcs)</th>
-                        <th className="py-2.5 px-3">Status</th>
-                        <th className="py-2.5 px-3 text-right">Tanggal</th>
-                      </tr>
-                    </thead>
-                    <tbody data-ui="table-body" className="divide-y divide-slate-100">
-                      {customerOrders.map((ord) => (
-                        <tr key={ord.id}>
-                          <td className="py-2.5 px-3 font-bold text-slate-900">
-                            <Link to={`/admin/pesanan?cari=${ord.kode_resi}`} className="inline-flex min-h-9 items-center underline underline-offset-4">{ord.kode_resi}</Link>
-                          </td>
-                          <td className="py-2.5 px-3 text-slate-700">{ord.kategori_busana || ord.kategori_pakaian}</td>
-                          <td className="py-2.5 px-3 text-center font-bold text-slate-900 tabular-nums">{ord.total_pcs}</td>
-                          <td className="py-2.5 px-3"><StatusBadge status={ord.status_pemesanan} /></td>
-                          <td className="py-2.5 px-3 text-right text-slate-400 text-2xs tabular-nums">{formatDateIndo(ord.created_at)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </DialogContent>
-            <div className="px-2 pt-2 flex justify-end">
-              <AdminButton variant="secondary" onClick={() => setSelectedCustomer(null)}>
-                Tutup
-              </AdminButton>
-            </div>
+            <section aria-label="Rincian pelanggan" className="klaim-ruang">
+              {buka && <Link to="/admin/pelanggan" className="klaim-kembali"><IkonPanahKiri /> Semua pelanggan</Link>}
+              {aktif && <IsiPelanggan key={aktif} id={aktif} versi={versi} onUbah={setIsian} onHapus={setHapus} />}
+            </section>
           </div>
         )}
-      </Dialog>
+      </div>
 
+      {isian && <PelangganDialog pelanggan={isian} onClose={() => setIsian(null)} onSaved={tersimpan} />}
       {hapus && (
-        <ModalConfirm open title={`Hapus akun ${hapus.name}?`} message="Pelanggan ini tidak bisa masuk lagi dengan akunnya."
-          confirmText="Hapus akun" confirmVariant="danger" onClose={() => setHapus(null)} onConfirm={() => hapusPelanggan(hapus)} />
+        <ModalConfirm open title={`Hapus akun ${hapus.name}?`} message="Pelanggan ini tidak bisa masuk lagi, dan isi chatnya ikut terhapus."
+          confirmText="Hapus akun" confirmVariant="danger" loading={menghapus} onClose={() => !menghapus && setHapus(null)} onConfirm={jalankanHapus} />
       )}
     </AdminLayout>
   );
