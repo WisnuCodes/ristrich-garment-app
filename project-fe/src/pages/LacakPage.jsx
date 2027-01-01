@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import SearchResiInput from '../components/molecules/SearchResiInput';
+import KabarLangsung from '../components/molecules/KabarLangsung';
 import JalurProduksi from '../components/organisms/JalurProduksi';
 import TrackingTimeline, { TAHAP_PRODUKSI } from '../components/organisms/TrackingTimeline';
 import { useTracking } from '../hooks/useTracking';
@@ -45,7 +46,7 @@ function StatusPesanan({ data, liveNotification }) {
   const batal = data.status_pemesanan === 'Dibatalkan';
   return (
     <>
-      <h2 className={BESAR}><Kata>{data.status_pemesanan}</Kata></h2>
+      <h2 key={data.status_pemesanan} className={BESAR}><Kata>{data.status_pemesanan}</Kata></h2>
       {liveNotification && (
         <p role="status" className="hero-rise mt-3 inline-block rounded-lg bg-slate-950 px-4 py-2 text-base text-white">
           Baru diperbarui: <strong>{liveNotification.status}</strong>, <span className="tabular-nums">{liveNotification.time} WIB</span>
@@ -59,13 +60,15 @@ function StatusPesanan({ data, liveNotification }) {
       {data.status_step === 0 && !batal && (
         <p className="hero-rise mt-3 max-w-3xl text-lg leading-relaxed">Admin akan memeriksa desain dan ketersediaan bahan sebelum produksi.</p>
       )}
-      <dl className="hero-rise mt-5 grid grid-cols-2 gap-x-6 gap-y-4 lg:flex lg:flex-wrap lg:gap-x-14" style={{ '--i': 4 }}>
-        {selesai && <div className="col-span-2"><Butir nama={selesai.label}>{selesai.nilai}</Butir></div>}
-        {data.status_pemesanan === 'Selesai' && <div className="col-span-2"><Butir nama="Pengiriman">{keteranganPengiriman(data)}</Butir></div>}
-        <Butir nama="Atas nama">{data.pelanggan_nama}</Butir>
-        <Butir nama="Jumlah">{data.total_pcs} pcs</Butir>
-        <Butir nama="Pesanan masuk">{formatDateIndo(data.tanggal_masuk)}</Butir>
-      </dl>
+      <div className="overflow-clip">
+        <dl className="lacak-butir hero-rise mt-6 grid grid-cols-2 gap-x-6 gap-y-4" style={{ '--i': 4 }}>
+          {selesai && <div className="col-span-2"><Butir nama={selesai.label}>{selesai.nilai}</Butir></div>}
+          {data.status_pemesanan === 'Selesai' && <div className="col-span-2"><Butir nama="Pengiriman">{keteranganPengiriman(data)}</Butir></div>}
+          <Butir nama="Atas nama">{data.pelanggan_nama}</Butir>
+          <Butir nama="Jumlah">{data.total_pcs} pcs</Butir>
+          <Butir nama="Pesanan masuk">{formatDateIndo(data.tanggal_masuk)}</Butir>
+        </dl>
+      </div>
       {selesai?.catatan && <p className="mt-3 max-w-3xl break-words text-base font-semibold">{selesai.catatan}</p>}
     </>
   );
@@ -147,10 +150,12 @@ export default function LacakPage() {
           mencari={loading}
           kategori={hasil?.kategori_pakaian || 'Kemeja'}
           warna={hasil?.warna_kain || 'Biru Benhur (#1F4FA0)'}
-        />
+        >
+          {hasil && <KabarLangsung data={hasil} terhubung={wsConnected} baru={liveNotification?.time} onCekUlang={() => trackOrder(searchedResi)} />}
+        </JalurProduksi>
       </section>
 
-      {hasil && <TrackingTimeline data={hasil} wsConnected={wsConnected} onRefresh={() => trackOrder(searchedResi)} />}
+      {hasil && <TrackingTimeline data={hasil} />}
 
       {!queryResi && (
         <section aria-labelledby="resi-arti" className="overflow-clip bg-slate-950 py-20 text-white lg:py-28">

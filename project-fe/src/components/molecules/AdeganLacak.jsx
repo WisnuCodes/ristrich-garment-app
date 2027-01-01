@@ -226,10 +226,13 @@ export function AdeganTahap({ tahap, tercapai, aktif, kategori, warna }) {
       className="adegan block w-full bg-slate-100"
     >
       <g {...garis}>
-        {aktif && <path d="M86 27H114L164 127H36Z" fill="#fde7ad" stroke="none" />}
         <path d="M-4 172H204V188H-4Z" fill={MUDA} />
-        <path d="M-4 6H204M100 6V15" />
-        <path d="M86 27 92 15H108L114 27Z" fill={aktif ? AKSEN : GELAP} />
+        <g className="adegan-lampu">
+          {tercapai && <path d="M86 27H114L164 127H36Z" fill={aktif ? '#fde7ad' : '#fdf5dc'} stroke="none" />}
+          <path d="M100 6V15" />
+          <path d="M86 27 92 15H108L114 27Z" fill={tercapai ? AKSEN : GELAP} />
+        </g>
+        <path d="M-4 6H204" />
         <path d="M18 133V172M182 133V172M18 162H182" stroke={LOGAM} strokeWidth="5" />
         <Gambar jenis={potongan(kategori)} />
         <path d="M-4 127H204V134H-4Z" fill={KAYU} />

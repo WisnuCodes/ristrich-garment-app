@@ -1126,43 +1126,92 @@ fieldset {
 @keyframes porto-pudar { to { opacity: 0; transform: translateY(-28px); } }
 @keyframes porto-mundur { to { transform: scale(0.92); } }
 
-/* Halaman lacak. Lima adegan menyatu menjadi satu ruang kerja; lapisan berwarnanya dibuka sampai tahap pesanan. */
-.jalur { position: relative; display: flex; --lebar: 72%; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; }
-.jalur-tahap { flex: 0 0 var(--lebar); display: flex; flex-direction: column; scroll-snap-align: center; }
-.jalur-warna { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); }
+/* Halaman lacak. Lima adegan menyatu menjadi satu ruang kerja. Jarum menjahit satu garis melewati lima kancing,
+   dan lampu di atas kancing yang terpasang menyala lalu mewarnai mejanya. --dari dan --ujung dihitung dalam lebar tahap. */
+.jalur { position: relative; display: flex; --lebar: 72%; --tempo: 420ms; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 1.25rem; }
+.jalur-tahap { --tiba: calc(300ms + (var(--i) + 0.5 - var(--dari)) * var(--tempo)); flex: 0 0 var(--lebar); display: flex; flex-direction: column; scroll-snap-align: center; }
+.jalur-warna { position: absolute; inset: 0; clip-path: circle(0% at 50% 10%); }
 /* Lebih satu piksel supaya sambungan antar-adegan tidak terlihat. */
 .jalur .adegan { width: calc(100% + 1px); max-width: none; }
-.jalur-tahap[data-nyala] .jalur-warna { clip-path: inset(0 -1px 0 0); }
-.jalur-teks { position: relative; flex: 1; padding: 1.25rem 1rem 1.75rem; @apply text-slate-600; }
+.jalur-tahap[data-nyala] .jalur-warna { clip-path: circle(150% at 50% 10%); }
+.jalur-teks { position: relative; flex: 1; padding: 1.5rem 0.5rem 0; text-align: center; @apply text-slate-600; }
 .jalur-tahap[data-nyala] .jalur-teks { @apply text-slate-950; }
-.jalur-tahap[data-kini] .jalur-teks { @apply bg-slate-950 text-white; }
-.jalur-teks::before { content: ''; position: absolute; inset: 0 0 auto; border-top: 3px dashed #d97706; clip-path: inset(0 100% 0 0); }
-.jalur-tahap[data-nyala] .jalur-teks::before { clip-path: inset(0); }
-/* Ujung jarum tepat di batas warna, benangnya tertinggal di belakang. Persen padding mengikuti lebar jalur, jadi setinggi adegannya. */
-.jalur-jarum { position: absolute; left: calc(var(--langkah) * var(--lebar)); top: 0; padding-top: calc(var(--lebar) * 0.92); pointer-events: none; opacity: 0; @apply text-slate-950; }
-.jalur-jarum > svg { position: absolute; right: -4px; bottom: 0; translate: 0 6px; transform: scaleX(-1); }
+.jalur-teks::before,
+.jalur-teks::after { content: ''; position: absolute; inset: -1.5px 0 auto; border-top: 3px dashed #cbd5e1; }
+.jalur-tahap:last-child .jalur-teks::before { right: 50%; }
+.jalur-teks::after { border-color: #d97706; background: #fff; clip-path: inset(0 100% 0 0); }
+.jalur-tahap[data-nyala] .jalur-teks::after { clip-path: inset(0); }
+.jalur-tahap[data-ujung] .jalur-teks::after { clip-path: inset(0 50% 0 0); }
+.jalur-nama { position: relative; max-width: 17.5rem; margin-inline: auto; padding: 0.75rem; border-radius: 8px; text-wrap: balance; transform-origin: 50% -1.5rem; }
+.jalur-tahap[data-kini] .jalur-nama { margin-top: 0.75rem; padding: 1rem 1rem 1.125rem; @apply bg-slate-950 text-white; }
+/* Label gantung tahap sekarang diikat ke kancingnya. */
+.jalur-tahap[data-kini] .jalur-nama::before { content: ''; position: absolute; left: calc(50% - 1px); bottom: 100%; height: 1.5rem; border-left: 2px solid #d97706; }
+.kancing { width: 2rem; height: 2rem; }
+.kancing-isi { transform-box: fill-box; transform-origin: center; opacity: 0; transform: rotate(-120deg) scale(0.3); }
+.kancing[data-terpasang] .kancing-isi { opacity: 1; transform: none; }
+.jalur-teks > .kancing { position: absolute; z-index: 1; top: -1rem; left: calc(50% - 1rem); }
+/* Ujung jarum berhenti di kancing terakhir. Persen padding mengikuti lebar jalur, jadi setinggi adegannya. */
+.jalur-jarum { position: absolute; z-index: 2; left: calc(var(--ujung) * var(--lebar)); top: 0; padding-top: calc(var(--lebar) * 0.92); pointer-events: none; opacity: 0; @apply text-slate-950; }
+.jalur-jarum > svg { position: absolute; left: 14px; bottom: 0; translate: 0 3px; }
 @media (min-width: 640px) { .jalur { --lebar: 38%; } }
-@media (min-width: 1024px) {
-  .jalur { --lebar: 20%; overflow: clip; }
-  .jalur-teks { padding-inline: 1.5rem 1rem; }
-  .jalur-tahap:first-child .jalur-teks { padding-left: 2rem; }
-}
+@media (min-width: 1024px) { .jalur { --lebar: 20%; overflow: clip; } }
 .jalur-tahap:not([data-nyala]) .adegan * { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
   .jalur-warna,
-  .jalur-teks::before { transition: clip-path 300ms ease-out; }
-  .jalur-tahap[data-nyala] .jalur-warna,
-  .jalur-tahap[data-nyala] .jalur-teks::before { transition: clip-path 380ms linear calc(300ms + var(--i) * 380ms); }
-  .jalur-teks { transition: background-color 400ms ease, color 400ms ease; }
-  .jalur-tahap[data-kini] .jalur-teks { transition-delay: calc(500ms + var(--i) * 380ms); }
-  .jalur-jarum { opacity: 1; transition: left calc(var(--langkah) * 380ms) linear 300ms; }
+  .jalur-teks::after { transition: clip-path 300ms ease-out; }
+  .jalur-tahap[data-nyala] .jalur-warna { transition: clip-path 900ms cubic-bezier(0.3, 0, 0.2, 1) var(--tiba); }
+  .jalur-tahap[data-nyala] .jalur-teks::after { transition: clip-path var(--tempo) linear max(0ms, calc(var(--tiba) - var(--tempo) / 2)); }
+  .jalur-tahap[data-ujung] .jalur-teks::after { transition-duration: calc(var(--tempo) / 2); }
+  .jalur-teks { transition: color 300ms ease; }
+  .jalur-tahap[data-nyala] .kancing-isi { transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--tiba), opacity 120ms linear var(--tiba); }
+  .jalur-tahap[data-nyala] .adegan-lampu { animation: adegan-lampu 2.4s ease-out calc(var(--tiba) - 80ms) backwards; }
+  .jalur-tahap[data-kini] .jalur-nama { animation: jalur-label 1.6s ease-out var(--tiba) backwards; }
+  .jalur-jarum { opacity: 1; transition: left calc((var(--ujung) - var(--dari)) * var(--tempo)) linear 300ms; }
   @starting-style {
-    .jalur-tahap[data-nyala] .jalur-warna,
-    .jalur-tahap[data-nyala] .jalur-teks::before { clip-path: inset(0 100% 0 0); }
+    .jalur-tahap[data-nyala] .jalur-warna { clip-path: circle(0% at 50% 10%); }
+    .jalur-tahap[data-nyala] .jalur-teks::after { clip-path: inset(0 100% 0 0); }
+    .jalur-tahap[data-nyala] .kancing-isi { opacity: 0; transform: rotate(-120deg) scale(0.3); }
     .jalur-jarum { left: 0; }
   }
   [data-mencari] .jalur-jarum > svg { animation: jalur-cari 1.6s ease-in-out infinite alternate; }
 }
+/* Bandul yang mereda: lampu tersenggol saat dinyalakan, label berayun di benangnya. */
+.adegan-lampu { transform-box: view-box; transform-origin: 50% 3.3%; }
+@keyframes adegan-lampu { 0% { transform: rotate(0); } 12% { transform: rotate(7deg); } 34% { transform: rotate(-4.5deg); } 56% { transform: rotate(2.5deg); } 78% { transform: rotate(-1deg); } 100% { transform: rotate(0); } }
+@keyframes jalur-label { 0% { opacity: 0; transform: rotate(-6deg); } 14% { opacity: 1; } 34% { transform: rotate(3deg); } 58% { transform: rotate(-1.5deg); } 80% { transform: rotate(0.5deg); } 100% { transform: rotate(0); } }
+
+/* Fakta pesanan dipisah jelujur. Garis paling kiri tiap baris jatuh di luar wadah yang terpotong. */
+@media (min-width: 1024px) {
+  .lacak-butir { display: flex; flex-wrap: wrap; column-gap: 0; margin-left: calc(-1.75rem - 2px); }
+  .lacak-butir > * { padding-inline: 1.75rem; border-left: 2px dashed rgb(2 6 23 / 0.45); }
+}
+
+.kabar { position: relative; display: grid; gap: 1rem 1.5rem; align-items: center; overflow: clip; border-radius: 12px; padding: 1.25rem; @apply bg-slate-100 text-slate-950; }
+.kabar-kain { position: relative; width: 7.5rem; height: auto; overflow: hidden; border-radius: 8px; }
+.kabar-waktu { position: relative; }
+.kabar:not([data-keadaan='langsung']) :is(.kabar-kaki, .kabar-jarum) { transform: translateY(-46px); }
+.kabar[data-keadaan='tuntas'] .kabar-jahitan { d: path('M126 30H-12'); }
+.kabar[data-keadaan='tuntas'] .kabar-sisa,
+.kabar:not([data-keadaan='tuntas']) .kabar-kancing { display: none; }
+.kabar:is([data-keadaan='diam'], [data-keadaan='batal']) .kabar-jahitan { stroke: #64748b; }
+.kabar-kilat { position: absolute; inset: 0; opacity: 0; @apply bg-amber-200; }
+@media (min-width: 640px) { .kabar { grid-template-columns: auto minmax(0, 1fr); } .kabar-waktu { grid-column: 2; } }
+@media (min-width: 1024px) {
+  .kabar { grid-template-columns: auto minmax(0, 1fr) auto; padding: 1.5rem 1.75rem; column-gap: 1.75rem; }
+  .kabar-waktu { grid-column: auto; padding-left: 1.75rem; border-left: 2px dashed #94a3b8; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kabar :is(.kabar-kaki, .kabar-jarum) { transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+  /* Satu tusukan per satu langkah jahitan (14 satuan), jadi jarum dan kain selalu seirama. */
+  .kabar[data-keadaan='langsung'] .kabar-jahitan { animation: kabar-jahit 700ms linear infinite; }
+  .kabar[data-keadaan='langsung'] .kabar-jarum { animation: kabar-tusuk 700ms ease-in-out infinite; }
+  [data-jeda='true'] .kabar[data-keadaan] :is(.kabar-jahitan, .kabar-jarum) { animation-play-state: paused; }
+  .kabar-kilat { animation: kabar-kilat 1.8s ease-out; }
+}
+@keyframes kabar-jahit { from { stroke-dashoffset: 14; } }
+@keyframes kabar-tusuk { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-14px); } }
+@keyframes kabar-kilat { from { opacity: 1; } }
+
 @keyframes jalur-cari { to { transform: translateX(100vw) scaleX(-1); } }
 
 .resi-besar { --besar: clamp(2.5rem, 11.6vw, 10rem); }
@@ -1172,8 +1221,25 @@ fieldset {
 .resi-arti { display: grid; gap: 1.5rem; }
 @media (min-width: 768px) { .resi-arti { grid-template-columns: calc(var(--besar) * 1.95) calc(var(--besar) * 3.05) 1fr; gap: 0; } .resi-arti > div { padding-right: 1.5rem; } }
 
-.kirim-tahap::before { content: ''; display: block; height: 6px; background: #cbd5e1; }
-.kirim-tahap[data-sudah]::before { background: #f59e0b; }
+.kirim-benang { display: grid; }
+.kirim-tahap { position: relative; padding: 0 0 2rem 3.25rem; }
+.kirim-tahap > .kancing { position: absolute; z-index: 1; left: 0; top: 0; }
+.kirim-tahap:not(:last-child)::before,
+.kirim-tahap:has(+ [data-sudah])::after { content: ''; position: absolute; left: calc(1rem - 1.5px); top: 1rem; bottom: -1rem; border-left: 3px dashed #cbd5e1; }
+.kirim-tahap:has(+ [data-sudah])::after { border-color: #d97706; background: #fff; }
+@media (min-width: 768px) {
+  .kirim-benang { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .kirim-tahap { padding: 3rem 2.5rem 0 0; }
+  .kirim-tahap:not(:last-child)::before,
+  .kirim-tahap:has(+ [data-sudah])::after { left: 1rem; right: -1rem; top: calc(1rem - 1.5px); bottom: auto; border-left: 0; border-top: 3px dashed #cbd5e1; }
+  .kirim-tahap:has(+ [data-sudah])::after { border-color: #d97706; }
+}
+.paket { display: grid; gap: 1.25rem; }
+@media (min-width: 1024px) {
+  .paket { gap: 0; grid-template-columns: auto minmax(0, 1fr); }
+  .paket > :first-child { padding-right: 2.5rem; }
+  .paket > :last-child { padding-left: 2.5rem; border-left: 2px dashed #94a3b8; }
+}
 .ukuran-batang { display: block; height: 0.75rem; border-radius: 2px; transform-origin: 0 50%; @apply bg-slate-950; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -1182,10 +1248,14 @@ fieldset {
     .resi-jarum.MuiSvgIcon-root { animation: resi-jarum linear both; animation-timeline: --resi; animation-range: entry 40% cover 55%; }
     .kirim-adegan { view-timeline: --kirim block; }
     .kirim-adegan .adegan-datang { animation: adegan-datang cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: --kirim; animation-range: entry 10% cover 50%; }
-    .kirim-tahap::before { transform-origin: 0 50%; animation: ukuran-tumbuh cubic-bezier(0.65, 0, 0.35, 1) both; animation-timeline: view(); animation-range: entry 0% cover calc(10% + var(--i) * 5%); }
+    .kirim-benang { view-timeline: --benang block; }
+    .kirim-tahap .kancing-isi { animation: kancing-pasang linear both; animation-timeline: --benang; animation-range: entry calc(20% + var(--i) * 30%) entry calc(50% + var(--i) * 30%); }
+    .kirim-tahap:not([data-sudah]) .kancing-isi { animation: none; }
+    .kirim-tahap:has(+ [data-sudah])::after { animation: resi-jahit linear both; animation-timeline: --benang; animation-range: entry calc(40% + var(--i) * 30%) entry calc(60% + var(--i) * 30%); }
     .ukuran-batang { animation: ukuran-tumbuh cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
   }
 }
+@keyframes kancing-pasang { from { opacity: 0; transform: rotate(-120deg) scale(0.3); } }
 @keyframes resi-jahit { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes resi-jarum { from { left: 0; } }
 @keyframes ukuran-tumbuh { from { transform: scaleX(0); } }
