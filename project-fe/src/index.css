@@ -1449,14 +1449,84 @@ fieldset {
 @keyframes kabar-tusuk { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-14px); } }
 @keyframes kabar-kilat { from { opacity: 1; } }
 
+@media (prefers-reduced-motion: no-preference) {
+  .lacak-label { animation: lacak-tempel 900ms cubic-bezier(0.16, 1, 0.3, 1) 260ms backwards; }
+  .lacak-gelar { animation: lacak-gelar 1100ms cubic-bezier(0.65, 0, 0.15, 1) backwards; }
+  .lacak-pesanan[data-mencari] .label-kain { animation: lacak-cari 1.6s ease-in-out infinite alternate; }
+}
+@keyframes lacak-tempel { from { opacity: 0; transform: translateY(-3.5rem) rotate(-4deg) scale(1.08); } }
+@keyframes lacak-gelar { from { clip-path: inset(0 0 0 100%); } }
+@keyframes lacak-cari { from { --jadi: 0; } to { --jadi: 1; } }
 @keyframes jalur-cari { to { transform: translateX(100vw) scaleX(-1); } }
 
-.resi-besar { --besar: clamp(2.5rem, 11.6vw, 10rem); }
-.resi-besar > p { font-size: var(--besar); line-height: 1.1; padding-bottom: max(1.5rem, 0.25em); }
-.resi-benang { position: absolute; inset: auto 0 0; border-top: 4px dashed #f59e0b; }
-.resi-jarum.MuiSvgIcon-root { position: absolute; bottom: 0; left: 100%; font-size: max(1.5rem, 0.25em); translate: -85% 15%; transform: scaleX(-1); }
-.resi-arti { display: grid; gap: 1.5rem; }
-@media (min-width: 768px) { .resi-arti { grid-template-columns: calc(var(--besar) * 1.95) calc(var(--besar) * 3.05) 1fr; gap: 0; } .resi-arti > div { padding-right: 1.5rem; } }
+/* Pembuka lacak: label kain di atas kain amber, dan kolom resinya ada di label itu. */
+.lacak-kain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.lacak-kain > rect { opacity: 0.45; }
+section > .lacak-kain > rect { opacity: 0.28; }
+.lacak-buka { position: relative; isolation: isolate; display: grid; align-content: center; gap: 2rem; padding: 3rem 1rem; overflow: clip; }
+.lacak-buka > .lacak-kain > rect { opacity: 0.16; }
+.lacak-label { position: relative; padding: 2rem 1.75rem 1.75rem; border-radius: 6px; background: #f8fafc; box-shadow: 0 4px 0 rgb(2 6 23 / 0.4); container-type: inline-size; }
+.lacak-isian { display: grid; gap: 1rem; margin-top: 0.25rem; }
+.lacak-isian input { width: 100%; min-width: 0; border-radius: 4px; background: transparent; line-height: 1.25; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; caret-color: #d97706; outline: none; @apply font-display font-bold text-slate-950 placeholder:font-normal placeholder:text-slate-500; font-size: clamp(1.5rem, 11.5cqi, 4.5rem); }
+.lacak-label:has(input:focus-visible) { outline: 3px solid #020617; outline-offset: 4px; }
+@media (min-width: 640px) { .lacak-buka { padding-inline: 1.5rem; } .lacak-label { padding: 2.25rem 2.5rem; } }
+@media (min-width: 1024px) {
+  .lacak-buka { min-height: clamp(32rem, calc(100svh - var(--atas)), 60rem); gap: clamp(1.75rem, 5svh, 3.5rem); padding: 2rem max(2rem, calc(50vw - 38rem)); }
+  .lacak-label { padding: clamp(1.75rem, 4.5svh, 3rem) 3.25rem; }
+  .lacak-isian { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem; }
+  .lacak-isian input { font-size: min(9.4cqi, 18svh, 7.25rem); line-height: 1.15; }
+}
+
+/* Hasil lacak: status di kiri, kain pesanannya di kanan. */
+.lacak-status { padding: 2rem 1rem; }
+.lacak-pesanan { position: relative; isolation: isolate; display: grid; place-items: center; padding: 2.5rem 1rem; overflow: clip; }
+.lacak-gelar { position: absolute; inset: 0; z-index: -1; isolation: isolate; }
+@media (min-width: 640px) { .lacak-status { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .lacak-hasil { --miring: 7rem; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+  .lacak-status { padding: 2.25rem 1rem 2.25rem max(2rem, calc(50vw - 38rem)); }
+  .lacak-pesanan { padding: 2rem 2rem 2rem calc(var(--miring) + 1rem); clip-path: polygon(var(--miring) 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+/* Lima tahap mengikuti scroll. Jarum mulai di kancing pertama dan sampai di kancing terakhir pada --sampai. */
+.jalur-gulir { --tinggi: calc(100svh - var(--atas)); --sampai: 92%; position: relative; height: 340svh; view-timeline: --jalur block; }
+.jalur-panggung { position: sticky; top: var(--atas); height: var(--tinggi); overflow: clip; background: #f1f5f9; }
+.jalur-gulir .jalur {
+  --lebar: max(20vw, min(40vw, (var(--tinggi) - 12rem) / 0.92)); width: calc(5 * var(--lebar)); height: 100%; padding: 0; overflow: visible; will-change: transform;
+  animation: jalur-geser linear both; animation-timeline: --jalur; animation-range: contain 0% contain var(--sampai);
+}
+.jalur-gulir .jalur-tahap { --tiba: 0ms; }
+.jalur-gulir .jalur-teks { background: #fff; padding-top: 1.75rem; }
+.jalur-gulir .jalur-nama { max-width: 22rem; }
+.jalur-gulir .jalur-nama > h3 { font-size: 1.5rem; }
+.jalur-gulir .jalur-nama > p { font-size: 1rem; }
+.jalur-gulir .jalur-teks::after { transition: none !important; animation: jalur-jahit linear both; animation-timeline: --jalur; animation-range: contain calc((var(--i) - 0.5) / 4 * var(--sampai)) contain calc((var(--i) + 0.5) / 4 * var(--sampai)); }
+.jalur-gulir .jalur-tahap:nth-child(5) .jalur-teks::after { --sisa: 50%; animation-range-end: contain var(--sampai); }
+.jalur-gulir .jalur-jarum { left: 0; transition: none; animation: jalur-jarum linear both; animation-timeline: --jalur; animation-range: contain 0% contain var(--sampai); }
+@keyframes jalur-geser { to { transform: translateX(calc(100vw - 100%)); } }
+@keyframes jalur-jarum { from { transform: translateX(calc(0.5 * var(--lebar))); } to { transform: translateX(calc(4.5 * var(--lebar))); } }
+@keyframes jalur-jahit { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 var(--sisa, 0%) 0 0); } }
+
+/* Nomor resi di pita label, digunting menjadi tiga bagian. */
+.resi-pita { --tepi: max(2rem, calc(50vw - 38rem)); display: grid; gap: 2rem; margin-block: 2.5rem 3rem; }
+.resi-potong { position: relative; padding: 0.3em 1rem; background: #f8fafc; white-space: nowrap; letter-spacing: -0.03em; font-size: 5rem; line-height: 1; @apply font-display font-bold tabular-nums text-slate-950; }
+.resi-potong::before { content: ''; position: absolute; inset: 9px 0; border-block: 3px dashed #d97706; }
+.resi-arti { padding: 1rem 1rem 0; font-size: 1.125rem; line-height: 1.6; }
+.resi-pita > div:nth-child(1) { margin-right: 24%; }
+.resi-pita > div:nth-child(2) { margin-right: 6%; }
+.resi-pita > div:nth-child(3) { margin-right: 18%; }
+@media (min-width: 640px) { .resi-potong, .resi-arti { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .resi-pita { --sela: 2.25rem; grid-template-columns: calc(var(--tepi) + clamp(14rem, 21vw, 20rem)) minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--sela); margin-block: 4.5rem 4rem; }
+  .resi-pita > div:nth-child(n) { margin-right: 0; }
+  .resi-potong { padding: 0.32em 2rem; font-size: min(9vw, 9rem); }
+  .resi-arti { max-width: 24rem; padding: 2rem 2rem 0; }
+  .resi-pita > :first-child > * { padding-left: var(--tepi); }
+  /* Dua ujungnya lewat dari layar, jadi pitanya tetap penuh saat masih tersambung. */
+  .resi-pita > :nth-child(1) > dt { margin-left: -4rem; padding-left: calc(var(--tepi) + 4rem); rotate: -1.6deg; transform-origin: 0 50%; }
+  .resi-pita > :nth-child(2) > dt { rotate: 1deg; }
+  .resi-pita > :nth-child(3) > dt { margin-right: -4rem; rotate: -1.2deg; transform-origin: 100% 50%; }
+}
 
 .kirim-benang { display: grid; }
 .kirim-tahap { position: relative; padding: 0 0 2rem 3.25rem; }
@@ -1480,9 +1550,12 @@ fieldset {
 .ukuran-batang { display: block; height: 0.75rem; border-radius: 2px; transform-origin: 0 50%; @apply bg-slate-950; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .resi-besar { view-timeline: --resi block; }
-    .resi-benang { animation: resi-jahit linear both; animation-timeline: --resi; animation-range: entry 40% cover 55%; }
-    .resi-jarum.MuiSvgIcon-root { animation: resi-jarum linear both; animation-timeline: --resi; animation-range: entry 40% cover 55%; }
+    .resi-pita { view-timeline: --pita block; }
+    @media (min-width: 1024px) {
+      .resi-potong { animation: pita-gunting cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: --pita; animation-range: cover 30% cover 50%; }
+      .resi-pita > :nth-child(1) { --dari: var(--sela); }
+      .resi-pita > :nth-child(3) { --dari: calc(-1 * var(--sela)); }
+    }
     .kirim-adegan { view-timeline: --kirim block; }
     .kirim-adegan .adegan-datang { animation: adegan-datang cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: --kirim; animation-range: entry 10% cover 50%; }
     .kirim-benang { view-timeline: --benang block; }
@@ -1494,7 +1567,7 @@ fieldset {
 }
 @keyframes kancing-pasang { from { opacity: 0; transform: rotate(-120deg) scale(0.3); } }
 @keyframes resi-jahit { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes resi-jarum { from { left: 0; } }
+@keyframes pita-gunting { from { rotate: 0deg; transform: translateX(var(--dari, 0px)); } }
 @keyframes ukuran-tumbuh { from { transform: scaleX(0); } }
 
 /* Pesanan saya. Baju tiap pesanan ada di papan pola, meja potong, atau gantungan menurut tahapnya. */

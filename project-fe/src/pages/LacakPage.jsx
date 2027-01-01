@@ -5,17 +5,37 @@ import SearchResiInput from '../components/molecules/SearchResiInput';
 import KabarLangsung from '../components/molecules/KabarLangsung';
 import JalurProduksi from '../components/organisms/JalurProduksi';
 import TrackingTimeline, { TAHAP_PRODUKSI } from '../components/organisms/TrackingTimeline';
+import LabelJahit from '../components/molecules/LabelJahit';
+import Tenunan, { anyamanKain } from '../components/molecules/Tenunan';
+import { gayaKain } from '../components/molecules/AdeganLacak';
+import PembukaLacak from '../components/organisms/PembukaLacak';
+import { useGulir } from '../hooks/useGulir';
 import { useTracking } from '../hooks/useTracking';
 import { useAuthStore } from '../stores/authStore';
 import Kata from '../components/atoms/Kata';
-import { IkonJarum, IkonWhatsApp } from '../components/atoms/ikon';
+import { IkonWhatsApp } from '../components/atoms/ikon';
 import { waLink } from '../constants/kontak';
 import { formatDateIndo, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
-const BESAR = 'kata-muat font-display text-4xl font-bold tracking-tight lg:text-6xl lg:leading-[1.05]';
+const BESAR = 'kata-muat font-display text-4xl font-bold tracking-tight lg:text-[clamp(3rem,4.6vw,4.5rem)] lg:leading-[1.05]';
 const TAUTAN = 'inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+
+/** Kain dan label pesanan. Warna serta anyamannya dari bahan yang dipesan, jahitan tepinya sejauh tahap produksinya. */
+function KainPesanan({ data, resi, mencari }) {
+  return (
+    <div aria-hidden="true" data-mencari={mencari || undefined} className="lacak-pesanan">
+      <Tenunan anyaman="polos" warna="#475569" className="lacak-kain" />
+      {data && <div key={data.kode_resi} className="lacak-gelar"><Tenunan anyaman={anyamanKain(data.jenis_bahan)} warna={gayaKain(data.warna_kain)['--kain']} className="lacak-kain" /></div>}
+      <LabelJahit
+        judul={resi}
+        baris={data ? `${data.kategori_pakaian} · ${data.total_pcs.toLocaleString('id-ID')} pcs` : mencari ? 'Mencari pesanan' : 'Belum bisa ditampilkan'}
+        terjahit={data ? Math.max(0, data.status_step) / TAHAP_PRODUKSI.length : 0}
+      />
+    </div>
+  );
+}
 
 const BAGIAN_RESI = [
   ['RG-', 'Ristrich Garment. Resi dari ekspedisi memakai nomor lain.'],
@@ -94,60 +114,51 @@ export default function LacakPage() {
 
   const hasil = queryResi && !loading && !error ? data : null;
   const gagal = queryResi && !loading && error;
+  const gulir = useGulir('(min-width: 1024px) and (min-height: 36rem)') && !queryResi;
   let langkah = queryResi ? 0 : TAHAP_PRODUKSI.length;
   if (hasil && hasil.status_pemesanan !== 'Dibatalkan') langkah = hasil.status_step;
 
   return (
     <MainLayout activePage="/lacak" fullWidth>
-      <section aria-labelledby="lacak-judul" className="overflow-clip bg-amber-500 text-slate-950">
-        <div className={`${WADAH} pb-8 pt-8 lg:pb-9 lg:pt-10`}>
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center lg:gap-10">
-            <h1 id="lacak-judul" className={queryResi ? 'font-display text-xl font-bold tracking-tight lg:text-2xl' : BESAR}>
-              {hasil ? `Pesanan ${hasil.kode_resi}` : queryResi ? 'Lacak pesanan konveksi' : <Kata>Lacak pesanan konveksi</Kata>}
-            </h1>
-            <div>
+      {!queryResi ? (
+        <PembukaLacak onCari={handleSearch}>
+          <LinkPesananSaya className={`${TAUTAN} decoration-slate-950 hover:decoration-white focus-visible:outline-slate-950`} />
+        </PembukaLacak>
+      ) : (
+        <section aria-labelledby="lacak-judul" className="lacak-hasil overflow-clip bg-amber-500 text-slate-950">
+          <div className="lacak-status">
+            <div className="max-w-xl">
               <label htmlFor="cari-resi" className="mb-2 block text-base font-semibold">Nomor resi</label>
-              <SearchResiInput
-                key={queryResi || 'kosong'}
-                inputId="cari-resi"
-                onSearch={handleSearch}
-                defaultValue={queryResi || ''}
-                loading={loading}
-                placeholder="RG-2026-8812"
-                besar
-              />
+              <SearchResiInput key={queryResi} inputId="cari-resi" onSearch={handleSearch} defaultValue={queryResi} loading={loading} placeholder="RG-2026-8812" besar />
+            </div>
+            <h1 id="lacak-judul" className="mt-8 font-display text-xl font-bold tracking-tight lg:text-2xl">{hasil ? `Pesanan ${hasil.kode_resi}` : 'Lacak pesanan konveksi'}</h1>
+            <div aria-live="polite" aria-busy={Boolean(loading)} className="mt-1 lg:min-h-52">
+              {loading && <p className={BESAR}><Kata>{`Mencari ${searchedResi}`}</Kata></p>}
+              {gagal && (
+                <>
+                  <h2 className={BESAR}><Kata>Resi belum bisa ditampilkan</Kata></h2>
+                  <p className="hero-rise mt-3 text-lg font-semibold leading-relaxed" style={{ '--i': 2 }}>{error}</p>
+                  <p className="hero-rise mt-1 text-base leading-relaxed" style={{ '--i': 3 }}>
+                    Format resi CV Ristrich: RG-tahun-nomor, misalnya <span className="font-semibold tabular-nums">RG-2026-8812</span>. Resi yang benar selalu tercantum di halaman Pesanan Saya.
+                  </p>
+                  <LinkPesananSaya className={`${TAUTAN} mt-1 decoration-slate-950 focus-visible:outline-slate-950`} />
+                </>
+              )}
+              {hasil && <StatusPesanan data={hasil} liveNotification={liveNotification} />}
             </div>
           </div>
+          <KainPesanan data={hasil} resi={queryResi.toUpperCase()} mencari={!gagal && !hasil} />
+        </section>
+      )}
 
-          <div aria-live="polite" aria-busy={Boolean(loading)} className={queryResi ? 'mt-6 lg:min-h-36' : 'mt-4'}>
-            {!queryResi && (
-              <p className="hero-rise max-w-2xl text-base leading-relaxed lg:text-lg" style={{ '--i': 3 }}>
-                Masukkan nomor resi untuk melihat pesanan Anda sedang di tahap mana, dari verifikasi admin sampai siap diambil atau dikirim.
-              </p>
-            )}
-            {loading && <p className={BESAR}><Kata>{`Mencari ${searchedResi}`}</Kata></p>}
-            {gagal && (
-              <>
-                <h2 className={BESAR}><Kata>Resi belum bisa ditampilkan</Kata></h2>
-                <p className="hero-rise mt-3 max-w-3xl text-lg font-semibold leading-relaxed" style={{ '--i': 2 }}>{error}</p>
-                <p className="hero-rise mt-1 max-w-3xl text-base leading-relaxed" style={{ '--i': 3 }}>
-                  Format resi CV Ristrich: RG-tahun-nomor, misalnya <span className="font-semibold tabular-nums">RG-2026-8812</span>. Resi yang benar selalu tercantum di halaman Pesanan Saya.
-                </p>
-                <LinkPesananSaya className={`${TAUTAN} mt-1 decoration-slate-950 focus-visible:outline-slate-950`} />
-              </>
-            )}
-            {hasil && <StatusPesanan data={hasil} liveNotification={liveNotification} />}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="tahap-title" className="overflow-clip bg-white">
+      <section aria-labelledby="tahap-title" className={gulir ? 'bg-white' : 'overflow-clip bg-white'}>
         <h2 id="tahap-title" className="sr-only">Tahap produksi</h2>
         <JalurProduksi
           tahap={hasil?.timeline?.length ? hasil.timeline : TAHAP_PRODUKSI}
           langkah={langkah}
           hasil={Boolean(hasil)}
           mencari={loading}
+          gulir={gulir}
           kategori={hasil?.kategori_pakaian || 'Kemeja'}
           warna={hasil?.warna_kain || 'Biru Benhur (#1F4FA0)'}
         >
@@ -158,27 +169,21 @@ export default function LacakPage() {
       {hasil && <TrackingTimeline data={hasil} />}
 
       {!queryResi && (
-        <section aria-labelledby="resi-arti" className="overflow-clip bg-slate-950 py-20 text-white lg:py-28">
+        <section aria-labelledby="resi-arti" className="relative isolate overflow-clip py-20 text-white lg:py-28">
+          <Tenunan anyaman="drill" warna="#1e3a5f" className="lacak-kain" />
           <div className={WADAH}>
-            <h2 id="resi-arti" className={JUDUL}><Kata>Resi terbit begitu formulir pemesanan terkirim</Kata></h2>
-            <div className="resi-besar mt-12 lg:mt-16">
-              <p aria-label="Contoh resi RG-2026-8812" className="kata-gulir relative inline-block whitespace-nowrap font-display font-bold tabular-nums tracking-tight">
-                {BAGIAN_RESI.map(([teks], i) => (
-                  <span key={teks} aria-hidden="true" className="kata"><span style={{ '--k': i * 3 }}>{teks}</span></span>
-                ))}
-                <span aria-hidden="true" className="resi-benang" />
-                <IkonJarum aria-hidden="true" className="resi-jarum" />
-              </p>
-              <dl className="resi-arti mt-6">
-                {BAGIAN_RESI.map(([teks, arti]) => (
-                  <div key={teks} className="muncul">
-                    <dt className="font-display text-xl font-bold text-amber-400 tabular-nums">{teks.replace('-', '')}</dt>
-                    <dd className="mt-1 max-w-xs text-base leading-relaxed">{arti}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div className="mt-14 grid gap-x-12 gap-y-8 text-base leading-relaxed lg:mt-20 lg:grid-cols-3 lg:text-lg">
+            <h2 id="resi-arti" className={`${JUDUL} max-w-4xl`}><Kata>Resi terbit begitu formulir pemesanan terkirim</Kata></h2>
+          </div>
+          <dl aria-label="Arti nomor resi RG-2026-8812" className="resi-pita">
+            {BAGIAN_RESI.map(([teks, arti]) => (
+              <div key={teks}>
+                <dt className="resi-potong">{teks}</dt>
+                <dd className="muncul resi-arti">{arti}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className={WADAH}>
+            <div className="grid gap-x-12 gap-y-6 border-t-2 border-dashed border-amber-500 pt-8 text-base leading-relaxed lg:grid-cols-3 lg:text-lg">
               <p className="muncul">Sebelum tahap pertama, pesanan menunggu konfirmasi admin. Gunakan resi untuk memeriksa keputusan admin.</p>
               <p className="muncul">Resi bisa dibagikan ke rekan kantor, karena halaman ini hanya menampilkan nama depan dan inisial pemesan.</p>
               <div className="muncul">
@@ -190,8 +195,8 @@ export default function LacakPage() {
         </section>
       )}
 
-      <section aria-labelledby="bantuan-resi-title" className="-mb-24 overflow-clip bg-white text-slate-950">
-        <div className="penutup grid">
+      <section aria-labelledby="bantuan-resi-title" className="-mb-24 overflow-clip bg-amber-500 text-slate-950">
+        <div className="penutup penutup-potong grid">
           <div className="penutup-teks self-center py-16 lg:py-24">
             <h2 id="bantuan-resi-title" className={JUDUL}><Kata>Resi hilang atau status lama tidak berubah?</Kata></h2>
             <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">Hubungi admin dengan menyebutkan nama pemesan dan tanggal pemesanan.</p>
@@ -204,7 +209,7 @@ export default function LacakPage() {
               <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Tanya admin di WhatsApp
             </a>
           </div>
-          <div className="penutup-foto paralaks h-56 overflow-clip md:h-auto">
+          <div className="penutup-foto h-56 overflow-clip md:h-auto">
             <img src="/foto/jahitan.webp" alt="Jahitan benang kuning di atas kain denim" loading="lazy" className="h-full w-full object-cover" />
           </div>
         </div>
