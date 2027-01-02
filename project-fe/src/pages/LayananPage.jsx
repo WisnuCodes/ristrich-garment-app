@@ -109,9 +109,9 @@ export default function LayananPage() {
             <div className="mt-1.5 flex gap-2">
               <div className="relative min-w-0 flex-1">
                 <input id="cari-layanan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Misal drill, polo, combed"
-                  className="h-14 w-full rounded-lg bg-white pl-4 pr-12 text-base text-slate-950 placeholder:text-slate-500 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-amber-400 [&::-webkit-search-cancel-button]:hidden" />
+                  className="h-[3.25rem] w-full rounded-lg bg-white pl-4 pr-12 text-base text-slate-950 placeholder:text-slate-500 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-amber-400 [&::-webkit-search-cancel-button]:hidden" />
                 {search && (
-                  <button type="button" onClick={() => setSearch('')} aria-label="Hapus pencarian" className="absolute right-0 top-0 grid h-14 w-12 place-items-center text-slate-700 hover:text-slate-950"><IkonTutup fontSize="small" /></button>
+                  <button type="button" onClick={() => setSearch('')} aria-label="Hapus pencarian" className="absolute right-0 top-0 grid h-[3.25rem] w-12 place-items-center text-slate-700 hover:text-slate-950"><IkonTutup fontSize="small" /></button>
                 )}
               </div>
               <button type="submit" className="tombol tombol-accent tombol-lg">Cari</button>

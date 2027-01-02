@@ -31,7 +31,7 @@ export function SearchResiInput({
     <form onSubmit={handleSubmit} className="w-full min-w-0" role="search">
       <div className={banner ? 'flex flex-col sm:flex-row gap-3' : ''}>
         <div
-          className={banner ? 'min-w-0 sm:flex-1 flex items-center bg-white rounded-lg h-14 focus-within:ring-2 focus-within:ring-amber-400 focus-within:ring-offset-2 focus-within:ring-offset-slate-900' : `relative flex items-center rounded-xl p-1.5 transition-colors bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-slate-950`}
+          className={banner ? 'min-w-0 sm:flex-1 flex items-center bg-white rounded-lg h-[3.25rem] focus-within:ring-2 focus-within:ring-amber-400 focus-within:ring-offset-2 focus-within:ring-offset-slate-900' : `relative flex items-center rounded-xl p-1.5 transition-colors bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-slate-950`}
         >
           <div className="pl-3 pr-2 text-slate-500 max-[380px]:w-2 max-[380px]:overflow-hidden max-[380px]:px-0" aria-hidden="true">
             <IkonCari sx={{ fontSize: 18 }} />

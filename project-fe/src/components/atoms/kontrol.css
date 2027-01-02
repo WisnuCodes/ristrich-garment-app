@@ -1,66 +1,60 @@
 /*
  * Bentuk tombol dan kontrol. Warna teks dasarnya ada di bagian awal index.css.
- * Tombol adalah benda padat: permukaan di atas, sisi setebal --tebal di bawah. Ditekan, permukaannya turun ke alasnya.
- * Sisi itu bagian dari tinggi tombol, jadi tombol tetap sejajar dengan isian di sebelahnya.
- * Ditunjuk, lapisan warna kedua menutup permukaan. Di tautan yang membawa ke halaman lain, lapisannya sudah terlihat
- * sebagai kotak panah di kanan.
+ * Satu warna padat dengan tepi setingkat lebih gelap, garis terang 1px di sisi atas, dan bayangan pendek. Ditunjuk, nada yang sedikit lebih dalam menyapu dari kiri dan warna teks tetap.
+ * Hanya tautan utama dan langkah berikutnya yang berpanah; batang panahnya memanjang saat ditunjuk.
  */
 .tombol {
-  --tebal: 4px; --sela: 4px; --kotak: 2.25rem; --lapis: #e2e8f0; --tunjuk: #020617; --sisi: #64748b; --kilau: transparent;
-  isolation: isolate; border-width: 0; border-radius: 12px; padding-bottom: var(--tebal); font-weight: 700;
-  box-shadow: inset 0 calc(-1 * var(--tebal)) 0 var(--sisi), inset 0 1px 0 var(--kilau);
+  --lapis: #e2e8f0; --tepi: transparent; --kilau: transparent; --bayang: 0 0 0 transparent, 0 0 0 transparent; --panah: 2.375rem;
+  isolation: isolate; overflow: clip; border-width: 0; border-radius: 8px; font-weight: 600; letter-spacing: -0.005em;
+  box-shadow: inset 0 0 0 1px var(--tepi), inset 0 2px 0 var(--kilau), var(--bayang);
 }
-.tombol-sm { --tebal: 3px; --sela: 3px; --kotak: 1.9375rem; min-height: 2.5rem; padding-inline: 0.75rem; border-radius: 10px; }
-.tombol-md { min-height: 3rem; padding-inline: 1.25rem; font-size: 0.9375rem; }
-.tombol-lg { --tebal: 5px; --kotak: 2.6875rem; min-height: 3.5rem; padding-inline: 1.5rem; font-size: 1rem; }
-.tombol-ikon { width: 3rem; padding-inline: 0; }
-.tombol-sm.tombol-ikon { width: 2.5rem; }
-.tombol-lg.tombol-ikon { width: 3.5rem; }
-@media (max-width: 639.98px) { #tombol-chat { width: 3.5rem; padding-inline: 0; } }
-@media (min-width: 1024px) {
-  body:has(.pesan-bayar) #tombol-chat { width: 3.5rem; padding-inline: 0; }
-  .pesan-kanan .spek-sisi.spek-sisi { right: 5.75rem; }
-}
+.tombol-sm { min-height: 2.25rem; padding-inline: 0.75rem; }
+.tombol-md { min-height: 2.75rem; padding-inline: 1.125rem; font-size: 0.875rem; }
+.tombol-lg { --panah: 2.75rem; min-height: 3.25rem; padding-inline: 1.5rem; font-size: 1rem; }
+.tombol-ikon { width: 2.75rem; padding-inline: 0; }
+.tombol-sm.tombol-ikon { width: 2.25rem; }
+.tombol-lg.tombol-ikon { width: 3.25rem; }
 @media (pointer: coarse) { .tombol-sm { min-height: 2.75rem; } .tombol-sm.tombol-ikon { width: 2.75rem; } }
+/* Hitungan pesan menonjol keluar dari sudut tombol chat. */
+#tombol-chat { overflow: visible; }
+@media (max-width: 639.98px) { #tombol-chat { width: 3.25rem; padding-inline: 0; } }
+@media (min-width: 1024px) {
+  body:has(.pesan-bayar) #tombol-chat { width: 3.25rem; padding-inline: 0; }
+  .pesan-kanan .spek-sisi.spek-sisi { right: 5.5rem; }
+}
 
-.tombol.tombol-primary { --lapis: #f59e0b; --panah: #020617; --sisi: #020617; --kilau: rgb(255 255 255 / 0.16); background-color: #1e293b; }
-.tombol.tombol-accent { --lapis: #020617; --tunjuk: #fff; --panah: #fbbf24; --sisi: #b45309; --kilau: rgb(255 255 255 / 0.45); background-color: #f59e0b; }
-.tombol.tombol-danger { --lapis: #fff; --tunjuk: #9f1239; --sisi: #881337; --kilau: rgb(255 255 255 / 0.25); background-color: #be123c; }
-.tombol:is(.tombol-secondary, .tombol-outline) { border-width: 1.5px; background-color: #fff; }
-.tombol:is(.tombol-secondary, .tombol-outline):hover { --sisi: #0f172a; }
-.tombol.tombol-terang { --sisi: #94a3b8; background-color: #fff; }
-.tombol-halus { --sisi: #cbd5e1; }
-.tombol-halus-bahaya { --sisi: #fda4af; }
-.tombol-ghost { --tebal: 0px; }
-.atas .tombol-md { padding-inline: 1rem; font-size: 0.875rem; }
-.atas .tombol.tombol-secondary { --lapis: #334155; --tunjuk: #fff; background-color: transparent; }
-.atas .tombol.tombol-secondary:hover { --sisi: #94a3b8; }
-.tombol.tombol:disabled:not([aria-busy]) { --sisi: #cbd5e1; --kilau: transparent; border-color: #cbd5e1; background-color: #e2e8f0; }
+.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger) { --bayang: 0 1px 2px rgb(2 6 23 / 0.24), 0 6px 12px -6px rgb(2 6 23 / 0.5); }
+.tombol:is(.tombol-secondary, .tombol-outline) { --bayang: 0 1px 2px rgb(2 6 23 / 0.08), 0 0 0 transparent; }
+.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger):hover { --bayang: 0 2px 4px rgb(2 6 23 / 0.24), 0 12px 20px -8px rgb(2 6 23 / 0.55); }
+.tombol.tombol.tombol:is(:active, :disabled) { --bayang: 0 0 0 transparent, 0 0 0 transparent; }
+.tombol.tombol-primary { --tepi: #020617; --kilau: rgb(255 255 255 / 0.2); --lapis: #334155; background-color: #0f172a; }
+.tombol.tombol-accent { --lapis: #fbbf24; --tepi: #c97a06; --kilau: #fcd27a; background-color: #f59e0b; }
+.tombol.tombol-danger { --lapis: #9f1239; --tepi: #881337; --kilau: rgb(255 255 255 / 0.28); background-color: #be123c; }
+.tombol:is(.tombol-secondary, .tombol-outline) { --lapis: #f1f5f9; --tepi: #64748b; background-color: #fff; }
+.tombol:is(.tombol-secondary, .tombol-outline):hover { --tepi: #0f172a; }
+.tombol.tombol-terang { background-color: #fff; }
+.tombol.tombol-halus { background-color: #f1f5f9; }
+.tombol.tombol-halus-bahaya { --lapis: #ffe4e6; background-color: #fff1f2; }
+.atas .tombol.tombol-secondary { --lapis: #1e293b; --tepi: #64748b; background-color: transparent; }
+.atas .tombol.tombol-secondary:hover { --tepi: #cbd5e1; }
+/* Di latar gelap tombol gelap butuh tepi supaya bentuknya terbaca. */
+#tombol-chat.tombol { --tepi: #475569; }
+.tombol.tombol:disabled:not([aria-busy]) { --tepi: transparent; --kilau: transparent; background-color: #e2e8f0; }
+
+.tombol::before { content: ''; position: absolute; inset: 2px 1px 1px; z-index: -1; border-radius: 7px; background: var(--lapis); clip-path: inset(0 100% 0 0); pointer-events: none; }
+.tombol:disabled::before { content: none; }
+@media (hover: hover) { .tombol:hover:not(:disabled, [aria-busy])::before { clip-path: inset(0); } }
+.tombol:active:not(:disabled, [aria-busy])::before { clip-path: inset(0); }
 
 .tombol:is(.tombol-primary, .tombol-accent, .tombol-danger)::after { content: none; }
-.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang)::before {
-  content: ''; position: absolute; inset: var(--sela) var(--sela) calc(var(--tebal) + var(--sela)); z-index: -1; border-radius: 8px; background: var(--lapis);
-  clip-path: inset(0 100% 0 0 round 8px); pointer-events: none;
+.tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, .atas-pesan, :has(svg)) { justify-content: space-between; padding-right: calc(var(--panah) + 0.75rem); }
+.tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, .atas-pesan, :has(svg))::after {
+  content: ''; position: absolute; inset: auto; top: calc(50% - 6px); left: calc(100% - var(--panah)); width: 18px; height: 12px;
+  border: 0; border-radius: 0; opacity: 1; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 1l5 5-5 5'/%3E%3C/svg%3E") right / 8px 12px no-repeat,
+    linear-gradient(#000 0 0) left / calc(100% - 2px) 2px no-repeat;
 }
-
-/* Kotak panah. Tombol yang sudah berikon tidak memakainya. */
-.tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, :has(svg)) { justify-content: space-between; padding-right: calc(var(--kotak) + var(--sela) + 1rem); }
-/* :where supaya aturan saat ditunjuk di bawah tetap menang. */
-.tombol.tombol:where(a:is(.tombol-primary, .tombol-accent), .tombol-maju):where(:not(.tombol-ikon, :has(svg)))::before { clip-path: inset(0 0 0 calc(100% - var(--kotak)) round 8px); }
-.tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, :has(svg))::after {
-  content: ''; position: absolute; inset: auto; top: calc(50% - var(--tebal) / 2 - 9px); right: calc(var(--sela) + (var(--kotak) - 18px) / 2); width: 18px; height: 18px;
-  border: 0; border-radius: 0; opacity: 1; background: var(--panah);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13.5 6l6 6-6 6'/%3E%3C/svg%3E") 0 0 / 18px 18px repeat-x;
-}
-
-@media (hover: hover) {
-  .tombol:hover:not(:disabled, [aria-busy])::before { clip-path: inset(0 round 8px); }
-  .tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang):hover:not(:disabled, [aria-busy]) { color: var(--tunjuk); }
-  .tombol.tombol-primary:hover:not(:disabled, [aria-busy]) svg { color: inherit; }
-}
-.tombol:active:not(:disabled, [aria-busy])::before { clip-path: inset(0 round 8px); }
-.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang):active:not(:disabled, [aria-busy]) { color: var(--tunjuk); }
-.tombol:disabled::before { content: none; }
+@media (hover: hover) { .tombol:is(a, .tombol-maju):hover:not(.tombol-ikon, .atas-pesan, :has(svg), :disabled, [aria-busy])::after { width: 27px; } }
 
 /* Kotak centang dan pilihan tunggal. Kuning supaya terlihat di baris putih maupun di baris gelap yang terpilih. */
 .centang {
@@ -77,10 +71,9 @@
 .centang:disabled { border-color: #cbd5e1; background: #f1f5f9; cursor: not-allowed; }
 @media (forced-colors: active) { .centang { appearance: auto; } .centang::after { content: none; } }
 
-/* Pilihan sisi baju: yang terpilih adalah tombol yang sama, lebih kecil. */
-.spek-sisi.spek-sisi { padding: 3px; border-radius: 12px; }
-.spek-sisi.spek-sisi button { border-radius: 9px; font-weight: 700; }
-.spek-sisi.spek-sisi button[aria-pressed='true'] { padding-bottom: 3px; background: #1e293b; box-shadow: inset 0 -3px 0 #020617; }
+.spek-sisi.spek-sisi { padding: 3px; }
+.spek-sisi.spek-sisi button { border-radius: 6px; }
+.spek-sisi.spek-sisi button[aria-pressed='true'] { background: #0f172a; }
 
 .pilih-turun {
   appearance: none; padding-right: 2.5rem; cursor: pointer;
@@ -92,12 +85,10 @@
 :is(a, button).underline:not([class*='decoration-']) { text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tombol { transition: background-color 200ms, border-color 200ms, color 200ms, box-shadow 200ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
-  /* Permukaan turun, alasnya diam: bagian yang lewat dari alas dipotong. */
-  .tombol.tombol:active:not(:disabled, [aria-busy]) { transform: translateY(calc(var(--tebal) - 1px)); clip-path: inset(0 0 calc(var(--tebal) - 1px) round 12px); transition-duration: 200ms, 200ms, 200ms, 200ms, 0s; }
-  .tombol::before { transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1); }
-  /* Panah keluar di kanan dan masuk lagi dari kiri. */
-  .tombol:hover::after { animation: tombol-panah 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .tombol { transition: color 160ms, box-shadow 240ms, transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .tombol::before { transition: clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .tombol.tombol::after { transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .tombol.tombol:active:not(:disabled, [aria-busy]) { transform: scale(0.98); transition-duration: 60ms; }
 
   /* Ikon bergerak sesuai artinya: panah maju, unduhan turun, silang berputar. */
   :is(a, button) [data-testid^='Panah'], :is(a, button) [data-testid='UnduhIcon'], button [data-testid='TutupIcon'] { transition: translate 260ms cubic-bezier(0.22, 1, 0.36, 1), rotate 260ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -111,10 +102,9 @@
   .pilih-turun { transition: background-position 200ms, border-color 150ms; }
   .pilih-turun:hover { background-position: right 0.75rem top calc(50% + 2px); }
 }
-@keyframes tombol-panah { to { mask-position: 18px 0; } }
 
 /* Bilah harga di HP sempit: tombol dipadatkan supaya harga di sebelahnya tidak tertindih. */
 @media (max-width: 400px) {
-  .tombol:is(.spek-bayar *, .pesan-bayar *) { --kotak: 1.875rem; }
-  .tombol.tombol:is(.spek-bayar *, .pesan-bayar *):not(.tombol-ikon, :has(svg)) { padding-inline: 0.75rem calc(var(--kotak) + 0.75rem); font-size: 0.875rem; }
+  .tombol.tombol.tombol:is(.spek-bayar *, .pesan-bayar *):not(.tombol-ikon, :has(svg)) { padding-inline: 0.875rem 2.5rem; font-size: 0.875rem; }
+  .tombol.tombol.tombol:is(.spek-bayar *, .pesan-bayar *):not(.tombol-ikon, :has(svg))::after { left: calc(100% - 2rem); width: 16px; }
 }
