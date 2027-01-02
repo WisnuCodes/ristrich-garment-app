@@ -28,6 +28,11 @@
 .rinci .pilih-warna > span { width: 2.125rem; height: 2.125rem; border-radius: 6px; outline: 2px solid transparent; outline-offset: 0; }
 .rinci .pilih-warna:has(:checked) > span { outline-color: #020617; outline-offset: 3px; }
 
+.rinci .spek-3d { margin-left: 2px; background: #f59e0b; color: #020617; }
+.rinci .spek-3d:hover { background: #fbbf24; }
+/* Di HP, empat tombol itu memakai tempat label bahan. Bahannya tetap terbaca di pilihan. */
+@media (max-width: 479.98px) { .rinci .spek-bahan { display: none; } }
+
 .rinci-fakta { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 1.25rem; padding-block: 1rem; border-block: 1px solid #cbd5e1; }
 .rinci-selisih { display: none; }
 

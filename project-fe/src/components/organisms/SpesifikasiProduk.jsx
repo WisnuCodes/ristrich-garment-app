@@ -11,7 +11,7 @@ import { BajuCelup, LantaiKain, useSebelumnya } from '../molecules/PanggungBaju'
 import RincianHarga from '../molecules/RincianHarga';
 import Tenunan, { anyamanKain } from '../molecules/Tenunan';
 import {
-  BORDIR_POSISI, FABRIC_COLORS, HARGA_EMBLEM, SABLON_JENIS, SABLON_POSISI, formatRupiah, hitungEstimasi, tambahanProduk,
+  BORDIR_POSISI, FABRIC_COLORS, HARGA_EMBLEM, SABLON_JENIS, SABLON_POSISI, formatRupiah, hitungEstimasi, tambahanProduk, tautanPesan,
 } from '../../constants/orderOptions';
 import { waLink } from '../../constants/kontak';
 import Button from '../atoms/Button';
@@ -51,15 +51,6 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
     if (jenis && !sablonPosisi.includes(id)) setSisi(id === 'belakang' ? 'Belakang' : 'Depan');
   };
 
-  const pesanHref = `/pesan?${new URLSearchParams({
-    kategori: item.nama_layanan,
-    ...(bahan && { bahan }),
-    ...(jenis && { warna }),
-    ...(bordir.length && { bordir: bordir.join() }),
-    ...(sablonAktif && { sablon: sablonJenis, posisi: sablonPosisi.join() }),
-    ...(tambahan.length && { tambahan: tambahan.join() }),
-  })}`;
-
   return (
     <div className="spek rinci" data-mulus={mulus || undefined} style={jenis && gayaKain(warna)}>
       <div className="spek-kiri">
@@ -92,6 +83,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
               {['Depan', 'Belakang', ...(adaFoto ? ['Foto'] : [])].map((s) => (
                 <button key={s} type="button" aria-pressed={sisi === s} onClick={() => setSisi(s)}>{s}</button>
               ))}
+              <button type="button" className="spek-3d" aria-label="Lihat model 3D" onClick={() => document.getElementById('putar')?.scrollIntoView()}>3D</button>
             </div>
           )}
         </div>
@@ -103,7 +95,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
               <span className="block text-sm tabular-nums text-slate-300 lg:text-base">per pcs, untuk {minimal} pcs</span>
             </p>
           )}
-          <Button as={Link} to={pesanHref} variant="accent" size="lg" className="shrink-0">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Button>
+          <Button as={Link} to={tautanPesan(item, jenis ? pilihan : { ...pilihan, warna: null })} variant="accent" size="lg" className="shrink-0">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Button>
         </div>
       </div>
 

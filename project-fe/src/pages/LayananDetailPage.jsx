@@ -10,6 +10,7 @@ import { gayaKain } from '../components/molecules/AdeganLacak';
 import Busana, { PolaBertingkat, WARNA_JENIS } from '../components/molecules/Busana';
 import HalamanGalat from '../components/organisms/HalamanGalat';
 import HargaBertingkat from '../components/organisms/HargaBertingkat';
+import ProdukPutar, { MODEL_3D } from '../components/organisms/ProdukPutar';
 import SpesifikasiProduk from '../components/organisms/SpesifikasiProduk';
 import { useJudul } from '../hooks/useJudul';
 
@@ -102,9 +103,13 @@ function Rincian({ id }) {
   const baris = SIZE_CHART.find((r) => r.size === ukuran);
   const warna = pilihan.warna;
 
+  const ubahPilihan = (baru) => setPilihan((lama) => ({ ...lama, ...baru }));
+
   return (
     <MainLayout activePage="/layanan" fullWidth>
-      <SpesifikasiProduk item={layanan} pilihan={pilihan} mulus={Boolean(bawaan?.layanan)} onUbah={(baru) => setPilihan((lama) => ({ ...lama, ...baru }))} />
+      <SpesifikasiProduk item={layanan} pilihan={pilihan} mulus={Boolean(bawaan?.layanan)} onUbah={ubahPilihan} />
+
+      {MODEL_3D[jenis] && <ProdukPutar item={layanan} jenis={jenis} pilihan={pilihan} onUbah={ubahPilihan} />}
 
       {layanan.harga_dasar > 0 && <HargaBertingkat item={layanan} pilihan={pilihan} />}
 
