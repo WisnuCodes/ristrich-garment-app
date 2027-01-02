@@ -170,7 +170,7 @@ function BarisPesanan({ order, urut, onDetail, onStatus, onBayar, onKirim, onUnd
       <td data-sel="bayar">
         {batal ? <span className="text-[13px] text-slate-600">{order.tagihan?.status || 'Tanpa tagihan'}</span> : (
           <button type="button" onClick={onBayar} aria-label={`Pembayaran ${order.kode_resi}`} className="pesanan-bayar">
-            <span className="block font-semibold tabular-nums text-slate-950">{order.tagihan ? formatRupiah(order.tagihan.harga_final) : 'Isi harga'}</span>
+            <span className="block whitespace-nowrap font-semibold tabular-nums text-slate-950">{order.tagihan ? formatRupiah(order.tagihan.harga_final) : 'Isi harga'}</span>
             <span className="block text-xs text-slate-600">{order.tagihan?.status || 'Harga belum dicatat'}</span>
           </button>
         )}

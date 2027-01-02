@@ -1,48 +1,66 @@
 /*
- * Bentuk tombol dan kontrol. Warna dasar dan ukuran tombol ada di bagian awal index.css.
- * Tombol padat punya lapisan warna kedua di dalamnya, berjarak 3px dari tepi. Ditunjuk, lapisan itu menutup tombol
- * dari satu sisi. Di tautan yang membawa ke halaman lain, lapisannya sudah terlihat sebagai kotak panah di kanan.
+ * Bentuk tombol dan kontrol. Warna teks dasarnya ada di bagian awal index.css.
+ * Tombol adalah benda padat: permukaan di atas, sisi setebal --tebal di bawah. Ditekan, permukaannya turun ke alasnya.
+ * Sisi itu bagian dari tinggi tombol, jadi tombol tetap sejajar dengan isian di sebelahnya.
+ * Ditunjuk, lapisan warna kedua menutup permukaan. Di tautan yang membawa ke halaman lain, lapisannya sudah terlihat
+ * sebagai kotak panah di kanan.
  */
-.tombol { --kotak: 2.375rem; --lapis: #e2e8f0; --tunjuk: #020617; isolation: isolate; border-radius: 10px; }
-.tombol-sm { --kotak: 1.875rem; border-radius: 8px; }
-.tombol-lg { --kotak: 2.625rem; }
-.tombol-primary { --lapis: #f59e0b; --tunjuk: #020617; --panah: #020617; }
-.tombol-accent { --lapis: #020617; --tunjuk: #fff; --panah: #fbbf24; }
-.tombol-danger { --lapis: #fff; --tunjuk: #9f1239; }
-.atas .tombol-secondary { --lapis: #334155; --tunjuk: #fff; }
-.tombol.tombol-primary:hover { background-color: #020617; }
-.tombol.tombol-accent:hover { background-color: #f59e0b; }
-.tombol.tombol-danger:hover { background-color: #be123c; }
-.tombol:is(.tombol-secondary, .tombol-outline, .tombol-terang):not(:disabled):hover { background-color: #fff; }
-.atas .tombol.tombol-secondary:hover { background-color: transparent; }
+.tombol {
+  --tebal: 4px; --sela: 4px; --kotak: 2.25rem; --lapis: #e2e8f0; --tunjuk: #020617; --sisi: #64748b; --kilau: transparent;
+  isolation: isolate; border-width: 0; border-radius: 12px; padding-bottom: var(--tebal); font-weight: 700;
+  box-shadow: inset 0 calc(-1 * var(--tebal)) 0 var(--sisi), inset 0 1px 0 var(--kilau);
+}
+.tombol-sm { --tebal: 3px; --sela: 3px; --kotak: 1.9375rem; min-height: 2.5rem; padding-inline: 0.75rem; border-radius: 10px; }
+.tombol-md { min-height: 3rem; padding-inline: 1.25rem; font-size: 0.9375rem; }
+.tombol-lg { --tebal: 5px; --kotak: 2.6875rem; min-height: 3.5rem; padding-inline: 1.5rem; font-size: 1rem; }
+.tombol-ikon { width: 3rem; padding-inline: 0; }
+.tombol-sm.tombol-ikon { width: 2.5rem; }
+.tombol-lg.tombol-ikon { width: 3.5rem; }
+@media (max-width: 639.98px) { #tombol-chat { width: 3.5rem; padding-inline: 0; } }
+@media (min-width: 1024px) {
+  body:has(.pesan-bayar) #tombol-chat { width: 3.5rem; padding-inline: 0; }
+  .pesan-kanan .spek-sisi.spek-sisi { right: 5.75rem; }
+}
+@media (pointer: coarse) { .tombol-sm { min-height: 2.75rem; } .tombol-sm.tombol-ikon { width: 2.75rem; } }
+
+.tombol.tombol-primary { --lapis: #f59e0b; --panah: #020617; --sisi: #020617; --kilau: rgb(255 255 255 / 0.16); background-color: #1e293b; }
+.tombol.tombol-accent { --lapis: #020617; --tunjuk: #fff; --panah: #fbbf24; --sisi: #b45309; --kilau: rgb(255 255 255 / 0.45); background-color: #f59e0b; }
+.tombol.tombol-danger { --lapis: #fff; --tunjuk: #9f1239; --sisi: #881337; --kilau: rgb(255 255 255 / 0.25); background-color: #be123c; }
+.tombol:is(.tombol-secondary, .tombol-outline) { border-width: 1.5px; background-color: #fff; }
+.tombol:is(.tombol-secondary, .tombol-outline):hover { --sisi: #0f172a; }
+.tombol.tombol-terang { --sisi: #94a3b8; background-color: #fff; }
+.tombol-halus { --sisi: #cbd5e1; }
+.tombol-halus-bahaya { --sisi: #fda4af; }
+.tombol-ghost { --tebal: 0px; }
+.atas .tombol-md { padding-inline: 1rem; font-size: 0.875rem; }
+.atas .tombol.tombol-secondary { --lapis: #334155; --tunjuk: #fff; background-color: transparent; }
+.atas .tombol.tombol-secondary:hover { --sisi: #94a3b8; }
+.tombol.tombol:disabled:not([aria-busy]) { --sisi: #cbd5e1; --kilau: transparent; border-color: #cbd5e1; background-color: #e2e8f0; }
 
 .tombol:is(.tombol-primary, .tombol-accent, .tombol-danger)::after { content: none; }
 .tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang)::before {
-  content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 7px; background: var(--lapis);
-  clip-path: inset(0 100% 0 0 round 7px); pointer-events: none;
+  content: ''; position: absolute; inset: var(--sela) var(--sela) calc(var(--tebal) + var(--sela)); z-index: -1; border-radius: 8px; background: var(--lapis);
+  clip-path: inset(0 100% 0 0 round 8px); pointer-events: none;
 }
-.tombol.tombol-sm::before { border-radius: 5px; }
 
 /* Kotak panah. Tombol yang sudah berikon tidak memakainya. */
-.tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, :has(svg)) { justify-content: space-between; padding-right: calc(var(--kotak) + 1.125rem); }
+.tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, :has(svg)) { justify-content: space-between; padding-right: calc(var(--kotak) + var(--sela) + 1rem); }
 /* :where supaya aturan saat ditunjuk di bawah tetap menang. */
-.tombol.tombol:where(a:is(.tombol-primary, .tombol-accent), .tombol-maju):where(:not(.tombol-ikon, :has(svg)))::before { clip-path: inset(0 0 0 calc(100% - var(--kotak)) round 7px); }
+.tombol.tombol:where(a:is(.tombol-primary, .tombol-accent), .tombol-maju):where(:not(.tombol-ikon, :has(svg)))::before { clip-path: inset(0 0 0 calc(100% - var(--kotak)) round 8px); }
 .tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, :has(svg))::after {
-  content: ''; position: absolute; inset: auto; top: calc(50% - 9px); right: calc(3px + (var(--kotak) - 18px) / 2); width: 18px; height: 18px;
+  content: ''; position: absolute; inset: auto; top: calc(50% - var(--tebal) / 2 - 9px); right: calc(var(--sela) + (var(--kotak) - 18px) / 2); width: 18px; height: 18px;
   border: 0; border-radius: 0; opacity: 1; background: var(--panah);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13.5 6l6 6-6 6'/%3E%3C/svg%3E") 0 0 / 18px 18px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13.5 6l6 6-6 6'/%3E%3C/svg%3E") 0 0 / 18px 18px repeat-x;
 }
 
 @media (hover: hover) {
-  .tombol:hover:not(:disabled, [aria-busy])::before { clip-path: inset(0 round 7px); }
+  .tombol:hover:not(:disabled, [aria-busy])::before { clip-path: inset(0 round 8px); }
   .tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang):hover:not(:disabled, [aria-busy]) { color: var(--tunjuk); }
   .tombol.tombol-primary:hover:not(:disabled, [aria-busy]) svg { color: inherit; }
 }
-.tombol:active:not(:disabled, [aria-busy])::before { clip-path: inset(0 round 7px); }
+.tombol:active:not(:disabled, [aria-busy])::before { clip-path: inset(0 round 8px); }
 .tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang):active:not(:disabled, [aria-busy]) { color: var(--tunjuk); }
 .tombol:disabled::before { content: none; }
-
-.tombol-lg.tombol-ikon { width: 3rem; }
 
 /* Kotak centang dan pilihan tunggal. Kuning supaya terlihat di baris putih maupun di baris gelap yang terpilih. */
 .centang {
@@ -59,6 +77,11 @@
 .centang:disabled { border-color: #cbd5e1; background: #f1f5f9; cursor: not-allowed; }
 @media (forced-colors: active) { .centang { appearance: auto; } .centang::after { content: none; } }
 
+/* Pilihan sisi baju: yang terpilih adalah tombol yang sama, lebih kecil. */
+.spek-sisi.spek-sisi { padding: 3px; border-radius: 12px; }
+.spek-sisi.spek-sisi button { border-radius: 9px; font-weight: 700; }
+.spek-sisi.spek-sisi button[aria-pressed='true'] { padding-bottom: 3px; background: #1e293b; box-shadow: inset 0 -3px 0 #020617; }
+
 .pilih-turun {
   appearance: none; padding-right: 2.5rem; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
@@ -69,7 +92,9 @@
 :is(a, button).underline:not([class*='decoration-']) { text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tombol { transition: background-color 200ms, border-color 200ms, color 200ms, transform 120ms; }
+  .tombol { transition: background-color 200ms, border-color 200ms, color 200ms, box-shadow 200ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Permukaan turun, alasnya diam: bagian yang lewat dari alas dipotong. */
+  .tombol.tombol:active:not(:disabled, [aria-busy]) { transform: translateY(calc(var(--tebal) - 1px)); clip-path: inset(0 0 calc(var(--tebal) - 1px) round 12px); transition-duration: 200ms, 200ms, 200ms, 200ms, 0s; }
   .tombol::before { transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1); }
   /* Panah keluar di kanan dan masuk lagi dari kiri. */
   .tombol:hover::after { animation: tombol-panah 460ms cubic-bezier(0.22, 1, 0.36, 1); }
