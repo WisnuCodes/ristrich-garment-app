@@ -1,4 +1,5 @@
 import { Fragment, useId } from 'react';
+import Logo from '../atoms/Logo';
 import { IkonJarum } from '../atoms/ikon';
 
 /** Lubang jahitan di tepi label, terisi benang sebanyak --jadi milik induknya, dengan jarum di ujungnya. */
@@ -18,11 +19,12 @@ export function TepiJahit() {
   );
 }
 
-/** Label kain yang ditulisi `judul` dan `baris`. Jahitan tepinya terisi sebanyak `terjahit`, dari 0 sampai 1. */
-export default function LabelJahit({ judul, baris, terjahit = 1, className = '' }) {
+/** Label kain yang ditulisi `judul` dan `baris`. Jahitan tepinya terisi sebanyak `terjahit`, dari 0 sampai 1. `logo` menaruh tanda merek di sampingnya. */
+export default function LabelJahit({ judul, baris, terjahit = 1, logo, className = '' }) {
   return (
     <div aria-hidden="true" className={`label-kain ${className}`} style={{ '--jadi': terjahit, '--huruf': Math.max(9, judul.length) }}>
       <TepiJahit />
+      {logo && <Logo className="label-logo" />}
       <p className="label-judul">
         {judul.split(' ').map((kata, k) => (
           <Fragment key={k}><span className="label-kata">{[...kata].map((h, i) => <span key={i + h} className="label-huruf">{h}</span>)}</span>{' '}</Fragment>

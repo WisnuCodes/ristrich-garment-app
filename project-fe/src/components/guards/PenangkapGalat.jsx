@@ -1,6 +1,6 @@
 import { Component, useEffect } from 'react';
 import Button from '../atoms/Button';
-import Inisial from '../atoms/Inisial';
+import Merek from '../atoms/Merek';
 import HalamanGalat from '../organisms/HalamanGalat';
 
 const muatUlang = () => window.location.reload();
@@ -19,7 +19,7 @@ function Layar({ galat }) {
 
   return (
     <main className="galat-lepas">
-      <a href="/" className="flex min-h-11 w-full items-center gap-3 rounded-lg font-display font-bold tracking-tight"><Inisial /> Ristrich Garment</a>
+      <a href="/" className="flex min-h-11 w-full items-center gap-3 rounded-lg"><Merek /></a>
       <HalamanGalat
         kode={putus ? 'putus' : '500'}
         judul={putus ? 'Halaman belum terunduh' : 'Halaman ini gagal ditampilkan'}

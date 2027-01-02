@@ -5,7 +5,7 @@ import Drawer from '@mui/material/Drawer';
 import './admin.css';
 import { useAuth } from '../../hooks/useAuth';
 import { LayarTunggu } from '../atoms/Spinner';
-import Inisial from '../atoms/Inisial';
+import Merek from '../atoms/Merek';
 import Lonceng from '../organisms/Lonceng';
 import MenuAkun from '../organisms/MenuAkun';
 import Hitungan from '../atoms/Hitungan';
@@ -132,8 +132,7 @@ export function AdminLayout({ children, activeTab = 'dashboard', title = 'Dashbo
       <header className="h-[48px] shrink-0 flex items-center pr-4 lg:pl-5">
         <button aria-label="Buka menu admin" aria-expanded={open} onClick={() => setOpen(true)} className="lg:hidden ml-1 w-11 h-11 rounded-lg hover:bg-slate-100"><IkonMenu /></button>
         <div className="flex gap-2 items-center lg:w-[208px]">
-          <Inisial ukuran="kecil" />
-          <span className="font-bold tracking-tight">Ristrich Garment</span>
+          <Merek logo="h-7 w-7" />
         </div>
         <span className="hidden sm:block text-sm text-slate-600 sm:ml-5 lg:ml-0">{title}</span>
         <div className="ml-auto flex shrink-0 items-center gap-1">

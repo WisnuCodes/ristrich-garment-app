@@ -15,7 +15,7 @@ p { margin: 0; }
 .utuh { white-space: nowrap; }
 .kop { border-bottom: 1.5pt solid #0f172a; }
 .kop td { padding-bottom: 12pt; }
-.tanda { width: 30pt; height: 21.5pt; padding-top: 8.5pt; background-color: #020617; color: #fbbf24; font-size: 11pt; line-height: 1.2; font-weight: 700; text-align: center; border-radius: 4pt; }
+.tanda { width: 30pt; height: 30pt; }
 .usaha { font-size: 12pt; line-height: 1.3; font-weight: 700; }
 .judul { font-size: 18pt; line-height: 1.1; font-weight: 700; }
 .kaki { position: fixed; left: 0; right: 0; font-size: 7.5pt; color: #475569; border-top: 0.5pt solid #cbd5e1; padding-top: 6pt; }

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { IkonChat, IkonMeteran, IkonNota, IkonPaket, IkonTutup } from '../atoms/ikon';
 import Hitungan from '../atoms/Hitungan';
-import Inisial from '../atoms/Inisial';
+import Logo from '../atoms/Logo';
 import RuangChat, { SedangMengetik } from './RuangChat';
 import { useKabarStore } from '../../stores/kabarStore';
 import { pindahkan } from '../../utils/perpindahan';
@@ -83,7 +83,7 @@ export default function ChatPelanggan() {
       className="chat-panel fixed inset-0 z-50 flex flex-col overflow-hidden bg-white sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(660px,calc(100dvh-48px))] sm:w-[416px] sm:rounded-2xl sm:border sm:border-slate-300 sm:shadow-[0_12px_32px_rgba(15,23,42,0.18)]"
     >
       <header className="chat-kepala flex shrink-0 items-center gap-3 bg-slate-950 pb-4 pl-4 pr-2 pt-3 text-white">
-        <Inisial className="!bg-amber-500 !text-slate-950" />
+        <Logo />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-base font-bold tracking-tight">Admin Ristrich Garment</h2>
           <p className="text-[13px] leading-5 text-slate-300"><SedangMengetik lainnya={sedangBuka() ? 'Jam kerja sampai 17.00 WIB' : 'Dibalas Senin-Sabtu, 08.00-17.00 WIB'} /></p>

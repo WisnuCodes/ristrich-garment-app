@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import './auth.css';
-import Inisial from '../atoms/Inisial';
+import Merek from '../atoms/Merek';
 import Kata from '../atoms/Kata';
 import TautanMulus from '../atoms/TautanMulus';
 import Busana, { Ukuran } from '../molecules/Busana';
@@ -47,11 +47,7 @@ export default function AuthLayout({ children, title, subtitle, label, baju = BA
     <div className="auth" data-balik={balik || undefined} style={{ '--jadi': label.terjahit }}>
       <main className="auth-isi">
         <Link to="/" className="auth-merek inline-flex min-h-11 items-center gap-3 self-start rounded-lg">
-          <Inisial />
-          <span>
-            <span className="block font-display text-base font-bold leading-tight tracking-tight">Ristrich Garment</span>
-            <span className="block text-[13px] leading-5 text-slate-600">Konveksi Cimahi</span>
-          </span>
+          <Merek baris="Konveksi Cimahi" />
         </Link>
         <div className="auth-formulir">
           <h1 className="kata-muat font-display text-4xl font-bold leading-tight tracking-tight lg:text-5xl"><Kata>{title}</Kata></h1>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { IkonMenu, IkonTutup } from '../atoms/ikon';
-import Inisial from '../atoms/Inisial';
+import Merek from '../atoms/Merek';
 import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';
 import { useAuthStore } from '../../stores/authStore';
@@ -67,12 +67,8 @@ export function Navbar() {
         }
       }}>
       <div className="max-w-7xl mx-auto flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8 xl:h-[72px]">
-        <Link to="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-2.5 xl:mr-8">
-          <Inisial className="atas-tanda" />
-          <span className="min-w-0 font-display">
-            <span className="block truncate text-[15px] font-bold leading-5 tracking-tight text-white">Ristrich Garment</span>
-            <span className="block truncate text-xs leading-4 text-slate-300">Konveksi Cimahi</span>
-          </span>
+        <Link to="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3 rounded-lg xl:mr-8">
+          <Merek baris="Konveksi Cimahi" gelap />
         </Link>
 
         <div id="site-menu" className={`atas-menu ${mobileOpen ? 'block' : 'hidden'} xl:block`}>
