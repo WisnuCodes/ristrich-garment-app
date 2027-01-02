@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import './logo.css';
 
-let sudahDijahit = false;
+const sudahDijahit = () => { try { return Boolean(sessionStorage.getItem('logo')); } catch { return true; } };
 
 /**
- * Tanda merek: huruf R yang kakinya jarum jahit. Pertama kali tampil, jarumnya menjahit huruf itu dulu.
+ * Tanda merek: huruf R yang kakinya jarum jahit. Sekali per kunjungan jarumnya menjahit huruf itu dulu; memuat ulang halaman tidak mengulangnya.
  * Gambar yang sama ada di public/logo.svg dan project-be/resources/images.
  */
 export default function Logo({ className = 'h-10 w-10' }) {
-  const [dijahit, setDijahit] = useState(() => !sudahDijahit);
-  useEffect(() => { sudahDijahit = true; }, []);
+  const [dijahit, setDijahit] = useState(() => !sudahDijahit());
+  useEffect(() => { try { sessionStorage.setItem('logo', '1'); } catch { /* penyimpanan diblokir */ } }, []);
 
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className={`logo shrink-0 ${className}`} data-dijahit={dijahit || undefined}>

@@ -9,12 +9,7 @@
 .label-logo ~ .label-judul { font-size: 1.5rem; align-self: end; }
 .label-logo ~ .label-baris { margin-top: 0.25rem; align-self: start; font-size: 0.875rem; }
 
-/* Logo di layar awal, sebelum aplikasinya siap. Hanya terlihat kalau memuatnya lama. */
-.logo-muat { position: fixed; inset: 0; width: 72px; height: 72px; margin: auto; }
-
 @media (prefers-reduced-motion: no-preference) {
-  .logo-muat { animation: logo-tampak 320ms ease-out 350ms backwards; }
-
   /* Ujung jarum menyusuri huruf R dan benang mengikutinya, lalu jarum menancap menjadi kaki R. */
   .logo[data-dijahit] .logo-benang { stroke-dasharray: 1 1; animation: logo-benang 1350ms linear 200ms backwards; }
   .logo[data-dijahit] .logo-jarum { animation: logo-jahit 1350ms linear 200ms backwards; }
@@ -22,7 +17,6 @@
   /* Ditunjuk: jarum ditarik, lalu menusuk lagi. */
   :is(a:hover, a:focus-visible) > .logo .logo-jarum { animation: logo-tusuk 620ms cubic-bezier(0.22, 1, 0.36, 1); }
 }
-@keyframes logo-tampak { from { opacity: 0; } }
 @keyframes logo-benang {
   from { stroke-dashoffset: 1; }
   72%, to { stroke-dashoffset: 0; }

@@ -55,6 +55,7 @@ export const IkonPeringatan = ikon('Peringatan', 'M12 4L2.8 19.5h18.4zM12 10v4.5
 export const IkonGalat = ikon('Galat', `${bulat(12, 12, 8.5)}M12 7.5V13M12 16.2v.1`);
 export const IkonBerhasil = ikon('Berhasil', `${bulat(12, 12, 8.5)}M8 12.3l2.8 2.8 5.2-5.7`);
 export const IkonBatal = ikon('Batal', `${bulat(12, 12, 8.5)}M9 9l6 6M15 9l-6 6`);
+export const IkonBeranda = ikon('Beranda', 'M3.5 11.2L12 4l8.5 7.2M5.5 9.5v11h13v-11M9.8 20.5v-6h4.4v6');
 export const IkonDasbor = ikon('Dasbor', 'M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z');
 export const IkonKalender = ikon('Kalender', 'M4 5.5h16V20H4zM4 10h16M8.5 3.5V7M15.5 3.5V7', { jahit: 'M8 15h8' });
 export const IkonGrafik = ikon('Grafik', 'M4 4v16h16M7.5 15.5l3.6-4.6 3.2 2.6 4.7-6.5');

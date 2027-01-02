@@ -1,0 +1,81 @@
+/* Garis jahitan menu aktif, sama di navbar dan bilah bawah. Jahitannya diam di kain; yang bergeser bagian yang terlihat.
+   Ujung depannya melaju dulu dan ujung belakangnya menyusul, jadi benangnya merentang dari menu lama ke menu baru. */
+@property --kiri { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --kanan { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+.jahitan-geser.jahitan-geser {
+  position: absolute; inset: auto 0 0; width: auto; height: 3px; border: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #f59e0b 0 7px, transparent 7px 11px);
+  clip-path: inset(0 calc(100% - var(--kanan)) 0 var(--kiri));
+}
+.jahitan-geser.bilah-jahitan { inset: -2px 0 auto; }
+
+.atas { box-shadow: inset 0 -1px #334155; }
+@media (min-width: 1280px) {
+  /* Tebal hurufnya tetap, jadi menu lain tidak bergeser saat halaman aktif berganti. */
+  .atas .atas-tautan, .atas .atas-tautan[aria-current='page'], .atas .atas-alat > [aria-haspopup='menu'], .atas .tombol-ghost { font-weight: 500; }
+}
+
+.atas .atas-pesan { display: none; margin-left: 0.5rem; gap: 0.5rem; }
+.atas-tirai, .bilah { display: none; }
+@media (min-width: 768px) { .atas .atas-pesan { display: inline-flex; } }
+
+/* HP: navigasi utama pindah ke bawah, dalam jangkauan jempol. */
+@media (max-width: 767.98px) {
+  .atas { --bilah: calc(4rem + env(safe-area-inset-bottom)); }
+  .atas .atas-tombol { display: none; }
+  .bilah {
+    position: fixed; z-index: 2; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: var(--bilah); padding-bottom: env(safe-area-inset-bottom);
+    background: #0f172a; border-top: 1px solid #334155; view-transition-name: navigasi-bawah;
+  }
+  .bilah-tombol { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; min-width: 0; font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: #cbd5e1; }
+  .bilah-tombol:is([aria-current], [aria-expanded='true']) { color: #fff; font-weight: 600; }
+  .bilah-tombol:is([aria-current], [aria-expanded='true']):not([data-utama]) .bilah-ikon { color: #fbbf24; }
+  .bilah-tombol:is(a, button):focus-visible { outline-offset: -3px; border-radius: 8px; }
+  .bilah-ikon { display: grid; place-items: center; height: 1.75rem; }
+  /* Tombol pesan seperti kancing kain yang menonjol dari pinggang bilah. */
+  .bilah-tombol[data-utama] { justify-content: flex-end; padding-bottom: 0.4375rem; color: #fff; font-weight: 600; }
+  .bilah-tombol[data-utama] .bilah-ikon { position: relative; width: 3.25rem; height: 3.25rem; margin-top: -1.5rem; border-radius: 12px; background: #f59e0b; color: #020617; box-shadow: 0 0 0 4px #0f172a; }
+  .bilah-tombol[data-utama] .bilah-ikon::after { content: ''; position: absolute; inset: 4px; border: 1.5px dashed #78350f; border-radius: 8px; }
+  .bilah-tombol[data-utama] svg { font-size: 1.75rem; }
+
+  /* Menu lengkap naik dari balik bilah. */
+  .atas-tirai { position: fixed; inset: 0; display: block; background: rgb(2 6 23 / 0.6); }
+  .atas .atas-menu { position: fixed; z-index: 1; inset: auto 0 var(--bilah); height: auto; max-height: calc(100dvh - var(--bilah) - 4rem); padding: 0.75rem 1.25rem 1.5rem; border-top: 1px solid #334155; border-radius: 16px 16px 0 0; }
+  .atas .atas-tautan { min-height: 3.25rem; font-size: 1.125rem; }
+  .atas .atas-masuk { margin-top: 1.25rem; }
+
+  .kaki { padding-bottom: 4rem; }
+  body:has(.bilah) .koneksi { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  body:has(.bilah) #tombol-chat { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+
+  /* Halaman dengan bilah harga sendiri: navigasi bawah mengalah, tombol menu kembali ke atas. */
+  body:has(.spek-bayar) {
+    .atas { --bilah: 0px; }
+    .bilah { display: none; }
+    .atas .atas-tombol { display: grid; }
+    .atas .atas-tamu { display: none; }
+    .kaki { padding-bottom: 0; }
+  }
+  body:has(.spek-bayar):not(:has(.pesan-bayar)) #tombol-chat { bottom: 1rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jahitan-geser.jahitan-geser { transition: --kanan 240ms cubic-bezier(0.22, 1, 0.36, 1), --kiri 560ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .jahitan-geser[data-arah='kiri'][data-arah] { transition-duration: 560ms, 240ms; }
+  .atas-pesan:hover > svg, .bilah-tombol[data-utama]:active svg { animation: navbar-ayun 700ms ease-out; transform-origin: 50% 12%; }
+
+  @media (max-width: 767.98px) {
+    .bilah { transition: translate 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .bilah[data-turun]:not(:focus-within, :has([aria-expanded='true'])) { translate: 0 calc(100% + 1.75rem); }
+    .bilah-ikon { transition: scale 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .bilah-tombol:active .bilah-ikon { scale: 0.9; transition-duration: 60ms; }
+    #tombol-chat { transition: translate 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+    body:has(.bilah[data-turun]):not(:has(.spek-bayar)) #tombol-chat { translate: 0 4.25rem; }
+    .atas .atas-menu { animation: navbar-naik 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .atas-tirai { animation: navbar-tirai 240ms ease-out; }
+  }
+}
+@keyframes navbar-naik { from { translate: 0 100%; } }
+@keyframes navbar-tirai { from { opacity: 0; } }
+@keyframes navbar-ayun { 20% { transform: rotate(14deg); } 45% { transform: rotate(-9deg); } 70% { transform: rotate(4deg); } 100% { transform: none; } }
