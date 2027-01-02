@@ -23,7 +23,7 @@ const SYARAT = [
   ]],
   ['Pembayaran', [
     'DP 50% dibayar saat pesanan disepakati. Sisanya dibayar setelah pakaian lolos pemeriksaan dan siap dikirim atau diambil.',
-    'Bayar hanya ke rekening yang tertulis di invoice atau disampaikan admin lewat kontak resmi di halaman ini.',
+    'Bayar lewat tombol bayar di detail pesanan, atau ke rekening yang tertulis di invoice atau disampaikan admin lewat kontak resmi di halaman ini.',
   ]],
   ['Desain', [
     'Anda memastikan logo, gambar, dan tulisan pada desain boleh dipakai. Tanggung jawab atas izin pemakaiannya ada pada Anda.',
@@ -47,7 +47,7 @@ const PRIVASI = [
   ['Data yang kami simpan', [
     'Akun: nama, email, nomor WhatsApp, dan kata sandi yang sudah diacak sehingga tidak bisa kami baca.',
     'Pesanan: jenis pakaian, bahan, ukuran, catatan, berkas desain, serta nama, telepon, dan alamat penerima.',
-    'Catatan pembayaran dan pengiriman yang diisi admin, isi chat beserta fotonya, bukti garansi, dan ulasan.',
+    'Catatan pembayaran dan pengiriman, isi chat beserta fotonya, bukti garansi, dan ulasan.',
   ]],
   ['Untuk apa data dipakai', [
     'Mengerjakan pesanan, menghubungi Anda, mengirim paket, menerbitkan invoice dan kuitansi, serta menangani garansi.',
@@ -61,6 +61,7 @@ const PRIVASI = [
   ]],
   ['Layanan pihak lain', [
     'Situs memuat huruf dari Google Fonts dan sebagian foto contoh dari Unsplash, jadi alamat IP Anda terlihat oleh keduanya.',
+    'Pembayaran online diproses Midtrans. Kami mengirim nama, email, nomor telepon, nomor pesanan, dan nominalnya ke Midtrans. Data kartu Anda diisi di halaman Midtrans dan tidak kami terima.',
     'Tautan WhatsApp dan cekresi.com membuka situs lain yang memiliki kebijakannya sendiri.',
   ]],
   ['Penyimpanan di perangkat Anda', [

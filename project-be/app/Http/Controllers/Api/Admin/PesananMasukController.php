@@ -33,7 +33,7 @@ class PesananMasukController extends Controller
             'sampai' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:dari'],
         ], ['sampai.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.', '*' => 'Tanggal tidak valid.']);
 
-        $query = Pemesanan::with(['user', 'layanan'])->latest();
+        $query = Pemesanan::with(['user', 'layanan', 'pembayaran'])->latest();
 
         // Admin memilih hari kalender Jakarta, sedangkan created_at tersimpan dalam zona waktu aplikasi.
         $batas = fn (string $hari) => Carbon::parse($hari, 'Asia/Jakarta')->startOfDay()->setTimezone(config('app.timezone'));
@@ -91,7 +91,7 @@ class PesananMasukController extends Controller
      */
     public function show(int $id): JsonResponse
     {
-        $pesanan = Pemesanan::with('user')->find($id);
+        $pesanan = Pemesanan::with(['user', 'pembayaran'])->find($id);
 
         if (!$pesanan) {
             return $this->errorResponse('Pesanan tidak ditemukan.', 404);
@@ -164,6 +164,9 @@ class PesananMasukController extends Controller
         if ($kabar) {
             $pesanan->kabari($kabar);
         }
+        if ($newStatus === 'Dibatalkan') {
+            defer(fn () => rescue(fn () => $pesanan->tutupPembayaranLama()));
+        }
 
         return $this->successResponse(
             new PesananResource($pesanan),
@@ -186,6 +189,7 @@ class PesananMasukController extends Controller
             }
 
             $pesanan->fill([...$data, 'dp_nominal' => $dp])->saveOrFail();
+            defer(fn () => rescue(fn () => $pesanan->tutupPembayaranLama()));
 
             return $this->successResponse(new PesananResource($pesanan), 'Pembayaran tersimpan.');
         });

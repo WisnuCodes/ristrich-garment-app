@@ -31,6 +31,16 @@ export const pesananService = {
     return await api.post(`/pemesanan/${id}/batal`, { alasan });
   },
 
+  // Pelanggan: minta alamat halaman bayar untuk tagihan yang sedang berjalan
+  async bayarPesanan(id) {
+    return await api.post(`/pemesanan/${id}/bayar`);
+  },
+
+  // Pelanggan: cocokkan status dengan Midtrans
+  async cekPembayaran(id) {
+    return await api.post(`/pemesanan/${id}/bayar/cek`);
+  },
+
   // Pelanggan: ambil riwayat pesanan sendiri
   async getRiwayat(params = {}) {
     return await api.get('/pemesanan', { params });

@@ -6,6 +6,7 @@ import { IkonTutup } from '../atoms/ikon';
 import Button from '../atoms/Button';
 import BajuPesanan from '../molecules/BajuPesanan';
 import BentangPesanan from '../molecules/BentangPesanan';
+import BayarOnline from '../molecules/BayarOnline';
 import BenangTahap from '../molecules/BenangTahap';
 import BagianDetail, { DaftarRincian } from '../molecules/BagianDetail';
 import DokumenPesanan from '../molecules/DokumenPesanan';
@@ -20,7 +21,7 @@ import { cekResiLink, formatTanggal, getStatusTheme, keteranganPengiriman, keter
 const TANGGAL = { day: 'numeric', month: 'long', year: 'numeric' };
 const TAUTAN = 'font-semibold text-slate-900 underline decoration-slate-400 underline-offset-4 hover:decoration-slate-900';
 
-function Tagihan({ order, onTanya }) {
+function Tagihan({ order, onSaved, onTanya }) {
   const { harga_final, dp_nominal, dp_tanggal, lunas_tanggal, sisa } = order.tagihan;
   const keteranganBayar = order.status_pemesanan === 'Selesai'
     ? 'Pakaian sudah selesai, jadi sisa tagihan sudah bisa dilunasi.'
@@ -41,6 +42,7 @@ function Tagihan({ order, onTanya }) {
           </li>
         ))}
       </ol>
+      <BayarOnline order={order} onSaved={onSaved} />
       {!lunas_tanggal && order.status_pemesanan !== 'Dibatalkan' && (
         <p className="mt-4 text-slate-600">
           {keteranganBayar}{' '}
@@ -158,7 +160,7 @@ export default function DetailPesanan({ order, onClose, onSaved, onTanya }) {
         <div tabIndex={0} role="group" aria-label="Isi detail pesanan" className="pesanan-isi">
           {order.bisa_batal && kelola}
           {order.tagihan
-            ? <Tagihan order={order} onTanya={onTanya} />
+            ? <Tagihan order={order} onSaved={onSaved} onTanya={onTanya} />
             : order.estimasi_total > 0 && !batal && <PerkiraanBiaya order={order} />}
           <BagianDetail judul="Pakaian"><RincianPakaian order={order} /></BagianDetail>
           {order.file_desain && <Desain order={order} />}

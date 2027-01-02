@@ -29,7 +29,7 @@ class PemesananController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $query = $user->pemesanan()->with(['layanan', 'klaimGaransi', 'ulasan'])->latest();
+        $query = $user->pemesanan()->with(['layanan', 'klaimGaransi', 'ulasan', 'pembayaran'])->latest();
 
         if ($request->filled('status')) {
             $query->where('status_pemesanan', $request->status);
