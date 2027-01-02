@@ -67,7 +67,7 @@ export function Navbar() {
         }
       }}>
       <div className="max-w-7xl mx-auto flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8 xl:h-[72px]">
-        <Link to="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3 rounded-lg xl:mr-8">
+        <Link to="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3 rounded-lg xl:mr-3">
           <Merek baris="Konveksi Cimahi" gelap />
         </Link>
 

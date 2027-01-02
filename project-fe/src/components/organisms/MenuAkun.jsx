@@ -27,7 +27,7 @@ export default function MenuAkun() {
         className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg px-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 aria-expanded:bg-slate-100"
       >
         <Inisial nama={nama} ukuran="kecil" />
-        <span className="hidden max-w-28 truncate md:block">{nama.split(/\s+/)[0]}</span>
+        <span className={`hidden truncate md:block ${admin ? 'max-w-28' : 'max-w-[4.5rem]'}`}>{nama.split(/\s+/)[0]}</span>
         <IkonSudutBawah className={`!hidden !text-[18px] text-slate-500 transition-transform motion-reduce:transition-none md:!block ${jangkar ? 'rotate-180' : ''}`} />
       </button>
       <Menu
