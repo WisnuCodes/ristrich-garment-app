@@ -40,7 +40,7 @@ export default function PembukaLacak({ onCari, children }) {
             aria-invalid={!!pesan}
             aria-describedby={pesan ? 'cari-resi-galat' : undefined}
           />
-          <Button type="submit" variant="primary" size="lg">Lacak Resi</Button>
+          <Button type="submit" variant="primary" size="lg" className="tombol-maju">Lacak resi</Button>
         </div>
         {pesan && <p role="alert" id="cari-resi-galat" className="mt-2 text-base font-semibold text-rose-700">{pesan}</p>}
       </form>

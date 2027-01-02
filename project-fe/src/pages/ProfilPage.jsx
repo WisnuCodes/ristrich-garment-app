@@ -54,7 +54,7 @@ export default function ProfilPage() {
               ))}
             </ul>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href={KUNJUNGAN} target="_blank" rel="noopener noreferrer" className="tombol tombol-primary tombol-lg lg:px-8">Atur kunjungan</a>
+              <a href={KUNJUNGAN} target="_blank" rel="noopener noreferrer" className="tombol tombol-primary tombol-lg">Atur kunjungan</a>
               <Link to="/pesan" className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 hover:decoration-white">Langsung pesan</Link>
             </div>
           </div>

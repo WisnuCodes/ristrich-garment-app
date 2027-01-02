@@ -129,7 +129,7 @@ export default function HomePage() {
               Isi formulir dan unggah logo atau gambarnya. Nomor resi langsung terbit, harga final menyusul dari admin.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link to={pesan} className="tombol tombol-primary tombol-lg lg:px-8">Mulai pesan</Link>
+              <Link to={pesan} className="tombol tombol-primary tombol-lg">Mulai pesan</Link>
               <a href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pembuatan seragam')} target="_blank" rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 hover:decoration-white">
                 Tanya dulu via WhatsApp

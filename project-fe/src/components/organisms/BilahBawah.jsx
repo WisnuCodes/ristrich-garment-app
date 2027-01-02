@@ -21,8 +21,8 @@ export default function BilahBawah({ utama, masuk, terbuka, saatMenu }) {
     const ke = aktif < 0 || tautan[aktif].utama ? -1 : aktif;
     const garis = bilah.current.querySelector('.jahitan-geser');
     const pasang = (i) => {
-      garis.style.setProperty('--kiri', `calc(${Math.max(i, 0) * 20 + 10}% - ${i < 0 ? 0 : 1.25}rem)`);
-      garis.style.setProperty('--kanan', `calc(${Math.max(i, 0) * 20 + 10}% + ${i < 0 ? 0 : 1.25}rem)`);
+      garis.style.setProperty('--geser-awal', `calc(${Math.max(i, 0) * 20 + 10}% - ${i < 0 ? 0 : 1.25}rem)`);
+      garis.style.setProperty('--geser-akhir', `calc(${Math.max(i, 0) * 20 + 10}% + ${i < 0 ? 0 : 1.25}rem)`);
     };
     pasang(letak);
     garis.getBoundingClientRect();

@@ -66,7 +66,7 @@ export function SearchResiInput({
             size={besar ? 'lg' : 'md'}
             loading={loading}
           >
-            Lacak Resi
+            Lacak resi
           </Button>}
         </div>
         {banner && (

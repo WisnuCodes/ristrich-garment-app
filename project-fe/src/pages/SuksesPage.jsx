@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Kata from '../components/atoms/Kata';
-import { IkonCek, IkonJarum, IkonLonceng, IkonPanahKanan, IkonSalin, jenisProduk } from '../components/atoms/ikon';
+import { IkonCek, IkonJarum, IkonLonceng, IkonSalin, jenisProduk } from '../components/atoms/ikon';
 import { gayaKain } from '../components/molecules/AdeganLacak';
 import Busana from '../components/molecules/Busana';
 import { TepiJahit } from '../components/molecules/LabelJahit';
@@ -118,7 +118,7 @@ function Receipt({ resi }) {
           )}
           <div className="mt-7 flex flex-wrap gap-3">
             {error && <button type="button" className="tombol tombol-primary tombol-lg" onClick={() => trackOrder(resi)}>Coba lagi</button>}
-            {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg gap-2">Lacak pesanan <IkonPanahKanan fontSize="small" /></Link>}
+            {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg">Lacak pesanan</Link>}
             <Link to="/riwayat" className="tombol tombol-secondary tombol-lg">Pesanan Saya</Link>
           </div>
         </div>

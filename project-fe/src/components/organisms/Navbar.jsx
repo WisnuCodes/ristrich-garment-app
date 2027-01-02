@@ -34,9 +34,9 @@ export function Navbar() {
 
   const jahit = ({ x, w }) => {
     const { style, dataset } = jahitan.current;
-    dataset.arah = x < parseFloat(style.getPropertyValue('--kiri')) ? 'kiri' : 'kanan';
-    style.setProperty('--kiri', `${x}px`);
-    style.setProperty('--kanan', `${x + w}px`);
+    dataset.arah = x < parseFloat(style.getPropertyValue('--geser-awal')) ? 'kiri' : 'kanan';
+    style.setProperty('--geser-awal', `${x}px`);
+    style.setProperty('--geser-akhir', `${x + w}px`);
   };
   const tunjuk = (tautan) => jahit(tautan ? { x: tautan.offsetLeft + 12, w: tautan.offsetWidth - 24 } : { ...letak, w: 0 });
   // Pindah halaman melepas navbar selagi kursor atau fokus masih di dalamnya.
@@ -114,7 +114,7 @@ export function Navbar() {
               <Link to="/register" className="tombol tombol-secondary tombol-md !hidden xl:!inline-flex">Daftar</Link>
             </div>
           )}
-          <Link to={utama.path} className="atas-pesan tombol tombol-accent tombol-md"><utama.Ikon aria-hidden="true" fontSize="small" /> {utama.label}</Link>
+          <Link to={utama.path} className="atas-pesan tombol tombol-accent tombol-md">{utama.label}</Link>
           <button type="button" aria-expanded={mobileOpen} aria-controls="site-menu"
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
             onClick={buka}

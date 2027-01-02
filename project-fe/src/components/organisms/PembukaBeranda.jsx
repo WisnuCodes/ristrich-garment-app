@@ -46,7 +46,7 @@ export default function PembukaBeranda({ minimal, termurah, hari, pesan }) {
                 Kemeja dinas, polo, jaket, rompi, kaos, dan jersey dengan logo Anda. Dijahit di workshop kami di Cimahi, sekitar {hari} hari kerja.
               </p>
               <div className="hero-rise mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 [--i:3]">
-                <Link to={pesan} className="tombol tombol-accent tombol-lg lg:px-8">Mulai pesan</Link>
+                <Link to={pesan} className="tombol tombol-accent tombol-lg">Mulai pesan</Link>
                 <a href="#estimasi" className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-white">
                   {termurah ? `Hitung harga, mulai ${formatRupiah(termurah)}` : 'Hitung harga'}
                 </a>

@@ -1,22 +1,46 @@
 /*
- * Lapisan akhir tombol dan kontrol: ketebalan kain, benang yang dijahit mengelilingi tombol, tanda centang, dan panah pilihan.
- * Bentuk dan warna dasar tombol ada di bagian awal index.css.
+ * Bentuk tombol dan kontrol. Warna dasar dan ukuran tombol ada di bagian awal index.css.
+ * Tombol padat punya lapisan warna kedua di dalamnya, berjarak 3px dari tepi. Ditunjuk, lapisan itu menutup tombol
+ * dari satu sisi. Di tautan yang membawa ke halaman lain, lapisannya sudah terlihat sebagai kotak panah di kanan.
  */
-@property --benang { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.tombol { --kotak: 2.375rem; --lapis: #e2e8f0; --tunjuk: #020617; isolation: isolate; border-radius: 10px; }
+.tombol-sm { --kotak: 1.875rem; border-radius: 8px; }
+.tombol-lg { --kotak: 2.625rem; }
+.tombol-primary { --lapis: #f59e0b; --tunjuk: #020617; --panah: #020617; }
+.tombol-accent { --lapis: #020617; --tunjuk: #fff; --panah: #fbbf24; }
+.tombol-danger { --lapis: #fff; --tunjuk: #9f1239; }
+.atas .tombol-secondary { --lapis: #334155; --tunjuk: #fff; }
+.tombol.tombol-primary:hover { background-color: #020617; }
+.tombol.tombol-accent:hover { background-color: #f59e0b; }
+.tombol.tombol-danger:hover { background-color: #be123c; }
+.tombol:is(.tombol-secondary, .tombol-outline, .tombol-terang):not(:disabled):hover { background-color: #fff; }
+.atas .tombol.tombol-secondary:hover { background-color: transparent; }
 
-/* Lipatan kain di tepi bawah memberi tebal. Ditekan, lipatannya rata. */
-.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(2 6 23 / 0.24), 0 1px 2px rgb(2 6 23 / 0.2); }
-.tombol.tombol-primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(2 6 23 / 0.2); }
-.tombol:is(.tombol-secondary, .tombol-outline, .tombol-terang) { box-shadow: inset 0 -2px 0 rgb(2 6 23 / 0.07), 0 1px 2px rgb(2 6 23 / 0.08); }
-.tombol:active:not(:disabled) { box-shadow: inset 0 2px 3px rgb(2 6 23 / 0.28); }
-.tombol:disabled:not([aria-busy]) { box-shadow: none; }
-
-/* Jahitan pudar selalu ada; saat ditunjuk, benangnya dijahit sekeliling tombol. */
-.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger)::after {
-  inset: 3px 3px 4px; opacity: 1;
-  mask: conic-gradient(from -60deg, #000 var(--benang), rgb(0 0 0 / 0.4) 0);
+.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger)::after { content: none; }
+.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang)::before {
+  content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 7px; background: var(--lapis);
+  clip-path: inset(0 100% 0 0 round 7px); pointer-events: none;
 }
-.tombol:is(:hover, :focus-visible, :active, [aria-busy])::after { --benang: 100%; }
+.tombol.tombol-sm::before { border-radius: 5px; }
+
+/* Kotak panah. Tombol yang sudah berikon tidak memakainya. */
+.tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, :has(svg)) { justify-content: space-between; padding-right: calc(var(--kotak) + 1.125rem); }
+/* :where supaya aturan saat ditunjuk di bawah tetap menang. */
+.tombol.tombol:where(a:is(.tombol-primary, .tombol-accent), .tombol-maju):where(:not(.tombol-ikon, :has(svg)))::before { clip-path: inset(0 0 0 calc(100% - var(--kotak)) round 7px); }
+.tombol:is(a:is(.tombol-primary, .tombol-accent), .tombol-maju):not(.tombol-ikon, :has(svg))::after {
+  content: ''; position: absolute; inset: auto; top: calc(50% - 9px); right: calc(3px + (var(--kotak) - 18px) / 2); width: 18px; height: 18px;
+  border: 0; border-radius: 0; opacity: 1; background: var(--panah);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13.5 6l6 6-6 6'/%3E%3C/svg%3E") 0 0 / 18px 18px repeat-x;
+}
+
+@media (hover: hover) {
+  .tombol:hover:not(:disabled, [aria-busy])::before { clip-path: inset(0 round 7px); }
+  .tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang):hover:not(:disabled, [aria-busy]) { color: var(--tunjuk); }
+  .tombol.tombol-primary:hover:not(:disabled, [aria-busy]) svg { color: inherit; }
+}
+.tombol:active:not(:disabled, [aria-busy])::before { clip-path: inset(0 round 7px); }
+.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger, .tombol-secondary, .tombol-outline, .tombol-terang):active:not(:disabled, [aria-busy]) { color: var(--tunjuk); }
+.tombol:disabled::before { content: none; }
 
 .tombol-lg.tombol-ikon { width: 3rem; }
 
@@ -45,9 +69,10 @@
 :is(a, button).underline:not([class*='decoration-']) { text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tombol { transition: background-color 160ms, border-color 160ms, color 160ms, box-shadow 160ms, transform 120ms; }
-  .tombol::after { transition: inset 120ms, --benang 220ms ease-out; }
-  .tombol:is(:hover, :focus-visible)::after { transition: inset 120ms, --benang 700ms cubic-bezier(0.5, 0, 0.2, 1); }
+  .tombol { transition: background-color 200ms, border-color 200ms, color 200ms, transform 120ms; }
+  .tombol::before { transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Panah keluar di kanan dan masuk lagi dari kiri. */
+  .tombol:hover::after { animation: tombol-panah 460ms cubic-bezier(0.22, 1, 0.36, 1); }
 
   /* Ikon bergerak sesuai artinya: panah maju, unduhan turun, silang berputar. */
   :is(a, button) [data-testid^='Panah'], :is(a, button) [data-testid='UnduhIcon'], button [data-testid='TutupIcon'] { transition: translate 260ms cubic-bezier(0.22, 1, 0.36, 1), rotate 260ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -60,4 +85,11 @@
   .centang::after { transition: clip-path 220ms cubic-bezier(0.65, 0, 0.35, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1); }
   .pilih-turun { transition: background-position 200ms, border-color 150ms; }
   .pilih-turun:hover { background-position: right 0.75rem top calc(50% + 2px); }
+}
+@keyframes tombol-panah { to { mask-position: 18px 0; } }
+
+/* Bilah harga di HP sempit: tombol dipadatkan supaya harga di sebelahnya tidak tertindih. */
+@media (max-width: 400px) {
+  .tombol:is(.spek-bayar *, .pesan-bayar *) { --kotak: 1.875rem; }
+  .tombol.tombol:is(.spek-bayar *, .pesan-bayar *):not(.tombol-ikon, :has(svg)) { padding-inline: 0.75rem calc(var(--kotak) + 0.75rem); font-size: 0.875rem; }
 }

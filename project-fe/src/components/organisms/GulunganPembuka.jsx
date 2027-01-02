@@ -28,7 +28,7 @@ export default function GulunganPembuka({ kunjungan }) {
               CV Ristrich Garment adalah konveksi seragam di Cimahi. Lebih dari 35 orang memotong, membordir, menyablon, dan menjahit pesanan Anda.
             </p>
             <div className="hero-rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 [--i:5]">
-              <a href={kunjungan} target="_blank" rel="noopener noreferrer" className="tombol tombol-accent tombol-lg lg:px-8">Atur kunjungan</a>
+              <a href={kunjungan} target="_blank" rel="noopener noreferrer" className="tombol tombol-accent tombol-lg">Atur kunjungan</a>
               <a href="#workshop" className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-white">Lihat isi workshop</a>
             </div>
           </div>

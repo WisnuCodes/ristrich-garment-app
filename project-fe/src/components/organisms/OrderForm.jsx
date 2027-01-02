@@ -771,7 +771,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
             ) : <span className="text-sm text-slate-300">{kategori ? 'Harga produk ini dikonfirmasi admin.' : 'Harga muncul setelah pakaian dipilih.'}</span>}
           </p>
           {lanjut
-            ? <Button key={lanjut[1]} variant="accent" size="lg" className="pesan-lanjut shrink-0" onClick={() => { setLihatBaju(false); keBagian(lanjut[0]); }}>{lanjut[1]}</Button>
+            ? <Button key={lanjut[1]} variant="accent" size="lg" className="pesan-lanjut tombol-maju shrink-0" onClick={() => { setLihatBaju(false); keBagian(lanjut[0]); }}>{lanjut[1]}</Button>
             : <Button key="kirim" type="submit" variant="accent" size="lg" loading={loading} className="pesan-lanjut shrink-0">{ubah ? 'Simpan perubahan' : 'Kirim pesanan'}</Button>}
         </div>
       </PanggungPesan>
