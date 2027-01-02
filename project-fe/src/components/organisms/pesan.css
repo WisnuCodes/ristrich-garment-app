@@ -53,3 +53,9 @@
   .langkah a::after { transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1); }
   .pesan-nota[data-tuntas] .nota-baju > svg { transform-origin: 50% 0; animation: rel-goyang 1500ms ease-in-out; }
 }
+
+/* Harga ratusan juta mengecil mengikuti sisa lebar, jadi tidak tertimpa tombolnya di HP. */
+@media (max-width: 639.98px) {
+  .pesan-bayar > p { container-type: inline-size; }
+  .pesan-bayar > p > .font-display { font-size: clamp(0.8125rem, 13.5cqi, 1.125rem); }
+}
