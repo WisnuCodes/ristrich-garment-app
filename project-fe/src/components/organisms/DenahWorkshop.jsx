@@ -127,7 +127,7 @@ export default function DenahWorkshop() {
             </svg>
           </div>
           {gulir && (
-            <button type="button" onClick={() => setJeda(!jeda)} aria-label={jeda ? 'Putar animasi mesin' : 'Jeda animasi mesin'} className="absolute right-4 top-4 min-h-11 min-w-11 rounded-lg bg-white px-3 text-sm font-semibold text-slate-950 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
+            <button type="button" onClick={() => setJeda(!jeda)} aria-label={jeda ? 'Putar animasi mesin' : 'Jeda animasi mesin'} className="tombol tombol-terang tombol-md !absolute right-4 top-4">
               {jeda ? 'Putar' : 'Jeda'}
             </button>
           )}

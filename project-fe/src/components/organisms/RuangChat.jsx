@@ -268,7 +268,7 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
           {!pesan && !galat && <KerangkaChat />}
           {pesan?.length === 0 && antre.length === 0 && kosong}
           {adaLama && (
-            <button type="button" onClick={ambilLama} disabled={memuatLama} className="mx-auto mb-4 block min-h-9 rounded-md border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60">
+            <button type="button" onClick={ambilLama} disabled={memuatLama} className="tombol tombol-secondary tombol-sm mx-auto mb-4 !flex">
               {memuatLama ? 'Memuat...' : 'Pesan sebelumnya'}
             </button>
           )}
@@ -323,7 +323,7 @@ export default function RuangChat({ alamat, admin = false, fokus = false, kosong
           </ol>
         </div>
         {adaBaru && (
-          <button type="button" onClick={keBawah} className="absolute bottom-3 left-1/2 inline-flex min-h-9 -translate-x-1/2 items-center gap-1 rounded-md bg-slate-900 px-3 text-[13px] font-semibold text-white hover:bg-slate-700">
+          <button type="button" onClick={keBawah} className="tombol tombol-primary tombol-sm !absolute inset-x-0 bottom-3 mx-auto w-max gap-1">
             <IkonPanahBawah sx={{ fontSize: 16 }} /> Pesan baru
           </button>
         )}

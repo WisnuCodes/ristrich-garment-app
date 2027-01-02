@@ -15,6 +15,7 @@ import { formatRupiah } from '../constants/orderOptions';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
 import { useProduk } from '../hooks/useProduk';
+import Button from '../components/atoms/Button';
 
 const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight text-slate-950 lg:text-5xl lg:leading-[1.1]';
 const TAUTAN = 'inline-flex min-h-11 items-center gap-2 text-base font-semibold text-slate-950 underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-slate-950';
@@ -129,7 +130,7 @@ export default function HomePage() {
               Isi formulir dan unggah logo atau gambarnya. Nomor resi langsung terbit, harga final menyusul dari admin.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Link to={pesan} className="tombol tombol-primary tombol-lg lg:px-8">Mulai pesan</Link>
+              <Button as={Link} to={pesan} variant="primary" size="lg">Mulai pesan</Button>
               <a href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi pembuatan seragam')} target="_blank" rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 hover:decoration-white">
                 Tanya dulu via WhatsApp

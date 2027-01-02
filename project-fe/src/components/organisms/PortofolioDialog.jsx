@@ -80,7 +80,7 @@ export default function PortofolioDialog({ portofolio, onClose, onSaved }) {
             ket="Pengunjung bisa menggeser untuk membandingkan desain dengan hasil jadinya. Pakai gambar mendatar 4:3, maksimal 5 MB.">
             {portofolio.foto_desain_url && !desain && (
               <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-800">
-                <input type="checkbox" checked={lepas} onChange={(e) => setLepas(e.target.checked)} className="h-4 w-4 accent-slate-900" />
+                <input type="checkbox" checked={lepas} onChange={(e) => setLepas(e.target.checked)} className="centang" />
                 Lepas gambar desain ini
               </label>
             )}

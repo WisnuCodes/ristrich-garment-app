@@ -1,0 +1,41 @@
+/*
+ * Layar yang pendek atau sangat sempit: HP kecil, HP rebah, dan jendela yang terpotong panel lain.
+ * Bagian yang menempel mengalah di sini supaya pilihan, harga, dan tombolnya selalu terlihat.
+ */
+
+/* Baju di halaman produk ikut bergulir. Di HP tinggi ia tetap menempel, tetapi menyisakan separuh layar untuk pilihan. */
+@media (max-width: 1023.98px) {
+  .spek-kiri > .spek-panggung { height: 38svh; }
+}
+@media (max-width: 1023.98px) and (max-height: 779.98px) {
+  .spek-kiri > .spek-panggung { position: relative; top: 0; }
+}
+@media (max-width: 1023.98px) and (max-height: 559.98px) {
+  .spek-kiri > .spek-panggung { height: min(17rem, calc(100svh - 9rem)); min-height: 12rem; }
+  .langkah { position: static; }
+  .rakit-meja { position: relative; top: 0; height: 15rem; }
+  .auth-panel { display: none; }
+}
+
+/* Laptop: kolom baju setinggi layar yang ada, jadi harga dan tombol lanjut tidak jatuh ke bawah tepi. */
+@media (min-width: 1024px) and (max-height: 39.98rem) {
+  .spek-kiri, .pesan-kanan { min-height: 15rem; }
+  :is(.spek-kiri, .pesan-kanan) > .spek-panggung.spek-panggung { --lantai: 4.25rem; }
+  :is(.spek-kiri, .pesan-kanan) .spek-label { display: none; }
+  :is(.spek-kiri, .pesan-kanan) .spek-panggung:has(.spek-label) .spek-balik.spek-balik { left: 0; }
+  .spek-bayar.spek-bayar { min-height: 0; padding-block: 0.625rem; }
+}
+
+@media (max-width: 339.98px) {
+  .spek-bayar.spek-bayar { gap: 0.75rem; }
+  .spek-bayar .tombol.tombol-maju.tombol-maju { padding-inline: 0.875rem; }
+  .spek-bayar .tombol.tombol-maju.tombol-maju:is(*, :disabled)::before, .spek-bayar .tombol.tombol-maju.tombol-maju::after { content: none; }
+  .pesan-mini { display: none; }
+  .porto-isi-detail { grid-template-columns: minmax(0, 1fr); }
+  .porto-isi-detail > * { min-width: 0; }
+  .porto-isi-detail > nav { gap: 0.25rem; font-size: 0.875rem; }
+  .porto-arah { width: 2.25rem; }
+  .stok-aksi .tombol { padding-inline: 0.5rem; }
+  /* Logonya cukup; nama tetap dibaca pembaca layar. */
+  body:has(.spek-bayar) .atas a > .font-display { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
+}

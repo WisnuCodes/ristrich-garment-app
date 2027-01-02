@@ -11,7 +11,7 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px; background-color:#ffffff; border:1px solid #e2e8f0; border-radius:8px;">
         <tr><td style="padding:24px 32px; border-bottom:1px solid #e2e8f0;">
             <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-                <td style="width:36px; height:36px; background-color:#020617; border-radius:6px; color:#fbbf24; font-size:13px; font-weight:700; text-align:center;">RG</td>
+                <td style="width:40px;"><img src="{{ $message->embed(resource_path('images/logo.png')) }}" width="40" height="40" alt="" style="display:block; border:0;"></td>
                 <td style="padding-left:12px; font-size:15px; font-weight:700;">{{ config('workshop.nama') }}</td>
             </tr></table>
         </td></tr>

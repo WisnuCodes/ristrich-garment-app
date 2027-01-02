@@ -57,7 +57,7 @@ function BatalDialog({ order, onClose, onSaved }) {
         {ALASAN.map((a) => (
           <div key={a}>
             <label className="-mx-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm text-slate-800 hover:bg-slate-50">
-              <input type="radio" name="alasan-batal" className="h-4 w-4 shrink-0 accent-slate-900" checked={alasan === a}
+              <input type="radio" name="alasan-batal" className="centang" checked={alasan === a}
                 onChange={() => { setAlasan(a); setGagal(''); }} />
               {a}
             </label>

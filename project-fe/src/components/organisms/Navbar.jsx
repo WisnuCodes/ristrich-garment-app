@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { IkonMenu, IkonTutup } from '../atoms/ikon';
-import Inisial from '../atoms/Inisial';
+import './navbar.css';
+import { IkonDasbor, IkonGantungan, IkonMenu, IkonTutup } from '../atoms/ikon';
+import Merek from '../atoms/Merek';
+import BilahBawah from './BilahBawah';
 import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';
 import { useAuthStore } from '../../stores/authStore';
+import Button from '../atoms/Button';
 
 // Tiap halaman memasang navbar baru. Letak terakhir disimpan supaya jahitannya bergeser dari menu sebelumnya.
 let letak = { x: 0, w: 0 };
@@ -25,9 +28,16 @@ export function Navbar() {
     setMobileOpen(false);
   }, [location]);
 
+  const buka = (e) => {
+    toggle.current = e.currentTarget;
+    setMobileOpen(!mobileOpen);
+  };
+
   const jahit = ({ x, w }) => {
-    jahitan.current.style.translate = `${x}px`;
-    jahitan.current.style.width = `${w}px`;
+    const { style, dataset } = jahitan.current;
+    dataset.arah = x < parseFloat(style.getPropertyValue('--geser-awal')) ? 'kiri' : 'kanan';
+    style.setProperty('--geser-awal', `${x}px`);
+    style.setProperty('--geser-akhir', `${x + w}px`);
   };
   const tunjuk = (tautan) => jahit(tautan ? { x: tautan.offsetLeft + 12, w: tautan.offsetWidth - 24 } : { ...letak, w: 0 });
   // Pindah halaman melepas navbar selagi kursor atau fokus masih di dalamnya.
@@ -56,7 +66,7 @@ export function Navbar() {
     ...(isAuthenticated && !admin ? [{ label: 'Pesanan Saya', path: '/riwayat' }] : []),
   ];
   // Akun admin tidak bisa membuat pesanan, jadi tombol utamanya menuju panel.
-  const utama = admin ? { label: 'Panel Admin', path: '/admin/dashboard' } : { label: 'Pesan Busana', path: '/pesan' };
+  const utama = admin ? { label: 'Panel Admin', singkat: 'Panel', path: '/admin/dashboard', Ikon: IkonDasbor } : { label: 'Pesan Busana', singkat: 'Pesan', path: '/pesan', Ikon: IkonGantungan };
 
   return (
     <header className="atas sticky top-0 z-40 [view-transition-name:navigasi]"
@@ -67,17 +77,14 @@ export function Navbar() {
         }
       }}>
       <div className="max-w-7xl mx-auto flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8 xl:h-[72px]">
-        <Link to="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-2.5 xl:mr-8">
-          <Inisial className="atas-tanda" />
-          <span className="min-w-0 font-display">
-            <span className="block truncate text-[15px] font-bold leading-5 tracking-tight text-white">Ristrich Garment</span>
-            <span className="block truncate text-xs leading-4 text-slate-300">Konveksi Cimahi</span>
-          </span>
+        <Link to="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3 rounded-lg xl:shrink-0">
+          <Merek baris="Konveksi Cimahi" gelap />
         </Link>
 
+        {mobileOpen && <div aria-hidden="true" className="atas-tirai" onClick={() => setMobileOpen(false)} />}
         <div id="site-menu" className={`atas-menu ${mobileOpen ? 'block' : 'hidden'} xl:block`}>
           <nav ref={menu} aria-label="Navigasi utama" className="atas-daftar" onPointerLeave={kembali} onBlur={kembali}>
-            <span ref={jahitan} aria-hidden="true" className="atas-jahitan" />
+            <span ref={jahitan} aria-hidden="true" className="atas-jahitan jahitan-geser" />
             {navLinks.map(({ path, label }, i) => (
               <NavLink key={path} to={path} end={path === '/'} className="atas-tautan" style={{ '--i': i }}
                 onPointerEnter={(e) => tunjuk(e.currentTarget)} onFocus={(e) => tunjuk(e.currentTarget)}>
@@ -85,14 +92,14 @@ export function Navbar() {
               </NavLink>
             ))}
           </nav>
-          <div className={`mt-8 grid gap-3 xl:hidden ${isAuthenticated ? 'sm:hidden' : 'grid-cols-2'}`}>
+          <div className={`atas-masuk mt-8 grid gap-3 xl:hidden ${isAuthenticated ? 'sm:hidden' : 'grid-cols-2'}`}>
             {!isAuthenticated && (
               <>
                 <Link to="/login" className="tombol tombol-secondary tombol-lg">Masuk</Link>
                 <Link to="/register" className="tombol tombol-secondary tombol-lg">Daftar</Link>
               </>
             )}
-            <Link to={utama.path} className="tombol tombol-accent tombol-lg col-span-full sm:hidden">{utama.label}</Link>
+            <Button as={Link} to={utama.path} variant="accent" size="lg" className="col-span-full hidden">{utama.label}</Button>
           </div>
         </div>
 
@@ -103,20 +110,21 @@ export function Navbar() {
               <MenuAkun />
             </>
           ) : (
-            <div className="hidden items-center gap-1 xl:flex">
+            <div className="atas-tamu flex items-center gap-1 md:hidden xl:flex">
               <Link to="/login" className="tombol tombol-ghost tombol-md">Masuk</Link>
-              <Link to="/register" className="tombol tombol-secondary tombol-md">Daftar</Link>
+              <Link to="/register" className="tombol tombol-secondary tombol-md !hidden xl:!inline-flex">Daftar</Link>
             </div>
           )}
-          <Link to={utama.path} className="tombol tombol-accent tombol-md ml-2 hidden sm:inline-flex">{utama.label}</Link>
-          <button ref={toggle} type="button" aria-expanded={mobileOpen} aria-controls="site-menu"
+          <Button as={Link} to={utama.path} variant="accent" size="md" className="atas-pesan">{utama.label}</Button>
+          <button type="button" aria-expanded={mobileOpen} aria-controls="site-menu"
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="grid h-11 w-11 place-items-center rounded-lg text-white hover:bg-slate-800 xl:hidden">
+            onClick={buka}
+            className="atas-tombol grid h-11 w-11 place-items-center rounded-lg text-white hover:bg-slate-800 xl:hidden">
             {mobileOpen ? <IkonTutup /> : <IkonMenu />}
           </button>
         </div>
       </div>
+      <BilahBawah utama={utama} masuk={isAuthenticated && !admin} terbuka={mobileOpen} saatMenu={buka} />
     </header>
   );
 }

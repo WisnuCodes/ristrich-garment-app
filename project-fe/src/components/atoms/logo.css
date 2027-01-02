@@ -1,0 +1,38 @@
+.logo { display: block; border-radius: 21%; }
+.logo-benang { fill: none; stroke: #020617; stroke-width: 6.5; stroke-linejoin: round; }
+.logo-jarum { fill: #020617; stroke: #f59e0b; stroke-width: 3.4; paint-order: stroke; }
+.logo-lubang { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+
+/* Di label kain, logonya berdiri di kiri nama. */
+.label-kain:has(> .label-logo) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1rem; }
+.label-logo { grid-row: span 2; width: 4rem; height: 4rem; }
+.label-logo ~ .label-judul { font-size: 1.5rem; align-self: end; }
+.label-logo ~ .label-baris { margin-top: 0.25rem; align-self: start; font-size: 0.875rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Ujung jarum menyusuri huruf R dan benang mengikutinya, lalu jarum menancap menjadi kaki R. */
+  .logo[data-dijahit] .logo-benang { stroke-dasharray: 1 1; animation: logo-benang 1350ms linear 200ms backwards; }
+  .logo[data-dijahit] .logo-jarum { animation: logo-jahit 1350ms linear 200ms backwards; }
+
+  /* Ditunjuk: jarum ditarik, lalu menusuk lagi. */
+  :is(a:hover, a:focus-visible) > .logo .logo-jarum { animation: logo-tusuk 620ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes logo-benang {
+  from { stroke-dashoffset: 1; }
+  72%, to { stroke-dashoffset: 0; }
+}
+@keyframes logo-jahit {
+  0% { transform: translate(-23.3px, -1px); }
+  31.9% { transform: translate(-23.3px, -30.5px); }
+  44.8% { transform: translate(-11.3px, -30.5px); }
+  51.6% { transform: translate(-5.7px, -28.1px); }
+  58.4% { transform: translate(-3.3px, -22.5px); }
+  65.2% { transform: translate(-5.7px, -16.8px); }
+  72% { transform: translate(-11.3px, -14.5px); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  86% { transform: translate(-7px, -8.4px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  100% { transform: none; }
+}
+@keyframes logo-tusuk {
+  35% { transform: translate(-6.4px, -7.7px); }
+  100% { transform: none; }
+}

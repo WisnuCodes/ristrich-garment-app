@@ -41,7 +41,7 @@ function FormAlamat({ awal, pertama, onBatal, onSaved }) {
         placeholder="Jalan, nomor, kelurahan, kecamatan, kota, kode pos" {...isian('alamat')} />
       {!pertama && !awal.utama && (
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-slate-800">
-          <input type="checkbox" className="h-4 w-4 accent-slate-900" checked={form.utama} onChange={(e) => setForm({ ...form, utama: e.target.checked })} />
+          <input type="checkbox" className="centang" checked={form.utama} onChange={(e) => setForm({ ...form, utama: e.target.checked })} />
           Jadikan alamat utama
         </label>
       )}

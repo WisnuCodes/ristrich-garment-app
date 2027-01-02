@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { jenisProduk } from '../atoms/ikon';
 import Busana, { Ukuran } from '../molecules/Busana';
-import { BajuBertitik } from '../molecules/PratinjauBaju';
+import { BajuCelup, LantaiKain } from '../molecules/PanggungBaju';
 import RincianHarga from '../molecules/RincianHarga';
-import Tenunan, { anyamanKain } from '../molecules/Tenunan';
+import RupiahBergerak from '../atoms/RupiahBergerak';
+import './pesan.css';
 
 /**
  * Baju pesanan tergantung di sebelah formulir, `children` adalah bilah di bawahnya.
@@ -25,29 +26,25 @@ export default function PanggungPesan({ kategori, warna, bahan, bordir = [], sab
   }, [buka, onTutup]);
 
   return (
-    <aside aria-label="Gambaran pesanan" className="pesan-kanan" data-tampil={tampil || undefined} data-buka={buka || undefined}>
+    <aside aria-label="Gambaran pesanan" className="pesan-kanan rinci" data-tampil={tampil || undefined} data-buka={buka || undefined}>
       {buka && <button type="button" aria-label="Tutup gambar baju" onClick={onTutup} className="pesan-tirai" />}
       <div id="panggung-pesan" className="spek-panggung">
-        <div aria-hidden="true" className="spek-lantai" />
-        {jenis && (
-          <div aria-hidden="true" className="pesan-kain">
-            <Tenunan key={bahan || 'polos'} anyaman={anyamanKain(bahan || '')} warna="var(--kain)" className="pesan-gelar" />
-            <span className="pesan-kain-dua" />
-          </div>
-        )}
-        <div key={`${jenis}${belakang}`} className="spek-balik">
+        <LantaiKain bahan={bahan || ''} dua={/ kombinasi /.test(warna)} />
+        <div key={jenis} className="rinci-gantung"><div key={String(belakang)} className="spek-balik">
           {jenis ? (
-            <BajuBertitik {...{ jenis, kategori, warna, belakang, bordir, sablon, tambahan, onTitik }} gantungan
-              viewBox="20 0 360 400" preserveAspectRatio="xMidYMin meet" className="spek-baju mx-auto h-full w-full" />
+            <BajuCelup {...{ jenis, kategori, warna, belakang, bordir, sablon, tambahan, onTitik }} />
           ) : (
-            <Busana gantungan viewBox="20 0 360 400" preserveAspectRatio="xMidYMin meet" className="spek-baju mx-auto h-full w-full" />
+            <Busana gantungan viewBox="20 -12 360 412" preserveAspectRatio="xMidYMin meet" className="spek-baju mx-auto h-full w-full" />
           )}
-        </div>
+        </div></div>
         {bahan && <p key={bahan} className="spek-bahan">{bahan}</p>}
         {estimasi && (
           <section aria-labelledby="pesan-rincian" data-ayun={estimasi.rincian.length % 2} className="spek-label">
-            <h2 id="pesan-rincian" className="font-display text-lg font-bold">Rincian per pcs</h2>
-            <RincianHarga baris={estimasi.rincian} />
+            <div className="rinci-tag">
+              <h2 id="pesan-rincian" className="font-display text-lg font-bold">Rincian per pcs</h2>
+              <RincianHarga baris={estimasi.rincian} />
+              {estimasi.rincian.length > 1 && <p className="rinci-total tabular-nums"><span>Jumlah</span><RupiahBergerak nilai={estimasi.hargaSatuan} /></p>}
+            </div>
           </section>
         )}
         {jenis && onTitik && (

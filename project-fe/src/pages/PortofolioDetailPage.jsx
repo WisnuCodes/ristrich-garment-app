@@ -17,6 +17,7 @@ import { useGulir } from '../hooks/useGulir';
 import { useJudul } from '../hooks/useJudul';
 import { useProduk } from '../hooks/useProduk';
 import { waLink } from '../constants/kontak';
+import Button from '../components/atoms/Button';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
@@ -102,7 +103,7 @@ function Pembuka({ item, urutan, semua }) {
           ['Teknik', item.teknik_identitas],
         ].filter(([, nilai]) => nilai)} />
         <div className="hero-rise flex flex-wrap items-center gap-3" style={{ '--i': 5 }}>
-          <Link to={`/pesan?${new URLSearchParams({ kategori: item.kategori || '' })}`} className="tombol tombol-accent tombol-lg">Pesan model serupa</Link>
+          <Button as={Link} to={`/pesan?${new URLSearchParams({ kategori: item.kategori || '' })}`} variant="accent" size="lg">Pesan model serupa</Button>
           <a href={waLink('Halo CV Ristrich Garment, saya ingin berkonsultasi tentang ' + item.judul)} target="_blank" rel="noopener noreferrer" className="tombol tombol-secondary tombol-lg gap-2">
             <IkonWhatsApp fontSize="small" aria-hidden="true" /> Tanya via WhatsApp
           </a>
@@ -259,7 +260,7 @@ export default function PortofolioDetailPage() {
               <p className="muncul mt-4 max-w-prose text-base leading-relaxed text-slate-800 lg:text-lg">
                 Perkiraan untuk {quantity(portofolio)} {produk.nama_layanan} dengan bahan {produk.bahan?.[0]?.nama || 'dasar'}. Bordir dan sablon belum termasuk.
               </p>
-              <Link to={`/layanan/${produk.id}`} className="muncul tombol tombol-primary tombol-lg mt-8">Atur bahan dan bordirnya</Link>
+              <Button as={Link} to={`/layanan/${produk.id}`} variant="primary" size="lg" className="muncul mt-8">Atur bahan dan bordirnya</Button>
             </div>
             <div className="porto-harga lg:col-span-6">
               <span aria-hidden="true" className="porto-harga-jahit" />

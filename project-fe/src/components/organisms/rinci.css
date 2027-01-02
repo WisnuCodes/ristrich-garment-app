@@ -101,3 +101,6 @@
 @keyframes rinci-tanda { from { background-size: 0; } }
 @keyframes rinci-selisih { from { opacity: 0; transform: translateY(0.75rem); } 18%, 70% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-0.5rem); } }
 @keyframes rinci-ukur { from { opacity: 0; } }
+
+/* Pita warna kombinasi di tepi atas lantai kain. */
+.rinci-dua { position: absolute; inset: 0 0 auto; height: 0.875rem; background: var(--kain-dua); border-bottom: 2px dashed var(--jahitan-dua); }

@@ -82,7 +82,7 @@ export default function JalurProduksi({ tahap, langkah: langkahPesanan, hasil = 
         <li key={mencari ? 'mencari' : 'jarum'} aria-hidden="true" role="presentation" className="jalur-jarum"><IkonJarum sx={{ fontSize: 34 }} /></li>
       </ol>
       {langkah > 0 && (
-        <button type="button" onClick={() => setJeda(!jeda)} aria-label={jeda ? 'Putar animasi' : 'Jeda animasi'} className="absolute right-3 top-3 min-h-11 min-w-11 rounded-lg border border-slate-400 bg-white px-3 text-sm font-semibold text-slate-950 hover:bg-slate-200 motion-reduce:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+        <button type="button" onClick={() => setJeda(!jeda)} aria-label={jeda ? 'Putar animasi' : 'Jeda animasi'} className="tombol tombol-secondary tombol-md !absolute right-3 top-3 motion-reduce:hidden">
           {jeda ? 'Putar' : 'Jeda'}
         </button>
       )}

@@ -5,39 +5,19 @@ import RupiahBergerak from '../atoms/RupiahBergerak';
 import { IkonWhatsApp, jenisProduk } from '../atoms/ikon';
 import { gayaKain } from '../molecules/AdeganLacak';
 import BagikanTautan from '../molecules/BagikanTautan';
+import GambarLetak from '../molecules/GambarLetak';
 import Pilihan from '../molecules/Pilihan';
-import { BajuBertitik } from '../molecules/PratinjauBaju';
+import { BajuCelup, LantaiKain, useSebelumnya } from '../molecules/PanggungBaju';
 import RincianHarga from '../molecules/RincianHarga';
 import Tenunan, { anyamanKain } from '../molecules/Tenunan';
 import {
   BORDIR_POSISI, FABRIC_COLORS, HARGA_EMBLEM, SABLON_JENIS, SABLON_POSISI, formatRupiah, hitungEstimasi, tambahanProduk,
 } from '../../constants/orderOptions';
 import { waLink } from '../../constants/kontak';
-import './rinci.css';
+import Button from '../atoms/Button';
 
 const alih = (daftar, id) => (daftar.includes(id) ? daftar.filter((x) => x !== id) : [...daftar, id]);
 const tambah = (harga) => (harga > 0 ? `+${formatRupiah(harga)}` : 'Tanpa biaya');
-
-const BADAN_KECIL = 'M12 6 5 9l-3 9 5 1 1-4v14h16V15l1 4 5-1-3-9-7-3q-4 4-8 0Z';
-const LETAK = { dada_kiri: [20, 14], dada_kanan: [12, 14], lengan_kiri: [26.5, 14], lengan_kanan: [5.5, 14], punggung: [16, 15, 9], depan: [16, 19, 8], belakang: [16, 16, 9], lengan: [26.5, 14] };
-
-/** Letak bordir atau sablon di baju. Kiri dan kanan mengikuti pemakainya, sama dengan gambar besarnya. */
-function GambarLetak({ id }) {
-  const [x, y, lebar = 4.5] = LETAK[id];
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className="rinci-awal" fill="none">
-      <path d={BADAN_KECIL} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      <rect x={x - lebar / 2} y={y - 2.25} width={lebar} height="4.5" rx="1" fill="#f59e0b" stroke="#78350f" strokeWidth=".75" />
-    </svg>
-  );
-}
-
-/** Nilai sebelum yang sekarang, untuk digambar di bawah yang baru selama pergantiannya. */
-function useSebelumnya(nilai) {
-  const [catatan, setCatatan] = useState({ nilai, lama: null });
-  if (catatan.nilai !== nilai) setCatatan({ nilai, lama: catatan.nilai });
-  return [catatan.lama, (e) => e.target === e.currentTarget && setCatatan((c) => ({ ...c, lama: null }))];
-}
 
 function Kelompok({ judul, keterangan, children }) {
   return (
@@ -58,8 +38,6 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
   const adaFoto = item.gambar_url && !fotoRusak;
   const minimal = item.minimal_order || 24;
   const estimasi = hitungEstimasi({ produk: item, jenisBahan: bahan, bordir, jumlahEmblem: 0, sablonJenis, sablonPosisi, tambahan, totalPcs: minimal });
-  const [warnaLama, selesaiCelup] = useSebelumnya(warna);
-  const [bahanLama, selesaiGelar] = useSebelumnya(bahan);
   const [hargaLama] = useSebelumnya(estimasi?.hargaSatuan);
   const selisih = hargaLama ? estimasi.hargaSatuan - hargaLama : 0;
   const sablonAktif = sablonJenis !== 'tidak' && sablonPosisi.length > 0;
@@ -82,20 +60,11 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
     ...(tambahan.length && { tambahan: tambahan.join() }),
   })}`;
 
-  const baju = {
-    jenis, kategori: item.nama_layanan, belakang: sisi === 'Belakang', bordir, sablon: sablonAktif ? sablonPosisi : [], tambahan, onTitik: ubahBordir,
-    gantungan: true, viewBox: '20 -12 360 412', preserveAspectRatio: 'xMidYMin meet', className: 'spek-baju rinci-dasar',
-  };
-
   return (
     <div className="spek rinci" data-mulus={mulus || undefined} style={jenis && gayaKain(warna)}>
       <div className="spek-kiri">
         <div className="spek-panggung">
-          {jenis && <div aria-hidden="true" data-kain-utama className="spek-lantai">
-            {bahanLama && <Tenunan anyaman={anyamanKain(bahanLama)} warna="var(--kain)" className="rinci-dasar" />}
-            <div key={bahan} className="rinci-gelar" data-ganti={bahanLama || undefined} onAnimationEnd={selesaiGelar}><Tenunan anyaman={anyamanKain(bahan)} warna="var(--kain)" className="h-full w-full" /></div>
-            {bahanLama && <span key={`rol-${bahan}`} className="rinci-rol" />}
-          </div>}
+          {jenis && <LantaiKain bahan={bahan} data-kain-utama />}
           {sisi === 'Foto' ? (
             adaFoto
               ? <img src={item.gambar_url} alt={`Contoh ${item.nama_layanan}`} onError={() => { setFotoRusak(true); if (jenis) setSisi('Depan'); }} className="spek-foto h-full w-full object-cover" />
@@ -103,10 +72,8 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
           ) : (
             <div className="rinci-gantung">
               <div key={sisi} data-baju-utama={item.id} className="spek-balik">
-                {warnaLama && <BajuBertitik {...baju} warna={warnaLama} label={undefined} />}
-                <div key={warna} className="rinci-celup" data-ganti={warnaLama || undefined} onAnimationEnd={selesaiCelup}>
-                  <BajuBertitik {...baju} warna={warna} />
-                </div>
+                <BajuCelup jenis={jenis} kategori={item.nama_layanan} warna={warna} belakang={sisi === 'Belakang'} bordir={bordir}
+                  sablon={sablonAktif ? sablonPosisi : []} tambahan={tambahan} onTitik={ubahBordir} />
               </div>
             </div>
           )}
@@ -136,7 +103,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
               <span className="block text-sm tabular-nums text-slate-300 lg:text-base">per pcs, untuk {minimal} pcs</span>
             </p>
           )}
-          <Link to={pesanHref} className="tombol tombol-accent tombol-lg shrink-0">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Link>
+          <Button as={Link} to={pesanHref} variant="accent" size="lg" className="shrink-0">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Button>
         </div>
       </div>
 

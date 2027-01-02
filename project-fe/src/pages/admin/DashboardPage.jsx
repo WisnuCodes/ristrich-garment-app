@@ -242,7 +242,7 @@ export default function DashboardPage() {
           <p className="mt-1 min-h-6 text-base text-slate-700">{data && temuan(data.papan)}</p>
           {data && <Langsung waktu={data.diambil} />}
         </div>
-        <AdminButton as={Link} to="/admin/pesanan" variant="primary">Kelola pesanan <IkonPanahKanan /></AdminButton>
+        <AdminButton as={Link} to="/admin/pesanan" variant="primary">Kelola pesanan</AdminButton>
       </header>
 
       {error && <p role="alert" className="mb-6 flex flex-wrap items-center gap-3 text-sm text-rose-800">{error} <AdminButton compact onClick={muat}>Coba lagi</AdminButton></p>}

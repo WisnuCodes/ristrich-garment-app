@@ -39,7 +39,7 @@ export function Footer() {
       <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-16 sm:px-6 lg:px-8 lg:pt-20">
         <div className="grid gap-x-12 gap-y-12 lg:grid-cols-12">
           <div className="items-center gap-x-6 sm:grid sm:grid-cols-2 lg:col-span-4 lg:block xl:col-span-5">
-            <LabelJahit judul="Ristrich Garment" baris="Konveksi seragam di Cimahi" />
+            <LabelJahit judul="Ristrich Garment" baris="Konveksi seragam di Cimahi" logo />
             <div>
               <p className="mt-8 max-w-sm text-base leading-relaxed text-slate-200 sm:mt-0 lg:mt-8">
                 Seragam kerja, polo bordir, wearpack, dan kaos sablon untuk instansi, perusahaan, dan komunitas.

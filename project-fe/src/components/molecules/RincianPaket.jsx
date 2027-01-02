@@ -37,7 +37,7 @@ export function RincianPaket({ order }) {
                   <button
                     type="button"
                     onClick={salinResi}
-                    className="min-h-11 rounded-lg border border-slate-500 bg-white px-4 font-semibold text-slate-900 hover:bg-slate-50 active:bg-slate-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                    className="tombol tombol-secondary tombol-md"
                   >
                     {salin === resi ? 'Tersalin' : 'Salin resi'}
                   </button>

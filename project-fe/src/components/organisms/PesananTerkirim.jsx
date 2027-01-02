@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import TautanPortofolio from '../atoms/TautanPortofolio';
 import { IkonPanahKanan, IkonPanahKiri } from '../atoms/ikon';
 import { quantity } from './PortfolioGrid';
+import Button from '../atoms/Button';
 
 const FOKUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700';
 
@@ -71,7 +72,7 @@ export default function PesananTerkirim({ items }) {
               </div>
             )}
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-              <Link to={`/pesan?${new URLSearchParams({ kategori: item.kategori || '' })}`} className="tombol tombol-primary tombol-lg">Pesan model serupa</Link>
+              <Button as={Link} to={`/pesan?${new URLSearchParams({ kategori: item.kategori || '' })}`} variant="primary" size="lg">Pesan model serupa</Button>
               <TautanPortofolio item={item} className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 hover:no-underline">Lihat detail</TautanPortofolio>
             </div>
           </div>

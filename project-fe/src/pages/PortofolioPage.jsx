@@ -5,6 +5,7 @@ import Kata from '../components/atoms/Kata';
 import { IkonWhatsApp } from '../components/atoms/ikon';
 import { waLink } from '../constants/kontak';
 import { usePortofolio } from '../hooks/usePortofolio';
+import Button from '../components/atoms/Button';
 
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
 
@@ -38,7 +39,7 @@ export default function PortofolioPage() {
             <h2 id="porto-ajakan" className="kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]"><Kata>Ada model yang mirip dengan kebutuhan Anda?</Kata></h2>
             <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">Kirim logo dan jumlah per ukuran. Harga final dikirim admin setelah desain dicek.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link to="/pesan" className="tombol tombol-primary tombol-lg">Mulai pesan</Link>
+              <Button as={Link} to="/pesan" variant="primary" size="lg">Mulai pesan</Button>
               <a href={waLink('Halo CV Ristrich Garment, saya ingin membuat seragam seperti di portofolio')} target="_blank" rel="noopener noreferrer" className="tombol tombol-terang tombol-lg gap-2">
                 <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Tanya via WhatsApp
               </a>

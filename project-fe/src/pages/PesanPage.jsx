@@ -101,13 +101,13 @@ export default function PesanPage() {
           Nomor resi dan berkas desain disimpan di akun Anda. Daftar cukup dengan nama, email, dan nomor WhatsApp.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link to={`/login?redirect=${redirect}`} className="tombol tombol-accent tombol-lg">Masuk</Link>
+          <Button as={Link} to={`/login?redirect=${redirect}`} variant="accent" size="lg">Masuk</Button>
           <Link to={`/register?redirect=${redirect}`} className="tombol tombol-secondary tombol-lg">Buat akun</Link>
         </div>
         <h2 className="mt-12 font-display text-2xl font-bold tracking-tight">Yang perlu disiapkan</h2>
         <ul className="pesan-siap mt-5">
           {PERSIAPAN.map(({ Ikon, judul: nama, isi: teks }) => (
-            <li key={nama} className="muncul">
+            <li key={nama}>
               <span aria-hidden="true" className="kabar-label"><Ikon /></span>
               <div>
                 <h3 className="text-base font-semibold">{nama}</h3>
@@ -149,7 +149,7 @@ export default function PesanPage() {
   return (
     <MainLayout activePage="/pesan" fullWidth>
       {isi ? (
-        <div className="pesan" style={gayaKain(contoh)}>
+        <div className="pesan -mb-24" style={gayaKain(contoh)}>
           <div className="pesan-isi">{kepala}{isi}</div>
           <PanggungPesan kategori={awal?.kategori_pakaian || kategori || (isAuthenticated ? '' : 'Kemeja')} warna={contoh} tampil={!isAuthenticated} />
         </div>
