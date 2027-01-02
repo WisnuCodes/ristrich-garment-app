@@ -14,6 +14,7 @@ import { KartuDraf, StatusDraf } from '../molecules/DrafPesanan';
 import LangkahPesan from '../molecules/LangkahPesan';
 import MeteranJumlah from '../molecules/MeteranJumlah';
 import Pemberitahuan from '../molecules/Pemberitahuan';
+import GambarLetak from '../molecules/GambarLetak';
 import Pilihan from '../molecules/Pilihan';
 import { TepiJahit } from '../molecules/LabelJahit';
 import PratinjauBaju, { BajuBertitik } from '../molecules/PratinjauBaju';
@@ -64,6 +65,7 @@ const LANGKAH = [
   ['bagian-pakaian', 'Pakaian'],
   ['bagian-warna', 'Warna'],
   ['bagian-ukuran', 'Ukuran'],
+  ['bagian-logo', 'Logo'],
   ['bagian-desain', 'Desain'],
   ['bagian-kirim', 'Kirim'],
 ];
@@ -359,7 +361,9 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
     lanjut = [SECTION_OF[k], ajakan];
   }
 
-  const maju = LANGKAH.filter(([id]) => !kurang(id)).length / LANGKAH.length;
+  // Logo boleh dilewati, jadi tidak ikut dihitung.
+  const wajib = LANGKAH.filter(([id]) => id !== 'bagian-logo');
+  const maju = wajib.filter(([id]) => !kurang(id)).length / wajib.length;
 
   const pekerjaan = [
     ...BORDIR_POSISI.filter((p) => bordir.includes(p.id)).map((p) => `Bordir ${p.label.toLowerCase()}`),
@@ -379,12 +383,12 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
   ];
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="pesan" style={gayaKain(warnaKain)}>
+    <form onSubmit={handleSubmit} noValidate className="pesan -mb-24" style={gayaKain(warnaKain)}>
       <div className="pesan-isi">
         {children}
         {drafAda && <KartuDraf draf={drafAda} dipakai={drafDipakai} fokus={drafFokus} onGanti={gantiDraf} />}
         {onGantiDraf && <StatusDraf status={statusDraf} />}
-        <LangkahPesan langkah={LANGKAH.map(([id, label]) => ({ id, label, lengkap: !kurang(id), salah: salah(id) }))} />
+        <LangkahPesan maju={maju} langkah={LANGKAH.map(([id, label]) => ({ id, label, lengkap: id === 'bagian-logo' ? adaLogo : !kurang(id), salah: salah(id) }))} />
 
         <BagianPesan id="bagian-pakaian" nomor={1} judul="Pakaian dan bahan" keterangan="Harga di bawah nama adalah harga dasar per pcs." lengkap={!kurang('bagian-pakaian')} salah={salah('bagian-pakaian')}>
           <fieldset>
@@ -507,8 +511,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
           <fieldset>
             <legend className={LABEL}>Bordir logo</legend>
             {kategori && <p className="mt-1 text-[15px] text-slate-700">Bisa juga ketuk titik di gambar baju.</p>}
-            <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
-              {BORDIR_POSISI.map((p) => <Pilihan key={p.id} label={p.label} harga={`+${formatRupiah(p.harga)}`} checked={bordir.includes(p.id)} onChange={() => alihBordir(p.id)} />)}
+            <div className="rinci-opsi mt-3">
+              {BORDIR_POSISI.map((p) => <Pilihan key={p.id} label={p.label} harga={`+${formatRupiah(p.harga)}`} checked={bordir.includes(p.id)} onChange={() => alihBordir(p.id)} awal={<GambarLetak id={p.id} />} />)}
             </div>
           </fieldset>
 
@@ -529,7 +533,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
 
           <fieldset>
             <legend className={LABEL}>Sablon</legend>
-            <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            <div className="rinci-opsi mt-3">
               {SABLON_JENIS.map((sj) => (
                 <Pilihan key={sj.id} type="radio" name="sablon-jenis" label={sj.label} harga={sj.harga ? `+${formatRupiah(sj.harga)} per titik` : 'Tanpa biaya'} checked={sablonJenis === sj.id}
                   onChange={() => {
@@ -542,8 +546,8 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
             {sablonJenis !== 'tidak' && (
               <fieldset className="spek-muncul mt-4">
                 <legend className={LABEL}>Letak sablon</legend>
-                <div className="mt-2 grid grid-cols-3 gap-1.5">
-                  {SABLON_POSISI.map((p) => <Pilihan key={p.id} label={p.label} checked={sablonPosisi.includes(p.id)} onChange={() => setSablonPosisi((prev) => toggleIn(prev, p.id))} />)}
+                <div className="rinci-opsi rinci-letak mt-2">
+                  {SABLON_POSISI.map((p) => <Pilihan key={p.id} label={p.label} checked={sablonPosisi.includes(p.id)} onChange={() => setSablonPosisi((prev) => toggleIn(prev, p.id))} awal={<GambarLetak id={p.id} />} />)}
                 </div>
               </fieldset>
             )}
@@ -552,7 +556,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
           {tambahanTersedia.length > 0 && (
             <fieldset>
               <legend className={LABEL}>Tambahan</legend>
-              <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+              <div className="rinci-opsi mt-3">
                 {tambahanTersedia.map((t) => <Pilihan key={t.id} label={t.label} harga={`+${formatRupiah(t.harga)}`} checked={tambahan.includes(t.id)} onChange={() => setTambahan((prev) => toggleIn(prev, t.id))} />)}
               </div>
             </fieldset>
@@ -696,6 +700,18 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
           <Pemberitahuan>{error}</Pemberitahuan>
           <div className="pesan-nota" data-tuntas={maju === 1 || undefined} style={{ '--jadi': maju }}>
             <TepiJahit />
+            {jenisProduk(kategori) && (
+              <div className="nota-kepala">
+                <span aria-hidden="true" className="nota-baju"><BajuBertitik {...pratinjau} jenis={jenisProduk(kategori)} viewBox="30 30 340 366" className="h-full w-full" /></span>
+                {estimasi && (
+                  <p className="min-w-0">
+                    <span className="block text-[15px] text-slate-700">{totalPcs > 0 ? 'Perkiraan total' : 'Perkiraan per pcs'}</span>
+                    <span className="block font-display text-3xl font-bold leading-tight tracking-tight tabular-nums sm:text-4xl"><RupiahBergerak nilai={totalPcs > 0 ? estimasi.total : estimasi.hargaSatuan} /></span>
+                    {totalPcs > 0 && <span className="block text-[15px] tabular-nums text-slate-700">{totalPcs} pcs x {formatRupiah(estimasi.hargaSatuan)}, belum termasuk ongkos kirim</span>}
+                  </p>
+                )}
+              </div>
+            )}
             <dl className="text-[15px] leading-6">
               {rangkuman.map(([nama, nilai, id]) => (
                 <div key={nama} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-slate-300 py-3 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-baseline">

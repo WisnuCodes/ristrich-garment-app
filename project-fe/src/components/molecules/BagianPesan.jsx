@@ -9,11 +9,11 @@ export default function BagianPesan({ id, nomor, judul, keterangan, lengkap, sal
         {lengkap && <IkonJarum className="pesan-jarum" />}
         <span className="pesan-nomor">{lengkap ? <IkonCek className="tombol-cek" /> : nomor}</span>
       </div>
-      <div className="pesan-kepala muncul">
+      <div className="pesan-kepala">
         <h2 id={`${id}-judul`} className="font-display text-2xl font-bold leading-tight tracking-tight text-slate-950">{judul}</h2>
         {keterangan && <p className="mt-1 max-w-prose text-[15px] leading-6 text-slate-700">{keterangan}</p>}
       </div>
-      <div className="pesan-konten muncul">{children}</div>
+      <div className="pesan-konten">{children}</div>
     </section>
   );
 }

@@ -1,31 +1,35 @@
+import { useEffect, useState } from 'react';
 import { IkonCek, IkonJarum } from '../atoms/ikon';
 
-/** Petunjuk langkah yang menempel di atas formulir. Benang antar langkah terjahit saat bagiannya lengkap. */
-export default function LangkahPesan({ langkah }) {
-  const lengkap = langkah.filter((l) => l.lengkap).length;
+/** Petunjuk langkah yang menempel di atas formulir, nomornya sama dengan nomor bagiannya. Benang antar langkah terjahit saat bagiannya lengkap. */
+export default function LangkahPesan({ langkah, maju }) {
+  const [kini, setKini] = useState('');
+
+  useEffect(() => {
+    const pengamat = new IntersectionObserver((daftar) => {
+      const masuk = daftar.find((d) => d.isIntersecting);
+      if (masuk) setKini(masuk.target.id);
+    }, { rootMargin: '-35% 0px -64% 0px' });
+    document.querySelectorAll('.pesan-bagian').forEach((b) => pengamat.observe(b));
+    return () => pengamat.disconnect();
+  }, []);
 
   return (
-    <nav aria-label={`Kelengkapan pesanan, ${lengkap} dari ${langkah.length} bagian lengkap`}
-      className="sticky top-16 z-10 -mx-4 mt-6 border-b border-slate-200 bg-white px-2 pb-2 pt-3 sm:-mx-6 lg:hidden">
-      <ol className="grid grid-flow-col auto-cols-fr">
+    <nav aria-label={`Kelengkapan pesanan, ${Math.round(maju * 100)} persen`} className="langkah" data-kini={kini}>
+      <ol>
         {langkah.map((l, i) => (
-          <li key={l.id} className="relative min-w-0">
+          <li key={l.id} data-lengkap={l.lengkap || undefined} data-salah={(!l.lengkap && l.salah) || undefined}>
             {i < langkah.length - 1 && (
-              <span aria-hidden="true" className="absolute left-[calc(50%+19px)] right-[calc(-50%+19px)] top-[13px]">
-                <span className="absolute inset-x-0 border-t-2 border-dashed border-slate-300" />
-                <span className="langkah-benang absolute inset-x-0 border-t-[3px] border-dashed border-amber-500 bg-white" data-lengkap={l.lengkap || undefined} />
+              <span aria-hidden="true" className="langkah-sambung">
+                <span />
+                <span className="langkah-benang" data-lengkap={l.lengkap || undefined} />
                 {l.lengkap && <IkonJarum className="langkah-jarum absolute text-slate-900" />}
               </span>
             )}
-            <a href={`#${l.id}`} className="group flex min-h-11 flex-col items-center gap-1 text-xs font-semibold">
-              <span className={`grid h-7 w-7 place-items-center rounded-md border tabular-nums transition-colors ${
-                l.lengkap ? 'border-slate-950 bg-slate-950 text-amber-400'
-                  : l.salah ? 'border-rose-700 bg-rose-50 text-rose-800'
-                  : 'border-slate-400 bg-white text-slate-700 group-hover:border-slate-900'}`}>
-                {l.lengkap ? <IkonCek className="tombol-cek" sx={{ fontSize: 18 }} /> : i + 1}
-              </span>
-              <span className={l.lengkap ? 'text-slate-950' : 'text-slate-600 group-hover:text-slate-950'}>{l.label}</span>
-              <span className="sr-only">{l.lengkap ? 'lengkap' : 'belum lengkap'}</span>
+            <a href={`#${l.id}`} aria-current={kini === l.id ? 'step' : undefined}>
+              <span className="langkah-kotak">{l.lengkap ? <IkonCek className="tombol-cek" /> : i + 1}</span>
+              <span>{l.label}</span>
+              <span className="sr-only">{l.lengkap ? 'lengkap' : l.id === 'bagian-logo' ? 'boleh dilewati' : 'belum lengkap'}</span>
             </a>
           </li>
         ))}
