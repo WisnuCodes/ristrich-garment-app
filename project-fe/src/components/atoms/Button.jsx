@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Children, useEffect, useState } from 'react';
 import { IkonCek } from './ikon';
 
 /** Tampilannya ada di kelas `.tombol` (index.css), yang juga bisa dipasang langsung di <Link>. */
@@ -12,10 +12,14 @@ export function Button({
   disabled = false,
   loading = false,
   berhasil = false,
+  maju,
   className = '',
   ...props
 }) {
   const Elemen = as || component || 'button';
+  // Tautan utama membawa kotak panah. Tulisannya disalin ke lapisan kedua supaya warnanya berganti tepat di garis lapisan itu.
+  const teks = Children.toArray(children);
+  const berpanah = (maju ?? (Elemen !== 'button' && ['primary', 'accent'].includes(variant))) && teks.every((t) => typeof t === 'string');
   const [tersimpan, setTersimpan] = useState(false);
 
   useEffect(() => {
@@ -30,7 +34,8 @@ export function Button({
       {...props}
       {...(Elemen === 'button' && { type, disabled: disabled || loading })}
       aria-busy={loading || undefined}
-      className={`tombol tombol-${variant} tombol-${size} ${className}`}
+      data-teks={berpanah ? teks.join('') : undefined}
+      className={`tombol tombol-${variant} tombol-${size} ${berpanah ? 'tombol-maju' : ''} ${className}`}
     >
       {/* Tulisan asli tetap mengisi tempat supaya lebar tombol tidak melompat. */}
       <span className={`tombol-isi ${loading || tersimpan ? 'invisible' : ''}`}>{children}</span>

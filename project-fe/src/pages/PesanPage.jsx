@@ -101,7 +101,7 @@ export default function PesanPage() {
           Nomor resi dan berkas desain disimpan di akun Anda. Daftar cukup dengan nama, email, dan nomor WhatsApp.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link to={`/login?redirect=${redirect}`} className="tombol tombol-accent tombol-lg">Masuk</Link>
+          <Button as={Link} to={`/login?redirect=${redirect}`} variant="accent" size="lg">Masuk</Button>
           <Link to={`/register?redirect=${redirect}`} className="tombol tombol-secondary tombol-lg">Buat akun</Link>
         </div>
         <h2 className="mt-12 font-display text-2xl font-bold tracking-tight">Yang perlu disiapkan</h2>

@@ -7,6 +7,7 @@ import PitaJumlah from '../molecules/PitaJumlah';
 import PratinjauBaju from '../molecules/PratinjauBaju';
 import Tenunan from '../molecules/Tenunan';
 import { BORDIR_POSISI, formatRupiah, getQtyDiscount, hitungEstimasi } from '../../constants/orderOptions';
+import Button from '../atoms/Button';
 
 const TANPA = [];
 const PILIHAN = 'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px] text-slate-900 transition-colors hover:bg-slate-100 has-[:checked]:bg-slate-200/70 has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-700';
@@ -123,7 +124,7 @@ export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gag
                       ? <p key={getQtyDiscount(jumlah)} className="nota-cap">Hemat {formatRupiah(hemat)}</p>
                       : <p className="text-[15px] text-slate-800">Potongan harga mulai 50 pcs.</p>}
                   </div>
-                  <Link to={pesanHref} className="tombol tombol-accent tombol-lg w-full whitespace-normal">Pesan dengan pilihan ini</Link>
+                  <Button as={Link} to={pesanHref} variant="accent" size="lg" className="w-full whitespace-normal">Pesan dengan pilihan ini</Button>
                   <p className="mt-4 text-sm leading-relaxed text-slate-800">Ini perkiraan. Harga final dikirim admin setelah desain dan ukuran dicek.</p>
                 </div>
               </div>

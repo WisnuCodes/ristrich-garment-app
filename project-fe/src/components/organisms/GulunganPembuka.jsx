@@ -3,6 +3,7 @@ import LabelJahit from '../molecules/LabelJahit';
 import Tenunan from '../molecules/Tenunan';
 import { useGulir } from '../../hooks/useGulir';
 import { useTerlihat } from '../../hooks/useTerlihat';
+import Button from '../atoms/Button';
 
 /**
  * Pembuka halaman Tentang Kami. Gulungan kain terbuka sampai tengah layar, lalu scroll membukanya terus menutupi foto
@@ -28,7 +29,7 @@ export default function GulunganPembuka({ kunjungan }) {
               CV Ristrich Garment adalah konveksi seragam di Cimahi. Lebih dari 35 orang memotong, membordir, menyablon, dan menjahit pesanan Anda.
             </p>
             <div className="hero-rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 [--i:5]">
-              <a href={kunjungan} target="_blank" rel="noopener noreferrer" className="tombol tombol-accent tombol-lg">Atur kunjungan</a>
+              <Button as="a" href={kunjungan} target="_blank" rel="noopener noreferrer" variant="accent" size="lg">Atur kunjungan</Button>
               <a href="#workshop" className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-amber-500 decoration-2 underline-offset-4 hover:decoration-white">Lihat isi workshop</a>
             </div>
           </div>

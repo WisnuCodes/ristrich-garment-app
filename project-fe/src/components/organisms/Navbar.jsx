@@ -7,6 +7,7 @@ import BilahBawah from './BilahBawah';
 import Lonceng from './Lonceng';
 import MenuAkun from './MenuAkun';
 import { useAuthStore } from '../../stores/authStore';
+import Button from '../atoms/Button';
 
 // Tiap halaman memasang navbar baru. Letak terakhir disimpan supaya jahitannya bergeser dari menu sebelumnya.
 let letak = { x: 0, w: 0 };
@@ -98,7 +99,7 @@ export function Navbar() {
                 <Link to="/register" className="tombol tombol-secondary tombol-lg">Daftar</Link>
               </>
             )}
-            <Link to={utama.path} className="tombol tombol-accent tombol-lg col-span-full hidden">{utama.label}</Link>
+            <Button as={Link} to={utama.path} variant="accent" size="lg" className="col-span-full hidden">{utama.label}</Button>
           </div>
         </div>
 
@@ -114,7 +115,7 @@ export function Navbar() {
               <Link to="/register" className="tombol tombol-secondary tombol-md !hidden xl:!inline-flex">Daftar</Link>
             </div>
           )}
-          <Link to={utama.path} className="atas-pesan tombol tombol-accent tombol-md">{utama.label}</Link>
+          <Button as={Link} to={utama.path} variant="accent" size="md" className="atas-pesan">{utama.label}</Button>
           <button type="button" aria-expanded={mobileOpen} aria-controls="site-menu"
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
             onClick={buka}

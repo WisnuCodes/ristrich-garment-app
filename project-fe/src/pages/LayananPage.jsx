@@ -14,6 +14,7 @@ import { LANGKAH, geserRel, kePeraga } from '../utils/keDepan';
 import { useGulir } from '../hooks/useGulir';
 import { useIngatGulir } from '../hooks/useIngatGulir';
 import { useProduk } from '../hooks/useProduk';
+import Button from '../components/atoms/Button';
 
 const JENIS = [
   { label: 'Kemeja', jenis: 'kemeja', test: (n) => /kemeja|pdh|pdl/i.test(n) },
@@ -166,7 +167,7 @@ export default function LayananPage() {
               <p className="mt-2 text-base leading-relaxed text-slate-800">
                 Coba kata lain, atau tulis kebutuhan Anda di formulir pemesanan. Model di luar daftar ini tetap bisa dikerjakan.
               </p>
-              <Link to="/pesan" className="tombol tombol-primary tombol-md mt-5">Buka formulir pemesanan</Link>
+              <Button as={Link} to="/pesan" variant="primary" size="md" className="mt-5">Buka formulir pemesanan</Button>
             </div>
           )}
         </div>}
@@ -183,7 +184,7 @@ export default function LayananPage() {
               Kirim foto contoh atau pola sendiri. Scotchlite, furing, saku tambahan, dan kancing berlogo bisa dipilih di formulir.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link to="/pesan" className="tombol tombol-primary tombol-lg">Isi formulir pemesanan</Link>
+              <Button as={Link} to="/pesan" variant="primary" size="lg">Isi formulir pemesanan</Button>
               <a href={waLink('Halo CV Ristrich Garment, saya ingin konsultasi model seragam custom')} target="_blank" rel="noopener noreferrer" className="tombol tombol-terang tombol-lg gap-2">
                 <IkonWhatsApp sx={{ fontSize: 20 }} aria-hidden="true" /> Tanya via WhatsApp
               </a>

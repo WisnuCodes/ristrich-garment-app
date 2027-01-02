@@ -14,6 +14,7 @@ import {
   BORDIR_POSISI, FABRIC_COLORS, HARGA_EMBLEM, SABLON_JENIS, SABLON_POSISI, formatRupiah, hitungEstimasi, tambahanProduk,
 } from '../../constants/orderOptions';
 import { waLink } from '../../constants/kontak';
+import Button from '../atoms/Button';
 
 const alih = (daftar, id) => (daftar.includes(id) ? daftar.filter((x) => x !== id) : [...daftar, id]);
 const tambah = (harga) => (harga > 0 ? `+${formatRupiah(harga)}` : 'Tanpa biaya');
@@ -102,7 +103,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
               <span className="block text-sm tabular-nums text-slate-300 lg:text-base">per pcs, untuk {minimal} pcs</span>
             </p>
           )}
-          <Link to={pesanHref} className="tombol tombol-accent tombol-lg shrink-0">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Link>
+          <Button as={Link} to={pesanHref} variant="accent" size="lg" className="shrink-0">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Button>
         </div>
       </div>
 

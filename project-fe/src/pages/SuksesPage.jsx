@@ -10,6 +10,7 @@ import MainLayout from '../components/templates/MainLayout';
 import { useTerlihat } from '../hooks/useTerlihat';
 import { useTracking } from '../hooks/useTracking';
 import { PENDING_ORDER, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
+import Button from '../components/atoms/Button';
 
 /** Langkah sesudah pesanan masuk. Potongan baju di langkah terakhir terjahit begitu bagiannya masuk layar. */
 function SetelahIni({ jenis, warna, hari }) {
@@ -118,7 +119,7 @@ function Receipt({ resi }) {
           )}
           <div className="mt-7 flex flex-wrap gap-3">
             {error && <button type="button" className="tombol tombol-primary tombol-lg" onClick={() => trackOrder(resi)}>Coba lagi</button>}
-            {resi && <Link to={`/lacak?resi=${encodeURIComponent(resi)}`} className="tombol tombol-accent tombol-lg">Lacak pesanan</Link>}
+            {resi && <Button as={Link} to={`/lacak?resi=${encodeURIComponent(resi)}`} variant="accent" size="lg">Lacak pesanan</Button>}
             <Link to="/riwayat" className="tombol tombol-secondary tombol-lg">Pesanan Saya</Link>
           </div>
         </div>

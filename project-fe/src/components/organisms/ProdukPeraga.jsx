@@ -8,6 +8,7 @@ import { gayaKain } from '../molecules/AdeganLacak';
 import Busana, { WARNA_JENIS } from '../molecules/Busana';
 import Tenunan, { anyamanKain } from '../molecules/Tenunan';
 import { FABRIC_COLORS, WARNA_POPULER, formatRupiah } from '../../constants/orderOptions';
+import Button from '../atoms/Button';
 
 /** Satu produk yang bahan dan warnanya bisa dicoba. Harga, gambar, dan tautan pesannya mengikuti pilihan itu. */
 export default function ProdukPeraga({ item }) {
@@ -85,7 +86,7 @@ export default function ProdukPeraga({ item }) {
         )}
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <Link to={pesanHref} className="tombol tombol-primary tombol-lg">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Link>
+          <Button as={Link} to={pesanHref} variant="primary" size="lg">Pesan {item.nama_layanan.split(' ')[0].toLowerCase()}</Button>
           <TautanProduk item={item} bahan={bahan} warna={warna} className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4">Rincian harga</TautanProduk>
         </div>
       </div>

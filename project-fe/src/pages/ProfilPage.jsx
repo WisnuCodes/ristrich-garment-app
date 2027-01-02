@@ -7,6 +7,7 @@ import GulunganPembuka from '../components/organisms/GulunganPembuka';
 import KapasitasBulanan from '../components/organisms/KapasitasBulanan';
 import PeriksaMutu from '../components/organisms/PeriksaMutu';
 import { ALAMAT_WORKSHOP, EMAIL, WA_NOMOR, waLink } from '../constants/kontak';
+import Button from '../components/atoms/Button';
 
 const JUDUL = 'kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]';
 const WADAH = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
@@ -54,7 +55,7 @@ export default function ProfilPage() {
               ))}
             </ul>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href={KUNJUNGAN} target="_blank" rel="noopener noreferrer" className="tombol tombol-primary tombol-lg">Atur kunjungan</a>
+              <Button as="a" href={KUNJUNGAN} target="_blank" rel="noopener noreferrer" variant="primary" size="lg">Atur kunjungan</Button>
               <Link to="/pesan" className="inline-flex min-h-11 items-center text-base font-semibold underline decoration-2 underline-offset-4 hover:decoration-white">Langsung pesan</Link>
             </div>
           </div>
