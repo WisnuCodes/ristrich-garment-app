@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Notifications\KabarPesanan;
+use App\Services\Midtrans;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -95,6 +97,11 @@ class Pemesanan extends Model
         return $this->hasMany(KlaimGaransi::class)->latest('id');
     }
 
+    public function pembayaran(): HasMany
+    {
+        return $this->hasMany(Pembayaran::class)->latest('id');
+    }
+
     public function ulasan(): HasOne
     {
         return $this->hasOne(Ulasan::class);
@@ -171,6 +178,44 @@ class Pemesanan extends Model
     }
 
     /**
+     * Yang boleh dibayar online sekarang, jenis ke nominalnya. Pelanggan memilih DP atau langsung
+     * lunas begitu pesanan punya harga, tanpa menunggu admin. Kosong kalau tidak ada yang perlu dibayar.
+     *
+     * @return array<string, int>
+     */
+    public function tagihanOnline(): array
+    {
+        $tagihan = $this->tagihan();
+        if (!Midtrans::aktif() || !$tagihan || $tagihan['sisa'] < 1 || $this->status_pemesanan === 'Dibatalkan') {
+            return [];
+        }
+        $dp = $this->dp_tanggal || $this->status_pemesanan === 'Selesai' ? [] : ['dp' => $tagihan['dp_nominal']];
+
+        return $dp + ['lunas' => $tagihan['sisa']];
+    }
+
+    /**
+     * @return Collection<int, Pembayaran>
+     */
+    public function pembayaranMenunggu(): Collection
+    {
+        return $this->pembayaran()->where('status', Pembayaran::MENUNGGU)->get();
+    }
+
+    /**
+     * Tutup halaman bayar yang hampir habis waktunya atau tidak cocok lagi dengan tagihan,
+     * misalnya setelah admin mengubah harga, mencatat uang tunai, atau membatalkan pesanan.
+     * Dengan `$jenis`, halaman bayar untuk pilihan lain ikut ditutup.
+     */
+    public function tutupPembayaranLama(?string $jenis = null): void
+    {
+        $tagihan = $this->tagihanOnline();
+        $this->pembayaranMenunggu()
+            ->reject(fn (Pembayaran $b) => ($tagihan[$b->jenis] ?? null) === $b->nominal && in_array($jenis, [null, $b->jenis], true) && $b->kedaluwarsa_at > now()->addMinutes(10))
+            ->each->tutup();
+    }
+
+    /**
      * Dokumen yang sudah bisa diunduh beserta nomornya. Nomornya mengikuti
      * kode pesanan, jadi tetap sama setiap kali diunduh.
      *
@@ -193,7 +238,9 @@ class Pemesanan extends Model
     public function alasanTidakBisaDihapus(): ?string
     {
         return match (true) {
-            $this->dp_tanggal || $this->lunas_tanggal => 'Sudah ada pembayaran yang tercatat.',
+            $this->dp_tanggal || $this->lunas_tanggal
+                || $this->pembayaran->whereIn('status', [Pembayaran::BERHASIL, Pembayaran::DIKEMBALIKAN])->isNotEmpty() => 'Sudah ada pembayaran yang tercatat.',
+            $this->pembayaran->contains(fn ($b) => $b->status === Pembayaran::MENUNGGU && $b->kedaluwarsa_at?->isFuture()) => 'Halaman bayar onlinenya masih aktif. Tunggu sampai kedaluwarsa, paling lama 24 jam.',
             $this->status_pemesanan === 'Selesai' => 'Pesanan selesai disimpan sebagai catatan usaha.',
             !in_array($this->status_pemesanan, [self::PENDING, 'Dibatalkan'], true) => 'Batalkan pesanan ini dulu.',
             default => null,
@@ -209,11 +256,12 @@ class Pemesanan extends Model
     }
 
     /**
-     * Setelah harga final ditetapkan, perubahan rincian harus lewat admin.
+     * Setelah admin mengganti harga hitungan otomatis, perubahan rincian harus lewat admin.
      */
     public function bisaDiubahPelanggan(): bool
     {
-        return $this->bisaDibatalkanPelanggan() && !$this->harga_final;
+        return $this->bisaDibatalkanPelanggan()
+            && (!$this->harga_final || $this->harga_final === (int) $this->estimasi_total);
     }
 
     /**

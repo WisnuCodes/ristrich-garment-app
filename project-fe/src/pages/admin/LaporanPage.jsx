@@ -63,7 +63,7 @@ export default function LaporanPage() {
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h1 className="text-2xl font-bold tracking-tight">Laporan penjualan</h1>
-          <p className="mt-1 text-base text-slate-700">Dihitung dari harga final. Pesanan yang batal atau belum diberi harga final tidak ikut.</p>
+          <p className="mt-1 text-base text-slate-700">Dihitung dari harga final. Pesanan yang batal, belum punya harga, atau belum dikonfirmasi dan belum dibayar tidak ikut.</p>
         </div>
         {data && (
           <div className="flex flex-wrap items-center gap-2">

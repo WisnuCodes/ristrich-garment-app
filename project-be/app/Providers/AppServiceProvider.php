@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Events\KabarPribadi;
 use App\Models\KlaimGaransi;
+use App\Models\Pembayaran;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
 use App\Models\User;
@@ -36,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        foreach ([Pemesanan::class, StokBahan::class, KlaimGaransi::class] as $model) {
+        foreach ([Pemesanan::class, Pembayaran::class, StokBahan::class, KlaimGaransi::class] as $model) {
             $model::saved(fn () => User::segarkanAdmin());
             $model::deleted(fn () => User::segarkanAdmin());
         }

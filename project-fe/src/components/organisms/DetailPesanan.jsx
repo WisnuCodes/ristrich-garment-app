@@ -6,6 +6,7 @@ import { IkonTutup } from '../atoms/ikon';
 import Button from '../atoms/Button';
 import BajuPesanan from '../molecules/BajuPesanan';
 import BentangPesanan from '../molecules/BentangPesanan';
+import BayarOnline from '../molecules/BayarOnline';
 import BenangTahap from '../molecules/BenangTahap';
 import BagianDetail, { DaftarRincian } from '../molecules/BagianDetail';
 import DokumenPesanan from '../molecules/DokumenPesanan';
@@ -20,18 +21,18 @@ import { cekResiLink, formatTanggal, getStatusTheme, keteranganPengiriman, keter
 const TANGGAL = { day: 'numeric', month: 'long', year: 'numeric' };
 const TAUTAN = 'font-semibold text-slate-900 underline decoration-slate-400 underline-offset-4 hover:decoration-slate-900';
 
-function Tagihan({ order, onTanya }) {
+function Tagihan({ order, onSaved, onTanya }) {
   const { harga_final, dp_nominal, dp_tanggal, lunas_tanggal, sisa } = order.tagihan;
-  const keteranganBayar = order.status_pemesanan === 'Selesai'
-    ? 'Pakaian sudah selesai, jadi sisa tagihan sudah bisa dilunasi.'
-    : dp_tanggal ? 'Pelunasan dibayar setelah pakaian lolos QC dan siap dikirim.' : 'DP dibayar saat pesanan disepakati.';
+  const keteranganBayar = dp_tanggal
+    ? 'Sisanya paling lambat dilunasi sebelum pakaian dikirim atau diambil.'
+    : 'Ongkos kirim belum termasuk dan dikabari admin.';
   const bayar = lunas_tanggal && !dp_tanggal
     ? [['Pelunasan', harga_final, lunas_tanggal]]
     : [['DP 50%', dp_nominal, dp_tanggal], ['Pelunasan', harga_final - dp_nominal, lunas_tanggal]];
   return (
     <BagianDetail judul="Tagihan">
       <p className="font-display text-3xl font-bold tracking-tight text-slate-950 tabular-nums">{formatRupiah(lunas_tanggal ? harga_final : sisa)}</p>
-      <p className="mt-1 text-slate-600 tabular-nums">{lunas_tanggal ? 'Lunas, tidak ada sisa tagihan.' : `Sisa tagihan dari harga final ${formatRupiah(harga_final)}`}</p>
+      <p className="mt-1 text-slate-600 tabular-nums">{lunas_tanggal ? 'Lunas, tidak ada sisa tagihan.' : `Sisa tagihan dari total ${formatRupiah(harga_final)}`}</p>
       <ol className="mt-4 grid gap-1" style={{ gridTemplateColumns: `repeat(${bayar.length}, minmax(0, 1fr))` }}>
         {bayar.map(([nama, nominal, tanggal], i) => (
           <li key={nama} data-sudah={tanggal || undefined} className="bayar min-w-0" style={{ '--i': i }}>
@@ -41,6 +42,7 @@ function Tagihan({ order, onTanya }) {
           </li>
         ))}
       </ol>
+      <BayarOnline order={order} onSaved={onSaved} />
       {!lunas_tanggal && order.status_pemesanan !== 'Dibatalkan' && (
         <p className="mt-4 text-slate-600">
           {keteranganBayar}{' '}
@@ -62,7 +64,7 @@ function PerkiraanBiaya({ order }) {
           ['Total', formatRupiah(order.estimasi_total)],
         ]}
       />
-      <p className="mt-2 text-slate-600">Harga final ditetapkan admin. DP dibayar saat pesanan disepakati, sisanya setelah pakaian lolos QC dan siap dikirim.</p>
+      <p className="mt-2 text-slate-600">Pesanan ini memakai pilihan di luar daftar harga, jadi totalnya ditetapkan admin. Setelah itu Anda bisa membayar DP atau langsung lunas di sini.</p>
     </BagianDetail>
   );
 }
@@ -158,7 +160,7 @@ export default function DetailPesanan({ order, onClose, onSaved, onTanya }) {
         <div tabIndex={0} role="group" aria-label="Isi detail pesanan" className="pesanan-isi">
           {order.bisa_batal && kelola}
           {order.tagihan
-            ? <Tagihan order={order} onTanya={onTanya} />
+            ? <Tagihan order={order} onSaved={onSaved} onTanya={onTanya} />
             : order.estimasi_total > 0 && !batal && <PerkiraanBiaya order={order} />}
           <BagianDetail judul="Pakaian"><RincianPakaian order={order} /></BagianDetail>
           {order.file_desain && <Desain order={order} />}

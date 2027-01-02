@@ -7,6 +7,7 @@ use App\Http\Requests\Pesanan\UpdatePembayaranRequest;
 use App\Http\Requests\Pesanan\UpdatePengirimanRequest;
 use App\Http\Requests\Pesanan\UpdateStatusPesananRequest;
 use App\Http\Resources\PesananResource;
+use App\Models\Pembayaran;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
 use App\Notifications\KabarPesanan;
@@ -33,7 +34,7 @@ class PesananMasukController extends Controller
             'sampai' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:dari'],
         ], ['sampai.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.', '*' => 'Tanggal tidak valid.']);
 
-        $query = Pemesanan::with(['user', 'layanan'])->latest();
+        $query = Pemesanan::with(['user', 'layanan', 'pembayaran'])->latest();
 
         // Admin memilih hari kalender Jakarta, sedangkan created_at tersimpan dalam zona waktu aplikasi.
         $batas = fn (string $hari) => Carbon::parse($hari, 'Asia/Jakarta')->startOfDay()->setTimezone(config('app.timezone'));
@@ -91,7 +92,7 @@ class PesananMasukController extends Controller
      */
     public function show(int $id): JsonResponse
     {
-        $pesanan = Pemesanan::with('user')->find($id);
+        $pesanan = Pemesanan::with(['user', 'pembayaran'])->find($id);
 
         if (!$pesanan) {
             return $this->errorResponse('Pesanan tidak ditemukan.', 404);
@@ -164,6 +165,9 @@ class PesananMasukController extends Controller
         if ($kabar) {
             $pesanan->kabari($kabar);
         }
+        if ($newStatus === 'Dibatalkan') {
+            defer(fn () => rescue(fn () => $pesanan->tutupPembayaranLama()));
+        }
 
         return $this->successResponse(
             new PesananResource($pesanan),
@@ -180,12 +184,17 @@ class PesananMasukController extends Controller
 
         return DB::transaction(function () use ($data, $id) {
             $pesanan = $this->pesananAktif($id);
+            if ($pesanan->lunas_tanggal && (int) $data['harga_final'] !== $pesanan->harga_final
+                && $pesanan->pembayaran()->where('status', Pembayaran::BERHASIL)->where('jenis', 'lunas')->exists()) {
+                return $this->errorResponse('Pesanan ini sudah dilunasi online, jadi harganya tidak bisa diubah. Selesaikan selisihnya dengan pelanggan lewat chat.', 422);
+            }
             $dp = $data['dp_tanggal'] ? ($pesanan->dp_nominal ?? Pemesanan::dp((int) $data['harga_final'])) : null;
             if ($dp > $data['harga_final']) {
                 return $this->errorResponse('Harga final lebih kecil dari DP yang sudah diterima.', 422);
             }
 
             $pesanan->fill([...$data, 'dp_nominal' => $dp])->saveOrFail();
+            defer(fn () => rescue(fn () => $pesanan->tutupPembayaranLama()));
 
             return $this->successResponse(new PesananResource($pesanan), 'Pembayaran tersimpan.');
         });

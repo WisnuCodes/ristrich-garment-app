@@ -73,7 +73,7 @@ export default function KartuPesanan({ order, onBuka }) {
         </dl>
 
         <div className="mt-6 flex flex-wrap gap-2">
-          <Button onClick={onBuka}>{order.bisa_ulas && !order.ulasan ? 'Detail dan ulasan' : 'Buka detail'}<span className="sr-only"> {order.kode_resi}</span></Button>
+          <Button onClick={onBuka}>{order.bayar_online ? 'Detail dan pembayaran' : order.bisa_ulas && !order.ulasan ? 'Detail dan ulasan' : 'Buka detail'}<span className="sr-only"> {order.kode_resi}</span></Button>
           <Button variant="secondary" component={Link} to={`/lacak?resi=${encodeURIComponent(order.kode_resi)}`}>Lacak resi<span className="sr-only"> {order.kode_resi}</span></Button>
           {berakhir && <Button variant="secondary" component={Link} to={`/pesan?ulang=${order.id}`}>Pesan lagi<span className="sr-only"> seperti {order.kode_resi}</span></Button>}
         </div>

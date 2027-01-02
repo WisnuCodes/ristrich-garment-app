@@ -125,7 +125,7 @@ export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gag
                       : <p className="text-[15px] text-slate-800">Potongan harga mulai 50 pcs.</p>}
                   </div>
                   <Button as={Link} to={pesanHref} variant="accent" size="lg" className="w-full whitespace-normal">Pesan dengan pilihan ini</Button>
-                  <p className="mt-4 text-sm leading-relaxed text-slate-800">Ini perkiraan. Harga final dikirim admin setelah desain dan ukuran dicek.</p>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-800">Belum termasuk ongkos kirim. Bisa dibayar DP 50% atau langsung lunas setelah memesan.</p>
                 </div>
               </div>
               <p aria-live="polite" className="sr-only">{`Harga per pcs ${formatRupiah(estimasi.hargaSatuan)}, total ${formatRupiah(estimasi.total)}`}</p>

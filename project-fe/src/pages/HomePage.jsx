@@ -32,7 +32,7 @@ const FAQ_LIST = [
   },
   {
     q: "Bagaimana sistem pembayaran dan apakah mendukung faktur pajak instansi?",
-    a: "Kami menerapkan sistem pembayaran bertahap: DP 50% saat kesepakatan PO/SPK dan sisa pelunasan 50% saat seluruh pakaian lolos uji Quality Control dan siap dikirim. CV Ristrich Garment berbadan hukum resmi dengan NIB dan NPWP aktif sehingga dapat menerbitkan Faktur Pajak PPN/PPh, SPK formal, serta kuitansi resmi pengadaan pemerintah atau BUMN.",
+    a: "Kami menerapkan sistem pembayaran bertahap: DP 50% saat memesan atau saat kesepakatan PO/SPK, dan sisa pelunasan 50% saat seluruh pakaian lolos uji Quality Control dan siap dikirim. CV Ristrich Garment berbadan hukum resmi dengan NIB dan NPWP aktif sehingga dapat menerbitkan Faktur Pajak PPN/PPh, SPK formal, serta kuitansi resmi pengadaan pemerintah atau BUMN.",
   },
   {
     q: "Bagaimana cara melacak perkembangan pengerjaan seragam saya?",
@@ -127,7 +127,7 @@ export default function HomePage() {
           <div className="penutup-teks self-center py-16 lg:py-24">
             <h2 id="cta-title" className={JUDUL}><Kata>Kirim desainnya, kami hitung harganya</Kata></h2>
             <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">
-              Isi formulir dan unggah logo atau gambarnya. Nomor resi langsung terbit, harga final menyusul dari admin.
+              Isi formulir dan unggah logo atau gambarnya. Harganya langsung terhitung, dan bisa dibayar DP 50% atau lunas.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button as={Link} to={pesan} variant="primary" size="lg">Mulai pesan</Button>

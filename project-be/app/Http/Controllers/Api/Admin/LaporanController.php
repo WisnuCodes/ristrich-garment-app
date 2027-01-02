@@ -14,7 +14,8 @@ class LaporanController extends Controller
 
     /**
      * Penjualan per bulan dalam satu tahun. Omzet dicatat di bulan pesanan masuk, uang masuk
-     * di tanggal DP dan pelunasannya. Pesanan batal dan yang belum punya harga final tidak dihitung.
+     * di tanggal DP dan pelunasannya. Yang tidak dihitung: pesanan batal, yang belum punya harga,
+     * dan yang belum dikonfirmasi admin selama belum dibayar.
      */
     public function index(Request $request): JsonResponse
     {
@@ -30,6 +31,7 @@ class LaporanController extends Controller
         $tahunAwal = $sekarang->year;
 
         $pesanan = Pemesanan::whereNotNull('harga_final')->where('status_pemesanan', '!=', 'Dibatalkan')
+            ->where(fn ($q) => $q->where('status_pemesanan', '!=', Pemesanan::PENDING)->orWhereNotNull('dp_tanggal')->orWhereNotNull('lunas_tanggal'))
             ->select('id', 'kategori_pakaian', 'total_pcs', 'harga_final', 'dp_nominal', 'dp_tanggal', 'lunas_tanggal', 'created_at')
             ->lazyById();
 

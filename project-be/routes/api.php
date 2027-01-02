@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\GaransiController;
 use App\Http\Controllers\Api\KabarController;
 use App\Http\Controllers\Api\StokBahanController;
 use App\Http\Controllers\Api\LayananController;
+use App\Http\Controllers\Api\PembayaranController;
 use App\Http\Controllers\Api\PemesananController;
 use App\Http\Controllers\Api\PortofolioController;
 use App\Http\Controllers\Api\TrackingController;
@@ -50,6 +51,8 @@ Route::middleware('throttle:120,1')->group(function () {
     // Pelacakan Resi Publik (Limit 60 req/menit untuk mencegah scraper resi otomatis)
     Route::get('/tracking/{kode_resi}', [TrackingController::class, 'track'])->middleware('throttle:60,1');
 });
+
+Route::post('/midtrans/notifikasi', [PembayaranController::class, 'notifikasi'])->middleware('throttle:120,1,midtrans');
 
 // ========================================================
 // 2. RUTE TEROTENTIKASI (SEMUA ROLE)
@@ -95,6 +98,8 @@ Route::middleware(['auth:sanctum', 'role:pelanggan', 'throttle:60,1'])->prefix('
     Route::get('/{id}', [PemesananController::class, 'show']);
     Route::post('/{id}', [PemesananController::class, 'update'])->whereNumber('id');
     Route::post('/{id}/batal', [PemesananController::class, 'batal'])->whereNumber('id');
+    Route::post('/{id}/bayar', [PembayaranController::class, 'store'])->whereNumber('id');
+    Route::post('/{id}/bayar/cek', [PembayaranController::class, 'cek'])->whereNumber('id');
     Route::get('/{id}/desain', [PemesananController::class, 'desain']);
     Route::get('/{id}/dokumen/{jenis}', [PemesananController::class, 'dokumen']);
     Route::post('/{id}/garansi', [GaransiController::class, 'store'])->whereNumber('id');

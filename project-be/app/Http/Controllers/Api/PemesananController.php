@@ -8,6 +8,7 @@ use App\Http\Resources\PesananResource;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
 use App\Models\User;
+use App\Services\HargaPesanan;
 use App\Traits\ApiResponseTrait;
 use App\Traits\DokumenPesananTrait;
 use App\Traits\FileUploadTrait;
@@ -29,7 +30,7 @@ class PemesananController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $query = $user->pemesanan()->with(['layanan', 'klaimGaransi', 'ulasan'])->latest();
+        $query = $user->pemesanan()->with(['layanan', 'klaimGaransi', 'ulasan', 'pembayaran'])->latest();
 
         if ($request->filled('status')) {
             $query->where('status_pemesanan', $request->status);
@@ -101,6 +102,7 @@ class PemesananController extends Controller
                 DB::afterCommit(fn () => $lama[0] && Storage::disk($lama[0])->delete($lama[1]));
             }
             $pesanan->update($data);
+            defer(fn () => rescue(fn () => $pesanan->tutupPembayaranLama()));
 
             $this->kabarkan($pesanan, 'diubah pelanggan', 'mengubah rincian pesanan menjadi ' . "{$pesanan->total_pcs} pcs {$pesanan->kategori_pakaian}.");
 
@@ -129,6 +131,7 @@ class PemesananController extends Controller
             $pesanan->fill([
                 'status_pemesanan' => 'Dibatalkan', 'alasan_batal' => $alasan, 'dibatalkan_oleh' => 'pelanggan',
             ])->saveOrFail();
+            defer(fn () => rescue(fn () => $pesanan->tutupPembayaranLama()));
 
             $this->kabarkan($pesanan, 'dibatalkan pelanggan', "membatalkan pesanan. Alasan: {$alasan}");
 
@@ -143,16 +146,18 @@ class PemesananController extends Controller
     {
         $sizes = $request->quantities();
         $total = array_sum($sizes);
+        $satuan = HargaPesanan::satuan($request->kategori_pakaian, $request->jenis_bahan, $request->input('detail_produksi'), $total);
+        // Di luar daftar tarif, angka dari formulir hanya perkiraan dan harganya ditetapkan admin.
+        $perkiraan = $satuan ?? ($request->filled('estimasi_harga_satuan') ? (int) $request->input('estimasi_harga_satuan') : null);
 
         return [
             ...$request->safe()->only(['kategori_pakaian', 'jenis_bahan', 'warna_kain', 'metode_pengiriman']),
             'rincian_ukuran'   => $sizes,
             'detail_produksi'  => $request->input('detail_produksi'),
             'total_pcs'        => $total,
-            'estimasi_harga_satuan' => $request->input('estimasi_harga_satuan'),
-            'estimasi_total'   => $request->filled('estimasi_harga_satuan')
-                ? (int) $request->input('estimasi_harga_satuan') * $total
-                : null,
+            'estimasi_harga_satuan' => $perkiraan,
+            'estimasi_total'   => $perkiraan === null ? null : $perkiraan * $total,
+            'harga_final'      => $satuan === null ? null : $satuan * $total,
             'catatan_pesanan'  => $request->catatan_pesanan,
             // Kosong saat diambil di workshop, supaya alamat lama tidak tertinggal.
             'nama_penerima'     => $request->safe()['nama_penerima'] ?? null,

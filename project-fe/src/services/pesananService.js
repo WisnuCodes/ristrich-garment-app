@@ -31,6 +31,16 @@ export const pesananService = {
     return await api.post(`/pemesanan/${id}/batal`, { alasan });
   },
 
+  // Pelanggan: minta alamat halaman bayar. `jenis` adalah 'dp' atau 'lunas'.
+  async bayarPesanan(id, jenis) {
+    return await api.post(`/pemesanan/${id}/bayar`, { jenis });
+  },
+
+  // Pelanggan: cocokkan status dengan Midtrans
+  async cekPembayaran(id) {
+    return await api.post(`/pemesanan/${id}/bayar/cek`);
+  },
+
   // Pelanggan: ambil riwayat pesanan sendiri
   async getRiwayat(params = {}) {
     return await api.get('/pemesanan', { params });

@@ -12,7 +12,7 @@ import Busana from '../molecules/Busana';
 import { formatRupiah } from '../../constants/orderOptions';
 import { pesananService } from '../../services/pesananService';
 import { beriTahu } from '../../stores/kabarStore';
-import { formatTanggal } from '../../utils/formatters';
+import { formatDateIndo, formatTanggal } from '../../utils/formatters';
 
 const EKSPEDISI = ['JNE', 'J&T Express', 'SiCepat', 'AnterAja', 'Ninja Xpress', 'Lion Parcel', 'TIKI', 'POS Indonesia', 'Kurir workshop', 'Ekspedisi lain'];
 
@@ -122,6 +122,29 @@ function Rangka({ judul, order, open, onClose, onSubmit, saving, tersimpan, gala
   );
 }
 
+const STATUS_ONLINE = { menunggu: 'Menunggu', berhasil: 'Berhasil', gagal: 'Tidak dibayar', dikembalikan: 'Dikembalikan' };
+
+function RiwayatOnline({ pembayaran }) {
+  return (
+    <section aria-labelledby="bayar-online">
+      <h3 id="bayar-online" className="text-sm font-bold text-slate-900">Pembayaran online</h3>
+      <ul className="mt-2 divide-y divide-slate-200 border-y border-slate-200 text-sm text-slate-700">
+        {pembayaran.map((b) => (
+          <li key={b.id} className="py-2.5">
+            <p className="flex flex-wrap justify-between gap-x-4 font-semibold text-slate-950">
+              <span>{b.jenis === 'dp' ? 'DP' : 'Pelunasan'} <span className="font-mono">{formatRupiah(b.nominal)}</span></span>
+              <span>{STATUS_ONLINE[b.status]}</span>
+            </p>
+            <p>{[b.metode, b.dibayar_at && formatDateIndo(b.dibayar_at)].filter(Boolean).join(', ') || 'Belum memilih cara bayar'}</p>
+            <p className="break-all font-mono text-[13px] text-slate-600">{b.order_id}</p>
+            {b.catatan && <p className="mt-1 font-semibold text-rose-800">{b.catatan} Cocokkan dengan dashboard Midtrans.</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function PembayaranDialog({ order, open, onClose, onSaved }) {
   const sudahLunas = Boolean(order.tagihan?.lunas_tanggal);
   const [adaDp, setAdaDp] = useState(Boolean(order.tagihan?.dp_tanggal));
@@ -189,6 +212,7 @@ export function PembayaranDialog({ order, open, onClose, onSaved }) {
           <Field label="Tanggal pelunasan masuk" type="date" min={form.dp_tanggal || undefined} max={hariIni()} required {...field('lunas_tanggal')} />
         </Langkah>
       </div>
+      {order.pembayaran?.length > 0 && <RiwayatOnline pembayaran={order.pembayaran} />}
     </Rangka>
   );
 }
