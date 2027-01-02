@@ -53,11 +53,16 @@ class Midtrans
     /**
      * Status asli transaksi. Null selama pelanggan belum memilih cara bayar.
      */
-    public static function status(string $orderId): ?array
+    public static function status(Pembayaran $bayar): ?array
     {
-        $jawaban = self::http()->get(self::alamat('api') . "/v2/{$orderId}/status");
+        $jawaban = self::http()->get(self::alamat('api') . "/v2/{$bayar->order_id}/status");
         if ($jawaban->status() === 404 || $jawaban->json('status_code') === '404') {
-            return null;
+            // Sebagian cara bayar, misalnya DANA, hanya dikenal lewat token halaman bayarnya.
+            $jawaban = self::http()->get(self::alamatHalaman($bayar) . '/status');
+            // 201 belum dibayar, 404 token tidak dikenal, 407 kedaluwarsa, 408 dibatalkan.
+            if (in_array($jawaban->status(), [201, 404, 407, 408], true)) {
+                return null;
+            }
         }
         if (!$jawaban->throw()->json('transaction_status')) {
             throw new \RuntimeException('Jawaban status Midtrans tidak dikenali.');
@@ -67,11 +72,17 @@ class Midtrans
     }
 
     /**
-     * Transaksi yang belum punya cara bayar tidak bisa dibatalkan, jadi jawaban gagal diabaikan.
+     * Batalkan transaksi dan tutup halaman bayarnya. Yang belum punya cara bayar hanya punya halaman, jadi jawaban gagal diabaikan.
      */
-    public static function batalkan(string $orderId): void
+    public static function batalkan(Pembayaran $bayar): void
     {
-        self::http()->post(self::alamat('api') . "/v2/{$orderId}/cancel");
+        self::http()->post(self::alamat('api') . "/v2/{$bayar->order_id}/cancel");
+        self::http()->post(self::alamatHalaman($bayar) . '/cancel');
+    }
+
+    private static function alamatHalaman(Pembayaran $bayar): string
+    {
+        return self::alamat('app') . '/snap/v1/transactions/' . basename((string) parse_url((string) $bayar->tautan, PHP_URL_PATH));
     }
 
     private static function http(): PendingRequest

@@ -26,6 +26,9 @@ class PembayaranMidtransTest extends TestCase
 
     private bool $mati = false;
 
+    /** Seperti DANA: API status biasa bilang transaksinya tidak ada. */
+    private bool $hanyaToken = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -45,6 +48,7 @@ class PembayaranMidtransTest extends TestCase
 
             return match (true) {
                 str_ends_with($request->url(), '/snap/v1/transactions') => Http::response(['token' => 't', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap/' . $request['transaction_details']['order_id']], 201),
+                $this->hanyaToken && str_contains($request->url(), '/v2/') => Http::response(['status_code' => '404']),
                 str_ends_with($request->url(), '/status') => $this->asli ? Http::response($this->asli) : Http::response(['status_code' => '404'], 404),
                 default => Http::response(['status_code' => '200']),
             };
@@ -98,6 +102,25 @@ class PembayaranMidtransTest extends TestCase
         $this->midtransBilang('capture', ['fraud_status' => 'accept', 'payment_type' => 'credit_card']);
         $this->postJson("/api/pemesanan/{$this->pesanan->id}/bayar/cek")->assertOk()
             ->assertJsonPath('data.pesanan.tagihan.status', 'Lunas')->assertJsonPath('data.pesanan.tagihan.sisa', 0);
+    }
+
+    public function test_a_payment_known_only_by_its_page_token_is_recorded(): void
+    {
+        $this->hanyaToken = true;
+        $this->bayar('lunas');
+        $bayar = $this->midtransBilang('settlement', ['payment_type' => 'dana']);
+        $this->postJson("/api/pemesanan/{$this->pesanan->id}/bayar/cek")->assertOk()
+            ->assertJsonPath('data.pesanan.tagihan.status', 'Lunas')->assertJsonPath('data.pesanan.pembayaran.0.metode', 'DANA');
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), "/snap/v1/transactions/{$bayar->order_id}/status"));
+    }
+
+    public function test_closing_a_payment_also_closes_its_page(): void
+    {
+        $this->bayar();
+        $bayar = Pembayaran::first();
+        $bayar->tutup();
+        $this->assertSame('gagal', $bayar->status);
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), "/snap/v1/transactions/{$bayar->order_id}/cancel"));
     }
 
     public function test_the_webhook_body_is_never_trusted(): void

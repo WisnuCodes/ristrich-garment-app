@@ -40,7 +40,7 @@ class Pembayaran extends Model
      */
     public function sinkron(): void
     {
-        $asli = Midtrans::status($this->order_id);
+        $asli = Midtrans::status($this);
         $baru = $asli ? self::terjemahkan($asli) : ($this->kedaluwarsa_at?->isPast() ? self::GAGAL : self::MENUNGGU);
 
         if ($asli && ($asli['order_id'] !== $this->order_id || (int) round((float) $asli['gross_amount']) !== $this->nominal)) {
@@ -76,7 +76,7 @@ class Pembayaran extends Model
     {
         $this->sinkron();
         if ($this->status === self::MENUNGGU) {
-            Midtrans::batalkan($this->order_id);
+            Midtrans::batalkan($this);
             $this->update(['status' => self::GAGAL]);
         }
     }
@@ -115,6 +115,7 @@ class Pembayaran extends Model
             'bank_transfer' => 'Virtual account ' . strtoupper((string) $bank),
             'echannel'      => 'Virtual account MANDIRI',
             'gopay'         => 'GoPay',
+            'dana'          => 'DANA',
             'shopeepay'     => 'ShopeePay',
             'credit_card'   => 'Kartu',
             'cstore'        => ucfirst($asli['store'] ?? 'Minimarket'),
