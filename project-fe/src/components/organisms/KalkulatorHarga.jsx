@@ -73,7 +73,7 @@ export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gag
                       <legend className="mb-2 text-base font-bold">Bahan</legend>
                       {(produk.bahan || []).map(({ nama, selisih }) => (
                         <label key={nama} className={PILIHAN}>
-                          <input type="radio" name="calc-bahan" value={nama} checked={bahanDipilih === nama} onChange={() => setBahan(nama)} className="h-4 w-4 accent-slate-950" />
+                          <input type="radio" name="calc-bahan" value={nama} checked={bahanDipilih === nama} onChange={() => setBahan(nama)} className="centang" />
                           <span className="flex-1">{nama}</span>
                           <span className="tabular-nums">{selisih > 0 ? `+${formatRupiah(selisih)}` : 'harga dasar'}</span>
                         </label>
@@ -83,7 +83,7 @@ export default function KalkulatorHarga({ daftar, produk, warna, onKategori, gag
                       <legend className="mb-2 text-base font-bold">Bordir logo</legend>
                       {BORDIR_POSISI.map((pos) => (
                         <label key={pos.id} className={PILIHAN}>
-                          <input type="checkbox" checked={bordir.includes(pos.id)} onChange={() => alihBordir(pos.id)} className="h-4 w-4 accent-slate-950" />
+                          <input type="checkbox" checked={bordir.includes(pos.id)} onChange={() => alihBordir(pos.id)} className="centang" />
                           <span className="flex-1">{pos.label}</span>
                           <span className="tabular-nums">+{formatRupiah(pos.harga)}</span>
                         </label>

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
+import './components/atoms/kontrol.css';
 import './components/templates/dialog.css';
 
 // Setelah situs diperbarui, tab lama meminta berkas yang sudah diganti. Muat ulang sekali untuk mengambil versi baru.

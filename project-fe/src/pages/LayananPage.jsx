@@ -114,7 +114,7 @@ export default function LayananPage() {
                   <button type="button" onClick={() => setSearch('')} aria-label="Hapus pencarian" className="absolute right-0 top-0 grid h-12 w-12 place-items-center text-slate-700 hover:text-slate-950"><IkonTutup fontSize="small" /></button>
                 )}
               </div>
-              <button type="submit" className="tombol tombol-accent h-12 px-5">Cari</button>
+              <button type="submit" className="tombol tombol-accent tombol-lg">Cari</button>
             </div>
           </form>
         </div>

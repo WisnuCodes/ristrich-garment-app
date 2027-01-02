@@ -126,7 +126,7 @@ export default function ProdukDialog({ produk, onClose, onSaved }) {
             <div className="grid gap-x-6 sm:grid-cols-2">
               {TAMBAHAN.map((t) => (
                 <label key={t.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-slate-800">
-                  <input type="checkbox" className="h-4 w-4 accent-slate-900" checked={tambahan.includes(t.id)}
+                  <input type="checkbox" className="centang" checked={tambahan.includes(t.id)}
                     onChange={() => setTambahan(tambahan.includes(t.id) ? tambahan.filter((x) => x !== t.id) : [...tambahan, t.id])} />
                   <span className="flex-1">{t.label}</span>
                   <span className="tabular-nums text-slate-600">+{formatRupiah(t.harga)}</span>

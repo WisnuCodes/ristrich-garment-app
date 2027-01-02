@@ -655,7 +655,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
               <div role="radiogroup" aria-label="Alamat pengiriman" className="spek-muncul mt-4 grid gap-2">
                 {[...daftarAlamat, null].map((a) => (
                   <label key={a?.id ?? 'lain'} className="alamat-pilih">
-                    <input type="radio" name="alamat" checked={alamatDipilih === (a?.id ?? null)} onChange={() => pakaiAlamat(a)} className="mt-1 h-4 w-4 shrink-0 accent-slate-950" />
+                    <input type="radio" name="alamat" checked={alamatDipilih === (a?.id ?? null)} onChange={() => pakaiAlamat(a)} className="mt-1 centang" />
                     {a ? (
                       <span className="min-w-0 text-[15px] leading-6">
                         <span className="font-semibold text-slate-950">{a.label}{a.utama && ', alamat utama'}</span>

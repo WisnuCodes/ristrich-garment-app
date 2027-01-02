@@ -51,7 +51,7 @@ function FilterTanggal({ filters, onFilter }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <label htmlFor="rentang" className="sr-only">Tanggal masuk</label>
-      <select id="rentang" value={dipakai} className={kelas}
+      <select id="rentang" value={dipakai} className={`pilih-turun ${kelas}`}
         onChange={(e) => {
           setJenis(e.target.value);
           if (e.target.value !== 'pilih') onFilter(rentangTanggal(e.target.value));

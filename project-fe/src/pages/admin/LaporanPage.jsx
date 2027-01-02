@@ -70,7 +70,7 @@ export default function LaporanPage() {
             <label className="flex items-center gap-2 text-sm font-medium">
               Tahun
               <select value={data.tahun} onChange={(e) => setParams({ tahun: e.target.value })}
-                className="min-h-11 rounded-lg border border-slate-500 bg-white px-3 text-sm font-semibold tabular-nums">
+                className="pilih-turun min-h-11 rounded-lg border border-slate-500 bg-white pl-3 text-sm font-semibold tabular-nums">
                 {[...new Set([data.tahun, ...data.pilihan_tahun])].sort((a, b) => b - a).map((t) => <option key={t}>{t}</option>)}
               </select>
             </label>

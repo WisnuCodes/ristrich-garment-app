@@ -1,0 +1,63 @@
+/*
+ * Lapisan akhir tombol dan kontrol: ketebalan kain, benang yang dijahit mengelilingi tombol, tanda centang, dan panah pilihan.
+ * Bentuk dan warna dasar tombol ada di bagian awal index.css.
+ */
+@property --benang { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+
+/* Lipatan kain di tepi bawah memberi tebal. Ditekan, lipatannya rata. */
+.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(2 6 23 / 0.24), 0 1px 2px rgb(2 6 23 / 0.2); }
+.tombol.tombol-primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(255 255 255 / 0.1), 0 1px 2px rgb(2 6 23 / 0.2); }
+.tombol:is(.tombol-secondary, .tombol-outline, .tombol-terang) { box-shadow: inset 0 -2px 0 rgb(2 6 23 / 0.07), 0 1px 2px rgb(2 6 23 / 0.08); }
+.tombol:active:not(:disabled) { box-shadow: inset 0 2px 3px rgb(2 6 23 / 0.28); }
+.tombol:disabled:not([aria-busy]) { box-shadow: none; }
+
+/* Jahitan pudar selalu ada; saat ditunjuk, benangnya dijahit sekeliling tombol. */
+.tombol:is(.tombol-primary, .tombol-accent, .tombol-danger)::after {
+  inset: 3px 3px 4px; opacity: 1;
+  mask: conic-gradient(from -60deg, #000 var(--benang), rgb(0 0 0 / 0.4) 0);
+}
+.tombol:is(:hover, :focus-visible, :active, [aria-busy])::after { --benang: 100%; }
+
+.tombol-lg.tombol-ikon { width: 3rem; }
+
+/* Kotak centang dan pilihan tunggal. Kuning supaya terlihat di baris putih maupun di baris gelap yang terpilih. */
+.centang {
+  appearance: none; flex: none; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem;
+  border: 1.5px solid #64748b; border-radius: 5px; background: #fff; cursor: pointer;
+}
+.centang[type='radio'] { border-radius: 50%; }
+.centang::after { content: ''; width: 0.6875rem; height: 0.375rem; margin-top: -0.1875rem; border: solid #020617; border-width: 0 0 2.5px 2.5px; rotate: -45deg; clip-path: inset(-2px calc(100% + 2px) -2px -2px); }
+.centang[type='radio']::after { width: 0.5rem; height: 0.5rem; margin: 0; border: 0; border-radius: 50%; background: #020617; clip-path: none; scale: 0; }
+.centang:hover { border-color: #020617; }
+.centang:checked { border-color: #020617; background: #f59e0b; }
+.centang:checked::after { clip-path: inset(-2px); scale: 1; }
+.centang:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.centang:disabled { border-color: #cbd5e1; background: #f1f5f9; cursor: not-allowed; }
+@media (forced-colors: active) { .centang { appearance: auto; } .centang::after { content: none; } }
+
+.pilih-turun {
+  appearance: none; padding-right: 2.5rem; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.125rem;
+}
+
+/* Tautan bergaris bawah yang tidak mengatur garisnya sendiri. */
+:is(a, button).underline:not([class*='decoration-']) { text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tombol { transition: background-color 160ms, border-color 160ms, color 160ms, box-shadow 160ms, transform 120ms; }
+  .tombol::after { transition: inset 120ms, --benang 220ms ease-out; }
+  .tombol:is(:hover, :focus-visible)::after { transition: inset 120ms, --benang 700ms cubic-bezier(0.5, 0, 0.2, 1); }
+
+  /* Ikon bergerak sesuai artinya: panah maju, unduhan turun, silang berputar. */
+  :is(a, button) [data-testid^='Panah'], :is(a, button) [data-testid='UnduhIcon'], button [data-testid='TutupIcon'] { transition: translate 260ms cubic-bezier(0.22, 1, 0.36, 1), rotate 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+  :is(a, button):hover [data-testid='PanahKananIcon'] { translate: 3px 0; }
+  :is(a, button):hover [data-testid='PanahKiriIcon'] { translate: -3px 0; }
+  :is(a, button):hover :is([data-testid='PanahBawahIcon'], [data-testid='UnduhIcon']) { translate: 0 2px; }
+  button:hover [data-testid='TutupIcon'] { rotate: 90deg; }
+
+  .centang { transition: background-color 140ms, border-color 140ms; }
+  .centang::after { transition: clip-path 220ms cubic-bezier(0.65, 0, 0.35, 1), scale 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .pilih-turun { transition: background-position 200ms, border-color 150ms; }
+  .pilih-turun:hover { background-position: right 0.75rem top calc(50% + 2px); }
+}

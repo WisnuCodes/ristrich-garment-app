@@ -65,7 +65,7 @@ export default function ChatPelanggan() {
         type="button"
         onClick={() => pindahkan('chat-admin', '#tombol-chat', '#chat-pelanggan', () => bukaChat())}
         aria-label={chatBelumDibaca ? `Chat admin, ${chatBelumDibaca} pesan belum dibaca` : 'Chat admin'}
-        className="fixed bottom-4 right-4 z-30 inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-semibold text-white hover:bg-slate-800 sm:bottom-6 sm:right-6 sm:px-4"
+        className="tombol tombol-primary tombol-lg !fixed bottom-4 right-4 z-30 min-w-12 gap-2 !border-slate-700 px-3 sm:bottom-6 sm:right-6 sm:px-4"
       >
         <IkonChat fontSize="small" className="text-amber-400" />
         <span className="hidden sm:inline">Chat admin</span>
