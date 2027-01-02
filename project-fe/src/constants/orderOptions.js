@@ -129,6 +129,18 @@ export function hitungEstimasi({ produk, jenisBahan, bordir, jumlahEmblem, sablo
   };
 }
 
+/** Formulir pesan yang sudah terisi pilihan di halaman produk. */
+export function tautanPesan(item, { bahan, warna, bordir, sablonJenis, sablonPosisi, tambahan }) {
+  return `/pesan?${new URLSearchParams({
+    kategori: item.nama_layanan,
+    ...(bahan && { bahan }),
+    ...(warna && { warna }),
+    ...(bordir.length && { bordir: bordir.join() }),
+    ...(sablonJenis !== 'tidak' && sablonPosisi.length && { sablon: sablonJenis, posisi: sablonPosisi.join() }),
+    ...(tambahan.length && { tambahan: tambahan.join() }),
+  })}`;
+}
+
 export function formatRupiah(num) {
   const abs = Math.abs(num).toLocaleString('id-ID');
   return `${num < 0 ? '−' : ''}Rp ${abs}`;
