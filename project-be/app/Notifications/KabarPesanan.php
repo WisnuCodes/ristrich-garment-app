@@ -50,7 +50,8 @@ class KabarPesanan extends Notification
             ],
             self::DIBATALKAN => [
                 'Pesanan Anda dibatalkan',
-                'Pesanan ini tidak dilanjutkan. Hubungi kami lewat WhatsApp jika ada pertanyaan.',
+                'Pesanan ini tidak dilanjutkan. Hubungi kami lewat WhatsApp jika ada pertanyaan.'
+                    . ($p->dp_tanggal || $p->lunas_tanggal ? ' Uang yang sudah Anda bayar diselesaikan bersama admin.' : ''),
                 ['Alasan' => $p->alasan_batal],
             ],
             self::SELESAI => [

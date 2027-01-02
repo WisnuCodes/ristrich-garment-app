@@ -178,23 +178,20 @@ class Pemesanan extends Model
     }
 
     /**
-     * Tagihan yang boleh dibayar online sekarang: DP setelah admin menerima pesanan,
-     * sisanya setelah produksi selesai. Null kalau tidak ada yang perlu dibayar.
+     * Yang boleh dibayar online sekarang, jenis ke nominalnya. Pelanggan memilih DP atau langsung
+     * lunas begitu pesanan punya harga, tanpa menunggu admin. Kosong kalau tidak ada yang perlu dibayar.
      *
-     * @return array{jenis: string, nominal: int}|null
+     * @return array<string, int>
      */
-    public function tagihanOnline(): ?array
+    public function tagihanOnline(): array
     {
         $tagihan = $this->tagihan();
-        if (!Midtrans::aktif() || !$tagihan || $tagihan['sisa'] < 1 || $this->status_step < 1) {
-            return null;
+        if (!Midtrans::aktif() || !$tagihan || $tagihan['sisa'] < 1 || $this->status_pemesanan === 'Dibatalkan') {
+            return [];
         }
+        $dp = $this->dp_tanggal || $this->status_pemesanan === 'Selesai' ? [] : ['dp' => $tagihan['dp_nominal']];
 
-        return match (true) {
-            $this->status_pemesanan === 'Selesai' => ['jenis' => 'lunas', 'nominal' => $tagihan['sisa']],
-            !$this->dp_tanggal                    => ['jenis' => 'dp', 'nominal' => $tagihan['dp_nominal']],
-            default                               => null,
-        };
+        return $dp + ['lunas' => $tagihan['sisa']];
     }
 
     /**
@@ -208,12 +205,13 @@ class Pemesanan extends Model
     /**
      * Tutup halaman bayar yang hampir habis waktunya atau tidak cocok lagi dengan tagihan,
      * misalnya setelah admin mengubah harga, mencatat uang tunai, atau membatalkan pesanan.
+     * Dengan `$jenis`, halaman bayar untuk pilihan lain ikut ditutup.
      */
-    public function tutupPembayaranLama(): void
+    public function tutupPembayaranLama(?string $jenis = null): void
     {
         $tagihan = $this->tagihanOnline();
         $this->pembayaranMenunggu()
-            ->reject(fn (Pembayaran $b) => $b->only(['jenis', 'nominal']) === $tagihan && $b->kedaluwarsa_at > now()->addMinutes(10))
+            ->reject(fn (Pembayaran $b) => ($tagihan[$b->jenis] ?? null) === $b->nominal && in_array($jenis, [null, $b->jenis], true) && $b->kedaluwarsa_at > now()->addMinutes(10))
             ->each->tutup();
     }
 
@@ -258,11 +256,12 @@ class Pemesanan extends Model
     }
 
     /**
-     * Setelah harga final ditetapkan, perubahan rincian harus lewat admin.
+     * Setelah admin mengganti harga hitungan otomatis, perubahan rincian harus lewat admin.
      */
     public function bisaDiubahPelanggan(): bool
     {
-        return $this->bisaDibatalkanPelanggan() && !$this->harga_final;
+        return $this->bisaDibatalkanPelanggan()
+            && (!$this->harga_final || $this->harga_final === (int) $this->estimasi_total);
     }
 
     /**

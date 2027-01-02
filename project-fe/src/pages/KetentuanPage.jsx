@@ -12,17 +12,17 @@ const SYARAT = [
   ]],
   ['Pesanan dan harga', [
     'Setiap produk punya jumlah minimal order yang tertulis di halaman produk dan formulir pesanan.',
-    'Harga di situs adalah perkiraan. Harga final ditetapkan admin setelah desain, bahan, dan ukuran diperiksa, dan belum termasuk ongkos kirim.',
+    'Harga dihitung dari tarif di situs saat pesanan dikirim dan belum termasuk ongkos kirim. Kalau Anda memakai bahan di luar daftar, totalnya ditetapkan admin. Kalau isi desain berbeda dari pilihan di formulir, admin menghubungi Anda sebelum produksi.',
     'Nomor pesanan yang terbit setelah formulir dikirim adalah bukti pesanan masuk, bukan persetujuan produksi. Produksi dimulai setelah admin menerima pesanan.',
   ]],
   ['Mengubah dan membatalkan', [
     'Selama admin belum mengonfirmasi, Anda bisa mengubah rincian atau membatalkan pesanan sendiri dari Pesanan Saya. Alasan pembatalan wajib diisi.',
-    'Setelah dikonfirmasi atau setelah harga final ditetapkan, perubahan rincian harus disetujui admin.',
-    'Pembatalan setelah DP dibayar diselesaikan bersama admin dengan memperhitungkan bahan dan pekerjaan yang sudah berjalan.',
+    'Setelah dikonfirmasi, dibayar, atau diberi harga oleh admin, perubahan rincian harus disetujui admin.',
+    'Pembatalan setelah DP atau pelunasan dibayar diselesaikan bersama admin dengan memperhitungkan bahan dan pekerjaan yang sudah berjalan.',
     'Kami dapat menolak pesanan yang tidak bisa dikerjakan, dan alasannya kami tulis di pesanan Anda.',
   ]],
   ['Pembayaran', [
-    'DP 50% dibayar saat pesanan disepakati. Sisanya dibayar setelah pakaian lolos pemeriksaan dan siap dikirim atau diambil.',
+    'Setelah memesan, Anda bisa membayar DP 50% atau langsung lunas. Sisa DP dibayar paling lambat sebelum pakaian dikirim atau diambil.',
     'Bayar lewat tombol bayar di detail pesanan, atau ke rekening yang tertulis di invoice atau disampaikan admin lewat kontak resmi di halaman ini.',
   ]],
   ['Desain', [

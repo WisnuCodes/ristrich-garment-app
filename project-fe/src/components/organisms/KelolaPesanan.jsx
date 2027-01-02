@@ -83,10 +83,11 @@ function BatalDialog({ order, onClose, onSaved }) {
 /** Ubah, batalkan, atau pesan ulang dari detail pesanan pelanggan. */
 export default function KelolaPesanan({ order, onSaved, onTanya }) {
   const [batal, setBatal] = useState(false);
-  const diproses = order.status_step > 0 && order.status_pemesanan !== 'Selesai';
+  const diproses = !order.bisa_batal && !['Selesai', 'Dibatalkan'].includes(order.status_pemesanan);
   const keterangan = order.bisa_ubah
     ? 'Selama admin belum mengonfirmasi, rincian masih bisa diubah atau pesanan dibatalkan.'
     : order.bisa_batal ? 'Harga sudah ditetapkan admin. Untuk mengubah rincian, hubungi admin lewat chat.'
+    : diproses && order.status_step === 0 ? 'Pembayaran sudah masuk, jadi perubahan dan pembatalan diurus bersama admin.'
     : diproses ? 'Pesanan sudah diproses, jadi perubahan dan pembatalan harus disetujui admin.'
     : 'Buat pesanan baru dengan pakaian, warna, dan desain yang sama. Rinciannya bisa diganti sebelum dikirim.';
 

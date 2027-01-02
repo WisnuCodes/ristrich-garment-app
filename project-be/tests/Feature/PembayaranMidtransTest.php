@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Layanan;
 use App\Models\Pembayaran;
 use App\Models\Pemesanan;
 use App\Models\User;
+use App\Services\HargaPesanan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PembayaranMidtransTest extends TestCase
@@ -47,9 +51,9 @@ class PembayaranMidtransTest extends TestCase
         });
     }
 
-    private function bayar()
+    private function bayar(string $jenis = 'dp')
     {
-        return $this->actingAs($this->pelanggan, 'sanctum')->postJson("/api/pemesanan/{$this->pesanan->id}/bayar");
+        return $this->actingAs($this->pelanggan, 'sanctum')->postJson("/api/pemesanan/{$this->pesanan->id}/bayar", ['jenis' => $jenis]);
     }
 
     private function midtransBilang(string $status, array $lain = []): Pembayaran
@@ -71,7 +75,7 @@ class PembayaranMidtransTest extends TestCase
     public function test_dp_then_settlement_fills_the_order_and_receipts(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $this->bayar()->assertOk()->assertJsonPath('data.pesanan.bayar_online', ['jenis' => 'dp', 'nominal' => 501, 'uji' => true])
+        $this->bayar()->assertOk()->assertJsonPath('data.pesanan.bayar_online', ['pilihan' => ['dp' => 501, 'lunas' => 1001], 'uji' => true])
             ->assertJsonPath('data.pesanan.pembayaran.0.status', 'menunggu');
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/snap/v1/transactions')
             && $r['transaction_details']['gross_amount'] === 501
@@ -90,7 +94,7 @@ class PembayaranMidtransTest extends TestCase
 
         $this->pesanan->refresh()->update(['status_pemesanan' => 'Selesai']);
         $this->asli = null;
-        $this->bayar()->assertOk()->assertJsonPath('data.pesanan.bayar_online.nominal', 500);
+        $this->bayar('lunas')->assertOk()->assertJsonPath('data.pesanan.bayar_online.pilihan', ['lunas' => 500]);
         $this->midtransBilang('capture', ['fraud_status' => 'accept', 'payment_type' => 'credit_card']);
         $this->postJson("/api/pemesanan/{$this->pesanan->id}/bayar/cek")->assertOk()
             ->assertJsonPath('data.pesanan.tagihan.status', 'Lunas')->assertJsonPath('data.pesanan.tagihan.sisa', 0);
@@ -114,10 +118,11 @@ class PembayaranMidtransTest extends TestCase
     public function test_only_the_owner_can_pay_and_only_when_something_is_due(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'pelanggan']), 'sanctum')
-            ->postJson("/api/pemesanan/{$this->pesanan->id}/bayar")->assertNotFound();
+            ->postJson("/api/pemesanan/{$this->pesanan->id}/bayar", ['jenis' => 'dp'])->assertNotFound();
+        $this->bayar('gratis')->assertJsonValidationErrors('jenis');
 
-        foreach ([Pemesanan::PENDING, 'Dibatalkan'] as $status) {
-            $this->pesanan->update(['status_pemesanan' => $status]);
+        foreach ([['status_pemesanan' => 'Dibatalkan'], ['status_pemesanan' => Pemesanan::PENDING, 'harga_final' => null]] as $keadaan) {
+            $this->pesanan->update($keadaan);
             $this->bayar()->assertOk()->assertJsonPath('data.tautan', null);
         }
         config(['services.midtrans.server_key' => null]);
@@ -170,6 +175,88 @@ class PembayaranMidtransTest extends TestCase
             ->patchJson("/api/admin/pesanan/{$this->pesanan->id}/pembayaran", ['harga_final' => 1001, 'dp_tanggal' => '2027-01-04', 'lunas_tanggal' => null])->assertOk();
         $this->assertSame('gagal', Pembayaran::first()->status);
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/cancel'));
+    }
+
+    /** @return array<string, mixed> */
+    private function formulir(array $data = []): array
+    {
+        Storage::fake('local');
+        Layanan::create([
+            'nama_layanan' => 'Kemeja harga', 'deskripsi' => 'x', 'bahan_rekomendasi' => 'x', 'gambar' => 'x', 'harga_dasar' => 95000, 'minimal_order' => 1, 'estimasi_hari' => 14,
+            'bahan' => [['nama' => 'Drill', 'selisih' => 0], ['nama' => 'Nagata', 'selisih' => 10000]], 'tambahan' => ['lengan_panjang'],
+        ]);
+
+        return $data + [
+            'kategori_pakaian' => 'Kemeja harga', 'jenis_bahan' => 'Nagata', 'warna_kain' => 'Navy', 'rincian_ukuran' => ['M' => 50],
+            'metode_pengiriman' => 'ambil', 'file_desain' => UploadedFile::fake()->create('d.pdf', 10, 'application/pdf'),
+            'estimasi_harga_satuan' => 1,
+            'detail_produksi' => ['bordir' => ['Dada kiri'], 'jumlah_emblem' => 2, 'sablon' => ['jenis' => 'Full color (DTF)', 'posisi' => ['Depan', 'Belakang']], 'tambahan' => ['Lengan panjang']],
+        ];
+    }
+
+    public function test_a_new_order_can_be_paid_in_full_before_admin_confirms_it(): void
+    {
+        // 105.000 x 0,96 + 6.000 + 15.000 + 30.000 + 10.000, tanpa memedulikan angka kiriman browser.
+        $total = 161800 * 50;
+        $id = $this->actingAs($this->pelanggan, 'sanctum')->postJson('/api/pemesanan', $this->formulir())->assertCreated()
+            ->assertJsonPath('data.tagihan.harga_final', $total)->assertJsonPath('data.bisa_ubah', true)
+            ->assertJsonPath('data.bayar_online.pilihan', ['dp' => $total / 2, 'lunas' => $total])->json('data.id');
+
+        $this->pesanan = Pemesanan::find($id);
+        $this->bayar('dp')->assertOk();
+        $this->bayar('lunas')->assertOk()->assertJsonPath('data.pesanan.status_pemesanan', Pemesanan::PENDING);
+        $this->assertSame(['gagal', 'menunggu'], Pembayaran::oldest('id')->pluck('status')->all());
+        $bayar = $this->midtransBilang('settlement');
+        $this->webhook($bayar->order_id)->assertOk();
+
+        $this->getJson("/api/pemesanan/{$id}")->assertJsonPath('data.tagihan.status', 'Lunas')->assertJsonPath('data.bayar_online', null)
+            ->assertJsonPath('data.bisa_batal', false)->assertJsonPath('data.dokumen.kuitansi-lunas', fn ($n) => str_ends_with($n, '-LUNAS'));
+        $this->actingAs(User::factory()->create(['role' => 'admin']), 'sanctum')
+            ->patchJson("/api/admin/pesanan/{$id}/pembayaran", ['harga_final' => $total + 1, 'dp_tanggal' => null, 'lunas_tanggal' => '2027-01-04'])->assertUnprocessable();
+    }
+
+    public function test_choices_outside_the_price_list_wait_for_admin(): void
+    {
+        $isi = $this->formulir();
+        $this->actingAs($this->pelanggan, 'sanctum');
+        $this->postJson('/api/pemesanan', ['jenis_bahan' => 'Kain bawa sendiri'] + $isi)->assertCreated()
+            ->assertJsonPath('data.tagihan', null)->assertJsonPath('data.bayar_online', null);
+        $this->postJson('/api/pemesanan', ['detail_produksi' => ['tambahan' => ['Scotchlite reflektor']]] + $isi)->assertCreated()
+            ->assertJsonPath('data.tagihan', null);
+        $this->postJson('/api/pemesanan', ['detail_produksi' => ['bordir' => ['Bordir gratis']]] + $isi)->assertCreated()
+            ->assertJsonPath('data.tagihan', null);
+    }
+
+    public function test_changing_an_unpaid_order_recalculates_the_price(): void
+    {
+        $isi = $this->formulir();
+        $this->actingAs($this->pelanggan, 'sanctum');
+        $id = $this->postJson('/api/pemesanan', $isi)->json('data.id');
+        $this->postJson("/api/pemesanan/{$id}", ['rincian_ukuran' => ['M' => 10], 'detail_produksi' => null] + $isi)->assertOk()
+            ->assertJsonPath('data.tagihan.harga_final', 1050000);
+        Pemesanan::find($id)->update(['harga_final' => 1000000]);
+        $this->getJson("/api/pemesanan/{$id}")->assertJsonPath('data.bisa_ubah', false);
+    }
+
+    public function test_prices_match_the_ones_shown_on_the_site(): void
+    {
+        $berkas = base_path('../project-fe/src/constants/orderOptions.js');
+        if (!is_file($berkas)) {
+            $this->markTestSkipped('Frontend tidak ada di sini.');
+        }
+        $js = file_get_contents($berkas);
+        $tarif = function (string $nama) use ($js) {
+            preg_match("/{$nama} = \\[(.*?)\\n\\];/s", $js, $blok);
+            preg_match_all("/label: '([^']+)', harga: (\\d+)/", $blok[1], $m);
+
+            return array_filter(array_combine($m[1], array_map('intval', $m[2])));
+        };
+        $this->assertSame(HargaPesanan::BORDIR, $tarif('BORDIR_POSISI'));
+        $this->assertSame(HargaPesanan::SABLON, $tarif('SABLON_JENIS'));
+        $this->assertSame(HargaPesanan::TAMBAHAN, $tarif('TAMBAHAN'));
+        $this->assertStringContainsString('HARGA_EMBLEM = ' . HargaPesanan::EMBLEM . ';', $js);
+        preg_match_all('/minPcs: (\d+), faktor: ([\d.]+)/', $js, $m);
+        $this->assertSame(HargaPesanan::POTONGAN, array_combine(array_map('intval', $m[1]), array_map('floatval', $m[2])));
     }
 
     public function test_an_outage_leaves_nothing_behind(): void

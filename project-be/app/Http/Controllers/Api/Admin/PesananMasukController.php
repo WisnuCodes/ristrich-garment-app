@@ -7,6 +7,7 @@ use App\Http\Requests\Pesanan\UpdatePembayaranRequest;
 use App\Http\Requests\Pesanan\UpdatePengirimanRequest;
 use App\Http\Requests\Pesanan\UpdateStatusPesananRequest;
 use App\Http\Resources\PesananResource;
+use App\Models\Pembayaran;
 use App\Models\Pemesanan;
 use App\Models\StokBahan;
 use App\Notifications\KabarPesanan;
@@ -183,6 +184,10 @@ class PesananMasukController extends Controller
 
         return DB::transaction(function () use ($data, $id) {
             $pesanan = $this->pesananAktif($id);
+            if ($pesanan->lunas_tanggal && (int) $data['harga_final'] !== $pesanan->harga_final
+                && $pesanan->pembayaran()->where('status', Pembayaran::BERHASIL)->where('jenis', 'lunas')->exists()) {
+                return $this->errorResponse('Pesanan ini sudah dilunasi online, jadi harganya tidak bisa diubah. Selesaikan selisihnya dengan pelanggan lewat chat.', 422);
+            }
             $dp = $data['dp_tanggal'] ? ($pesanan->dp_nominal ?? Pemesanan::dp((int) $data['harga_final'])) : null;
             if ($dp > $data['harga_final']) {
                 return $this->errorResponse('Harga final lebih kecil dari DP yang sudah diterima.', 422);

@@ -37,7 +37,7 @@ export default function PortofolioPage() {
         <div className="penutup grid">
           <div className="penutup-teks self-center py-16 lg:py-24">
             <h2 id="porto-ajakan" className="kata-gulir font-display text-3xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]"><Kata>Ada model yang mirip dengan kebutuhan Anda?</Kata></h2>
-            <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">Kirim logo dan jumlah per ukuran. Harga final dikirim admin setelah desain dicek.</p>
+            <p className="muncul mt-4 max-w-lg text-base leading-relaxed lg:text-lg">Kirim logo dan jumlah per ukuran. Harganya langsung terhitung di formulir.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Button as={Link} to="/pesan" variant="primary" size="lg">Mulai pesan</Button>
               <a href={waLink('Halo CV Ristrich Garment, saya ingin membuat seragam seperti di portofolio')} target="_blank" rel="noopener noreferrer" className="tombol tombol-terang tombol-lg gap-2">

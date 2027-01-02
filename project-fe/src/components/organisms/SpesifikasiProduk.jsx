@@ -179,7 +179,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
               <RincianHarga baris={estimasi.rincian} />
             </div>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-700">
-              Emblem tempel {formatRupiah(HARGA_EMBLEM)} per buah, jumlahnya diisi di formulir. Ini perkiraan, harga final dikirim admin setelah desain dicek.
+              Emblem tempel {formatRupiah(HARGA_EMBLEM)} per buah, jumlahnya diisi di formulir. Harga belum termasuk ongkos kirim.
             </p>
           </div>
         )}

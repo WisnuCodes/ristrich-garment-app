@@ -65,7 +65,7 @@ export default function PesanPage() {
 
   const handleSuccess = (pesananData) => {
     if (ubah) return navigate(`/riwayat?buka=${pesananData.id}`);
-    navigate(`/sukses?resi=${encodeURIComponent(pesananData?.kode_resi || '')}`);
+    navigate(`/sukses?resi=${encodeURIComponent(pesananData?.kode_resi || '')}`, { state: { id: pesananData?.id } });
   };
 
   const kepala = (

@@ -633,7 +633,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
           </div>
         </BagianPesan>
 
-        <BagianPesan id="bagian-kirim" nomor={6} judul="Pengiriman" keterangan="Ongkos kirim belum termasuk perkiraan harga dan dikonfirmasi admin." lengkap={!kurang('bagian-kirim')} salah={salah('bagian-kirim')}>
+        <BagianPesan id="bagian-kirim" nomor={6} judul="Pengiriman" keterangan="Ongkos kirim belum termasuk harga dan dikabari admin." lengkap={!kurang('bagian-kirim')} salah={salah('bagian-kirim')}>
           <fieldset>
             <legend className="sr-only">Cara menerima pesanan</legend>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -705,7 +705,7 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
                 <span aria-hidden="true" className="nota-baju"><BajuBertitik {...pratinjau} jenis={jenisProduk(kategori)} viewBox="30 30 340 366" className="h-full w-full" /></span>
                 {estimasi && (
                   <p className="min-w-0">
-                    <span className="block text-[15px] text-slate-700">{totalPcs > 0 ? 'Perkiraan total' : 'Perkiraan per pcs'}</span>
+                    <span className="block text-[15px] text-slate-700">{totalPcs > 0 ? (estimasi.bahanKnown ? 'Total' : 'Perkiraan total') : 'Harga per pcs'}</span>
                     <span className="block font-display text-3xl font-bold leading-tight tracking-tight tabular-nums sm:text-4xl"><RupiahBergerak nilai={totalPcs > 0 ? estimasi.total : estimasi.hargaSatuan} /></span>
                     {totalPcs > 0 && <span className="block text-[15px] tabular-nums text-slate-700">{totalPcs} pcs x {formatRupiah(estimasi.hargaSatuan)}, belum termasuk ongkos kirim</span>}
                   </p>
@@ -736,12 +736,14 @@ export function OrderForm({ produk, onSuccess, initialKategori = '', initialWarn
               </div>
             )}
             {estimasi && !estimasi.bahanKnown && jenisBahan && (
-              <p className="mt-4 text-[15px] font-semibold text-amber-900">Selisih harga untuk bahan "{jenisBahan}" dikonfirmasi admin.</p>
+              <p className="mt-4 text-[15px] font-semibold text-amber-900">Bahan "{jenisBahan}" di luar daftar harga, jadi totalnya ditetapkan admin sebelum Anda membayar.</p>
             )}
             <p className="mt-5 max-w-prose text-[15px] leading-6 text-slate-700">
               {ubah
                 ? `Nomor pesanan tetap ${awal.kode_resi}. Admin diberi tahu bahwa rinciannya berubah.`
-                : 'Resi terbit setelah pesanan dikirim. Produksi dimulai setelah admin memeriksa desain, bahan, dan harga.'}
+                : estimasi?.bahanKnown
+                  ? 'Setelah pesanan dikirim, Anda memilih bayar DP 50% atau langsung lunas. Produksi dimulai setelah admin memeriksa desain dan bahan.'
+                  : 'Resi terbit setelah pesanan dikirim. Produksi dimulai setelah admin memeriksa desain, bahan, dan harga.'}
               {!ubah && (
                 <>
                   {' '}Dengan mengirim pesanan, Anda menyetujui{' '}

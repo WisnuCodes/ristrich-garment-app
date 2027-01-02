@@ -30,8 +30,8 @@ export const WARNA_POPULER = ['Khaki', 'Navy', 'Hitam', 'Putih', 'Maroon', 'Biru
 
 /*
  * Tarif dalam Rupiah per pcs. Harga dasar, bahan, dan tambahan yang berlaku untuk
- * tiap produk diatur admin di halaman Produk. Hasil hitungannya hanya perkiraan,
- * harga final ditetapkan admin setelah desain dicek.
+ * tiap produk diatur admin di halaman Produk. Yang ditagihkan adalah hitungan server di
+ * project-be/app/Services/HargaPesanan.php, jadi tarif di kedua berkas harus sama.
  */
 export const BORDIR_POSISI = [
   { id: 'dada_kiri', label: 'Dada kiri', harga: 6000 },

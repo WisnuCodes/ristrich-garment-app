@@ -1,24 +1,27 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Kata from '../components/atoms/Kata';
 import { IkonCek, IkonJarum, IkonLonceng, IkonSalin, jenisProduk } from '../components/atoms/ikon';
 import { gayaKain } from '../components/molecules/AdeganLacak';
+import BayarOnline from '../components/molecules/BayarOnline';
 import Busana from '../components/molecules/Busana';
 import { TepiJahit } from '../components/molecules/LabelJahit';
 import Tenunan, { anyamanKain } from '../components/molecules/Tenunan';
 import MainLayout from '../components/templates/MainLayout';
 import { useTerlihat } from '../hooks/useTerlihat';
 import { useTracking } from '../hooks/useTracking';
+import { pesananService } from '../services/pesananService';
 import { PENDING_ORDER, keteranganPengiriman, keteranganSelesai } from '../utils/formatters';
 import Button from '../components/atoms/Button';
+import { formatRupiah } from '../constants/orderOptions';
 
 /** Langkah sesudah pesanan masuk. Potongan baju di langkah terakhir terjahit begitu bagiannya masuk layar. */
 function SetelahIni({ jenis, warna, hari }) {
   const [ref, terlihat] = useTerlihat(0.45);
   const baju = { jenis, warna, logo: false, viewBox: '-10 20 420 400' };
   const langkah = [
-    ['Admin memeriksa pesanan', 'Desain, ketersediaan bahan, dan harga dicek dulu.', <Busana {...baju} tahap={0} />],
-    ['Anda dikabari', 'Persetujuan dan harga final muncul di notifikasi serta halaman Pesanan Saya.', <IkonLonceng />],
+    ['Admin memeriksa pesanan', 'Desain dan ketersediaan bahan dicek dulu.', <Busana {...baju} tahap={0} />],
+    ['Anda dikabari', 'Persetujuan dan target selesai muncul di notifikasi serta halaman Pesanan Saya.', <IkonLonceng />],
     ['Produksi dimulai', hari ? `Sekitar ${hari} hari kerja setelah disetujui.` : 'Setelah pesanan disetujui.', <Busana {...baju} tahap={terlihat ? 4 : 1} />],
   ];
   return (
@@ -37,7 +40,24 @@ function SetelahIni({ jenis, warna, hari }) {
   );
 }
 
+/** Pilihan bayar langsung setelah pesanan terkirim. Hanya tampil untuk pemiliknya, dari halaman formulir. */
+function BayarSekarang({ id }) {
+  const [order, setOrder] = useState(null);
+  const muat = useCallback(() => pesananService.getDetail(id).then(({ data }) => setOrder(data)), [id]);
+  // Kalau gagal dimuat, pembayaran tetap ada di Pesanan Saya.
+  useEffect(() => { muat().catch(() => {}); }, [muat]);
+  if (!order?.bayar_online) return null;
+  return (
+    <section aria-labelledby="bayar-title" className="mt-7 border-t-2 border-dashed border-amber-500 pt-5 text-[15px] leading-6">
+      <h2 id="bayar-title" className="font-display text-2xl font-bold tracking-tight">Bayar sekarang</h2>
+      <p className="mt-1 text-slate-700">Total pesanan <strong className="font-semibold tabular-nums text-slate-950">{formatRupiah(order.tagihan.harga_final)}</strong>, belum termasuk ongkos kirim. Bisa juga dibayar nanti dari Pesanan Saya.</p>
+      <BayarOnline order={order} onSaved={muat} />
+    </section>
+  );
+}
+
 function Receipt({ resi }) {
+  const id = useLocation().state?.id;
   const [copyState, setCopyState] = useState('');
   const { data, error, trackOrder } = useTracking();
 
@@ -117,6 +137,7 @@ function Receipt({ resi }) {
               {copyState === 'failed' && <p role="alert" className="mt-2 text-[15px] text-slate-800">Pilih nomor resi di atas dan salin secara manual.</p>}
             </>
           )}
+          {id && !cancelled && <BayarSekarang id={id} />}
           <div className="mt-7 flex flex-wrap gap-3">
             {error && <button type="button" className="tombol tombol-primary tombol-lg" onClick={() => trackOrder(resi)}>Coba lagi</button>}
             {resi && <Button as={Link} to={`/lacak?resi=${encodeURIComponent(resi)}`} variant="accent" size="lg">Lacak pesanan</Button>}

@@ -36,7 +36,7 @@ class PesananResource extends JsonResource
             'estimasi_total'   => $this->estimasi_total,
             'file_desain'      => $this->file_desain ? basename($this->file_desain) : null,
             'tagihan'          => $this->tagihan(),
-            'bayar_online'     => ($online = $this->tagihanOnline()) ? $online + ['uji' => !config('services.midtrans.produksi')] : null,
+            'bayar_online'     => ($pilihan = $this->tagihanOnline()) ? ['pilihan' => $pilihan, 'uji' => !config('services.midtrans.produksi')] : null,
             'pembayaran'       => $this->whenLoaded('pembayaran', fn () => $this->pembayaran->map(fn (Pembayaran $b) => [
                 ...$b->only(['id', 'order_id', 'jenis', 'nominal', 'status', 'metode', 'catatan']),
                 'kedaluwarsa_at' => $b->kedaluwarsa_at?->toIso8601String(),
