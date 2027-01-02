@@ -83,6 +83,7 @@ export default function SpesifikasiProduk({ item, pilihan, onUbah, mulus }) {
               {['Depan', 'Belakang', ...(adaFoto ? ['Foto'] : [])].map((s) => (
                 <button key={s} type="button" aria-pressed={sisi === s} onClick={() => setSisi(s)}>{s}</button>
               ))}
+              <button type="button" className="spek-3d" aria-label="Lihat model 3D" onClick={() => document.getElementById('putar')?.scrollIntoView()}>3D</button>
             </div>
           )}
         </div>
